@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+vo/runs/
+vo/raw/
+shots/
+.DS_Store
