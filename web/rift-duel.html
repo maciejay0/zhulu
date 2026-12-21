@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a120b">
+<title>卡牌对决</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0f0b08;color:#eadfca;font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#app{max-width:760px;margin:0 auto;height:100%;height:100dvh;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 40%,#3a2a1a 0%,#1a120b 60%,#0d0906 100%)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:0}
+.btn{background:linear-gradient(#5a4326,#38281a);border:1px solid #a07c45;border-radius:8px;padding:10px 16px;color:#f6e7c8;font-size:15px}
+.btn.pri{background:linear-gradient(#d39b38,#8a5f1a);border-color:#ffd889;color:#1b1206;font-weight:700}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:6px}
+.btn:disabled{opacity:.35}
+.btn.warn{background:linear-gradient(#a33,#611);border-color:#e77}
+h2,h3{margin:4px 0 10px;color:#f1c66d}
+small{opacity:.75}
+
+/* 主菜单 */
+#menu{align-items:center;justify-content:center;gap:12px;padding:20px}
+.logo{font-size:64px;line-height:1;filter:drop-shadow(0 0 18px rgba(241,198,109,.5))}
+.title{font-size:42px;font-weight:900;letter-spacing:8px;color:#f1c66d;text-shadow:0 3px 0 #000,0 0 24px rgba(241,198,109,.35)}
+.subtitle{opacity:.65;margin:-4px 0 18px;letter-spacing:2px;font-size:13px}
+#menu .btn{width:230px}
+.foot{position:absolute;bottom:12px;font-size:11px;opacity:.4}
+
+/* 对战 */
+#game{padding-bottom:env(safe-area-inset-bottom)}
+.pbar{display:flex;align-items:center;gap:6px;padding:4px 6px;height:48px;flex:none;background:rgba(0,0,0,.5);border-left:3px solid transparent}
+.pbar.active{border-left-color:#f1c66d;background:linear-gradient(90deg,rgba(241,198,109,.18),rgba(0,0,0,.5) 40%)}
+.leader{width:36px;height:42px;border-radius:7px;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;position:relative}
+.leader::after{content:"👑";position:absolute;top:-8px;right:-6px;font-size:11px}
+.leader.used{filter:grayscale(1);opacity:.45}
+.leader.ready{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 12px #f1c66d}}
+.pinfo{flex:1;min-width:0;font-size:11px;line-height:1.35}
+.pname{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gems{letter-spacing:1px;margin-right:4px}
+.gems b{color:#ff4d4d;text-shadow:0 0 6px #f33}
+.gems i{color:#444;font-style:normal}
+.gy{text-decoration:underline dotted}
+.total{min-width:42px;height:38px;border-radius:19px;background:#2a1f14;border:2px solid #6b5332;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;padding:0 6px}
+.total.lead{color:#ffd257;border-color:#ffd257;box-shadow:0 0 8px rgba(255,210,87,.5)}
+.passtag{font-size:11px;background:#7a1f1f;padding:3px 6px;border-radius:4px;flex:none}
+.passbtn.confirm{background:linear-gradient(#c33,#711);border-color:#f88}
+.half{flex:1;display:flex;flex-direction:column;gap:3px;padding:3px 4px;min-height:0}
+.row{flex:1;display:flex;align-items:center;gap:4px;min-height:42px;background:rgba(255,255,255,.045);border-radius:7px;position:relative;padding:2px 3px;transition:background .3s}
+.row.w-frost{background:rgba(150,200,255,.22)}
+.row.w-fog{background:rgba(200,200,200,.2)}
+.row.w-rain{background:rgba(70,110,210,.28)}
+.row.target{outline:2px dashed #ffd257;background:rgba(255,210,87,.14);cursor:pointer}
+.rscore{width:26px;height:26px;border-radius:50%;background:#2b2116;border:1px solid #7a6040;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.hornslot{width:26px;align-self:stretch;max-height:46px;border:1px dashed rgba(255,255,255,.14);border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px}
+.hornslot .ri{opacity:.28;font-size:13px}
+.hornslot.on{border:1px solid #ffd257;background:rgba(255,210,87,.15)}
+.rcards{flex:1;display:flex;justify-content:center;align-items:center;min-width:0;height:100%}
+#weatherBar{height:22px;flex:none;display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#cfe3ff;background:linear-gradient(90deg,transparent,rgba(0,0,0,.55),transparent)}
+#weatherBar .r{opacity:.4}
+#tip{flex:none;min-height:40px;max-height:76px;overflow:auto;padding:4px 8px;font-size:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);border-top:1px solid rgba(255,255,255,.08)}
+#tip .txt{flex:1;line-height:1.4}
+#tip b{color:#f1c66d}
+#hand{flex:none;height:96px;display:flex;gap:5px;overflow-x:auto;padding:12px 6px 4px;align-items:flex-end;background:rgba(0,0,0,.35)}
+#hand::-webkit-scrollbar{height:4px}
+#hand .empty{opacity:.4;font-size:12px;margin:auto}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(10,6,3,.9);border:1px solid #a07c45;padding:8px 14px;border-radius:8px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .25s;max-width:86%;text-align:center;z-index:20}
+#toast.on{opacity:1}
+
+/* 卡牌 */
+.card{--w:34px;--h:46px;width:var(--w);height:var(--h);flex:none;border-radius:5px;position:relative;border:1px solid rgba(255,255,255,.28);
+  background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 1px 4px rgba(0,0,0,.7);overflow:hidden;cursor:pointer;transition:transform .15s}
+.card.special{--c1:#5b4682;--c2:#1c1430}
+.card .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px}
+.card .st{position:absolute;left:1px;top:1px;min-width:15px;height:15px;border-radius:8px;background:#efe3c8;color:#1a1208;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 2px;z-index:2}
+.card.hero{border:2px solid #ffd257}
+.card.hero .st{background:#1a1208;color:#ffd257;border:1px solid #ffd257}
+.card .st.up{background:#9df0a8;color:#0a3a14}
+.card .st.dn{background:#ff9d9d;color:#4a0a0a}
+.card .ab{position:absolute;right:1px;bottom:0;font-size:9px;z-index:2}
+.card .rw,.card .nm{display:none}
+.card.big{--w:58px;--h:80px}
+.card.big .ic{font-size:28px;bottom:14px}
+.card.big .st{min-width:20px;height:20px;font-size:12px;border-radius:10px}
+.card.big .rw{display:block;position:absolute;right:2px;top:1px;font-size:10px}
+.card.big .ab{bottom:15px;font-size:11px}
+.card.big .nm{display:block;position:absolute;left:0;right:0;bottom:0;font-size:10px;text-align:center;background:rgba(0,0,0,.6);padding:2px 0;white-space:nowrap;overflow:hidden}
+.card.sel{transform:translateY(-10px);box-shadow:0 0 12px #ffd257;border-color:#ffd257}
+.card.target{outline:2px solid #ffd257;outline-offset:1px;animation:glow 1s infinite}
+.card.new{animation:pop .4s ease-out}
+.card.dead{opacity:.35}
+@keyframes pop{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+
+/* 弹窗 */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal.hidden{display:none}
+.mbox{background:linear-gradient(#2c2014,#1c140c);border:1px solid #a07c45;border-radius:12px;padding:16px;width:100%;max-width:460px;max-height:88%;overflow:auto;box-shadow:0 10px 40px #000}
+.mbox p{line-height:1.5;margin:6px 0}
+.pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.pick .card.chosen{opacity:.3}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hist{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+.hist td{padding:4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.hist .w{color:#ffd257;font-weight:700}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.fbtn{border:2px solid #555;border-radius:10px;padding:10px 6px;text-align:center;background:linear-gradient(160deg,var(--c1),var(--c2));font-size:14px}
+.fbtn .e{font-size:24px;display:block}
+.fbtn.on{border-color:#ffd257;box-shadow:0 0 10px rgba(255,210,87,.6)}
+.fbtn small{display:block;font-size:10px;margin-top:2px}
+.big-result{font-size:34px;font-weight:900;text-align:center;margin:8px 0}
+
+/* 组卡 */
+#deck{background:#16100a}
+.dhead{flex:none;padding:8px;background:rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;padding:7px 2px;border-radius:7px;border:1px solid #5a4326;font-size:12px;background:linear-gradient(160deg,var(--c1),var(--c2));opacity:.55}
+.tabs button.on{opacity:1;border-color:#ffd257}
+.leaders{display:flex;gap:6px}
+.lchoice{flex:1;border:1px solid #5a4326;border-radius:8px;padding:6px;font-size:11px;text-align:left;line-height:1.35;background:rgba(255,255,255,.04)}
+.lchoice b{font-size:13px;color:#f1c66d}
+.lchoice.on{border-color:#ffd257;background:rgba(255,210,87,.12)}
+.dstats{font-size:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dstats .bad{color:#ff7a7a;font-weight:700}
+.dstats .good{color:#8fe39b;font-weight:700}
+.filters{display:flex;gap:4px}
+.filters button{padding:4px 8px;border-radius:12px;border:1px solid #5a4326;font-size:12px}
+.filters button.on{background:#a07c45;color:#1b1206}
+.dlist{flex:1;overflow:auto;padding:6px 8px}
+.pitem{display:flex;align-items:center;gap:8px;padding:6px;border-bottom:1px solid rgba(255,255,255,.06)}
+.pitem .card{--w:44px;--h:60px}
+.pitem .card .ic{font-size:22px}
+.pitem.in{background:rgba(255,210,87,.06)}
+.pdesc{flex:1;min-width:0;font-size:11px;line-height:1.4}
+.pdesc b{font-size:13px;color:#f1e2c0}
+.cnt{display:flex;align-items:center;gap:6px;flex:none}
+.cnt button{width:30px;height:30px;border-radius:50%;border:1px solid #a07c45;font-size:18px;line-height:1;background:#2c2014}
+.cnt span{min-width:30px;text-align:center;font-size:13px}
+.dfoot{flex:none;display:flex;gap:8px;padding:8px;background:rgba(0,0,0,.5)}
+.dfoot .btn{flex:1}
+
+/* 规则 */
+#rules .rbody{flex:1;overflow:auto;padding:14px 16px;font-size:14px;line-height:1.65}
+#rules .rbody h3{margin-top:16px}
+#rules .rbody li{margin:3px 0}
+#rules .dfoot .btn{flex:1}
+
+/* ===== 三国主题 ===== */
+.theme-sg{--kai:"Kaiti SC","STKaiti","KaiTi","BiauKai","Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC",serif}
+.theme-sg #app{background:radial-gradient(ellipse at 50% 38%,#43241a 0%,#1f100b 58%,#0b0504 100%)}
+.theme-sg h2,.theme-sg h3,.theme-sg .title,.theme-sg .pname,.theme-sg .big-result{font-family:var(--kai)}
+.theme-sg .logo{width:92px;height:92px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#d4372b,#8e1a14);color:#f7e6c8;font-family:var(--kai);font-size:66px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #f7e6c8 inset,0 0 0 5px #8e1a14 inset,0 6px 24px rgba(0,0,0,.7);transform:rotate(-4deg);filter:none}
+.theme-sg .title{font-size:58px;letter-spacing:18px;margin-left:18px;color:#e9c46a}
+.theme-sg .subtitle{font-size:12px;letter-spacing:3px}
+.theme-sg .row{background:rgba(243,233,210,.045);border:1px solid rgba(201,162,39,.13)}
+.theme-sg .row.w-frost{background:rgba(190,220,255,.2)}
+.theme-sg .row.w-fog{background:rgba(220,220,210,.2)}
+.theme-sg .row.w-rain{background:rgba(80,110,190,.28)}
+.theme-sg .hornslot{font-family:var(--kai);font-size:17px;color:#f3d58a}
+.theme-sg .hornslot.on{background:rgba(179,38,30,.35);border-color:#d4372b}
+.theme-sg .leader{font-family:var(--kai);font-size:24px;color:#f7e6c8;text-shadow:0 1px 2px #000}
+.theme-sg .leader::after{content:none}
+.theme-sg .fbtn .e{font-family:var(--kai);font-size:30px;color:#f7e6c8}
+.theme-sg .gems b{color:#e9c46a;text-shadow:0 0 6px #b8862f}
+.theme-sg #weatherBar{font-family:var(--kai);font-size:13px;color:#f3e2b5}
+
+.card.g{background:linear-gradient(170deg,#f4ead4 0%,#e3d2ad 60%,#cdb789 100%);border:2px solid var(--c1);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 10px rgba(110,70,20,.35),0 2px 5px rgba(0,0,0,.75)}
+.card.g .gl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--kai);font-size:23px;font-weight:700;color:#1d1510;padding-top:3px}
+.card.g .st{background:var(--c1);color:#fff;border:1px solid rgba(255,255,255,.6);font-family:-apple-system,sans-serif}
+.card.g .st.up{background:#2e8b45;color:#fff}
+.card.g .st.dn{background:#b3261e;color:#fff}
+.card.g .rw{display:none;position:absolute;right:2px;top:2px;font-family:var(--kai);font-size:10px;color:var(--c1);font-weight:700}
+.card.g .seals{position:absolute;right:1px;bottom:1px;display:flex;gap:1px}
+.card.g .seals i{font-style:normal;font-family:var(--kai);background:#b3261e;color:#f8e8d0;font-size:8px;width:10px;height:10px;line-height:10px;text-align:center;border-radius:2px}
+.card.g.hero{border:2px solid #c9a227;box-shadow:inset 0 0 0 1px #f6dc8a,inset 0 0 12px rgba(201,162,39,.45),0 2px 6px rgba(0,0,0,.8)}
+.card.g.hero .gl{color:#8b1a1a}
+.card.g.hero .st{background:linear-gradient(#e9c46a,#a77b1c);color:#2a1a04;border-color:#fff3c4}
+.card.g.special{background:linear-gradient(170deg,#3d3029,#1a120e);border-color:#8a6a3a}
+.card.g.special .gl{color:#e9c46a}
+.card.g.big .gl{font-size:36px;bottom:14px;padding-top:4px}
+.card.g.big .rw{display:block}
+.card.g.big .seals{bottom:16px}
+.card.g.big .seals i{width:13px;height:13px;line-height:13px;font-size:10px}
+.card.g.big .nm{background:var(--c1);color:#f6ecd6;font-family:var(--kai);font-size:11px;padding:1px 0 2px}
+.card.g.special.big .nm{background:#5a4326}
+.pitem .card.g .gl{font-size:28px}
+.theme-sg .tabs button{font-family:var(--kai);font-size:15px}
+
+/* 立绘 */
+.card.g .pt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;z-index:0}
+.card.g.art .gl{display:none}
+.card.g.art .st,.card.g.art .seals,.card.g.art .nm,.card.g.art .rw{z-index:2}
+.card.g.art.big .rw{background:rgba(244,234,212,.85);border-radius:3px;padding:0 2px}
+.card.g.art.hero::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #f6dc8a,inset 0 0 8px rgba(201,162,39,.6);z-index:1;pointer-events:none}
+.leader{background-size:cover}
+#art{background:#16100a}
+#art .arow{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#art .arow .btn{flex:1}
+#art .arow h3{flex:1}
+#art details summary{cursor:pointer;opacity:.8}
+.astyle{font-size:11px;line-height:1.5;opacity:.8;margin:4px 0;max-height:90px;overflow:auto}
+#aProg{font-size:13px}
+#aProg b{color:#e9c46a}
+#aProg .bar{height:5px;background:#3a2c1c;border-radius:3px;margin-top:3px;overflow:hidden}
+#aProg .bar i{display:block;height:100%;background:linear-gradient(90deg,#b8862f,#e9c46a)}
+.filters.scroll{overflow-x:auto;flex-wrap:nowrap}
+.filters.scroll button{flex:none}
+.aitem{display:flex;gap:8px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);align-items:flex-start}
+.aitem.has{background:rgba(233,196,106,.05)}
+.athumb{width:54px;height:72px;flex:none;border-radius:5px;border:2px solid var(--c1);overflow:hidden;background:linear-gradient(170deg,#f4ead4,#cdb789);display:flex;align-items:center;justify-content:center}
+.athumb img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.athumb span{font-family:var(--kai);font-size:30px;color:#1d1510;font-weight:700}
+.adesc{flex:1;min-width:0;font-size:12px;line-height:1.45}
+.adesc b{font-size:14px;color:#f1e2c0;font-family:var(--kai)}
+.abtns{display:flex;flex-direction:column;gap:4px;flex:none}
+.abtns .btn{padding:5px 8px;font-size:12px}
+#artToast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(10,6,3,.92);border:1px solid #a07c45;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;white-space:nowrap}
+#artToast.on{opacity:1}
+
+/* 内置立绘：棋盘小卡放大到头肩 */
+.card.g.art:not(.big) .pt{transform:scale(1.75);transform-origin:50% 12%}
+.pick .card.g.art .pt,.pitem .card.g.art .pt{transform:none}
+.leader img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;transform:scale(1.9);transform-origin:50% 14%;border-radius:5px;display:block}
+.leader{overflow:hidden;padding:0}
+.lpt{display:block;width:116px;height:160px;margin:0 auto 8px;border-radius:8px;border:3px solid;object-fit:cover;background:#efe3c8;box-shadow:0 4px 16px rgba(0,0,0,.6)}
+.lthumb{float:left;width:38px;height:50px;margin:0 6px 2px 0;border-radius:5px;border:1px solid #8a6a3a;object-fit:cover;object-position:50% 10%;background:#efe3c8}
+/* 阵营底色：魏蓝 蜀红 吴绿 群灰 */
+.card.g:not(.special){background:linear-gradient(170deg,color-mix(in srgb,var(--c1) 14%,#f4ead4) 0%,color-mix(in srgb,var(--c1) 24%,#e3d2ad) 60%,color-mix(in srgb,var(--c1) 34%,#cdb789) 100%)}
+.card.g.art{background:color-mix(in srgb,var(--c1) 16%,#efe3c8)}
+
+/* 新手教程 */
+.newtag{font-size:11px;background:#b3261e;color:#fff;padding:1px 6px;border-radius:8px;margin-left:6px;vertical-align:2px}
+#coach{display:none;position:absolute;left:6px;right:6px;top:52px;z-index:24;background:rgba(18,11,6,.95);border:1.5px solid #e9c46a;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.7)}
+#coach.on{display:block}
+#coach.mini{display:flex;align-items:center;gap:8px;left:auto;right:6px;padding:3px 8px;font-size:11px}
+#coach .ct{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+#coach .ch{flex:1;color:#e9c46a;font-size:12px}
+#coach button{font-size:11px;border:1px solid #8a6a3a;border-radius:6px;padding:2px 8px;color:#e9dcc0}
+#coach .cx b{color:#ffd257}
+.card.tut{animation:tutglow 1s ease-in-out infinite;border-color:#ffd257!important;z-index:3}
+@keyframes tutglow{0%,100%{box-shadow:0 0 4px #ffd257;transform:translateY(0)}50%{box-shadow:0 0 16px #ffd257,0 0 4px #fff;transform:translateY(-6px)}}
+.passbtn.tutpass{animation:tutglow 1s ease-in-out infinite;border-color:#ffd257}
+
+/* 兵种/计策插画：左下角保留楷体小字 */
+.card.g.art.troop.big .gl,.pitem .card.g.art.troop .gl,.pick .card.g.art.troop .gl{display:flex;position:absolute;inset:auto;left:2px;bottom:16px;width:17px;height:17px;font-size:12px;padding:0;background:rgba(244,234,212,.92);border:1px solid var(--c1);border-radius:3px;z-index:2;color:#1d1510}
+.card.g.special.art .gl{color:#1d1510}
+.card.g.special.art{background:#ece3cf}
+.card.g.special.art:not(.big) .pt{transform:scale(1.25);transform-origin:50% 45%}
+.card.g.art.scene:not(.big) .pt{transform:scale(1.15);transform-origin:50% 55%}
+
+/* ===== 特效层 ===== */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:22;overflow:hidden}
+.fx{position:absolute;pointer-events:none}
+.fx.splash{animation:splashA .75s ease-out forwards}
+@keyframes splashA{0%{opacity:.95;transform:scale(.25) rotate(var(--r,0deg))}35%{opacity:.85}100%{opacity:0;transform:scale(1.15)}}
+.fx.ring{animation:ringA .8s ease-out forwards}
+.fx.ring.wide{animation-duration:.9s}
+.fx.ring.swirl svg{animation:spin .8s linear}
+@keyframes ringA{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(1.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fx.stampfx{display:flex;align-items:center;justify-content:center;animation:stampA 1.1s ease-out forwards}
+.seal{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#d4372b,#9a1a12);color:#f8e6cc;font-family:var(--kai,serif);font-weight:900;border-radius:14%;box-shadow:inset 0 0 0 2px #f8e6cc,inset 0 0 0 4px #9a1a12,0 3px 10px rgba(0,0,0,.6);white-space:nowrap;letter-spacing:-1px}
+.seal.big{font-size:96px;border-radius:18px}
+.seal.big.lose{background:radial-gradient(circle at 40% 35%,#5a5a62,#26262c)}
+@keyframes stampA{0%{opacity:0;transform:scale(2.6) rotate(-12deg)}18%{opacity:1;transform:scale(.92) rotate(-6deg)}26%{transform:scale(1) rotate(-6deg)}80%{opacity:1}100%{opacity:0;transform:scale(1) rotate(-6deg)}}
+.fx.roundstamp{animation:stampA 1.25s ease-out forwards}
+.fx.floattx{display:flex;align-items:center;justify-content:center;font-family:var(--kai,serif);font-size:22px;font-weight:900;text-shadow:0 0 6px #000,0 2px 2px #000;animation:floatA 1s ease-out forwards}
+@keyframes floatA{0%{opacity:0;transform:translateY(8px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-26px)}}
+.fx.brushtitle{display:flex;flex-direction:column;align-items:center;justify-content:center;animation:titleA 1.3s ease-out forwards}
+.brushtitle .stroke{position:absolute;left:6%;width:88%;top:14px;height:72px;opacity:.82}
+.brushtitle .stroke path{stroke-dasharray:420;stroke-dashoffset:420;animation:strokeA .35s ease-out forwards}
+.brushtitle .bt{position:relative;font-family:var(--kai,serif);font-size:44px;font-weight:900;letter-spacing:8px;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.9)}
+.brushtitle .bs{position:relative;font-family:var(--kai,serif);font-size:13px;color:#e9c46a;letter-spacing:4px;margin-top:2px;text-shadow:0 1px 2px #000}
+@keyframes strokeA{to{stroke-dashoffset:0}}
+@keyframes titleA{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.fx.reveal{animation:revealA 1.05s ease-out forwards;filter:drop-shadow(0 8px 18px rgba(0,0,0,.8))}
+.fx.reveal .rv,.fx.reveal .card{width:100%;height:100%}
+.fx.reveal .card.big .gl{font-size:64px}
+@keyframes revealA{0%{opacity:0;transform:scale(.4) rotate(-8deg)}20%{opacity:1;transform:scale(1.05) rotate(2deg)}30%{transform:scale(1) rotate(0)}70%{opacity:1}100%{opacity:0;transform:scale(.85)}}
+.fx.fly{z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+.fx.fly .card{width:100%;height:100%}
+.fx.burn .card{width:100%;height:100%}
+.fx.burn .flames{position:absolute;left:-15%;right:-15%;bottom:0;height:0;transition:height .35s ease-out;mix-blend-mode:screen}
+.fx.burn.go .flames{height:130%}
+.fx.burn.go{animation:burnA 1.2s ease-in forwards}
+@keyframes burnA{0%{filter:none}30%{filter:sepia(1) brightness(.8) contrast(1.3)}70%{opacity:1;filter:sepia(1) brightness(.35);transform:translateY(0)}100%{opacity:0;filter:brightness(0);transform:translateY(-6px) scale(.9)}}
+.fx.ash{border-radius:50%;background:#2a2420;animation:ashA .9s ease-out forwards}
+@keyframes ashA{to{opacity:0;transform:translate(6px,-36px) scale(.4)}}
+.fx.smoke{border-radius:50%;background:radial-gradient(circle,rgba(120,112,104,.75),rgba(120,112,104,0) 70%);animation:smokeA .9s ease-out forwards}
+@keyframes smokeA{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:translateY(-22px) scale(1.6)}}
+.fx.rowflash{border-radius:7px;background:linear-gradient(90deg,rgba(179,38,30,.45),rgba(233,196,106,.25),rgba(179,38,30,0));animation:flashA .9s ease-out forwards}
+@keyframes flashA{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.fx.sunburst{background:radial-gradient(circle at 50% 45%,rgba(255,225,140,.75),rgba(255,200,80,.25) 35%,rgba(255,200,80,0) 65%);animation:flashA 1.3s ease-out forwards}
+.fx.wxin{border-radius:7px;overflow:hidden}
+.fx.wxin>div{position:absolute;inset:0;animation:wxA 1.4s ease-out forwards}
+@keyframes wxA{0%{opacity:0;clip-path:inset(0 100% 0 0)}25%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0}}
+.wx-frost{background:linear-gradient(90deg,rgba(230,244,255,.9),rgba(170,210,245,.6));}
+.wx-fog{background:linear-gradient(90deg,rgba(235,232,225,.95),rgba(200,196,188,.7))}
+.wx-rain{background:repeating-linear-gradient(105deg,rgba(90,130,190,.8) 0 2px,rgba(90,130,190,0) 2px 9px),rgba(60,90,150,.4)}
+.fx.leaderfx{display:flex;flex-direction:column;align-items:center;animation:titleA 1.5s ease-out forwards}
+.leaderfx .lp{width:104px;height:140px;border:3px solid;border-radius:10px;overflow:hidden;background:#efe3c8;box-shadow:0 8px 24px rgba(0,0,0,.8)}
+.leaderfx .lp img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.leaderfx .lg{font-family:var(--kai,serif);font-size:60px;display:flex;height:100%;align-items:center;justify-content:center;color:#1d1510}
+.leaderfx .ln{font-family:var(--kai,serif);font-size:34px;font-weight:900;color:#ffe08a;text-shadow:0 2px 0 #000,0 0 12px #000;margin-top:4px;letter-spacing:6px}
+.leaderfx .ls{font-family:var(--kai,serif);font-size:13px;color:#f6ecd6;letter-spacing:4px;background:#9a1a12;padding:1px 10px;border-radius:3px}
+.total.bump{animation:bumpA .5s ease-out}
+@keyframes bumpA{40%{transform:scale(1.3)}}
+
+/* ===== 棋盘打磨（水墨装裱）===== */
+.theme-sg #game{background:
+  radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,rgba(0,0,0,.02) 2px 4px),
+  radial-gradient(ellipse at 50% 42%,#4a2a1c 0%,#24130c 60%,#0e0705 100%)}
+.theme-sg .half{gap:4px;padding:4px 6px}
+.theme-sg .row{background:linear-gradient(180deg,rgba(243,233,210,.07),rgba(243,233,210,.03));border:1px solid rgba(201,162,39,.22);box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),inset 0 0 14px rgba(0,0,0,.35);border-radius:6px}
+.theme-sg #oppRows .row{border-color:rgba(255,255,255,.12)}
+.rwm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--kai,serif);font-size:30px;color:rgba(243,233,210,.06);pointer-events:none;font-weight:900}
+.theme-sg .rscore{width:26px;height:26px;border-radius:5px;background:radial-gradient(circle at 40% 35%,#c4362a,#8a1a12);color:#f8e6cc;border:1px solid #f0c8a0;font-family:var(--kai,serif);font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.theme-sg .hornslot{border:1px dashed rgba(201,162,39,.25);background:rgba(0,0,0,.18)}
+.theme-sg #weatherBar{height:26px;background:none;position:relative}
+.theme-sg #weatherBar::before{content:"";position:absolute;left:4%;right:4%;top:50%;height:10px;transform:translateY(-50%);background:radial-gradient(ellipse at 50% 50%,rgba(10,6,4,.9),rgba(10,6,4,.55) 60%,rgba(10,6,4,0) 72%);border-radius:50%}
+.theme-sg #weatherBar span{position:relative}
+.theme-sg .pbar{background:linear-gradient(180deg,rgba(40,24,14,.92),rgba(20,12,7,.92));border-top:1px solid rgba(201,162,39,.25);border-bottom:1px solid rgba(201,162,39,.25)}
+.theme-sg .pbar.active{background:linear-gradient(90deg,rgba(201,162,39,.28),rgba(40,24,14,.92) 45%)}
+.theme-sg .total{background:radial-gradient(circle at 40% 35%,#3a2614,#1a0f08);border:2px solid #8a6a3a;font-family:var(--kai,serif)}
+.theme-sg .total.lead{border-color:#ffd257;color:#ffd257}
+.theme-sg #tip{background:linear-gradient(180deg,rgba(20,12,7,.95),rgba(30,18,10,.95));font-size:12.5px}
+.theme-sg #hand{background:linear-gradient(180deg,rgba(26,15,9,.9),rgba(12,7,4,.95));box-shadow:inset 0 6px 10px rgba(0,0,0,.5)}
+.theme-sg #hand .card{transition:transform .15s}
+.theme-sg #hand .card:active{transform:translateY(-6px)}
+.theme-sg #toast{font-family:var(--kai,serif);font-size:14px;background:rgba(20,12,7,.92)}
+/* 持续天时 */
+.theme-sg .row.w-frost::after,.theme-sg .row.w-fog::after,.theme-sg .row.w-rain::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none}
+.theme-sg .row.w-frost::after{background:radial-gradient(circle at 10% 30%,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/22px 18px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.45) 0 1px,transparent 1.5px) 0 0/16px 14px;animation:snowA 6s linear infinite;opacity:.8}
+.theme-sg .row.w-fog::after{background:linear-gradient(90deg,rgba(230,228,220,0),rgba(230,228,220,.35),rgba(230,228,220,0)) 0 0/60% 100% repeat-x;animation:fogA 7s linear infinite}
+.theme-sg .row.w-rain::after{background:repeating-linear-gradient(105deg,rgba(150,185,230,.45) 0 1px,transparent 1px 8px);background-size:30px 40px;animation:rainA .5s linear infinite}
+@keyframes snowA{to{background-position:22px 36px,-16px 28px}}
+@keyframes fogA{to{background-position:200% 0}}
+@keyframes rainA{to{background-position:-10px 40px}}
+
+/* ===== 对手台词 ===== */
+#say{position:absolute;left:52px;top:50px;z-index:23;max-width:70%;background:#f4ead4;color:#1d1510;border:1.5px solid #8a6a3a;border-radius:10px;padding:5px 10px;font-family:var(--kai,serif);font-size:15px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.6);opacity:0;transform:translateY(-6px) scale(.9);transition:opacity .25s,transform .25s;pointer-events:none}
+#say::before{content:"";position:absolute;left:14px;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#8a6a3a}
+#say b{display:block;font-size:11px;color:#9a1a12;letter-spacing:2px}
+#say.on{opacity:1;transform:none}
+.leader.tutglow{animation:tutglow 1s ease-in-out infinite;border-color:#ffd257!important}
+
+/* ===== 通用页头 ===== */
+.shead{flex:none;display:flex;align-items:center;gap:10px;padding:10px 10px 6px;background:linear-gradient(180deg,rgba(20,12,7,.95),rgba(20,12,7,.6))}
+.shead h2{flex:1;margin:0;font-size:20px;letter-spacing:3px}
+.shead #lProg{font-size:12px;color:#e9c46a}
+.sbody{flex:1;overflow:auto;padding:6px 12px 14px}
+.stitle{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-family:var(--kai,serif);font-size:15px;color:#e9c46a;letter-spacing:4px}
+.stitle::before,.stitle::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.5),transparent)}
+
+/* ===== 开战界面 ===== */
+.fcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fcards.five{grid-template-columns:repeat(5,1fr);gap:6px}
+.fcard{position:relative;border-radius:10px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:linear-gradient(170deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 3px 8px rgba(0,0,0,.5);opacity:.62;transition:transform .15s,opacity .15s}
+.fcard.on{opacity:1;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 16px color-mix(in srgb,var(--ac) 60%,transparent);transform:translateY(-2px)}
+.fcard .fimg{width:100%;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:#efe3c8;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.fcard .fimg img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.fcard .fe{font-family:var(--kai,serif);font-size:30px;color:#1d1510;font-weight:900}
+.fcards.five .fimg{aspect-ratio:1/1;background:color-mix(in srgb,var(--c1) 30%,#efe3c8)}
+.fcards.five .fe{font-size:24px}
+.fcard .fname{font-family:var(--kai,serif);font-size:15px;color:#f6ecd6;letter-spacing:2px}
+.fcards.five .fname{font-size:13px}
+.fcard .flead{font-size:10px;color:var(--ac)}
+#suMeInfo{margin-top:10px;background:rgba(0,0,0,.28);border:1px solid rgba(201,162,39,.2);border-radius:10px;padding:8px}
+#suMeInfo .sp{font-size:12px;color:#e9dcc0;margin-bottom:6px}
+.sleaders{display:flex;gap:6px}
+.sl{flex:1;display:flex;gap:6px;align-items:flex-start;text-align:left;border:1px solid #5a4326;border-radius:8px;padding:5px;background:rgba(255,255,255,.03);opacity:.7}
+.sl.on{opacity:1;border-color:#ffd257;background:rgba(255,210,87,.1)}
+.sl img{width:38px;height:50px;border-radius:5px;object-fit:cover;object-position:50% 8%;background:#efe3c8;flex:none}
+.sl b{display:block;font-size:12px;color:#f1c66d;font-family:var(--kai,serif)}
+.sl small{font-size:10px;line-height:1.35;display:block}
+.sdeck{margin-top:8px;font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sdeck .btn{margin-left:auto}
+.good{color:#8fe39b}.bad{color:#ff7a7a;font-size:12px}
+.diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dl{border:1px solid #5a4326;border-radius:10px;padding:8px 6px;background:rgba(0,0,0,.25);opacity:.7}
+.dl b{display:block;font-family:var(--kai,serif);font-size:17px;color:#f1c66d;letter-spacing:4px}
+.dl small{font-size:10px;line-height:1.35;display:block;margin-top:2px}
+.dl.on{opacity:1;border-color:#ffd257;background:rgba(255,210,87,.12);box-shadow:0 0 10px rgba(255,210,87,.25)}
+.gobtn{flex:1;font-family:var(--kai,serif);font-size:22px!important;letter-spacing:10px;padding:12px!important}
+
+/* ===== 课程 ===== */
+.lintro{font-size:13px;line-height:1.6;opacity:.85}
+.lcard{width:100%;display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0;padding:10px;border-radius:10px;border:1px solid rgba(201,162,39,.25);background:linear-gradient(90deg,color-mix(in srgb,var(--c1,#5a4326) 45%,#1a110a),rgba(26,17,10,.9) 70%)}
+.lcard .lnum{width:34px;height:34px;flex:none;border-radius:6px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#c4362a,#8a1a12);color:#f8e6cc;font-family:var(--kai,serif);font-size:18px;font-weight:900;box-shadow:inset 0 0 0 2px #f8e6cc,inset 0 0 0 3px #8a1a12}
+.lcard .lt{flex:1}.lcard .lt b{display:block;font-family:var(--kai,serif);font-size:17px;color:#f6ecd6;letter-spacing:2px}
+.lcard .lt small{font-size:11px;opacity:.8}
+.lcard .lck{font-size:20px;color:#e9c46a;width:20px;text-align:center}
+.lcard.done{opacity:.75}.lcard.done .lck{color:#8fe39b}
+.lcard.final{--c1:#8a6a1a;border-color:#e9c46a}
+.lhead{text-align:center}.lhead .lno{display:inline-block;font-size:11px;letter-spacing:3px;color:#f8e6cc;background:#9a1a12;padding:1px 10px;border-radius:3px}
+.lhead h2{margin:6px 0 0;font-size:28px;letter-spacing:6px}
+.lstory{font-family:var(--kai,serif);font-size:15px;line-height:1.7;color:#f1e2c0;border-left:3px solid #9a1a12;padding-left:10px}
+.llearn{margin:4px 0 8px;padding-left:20px;font-size:13px;line-height:1.7}
+.dhelp{font-size:11.5px;line-height:1.5;color:#e9dcc0;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.25);border-radius:8px;padding:6px 8px}
+#menu .btn small{font-size:11px;color:#e9c46a;margin-left:4px}
+
+/* 套路 */
+#suMeInfo .sub{font-family:var(--kai,serif);color:#e9c46a;font-size:13px;letter-spacing:2px;margin:8px 0 4px}
+.decks{display:grid;grid-template-columns:1fr;gap:6px}
+.dk{text-align:left;border:1px solid #5a4326;border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.03);opacity:.72;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}
+.dk b{font-family:var(--kai,serif);font-size:15px;color:#f6ecd6;letter-spacing:1px}
+.dk i{font-style:normal;font-size:11px;color:#e9c46a;justify-self:start;background:rgba(201,162,39,.15);padding:0 6px;border-radius:8px}
+.dk small{grid-column:1 / span 2;font-size:11px;line-height:1.45;opacity:.85;margin-top:2px}
+.dk.on{opacity:1;border-color:#ffd257;background:rgba(255,210,87,.1);box-shadow:0 0 10px rgba(255,210,87,.2)}
+.dpresets{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px}
+.dpresets span{opacity:.8}
+
+/* 语音字幕 */
+#sayMe{position:absolute;left:52px;top:60%;z-index:23;max-width:70%;background:#f4ead4;color:#1d1510;border:1.5px solid #8a6a3a;border-radius:10px;padding:5px 10px;font-family:var(--kai,serif);font-size:15px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.6);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .25s,transform .25s;pointer-events:none}
+#sayMe::after{content:"";position:absolute;left:14px;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#8a6a3a}
+#sayMe b{display:block;font-size:11px;color:#2f5590;letter-spacing:2px}
+#sayMe.on{opacity:1;transform:none}
+#weatherBar .voBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.75;padding:2px 4px;z-index:2}
+#menu #voMenu{width:120px;margin-top:4px;opacity:.85}
+
+
+/* ---- 手感：拖拽 / 选中 / 可落点 ---- */
+#hand .card{touch-action:pan-x;cursor:grab;user-select:none;-webkit-user-select:none}
+.theme-sg #hand .card.sel{transform:translateY(-16px) scale(1.05);z-index:2}
+@media (hover:hover){.theme-sg #hand .card:not(.sel):hover{transform:translateY(-7px)}}
+.row.target{animation:rowPulse 1.1s ease-in-out infinite}
+@keyframes rowPulse{0%,100%{background:rgba(255,210,87,.08)}50%{background:rgba(255,210,87,.2)}}
+.row.dropok,.card.dropok{outline:3px solid #ffd257 !important;background:rgba(255,210,87,.34) !important}
+.dragGhost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-70%) rotate(-5deg) scale(1.08);filter:drop-shadow(0 10px 14px rgba(0,0,0,.6));transition:transform .08s}
+body.dragging #hand .card.sel{opacity:.3}
+body.dragging{cursor:grabbing}
+.btn{transition:transform .08s, filter .12s}.btn:active{transform:scale(.95);filter:brightness(1.15)}
+#game img{-webkit-user-drag:none;user-drag:none}
+
+/* ---- 主菜单 ---- */
+#menu .mtools{display:flex;gap:6px;margin-top:10px}
+#menu .mt{background:none;border:1px solid rgba(217,164,65,.35);color:#cbb68e;font:13px/1 inherit;font-family:inherit;padding:7px 10px;border-radius:16px;cursor:pointer;width:auto;margin:0;opacity:1}
+#menu .mt:active{transform:scale(.95)}
+#menu #voMenu{width:auto;margin-top:0}
+#menu .chalbtn{background:linear-gradient(180deg,#5a1d16,#2c0d09);border-color:#b3261e;color:#ffd9b0}
+#menu .chalbtn small{color:#ffb38a}
+.foot{display:none}
+/* ---- 过关斩将 ---- */
+#chList{display:flex;flex-direction:column;gap:8px;padding-bottom:20px}
+.chs{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(110deg,var(--c1),var(--c2) 70%);color:#f3e6cc;font-family:inherit;cursor:pointer;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.chs:active{transform:scale(.985)}
+.chs .cn{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;font-size:13px;color:#ffd257;border:1px solid var(--ac)}
+.chs .cimg{flex:none;width:46px;height:62px;border-radius:6px;overflow:hidden;border:1.5px solid var(--ac);position:relative;background:#111}
+.chs .cimg img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.chs .lk{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;background:rgba(0,0,0,.55);font-size:18px}
+.chs .ct{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.chs .ct b{font-size:15px;letter-spacing:1px}
+.chs .ct small{font-size:11.5px;opacity:.85}
+.chs .ct .cr{color:#ffd9a0;opacity:1}
+.chs.lock{filter:grayscale(.85) brightness(.6);cursor:default}
+.chs .cseal{position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-12deg);border:2px solid #d43a2c;color:#ff6a5a;font-size:15px;padding:3px 6px;border-radius:4px;font-weight:bold;background:rgba(40,0,0,.35)}
+.chs .cseal.p{border-color:#e9c46a;color:#ffd257;font-size:13px}
+.boss{display:flex;gap:10px;padding:10px;border-radius:10px;background:linear-gradient(120deg,var(--c1),var(--c2));border:1px solid var(--ac);margin:6px 0;color:#f3e6cc}
+.boss .bimg{flex:none;width:84px;height:116px;border-radius:8px;overflow:hidden;border:2px solid var(--ac);background:#111}
+.boss .bimg img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.boss .binfo{flex:1;min-width:0;font-size:13px}
+.boss .bt b{font-size:18px;margin-right:6px}.boss .bt span{font-size:11.5px;opacity:.85}
+.boss .bq{margin:4px 0;color:#ffe08a;font-style:italic}
+.boss .bs{font-size:12px;opacity:.9}
+.boss ul{margin:6px 0 0;padding-left:16px}.boss li{margin:2px 0;font-size:12.5px}
+
+/* ---- 逐鹿天下地图 ---- */
+.camphead{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(110deg,var(--c1),var(--c2));border:1px solid var(--ac);margin-bottom:8px}
+.camphead img{width:40px;height:54px;object-fit:cover;object-position:50% 18%;border-radius:6px;border:1.5px solid var(--ac)}
+.camphead div{flex:1;min-width:0;display:flex;flex-direction:column}.camphead b{font-size:15px}.camphead small{font-size:11px;opacity:.85}
+.mapwrap{border-radius:12px;overflow:hidden;border:1px solid rgba(217,164,65,.4);box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.cmap{display:block;width:100%;height:auto;font-family:"Noto Serif SC","Songti SC",serif}
+.cmap .rd{stroke:#8a7a5c;stroke-width:1.6;stroke-dasharray:4 4;opacity:.7}
+.cmap .rd.mine{stroke:#ffd257;stroke-dasharray:none;opacity:.9}
+.cmap .river{fill:none;stroke:#4f7a8a;stroke-width:5;opacity:.55;stroke-linecap:round}.cmap .river.thin{stroke-width:3}
+.cmap .rvn{fill:#7fa8b6;font-size:11px;opacity:.8;letter-spacing:2px}
+.cmap .prov{fill:#c8b48a;font-size:13px;opacity:.22;letter-spacing:4px;text-anchor:middle}
+.cmap .mtn path{fill:none;stroke:#6b5a40;stroke-width:1.6;opacity:.55}
+.cmap .cn2{fill:#f3e6cc;font-size:11px;text-anchor:middle;paint-order:stroke;stroke:#140e09;stroke-width:3px}
+.cmap .flag,.cmap .capg{fill:#fff;font-size:14px;text-anchor:middle;font-weight:bold}
+.cmap .lv{font-size:9.5px;text-anchor:middle;paint-order:stroke;stroke:#140e09;stroke-width:3px}
+.cmap .lv-easy{fill:#9fe0a8}.cmap .lv-normal{fill:#ffd257}.cmap .lv-hard{fill:#ff8a7a}
+.cmap .city{cursor:pointer}
+.cmap .city.fog{opacity:.5}.cmap .city.fog image{filter:grayscale(1)}
+.cmap .pulse{fill:none;stroke:#ffd257;stroke-width:2;animation:cpulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes cpulse{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
+.cmap .cap.rival{opacity:.75}
+.maptip{font-size:12px;opacity:.75;margin:8px 2px}
+.campfac{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.cf{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:10px;background:linear-gradient(110deg,var(--c1),var(--c2));border:1px solid var(--ac);color:#f3e6cc;font-family:inherit;cursor:pointer}
+.cf:active{transform:scale(.98)}
+.cf img{width:60px;height:82px;object-fit:cover;object-position:50% 18%;border-radius:8px;border:2px solid var(--ac);flex:none}
+.cf span{display:flex;flex-direction:column;gap:3px}.cf b{font-size:18px;letter-spacing:2px}.cf i{font-style:normal;font-size:12px;color:var(--ac)}.cf small{font-size:12px;opacity:.85;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="menu" class="screen on">
+    <div class="logo" id="menuLogo"></div>
+    <div class="title" id="menuTitle"></div>
+    <div class="subtitle" id="menuSub"></div>
+    <button class="btn" data-go="tutorial">新手教程</button>
+    <button class="btn pri" data-go="setup">开始对战</button>
+    <button class="btn chalbtn" data-go="chal">逐鹿天下</button>
+    <button class="btn" data-go="deck">组建牌组</button>
+    <div class="mtools"><button class="mt" data-go="rules">📜 规则</button><button class="mt" id="voMenu">语音：开</button><button class="mt" id="sfxMenu">音效：开</button></div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="pbar" id="oppBar"></div>
+    <div class="half" id="oppRows"></div>
+    <div id="weatherBar"></div>
+    <div class="half" id="myRows"></div>
+    <div class="pbar" id="myBar"></div>
+    <div id="tip"></div>
+    <div id="hand"></div>
+    <div id="toast"></div>
+    <div id="coach"></div>
+    <div id="fx"></div>
+    <div id="say"></div>
+    <div id="sayMe"></div>
+  </section>
+
+  <section id="lessons" class="screen">
+    <div class="shead"><button class="btn sm" data-go="menu">‹ 返回</button><h2>经典战役 · 新手教程</h2><span id="lProg"></span></div>
+    <div class="sbody"><p class="lintro">每一课重现一场三国名战，手把手教一组规则。从上往下学完全部 7 课，就掌握了游戏的所有机制。</p><div id="lList"></div></div>
+  </section>
+
+  <section id="chal" class="screen">
+    <div class="shead"><button class="btn sm" data-go="menu">‹ 返回</button><h2>逐鹿天下</h2><span id="chProg"></span></div>
+    <div class="sbody"><div id="chList"></div></div>
+  </section>
+
+  <section id="setup" class="screen">
+    <div class="shead"><button class="btn sm" id="suBack">‹ 返回</button><h2 id="suTitle">点将出征</h2><span></span></div>
+    <div class="sbody">
+      <div class="stitle"><span>我方阵营</span></div>
+      <div class="fcards five" id="suMe"></div>
+      <div id="suMeInfo"></div>
+      <div id="suOppWrap">
+      <div class="stitle"><span>敌方阵营</span></div>
+      <div class="fcards five" id="suOpp"></div>
+      <div class="stitle"><span>对手难度</span></div>
+      <div class="diffs" id="suDiff"></div>
+      </div>
+      <div id="suBoss"></div>
+    </div>
+    <div class="dfoot"><button class="btn pri gobtn" id="suGo">出　征</button></div>
+  </section>
+
+  <section id="deck" class="screen">
+    <div class="dhead">
+      <div class="dhelp">这是你<b>正式对战</b>时使用的牌组，每个阵营一套。从本阵营卡和在野卡里挑牌：单位至少 22 张、计策最多 10 张，再选一位主公。改动自动保存。</div>
+      <div class="tabs" id="dTabs"></div>
+      <div class="dpresets" id="dPresets"></div>
+      <div class="leaders" id="dLeaders"></div>
+      <div class="dstats" id="dStats"></div>
+      <div class="filters" id="dFilters"></div>
+    </div>
+    <div class="dlist" id="dList"></div>
+    <div class="dfoot">
+      <button class="btn" id="dReset">恢复默认</button>
+      <button class="btn pri" data-go="menu">完成</button>
+    </div>
+  </section>
+
+  <section id="art" class="screen">
+    <div class="dhead">
+      <div class="arow"><h3 style="margin:0">立绘工坊</h3><button class="btn sm" id="aHelp">怎么用</button></div>
+      <details><summary><small>统一画风（每条提示词都已包含）</small></summary><p class="astyle" id="aStyle"></p></details>
+      <div id="aProg"></div>
+      <div class="arow"><button class="btn sm" id="aBatch">批量导入（按文件名）</button><button class="btn sm pri" id="aExport">导出带立绘的游戏</button></div>
+      <div class="filters scroll" id="aFilters"></div>
+    </div>
+    <div class="dlist" id="aList"></div>
+    <div class="dfoot"><button class="btn pri" data-go="menu">返回</button></div>
+    <input type="file" id="aOne" accept="image/*" hidden>
+    <input type="file" id="aMany" accept="image/*" multiple hidden>
+    <div id="artToast"></div>
+  </section>
+
+  <section id="rules" class="screen">
+    <div class="rbody">
+      <h2>规则说明</h2>
+      <h3>怎么赢</h3>
+      <ul>
+        <li>三局两胜。每局双方轮流出牌，局末场上总点数高的一方赢下这一局。</li>
+        <li>每人 2 颗生命宝石（♦），输一局掉一颗，掉光就输。平局双方各掉一颗。</li>
+      </ul>
+      <h3>最关键的一点：手牌不会补</h3>
+      <ul>
+        <li>开局抽 10 张，可以换掉最多 2 张。之后整场比赛基本不再抽牌。</li>
+        <li>每回合只能出 1 张牌，或者点「放弃」。放弃后这一局你不能再出牌，对手可以继续。</li>
+        <li>所以要用尽量少的牌赢两局。领先了就及时放弃，逼对手多花牌；明显打不过就早点放弃，把牌留到后面。</li>
+        <li>{spy}是增加手牌的主要手段：送对手几点，换自己 2 张牌。</li>
+      </ul>
+      <h3>战场</h3>
+      <ul>
+        <li>每方三排：近战 ⚔️、远程 🏹、攻城 🏰。单位只能放在自己对应的排。</li>
+        <li>每排左侧小格是「{horn}」位，{horn}的那排非{hero}单位翻倍。</li>
+      </ul>
+      <h3>技能</h3>
+      <ul id="ruleAbils"></ul>
+      <h3>特殊牌</h3>
+      <ul id="ruleSp"></ul>
+      <h3>阵营被动与{leader}</h3>
+      <ul id="ruleFac"></ul>
+      <h3>点数计算顺序</h3>
+      <ul><li>{weather}（变 1）→ 同袍（乘张数）→ {morale}（+1）→ {horn}（×2）。{hero}不受任何影响。</li></ul>
+      <h3>操作</h3>
+      <ul>
+        <li>点手牌选中，再点高亮的排打出；{weather}牌、{clear}、{scorch}点下方「打出」按钮。</li>
+        <li>{decoy}：选中后点你场上要换回的单位。</li>
+        <li>点场上任何牌可以查看说明；点左侧头像发动{leader}技能；点「弃牌」查看弃牌堆。</li>
+        <li>「放弃」需要连点两次确认，防止误触。</li>
+      </ul>
+    </div>
+    <div class="dfoot"><button class="btn pri" data-go="menu">返回</button></div>
+  </section>
+
+  <div id="modal" class="modal hidden"><div class="mbox"></div></div>
+</div>
+<script>const SRC_HTML = ''; const EMBED_ART = {} /*ART_END*/; const PORTRAIT = {};
+function artList() { return []; } function artPrompt() { return ''; }
+
+// ===== 卡牌数据（全部原创名称）=====
+const ROWS = ['melee', 'ranged', 'siege'];
+const ROW_CN = { melee: '近战', ranged: '远程', siege: '攻城', agile: '近战/远程' };
+const ROW_ICON = { melee: '⚔️', ranged: '🏹', siege: '🏰', agile: '⇄' };
+
+const FACTIONS = {
+  oath:   { pk: 'draw',  name: '铁誓联邦', color: ['#2f5fa6', '#142644'], accent: '#7fb0ff', emblem: '🛡️', passive: '每赢下一局，额外抽 1 张牌。' },
+  solar:  { pk: 'tie',  name: '日冕帝国', color: ['#8a6514', '#2e2208'], accent: '#ffd257', emblem: '🌞', passive: '打平的一局算本阵营获胜。' },
+  forest: { pk: 'first',  name: '林影游团', color: ['#2f7a40', '#112a17'], accent: '#7ddc8a', emblem: '🌿', passive: '开局时由你决定谁先手。' },
+  abyss:  { pk: 'keep',  name: '噬渊兽群', color: ['#7a2638', '#2a0c12'], accent: '#ff7a8f', emblem: '🦷', passive: '每局结束时，随机 1 个己方单位留在场上进入下一局。' },
+  neutral:{ name: '中立', color: ['#5b5247', '#221d18'], accent: '#d8cbb5', emblem: '⚖️' },
+};
+const THEME = { key: 'rift', title: '裂隙牌局', subtitle: 'RIFT DUEL · 三局两胜的卡牌对决', logo: '🃏', hero: '英雄', weather: '天气', horn: '战号', leaderHornGlyph: '📯', glyph: false };
+const PLAYABLE_FACTIONS = ['oath', 'solar', 'forest', 'abyss'];
+
+// [名称, 排(M/R/S/A), 点数, 技能, 卡池数量, 图标, 集结组]
+const RAW = {
+  oath: [
+    ['斩铁骑士长', 'M', 10, 'hero', 1, '🛡️'],
+    ['誓约元帅', 'M', 10, 'hero', 1, '⚜️'],
+    ['白塔女术士', 'R', 10, 'hero', 1, '🔮'],
+    ['铁誓巨锤', 'S', 10, 'hero', 1, '🔨'],
+    ['流亡王子', 'M', 5, 'spy', 1, '🤴'],
+    ['王庭密探', 'M', 4, 'spy', 1, '🕵️'],
+    ['双面商人', 'S', 1, 'spy', 1, '💰'],
+    ['誓卫步兵', 'M', 4, 'bond', 3, '🗡️'],
+    ['边境民兵', 'M', 1, 'bond', 3, '🪓'],
+    ['王国骑士', 'M', 5, '', 1, '🐴'],
+    ['王城长弓手', 'R', 6, '', 1, '🏹'],
+    ['冰原术士', 'R', 5, '', 1, '🧊'],
+    ['风暴术士', 'R', 4, '', 1, '🌪️'],
+    ['重型投石车', 'S', 8, 'bond', 2, '🪨'],
+    ['攻城塔', 'S', 6, '', 1, '🗼'],
+    ['巨型弩炮', 'S', 6, '', 1, '🎯'],
+    ['攻城工匠', 'S', 1, 'morale', 3, '🔧'],
+    ['战地医官', 'S', 5, 'medic', 1, '⚕️'],
+  ],
+  solar: [
+    ['沉默刺客', 'M', 10, 'hero', 1, '🗡️'],
+    ['帝国元帅', 'M', 10, 'hero', 1, '🎖️'],
+    ['金面法师', 'R', 10, 'hero', 1, '🌞'],
+    ['日冕巨像', 'S', 10, 'hero', 1, '🗿'],
+    ['影卫队长', 'M', 9, 'spy', 1, '🦅'],
+    ['和谈使节', 'M', 7, 'spy', 1, '📜'],
+    ['情报主管', 'M', 4, 'spy', 1, '👁️'],
+    ['帝国禁卫', 'M', 3, 'bond', 4, '🛡️'],
+    ['帝国将领', 'M', 6, '', 1, '🧔'],
+    ['黑甲长弓手', 'R', 10, '', 2, '🏹'],
+    ['炼金术士', 'R', 6, '', 1, '⚗️'],
+    ['星象师', 'R', 6, '', 1, '🌟'],
+    ['辅助弓手', 'R', 1, 'medic', 2, '🩹'],
+    ['草原骑兵', 'R', 2, 'bond', 3, '🐎'],
+    ['重型火蝎', 'S', 10, '', 1, '🦂'],
+    ['攻城工程师', 'S', 6, '', 1, '⚙️'],
+    ['腐朽投石机', 'S', 3, '', 1, '🪵'],
+    ['攻城技师', 'S', 0, 'medic', 1, '🔧'],
+  ],
+  forest: [
+    ['林影女王', 'R', 10, 'hero', 1, '👑'],
+    ['白鹿射手', 'R', 10, 'hero', 1, '🦌'],
+    ['独眼游侠', 'R', 10, 'hero', 1, '🎯'],
+    ['铁须统领', 'M', 10, 'hero morale', 1, '🪓'],
+    ['山岳守卫', 'M', 5, '', 4, '🛡️'],
+    ['林间走私者', 'M', 5, 'muster', 3, '💼', 'smug'],
+    ['矮人散兵', 'M', 3, 'muster', 3, '⛏️', 'dwarf'],
+    ['精灵散兵', 'R', 2, 'muster', 3, '🍃', 'elf'],
+    ['林地医者', 'R', 0, 'medic', 2, '🌱'],
+    ['林间斥候', 'A', 6, '', 3, '🦊'],
+    ['老兵游击手', 'A', 5, '', 2, '⚔️'],
+    ['赤羽女弓手', 'R', 10, 'morale', 1, '🪶'],
+    ['月光法师', 'R', 6, '', 1, '🌙'],
+    ['矮人铁匠', 'M', 6, '', 1, '🔨'],
+  ],
+  abyss: [
+    ['骸骨王', 'M', 10, 'hero', 1, '💀'],
+    ['深渊狩猎者', 'M', 10, 'hero', 1, '👹'],
+    ['古树之灵', 'R', 10, 'hero', 1, '🌳'],
+    ['触手巨怪', 'A', 8, 'hero morale', 1, '🐙'],
+    ['食尸鬼', 'M', 1, 'muster', 3, '🧟', 'ghoul'],
+    ['地穴小鬼', 'M', 2, 'muster', 3, '👺', 'nek'],
+    ['巨蛛', 'M', 4, 'muster', 3, '🕷️', 'spider'],
+    ['巨蛛母后', 'S', 6, 'muster', 1, '🕸️', 'spider'],
+    ['夜妪姐妹', 'M', 6, 'muster', 3, '🧙', 'crone'],
+    ['吸血鬼', 'M', 4, 'muster', 4, '🦇', 'vamp'],
+    ['鸟身女妖', 'A', 2, '', 2, '🦅'],
+    ['土元素', 'S', 6, '', 1, '🗻'],
+    ['火元素', 'S', 6, '', 1, '☄️'],
+    ['冰巨人', 'S', 5, '', 1, '🧊'],
+    ['狼人', 'M', 5, '', 1, '🐺'],
+    ['墓穴女巫', 'R', 5, '', 1, '🪦'],
+  ],
+  neutral: [
+    ['流浪剑圣', 'M', 15, 'hero', 1, '🗡️'],
+    ['时裂旅人', 'M', 15, 'hero', 1, '🌀'],
+    ['紫晶女巫', 'R', 7, 'hero medic', 1, '💜'],
+    ['赤发女术士', 'M', 7, 'hero', 1, '🌹'],
+    ['神秘精灵', 'M', 0, 'hero spy', 1, '🧝'],
+    ['吟游诗人', 'M', 2, 'horn', 1, '🎻'],
+    ['金龙化身', 'M', 7, 'scorchRow', 1, '🐉'],
+    ['矮人老兵', 'M', 5, '', 1, '🍺'],
+  ],
+};
+const RAW_SPECIAL = [
+  ['刺骨冰霜', 'frost', 3, '❄️'],
+  ['浓雾', 'fog', 3, '🌫️'],
+  ['倾盆大雨', 'rain', 3, '🌧️'],
+  ['晴空', 'clear', 3, '☀️'],
+  ['战号', 'horn', 3, '📯'],
+  ['诱饵', 'decoy', 3, '🎭'],
+  ['烈焰灼烧', 'scorch', 3, '🔥'],
+];
+
+const ROWMAP = { M: 'melee', R: 'ranged', S: 'siege', A: 'agile' };
+const CARDS = [];
+for (const fac in RAW) {
+  RAW[fac].forEach((r, k) => {
+    CARDS.push({ id: fac + '_' + k, name: r[0], faction: fac, type: 'unit', row: ROWMAP[r[1]], str: r[2],
+      abil: r[3] ? r[3].split(' ') : [], copies: r[4], icon: r[5], group: r[6] || null });
+  });
+}
+RAW_SPECIAL.forEach(r => {
+  CARDS.push({ id: 'sp_' + r[1], name: r[0], faction: 'neutral', type: 'special', sp: r[1], row: null, str: 0,
+    abil: [], copies: r[2], icon: r[3], group: null });
+});
+const CARD_BY_ID = {};
+CARDS.forEach(c => CARD_BY_ID[c.id] = c);
+
+const LEADERS = [
+  { id: 'oath_rain', faction: 'oath', name: '雨幕统帅', act: 'wRain', desc: '从牌组中打出一张「倾盆大雨」。' },
+  { id: 'oath_horn', faction: 'oath', name: '攻城元帅', act: 'hornS', desc: '为你的攻城排吹响战号（该排非英雄单位翻倍），该排已有战号时不可用。' },
+  { id: 'solar_steal', faction: 'solar', name: '掠夺女皇', act: 'steal', desc: '从对手的弃牌堆选一张非英雄单位，加入你的手牌。' },
+  { id: 'solar_block', faction: 'solar', name: '沉默帝君', act: 'block', desc: '被动：本场比赛双方的领袖技能全部失效。' },
+  { id: 'forest_frost', faction: 'forest', name: '冰霜女王', act: 'wFrost', desc: '从牌组中打出一张「刺骨冰霜」。' },
+  { id: 'forest_horn', faction: 'forest', name: '游侠之首', act: 'hornR', desc: '为你的远程排吹响战号，该排已有战号时不可用。' },
+  { id: 'abyss_horn', faction: 'abyss', name: '狩猎之王', act: 'hornM', desc: '为你的近战排吹响战号，该排已有战号时不可用。' },
+  { id: 'abyss_revive', faction: 'abyss', name: '亡骸主母', act: 'revive', desc: '从你的弃牌堆选一张非英雄单位，收回手牌。' },
+];
+const LEADER_BY_ID = {};
+LEADERS.forEach(l => LEADER_BY_ID[l.id] = l);
+
+const ABIL_TEXT = {
+  hero: '【英雄】不受天气、技能和特殊牌的任何影响。',
+  spy: '【间谍】放到对手战场上（点数算对手的），你抽 2 张牌。',
+  medic: '【医生】从你的弃牌堆选一张非英雄单位，立即打出。',
+  bond: '【同袍】同一排每多一张同名牌，点数再多乘一倍（2 张 ×2，3 张 ×3）。',
+  morale: '【鼓舞】同一排其他单位各 +1。',
+  muster: '【集结】打出时，牌组里同组的卡会自动一起上场。',
+  horn: '【号角】所在排其他单位点数翻倍（同排只生效一次）。',
+  scorchRow: '【龙息】若对手近战排总点数 ≥10，消灭该排点数最高的单位。',
+  agile: '【敏捷】可以放在近战排或远程排。',
+};
+const SP_TEXT = {
+  frost: '双方近战排的非英雄单位点数变为 1。',
+  fog: '双方远程排的非英雄单位点数变为 1。',
+  rain: '双方攻城排的非英雄单位点数变为 1。',
+  clear: '清除场上所有天气效果。',
+  horn: '选择你的一排，该排非英雄单位点数翻倍。',
+  decoy: '替换你场上的一个非英雄单位，把它收回手牌（可用来回收间谍）。',
+  scorch: '消灭全场点数最高的非英雄单位（双方都算，并列则全部消灭）。',
+};
+const ABIL_ICON = { spy: '👁', medic: '✚', bond: '🔗', morale: '💪', muster: '👥', horn: '🎺', scorchRow: '🔥' };
+
+function cardPool(fac) { return CARDS.filter(c => c.faction === fac || c.faction === 'neutral'); }
+
+function defaultDeck(fac) {
+  const cards = {};
+  CARDS.forEach(c => { if (c.faction === fac) cards[c.id] = c.copies; });
+  ['流浪剑圣', '时裂旅人', '紫晶女巫', '吟游诗人', '金龙化身'].forEach(n => {
+    const c = CARDS.find(x => x.name === n); cards[c.id] = 1;
+  });
+  Object.assign(cards, { sp_frost: 1, sp_fog: 1, sp_rain: 1, sp_clear: 1, sp_horn: 2, sp_decoy: 2, sp_scorch: 1 });
+  return { faction: fac, leader: LEADERS.find(l => l.faction === fac).id, cards };
+}
+
+function deckStats(d) {
+  let units = 0, specials = 0, str = 0, heroes = 0;
+  for (const id in d.cards) {
+    const c = CARD_BY_ID[id], n = d.cards[id]; if (!c || !n) continue;
+    if (c.type === 'unit') { units += n; str += c.str * n; if (c.abil.includes('hero')) heroes += n; }
+    else specials += n;
+  }
+  return { units, specials, str, heroes, ok: units >= 22 && specials <= 10 };
+}
+
+const PRESETS = [];
+function presetDeck(p) { return defaultDeck(p.faction); }
+
+// ===== 规则引擎 =====
+let UID_SEQ = 1;
+function has(c, a) { return !!(c && c.abil && c.abil.indexOf(a) >= 0); }
+function mkCard(def) { return Object.assign({ uid: UID_SEQ++, cur: def.str }, def); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const WROW = { frost: 'melee', fog: 'ranged', rain: 'siege' };
+const L_WEATHER = { wFrost: 'frost', wFog: 'fog', wRain: 'rain' };
+const L_HORN = { hornM: 'melee', hornR: 'ranged', hornS: 'siege' };
+const L_SCORCH = { scorchM: 'melee', scorchR: 'ranged', scorchS: 'siege' };
+function scorchBestRow(g, o) { g.calc(); let best = null, bv = 9; for (const r of ROWS) { const v = g.rowScore(o, r); if (v > bv && g.P(o).rows[r].some(c => c.type === 'unit' && !has(c, 'hero') && c.cur > 0)) { bv = v; best = r; } } return best; }
+function pk(f) { return (FACTIONS[f] || {}).pk; }
+// 过关斩将的特殊规则：s.mods[i] = { draw, noMull, heroPlus, rowPlus:{row:n}, wImm:[row], startW:[sp], leaderX, noLeader, lives, first, roundDraw }
+function md(g, i) { return (g.s.mods && g.s.mods[i]) || {}; }
+
+function newPlayer(d, own) {
+  const deck = [];
+  for (const id in d.cards) { const def = CARD_BY_ID[id]; if (!def) continue; for (let k = 0; k < d.cards[id]; k++) { const c = mkCard(def); c.own = own; deck.push(c); } }
+  shuffle(deck);
+  return { faction: d.faction, leader: d.leader, leaderUsed: false, deck, hand: [], grave: [],
+    rows: { melee: [], ranged: [], siege: [] }, horns: { melee: null, ranged: null, siege: null },
+    lives: 2, passed: false, played: 0 };
+}
+
+class Game {
+  constructor(state, ctrls, hooks) { this.s = state; this.ctrls = ctrls; this.h = hooks || {}; this.sim = !!this.h.sim; }
+  static create(d0, d1) {
+    return { players: [newPlayer(d0, 0), newPlayer(d1, 1)], aiLevel: 'normal', weather: { melee: false, ranged: false, siege: false },
+      weatherCards: [], round: 1, turn: 0, starter: 0, over: false, winner: null, history: [] };
+  }
+  P(i) { return this.s.players[i]; }
+  nm(i) { return i === 0 ? '你' : '对手'; }
+  log(m) { if (!this.sim && this.h.log) this.h.log(m); }
+  upd() { if (!this.sim && this.h.update) this.h.update(); }
+  fx(t, d) { if (!this.sim && this.h.fx) try { this.h.fx(t, d); } catch (e) { console.error(e); } }
+
+  draw(i, n) { const P = this.P(i); let k = 0; while (k < n && P.deck.length) { P.hand.push(P.deck.pop()); k++; } return k; }
+  redraw(i, uid) {
+    const P = this.P(i), k = P.hand.findIndex(c => c.uid === uid);
+    if (k < 0 || !P.deck.length) return false;
+    const old = P.hand[k]; P.hand[k] = P.deck.pop();
+    P.deck.splice(Math.floor(Math.random() * P.deck.length), 0, old);
+    return true;
+  }
+
+  // ---------- 领袖 ----------
+  leaderDef(i) { return LEADER_BY_ID[this.P(i).leader]; }
+  leadersBlocked() { return [0, 1].some(i => this.leaderDef(i).act === 'block'); }
+  canUseLeader(i) {
+    const P = this.P(i), L = this.leaderDef(i);
+    if (P.leaderUsed || this.leadersBlocked() || md(this, i).noLeader) return false;
+    if (L_WEATHER[L.act]) { const k = L_WEATHER[L.act]; return !this.s.weather[WROW[k]] && P.deck.some(c => c.sp === k); }
+    if (L_HORN[L.act]) return !P.horns[L_HORN[L.act]];
+    if (L.act === 'scorchBest') return !!scorchBestRow(this, 1 - i);
+    if (L_SCORCH[L.act]) { const r = L_SCORCH[L.act]; this.calc(); return this.rowScore(1 - i, r) >= 10 && this.P(1 - i).rows[r].some(c => c.type === 'unit' && !has(c, 'hero') && c.cur > 0); }
+    if (L.act === 'steal') return this.P(1 - i).grave.some(c => c.type === 'unit' && !has(c, 'hero'));
+    if (L.act === 'revive') return P.grave.some(c => c.type === 'unit' && !has(c, 'hero'));
+    return false;
+  }
+  async useLeader(i) {
+    const P = this.P(i), L = this.leaderDef(i);
+    P.leaderN = (P.leaderN || 0) + 1; P.leaderUsed = P.leaderN >= (md(this, i).leaderX || 1); P.played++;
+    this.log(`${this.nm(i)}发动${THEME.key === 'sg' ? '主公' : '领袖'}技能【${L.name}】`);
+    this.fx('leader', { i, L });
+    if (L_WEATHER[L.act]) {
+      const k = L_WEATHER[L.act], idx = P.deck.findIndex(c => c.sp === k);
+      if (idx >= 0) this.playSpecial(i, P.deck.splice(idx, 1)[0], {});
+    } else if (L_HORN[L.act]) {
+      this.fx('horn', { i, row: L_HORN[L.act] });
+      P.horns[L_HORN[L.act]] = { uid: -1, name: L.name, type: 'special', sp: 'horn', abil: [], icon: THEME.leaderHornGlyph, leaderHorn: true, faction: P.faction };
+    } else if (L_SCORCH[L.act] || L.act === 'scorchBest') {
+      const o = 1 - i, r = L.act === 'scorchBest' ? scorchBestRow(this, o) : L_SCORCH[L.act]; this.calc();
+      const vic = this.P(o).rows[r].filter(x => x.type === 'unit' && !has(x, 'hero'));
+      const mx = Math.max(0, ...vic.map(x => x.cur));
+      if (mx > 0) this.kill(vic.filter(x => x.cur === mx), `【${L.name}】`);
+    } else if (L.act === 'steal' || L.act === 'revive') {
+      const src = L.act === 'steal' ? this.P(1 - i) : P;
+      const cands = src.grave.filter(c => c.type === 'unit' && !has(c, 'hero'));
+      if (cands.length) {
+        this.upd();
+        const uid = await this.ctrls[i].chooseCard(this, i, cands, L.act === 'steal' ? '选择一张对手弃牌堆的单位加入手牌' : '选择一张弃牌堆的单位收回手牌', false, 'hand');
+        const k = src.grave.findIndex(c => c.uid === (uid == null ? cands[0].uid : uid));
+        const c = src.grave.splice(k, 1)[0]; c.cur = c.str; P.hand.push(c);
+        this.log(`${this.nm(i)}把【${c.name}】收入手牌`);
+      }
+    }
+    this.calc();
+  }
+
+  // ---------- 点数计算 ----------
+  calc() { for (const i of [0, 1]) for (const r of ROWS) this.calcRow(i, r); }
+  calcRow(i, row) {
+    const P = this.P(i), cards = P.rows[row], M = md(this, i), w = this.s.weather[row] && !(M.wImm && M.wImm.includes(row)), hornSp = !!P.horns[row];
+    const hornU = cards.filter(c => has(c, 'horn')), morU = cards.filter(c => has(c, 'morale'));
+    for (const c of cards) {
+      if (c.type !== 'unit') { c.cur = 0; continue; }
+      if (has(c, 'hero')) { c.cur = c.str + (M.heroPlus || 0); continue; }
+      let v = w ? Math.min(c.str, 1) : c.str;
+      if (M.rowPlus && M.rowPlus[row]) v += M.rowPlus[row];
+      if (has(c, 'bond')) v *= cards.filter(x => x.id === c.id).length;
+      v += morU.filter(x => x !== c).length;
+      if (hornSp || hornU.some(x => x !== c)) v *= 2;
+      c.cur = v;
+    }
+  }
+  rowScore(i, row) { return this.P(i).rows[row].reduce((a, c) => a + (c.cur || 0), 0); }
+  score(i) { this.calc(); return ROWS.reduce((a, r) => a + this.rowScore(i, r), 0); }
+
+  // ---------- 合法目标 ----------
+  targets(i, c) {
+    const P = this.P(i);
+    if (c.type === 'unit') {
+      const side = has(c, 'spy') ? 1 - i : i;
+      return (c.row === 'agile' ? ['melee', 'ranged'] : [c.row]).map(r => ({ row: r, side }));
+    }
+    switch (c.sp) {
+      case 'horn': return ROWS.filter(r => !P.horns[r]).map(r => ({ row: r, side: i }));
+      case 'decoy': {
+        const t = [];
+        for (const r of ROWS) for (const x of P.rows[r]) if (x.type === 'unit' && !has(x, 'hero')) t.push({ uid: x.uid });
+        return t;
+      }
+      default: return [{}];
+    }
+  }
+  legalActions(i) {
+    const P = this.P(i), acts = [];
+    for (const c of P.hand) for (const t of this.targets(i, c)) acts.push({ type: 'play', uid: c.uid, target: t });
+    if (this.canUseLeader(i)) acts.push({ type: 'leader' });
+    return acts;
+  }
+
+  // ---------- 出牌 ----------
+  async playCard(i, uid, target) {
+    const P = this.P(i), k = P.hand.findIndex(c => c.uid === uid);
+    if (k < 0) throw new Error('card not in hand');
+    this.fx('play', { i, card: P.hand[k] });
+    const c = P.hand.splice(k, 1)[0];
+    P.played++;
+    this.log(`${this.nm(i)}打出【${c.name}】`);
+    if (c.type === 'unit') await this.placeUnit(i, c, target.row || (c.row === 'agile' ? 'melee' : c.row));
+    else this.playSpecial(i, c, target);
+    this.calc();
+  }
+  async placeUnit(i, c, row) {
+    const spy = has(c, 'spy'), side = spy ? 1 - i : i, me = this.P(i);
+    c.cur = c.str;
+    this.P(side).rows[row].push(c);
+    this.fx('place', { i, side, card: c, row });
+    if (spy) { const n = this.draw(i, 2); this.log(`${this.nm(i)}的间谍潜入敌阵，抽了 ${n} 张牌`); }
+    if (has(c, 'muster') && c.group) {
+      const grp = me.deck.filter(x => x.group === c.group);
+      if (grp.length) {
+        me.deck = me.deck.filter(x => x.group !== c.group);
+        this.fx('muster', { i, cards: grp });
+        for (const x of grp) { x.cur = x.str; me.rows[x.row === 'agile' ? row : x.row].push(x); }
+        this.log(`【${c.name}】集结了 ${grp.length} 名同伴`);
+      }
+    }
+    if (has(c, 'scorchRow')) {
+      const o = 1 - i; this.calc();
+      if (this.rowScore(o, row) >= 10) {
+        const vic = this.P(o).rows[row].filter(x => x.type === 'unit' && !has(x, 'hero'));
+        const mx = Math.max(0, ...vic.map(x => x.cur));
+        if (mx > 0) this.kill(vic.filter(x => x.cur === mx), `【${c.name}】的龙息`);
+      }
+    }
+    if (has(c, 'medic')) {
+      const cands = me.grave.filter(x => x.type === 'unit' && !has(x, 'hero'));
+      if (cands.length) {
+        this.calc(); this.upd();
+        const uid = await this.ctrls[i].chooseCard(this, i, cands, '医生：选择一张单位复活并打出', true, 'revive');
+        if (uid != null) {
+          const k = me.grave.findIndex(x => x.uid === uid);
+          if (k >= 0) {
+            const r = me.grave.splice(k, 1)[0];
+            let row2 = r.row;
+            if (row2 === 'agile') row2 = await this.ctrls[i].chooseRow(this, i, ['melee', 'ranged'], r);
+            this.log(`${this.nm(i)}复活了【${r.name}】`);
+            this.fx('revive', { i, card: r });
+            await this.placeUnit(i, r, row2);
+          }
+        }
+      }
+    }
+  }
+  playSpecial(i, c, target) {
+    const P = this.P(i), s = this.s;
+    switch (c.sp) {
+      case 'frost': case 'fog': case 'rain': {
+        const row = WROW[c.sp];
+        if (s.weather[row]) P.grave.push(c); else { s.weather[row] = true; s.weatherCards.push({ c, owner: i }); }
+        this.fx('weather', { i, row, sp: c.sp });
+        break;
+      }
+      case 'clear':
+        this.fx('clear', { i }); this.clearWeather(); P.grave.push(c); break;
+      case 'horn':
+        if (P.horns[target.row]) P.grave.push(c); else { P.horns[target.row] = c; this.fx('horn', { i, row: target.row }); }
+        break;
+      case 'decoy': {
+        for (const r of ROWS) {
+          const k = P.rows[r].findIndex(x => x.uid === target.uid);
+          if (k >= 0) { const u = P.rows[r][k]; this.fx('decoy', { i, unit: u }); P.rows[r][k] = c; c.cur = 0; u.cur = u.str; P.hand.push(u); this.log(`【${u.name}】被收回手牌`); return; }
+        }
+        P.grave.push(c); break;
+      }
+      case 'scorch': {
+        this.calc(); let mx = 0;
+        for (const j of [0, 1]) for (const r of ROWS) for (const x of this.P(j).rows[r]) if (x.type === 'unit' && !has(x, 'hero')) mx = Math.max(mx, x.cur);
+        if (mx > 0) for (const j of [0, 1]) this.kill(ROWS.flatMap(r => this.P(j).rows[r]).filter(x => x.type === 'unit' && !has(x, 'hero') && x.cur === mx), '烈焰', j);
+        P.grave.push(c); break;
+      }
+    }
+  }
+  clearWeather() {
+    for (const w of this.s.weatherCards) this.P(w.owner).grave.push(w.c);
+    this.s.weatherCards = []; this.s.weather = { melee: false, ranged: false, siege: false };
+  }
+  startWeather() {
+    const sw = [...new Set([0, 1].flatMap(i => md(this, i).startW || []))];
+    for (const sp of sw) { const r = WROW[sp]; if (r && !this.s.weather[r]) { this.s.weather[r] = true; this.fx('weather', { row: r, sp }); } }
+    if (sw.length) this.calc();
+  }
+  kill(list, why, sideHint) {
+    if (!list.length) return;
+    this.fx('burn', { cards: list });
+    for (const j of [0, 1]) for (const r of ROWS) {
+      const P = this.P(j);
+      P.rows[r] = P.rows[r].filter(x => { if (list.includes(x)) { x.cur = x.str; P.grave.push(x); return false; } return true; });
+    }
+    this.log(`${why}烧毁了 ${list.map(x => '【' + x.name + '】').join('')}`);
+  }
+
+  // ---------- 流程 ----------
+  async start() {
+    for (const i of [0, 1]) { this.draw(i, 10 + (md(this, i).draw || 0)); if (md(this, i).lives) this.P(i).lives = md(this, i).lives; }
+    this.upd();
+    if (!md(this, 1).noMull) await this.ctrls[1].mulligan(this, 1);
+    if (!md(this, 0).noMull) await this.ctrls[0].mulligan(this, 0);
+    const fo = [0, 1].filter(i => pk(this.P(i).faction) === 'first');
+    const ff = [0, 1].filter(i => md(this, i).first);
+    const first = ff.length === 1 ? ff[0] : fo.length === 1 ? await this.ctrls[fo[0]].chooseFirst(this, fo[0]) : (Math.random() < 0.5 ? 0 : 1);
+    this.startWeather();
+    this.s.turn = first; this.s.starter = first;
+    this.log(`${this.nm(first)}先手`);
+    this.fx('start', {});
+    this.upd();
+    await this.loop();
+  }
+  async loop() {
+    let guard = 0;
+    while (!this.s.over && guard++ < 2000) {
+      const i = this.s.turn, P = this.P(i);
+      if (P.passed) { this.s.turn = 1 - i; continue; }
+      if (P.hand.length === 0 && !this.canUseLeader(i)) { await this.doPass(i, true); continue; }
+      this.upd();
+      const a = await this.ctrls[i].takeTurn(this, i);
+      if (this.s.over) break;
+      await this.apply(i, a);
+    }
+  }
+  async apply(i, a) {
+    if (a.type === 'pass') return this.doPass(i);
+    if (a.type === 'leader') await this.useLeader(i); else await this.playCard(i, a.uid, a.target || {});
+    const o = 1 - i; this.s.turn = this.P(o).passed ? i : o;
+    this.upd();
+  }
+  async applySim(i, a) { if (a.type === 'leader') await this.useLeader(i); else await this.playCard(i, a.uid, a.target || {}); this.calc(); }
+  async doPass(i, auto) {
+    this.P(i).passed = true;
+    this.fx('pass', { i });
+    this.log(`${this.nm(i)}${auto ? '无牌可出，' : ''}放弃了本局`);
+    if (this.P(1 - i).passed) await this.endRound(); else this.s.turn = 1 - i;
+    this.upd();
+  }
+  async endRound() {
+    const s = this.s, sc = [this.score(0), this.score(1)];
+    let w = sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1;
+    const notes = [];
+    if (w === -1) {
+      const sol = [0, 1].filter(i => pk(this.P(i).faction) === 'tie');
+      if (sol.length === 1) { w = sol[0]; notes.push(`${FACTIONS[this.P(w).faction].name}被动：平局算${this.nm(w)}赢`); }
+    }
+    for (const i of [0, 1]) if (w !== i) this.P(i).lives--;
+    s.history.push({ round: s.round, s: sc, w });
+    this.upd();
+    if (!this.sim && this.h.roundStamp) await this.h.roundStamp({ winner: w, scores: sc });
+    if (w >= 0 && pk(this.P(w).faction) === 'draw' && this.draw(w, 1)) notes.push(`${FACTIONS[this.P(w).faction].name}被动：${this.nm(w)}额外抽 1 张牌`);
+    for (const i of [0, 1]) {
+      const P = this.P(i);
+      let keep = null;
+      if (pk(P.faction) === 'keep') {
+        const units = ROWS.flatMap(r => P.rows[r]).filter(c => c.type === 'unit');
+        if (units.length) { keep = units[Math.floor(Math.random() * units.length)]; notes.push(`${FACTIONS[P.faction].name}被动：${this.nm(i)}的【${keep.name}】留在了场上`); }
+      }
+      for (const r of ROWS) {
+        for (const c of P.rows[r]) if (c !== keep) { c.cur = c.str; P.grave.push(c); }
+        P.rows[r] = P.rows[r].includes(keep) ? [keep] : [];
+        if (P.horns[r] && !P.horns[r].leaderHorn) P.grave.push(P.horns[r]);
+        P.horns[r] = null;
+      }
+      P.passed = false; P.played = 0;
+    }
+    this.clearWeather();
+    const L = [this.P(0).lives, this.P(1).lives];
+    if (L[0] <= 0 || L[1] <= 0) { s.over = true; s.winner = L[0] > 0 ? 0 : L[1] > 0 ? 1 : -1; }
+    this.calc(); this.upd();
+    if (!this.sim && this.h.roundEnd) await this.h.roundEnd({ round: s.round, scores: sc, winner: w, notes, over: s.over });
+    if (s.over) { if (!this.sim && this.h.gameOver) this.h.gameOver(s.winner); return; }
+    s.round++;
+    s.turn = w >= 0 ? w : 1 - s.starter; { const ff = [0, 1].filter(i => md(this, i).first); if (ff.length === 1) s.turn = ff[0]; } s.starter = s.turn;
+    for (const i of [0, 1]) if (md(this, i).roundDraw) { const n = this.draw(i, md(this, i).roundDraw); if (n) this.log(`${this.nm(i)}【${md(this, i).roundDrawName || '援军'}】额外抽 ${n} 张牌`); }
+    this.startWeather();
+    this.log(`第 ${s.round} 局开始，${this.nm(s.turn)}先手`);
+  }
+}
+
+// ===== 电脑 AI =====
+const AI = {
+  cardWorth(c, purpose) {
+    let v = c.str;
+    if (has(c, 'spy')) v = purpose === 'hand' ? 25 : 18 - c.str;
+    if (has(c, 'medic')) v += 7;
+    if (has(c, 'muster')) v += 4;
+    if (has(c, 'bond')) v += 2;
+    if (has(c, 'morale') || has(c, 'horn')) v += 3;
+    return v;
+  },
+  async chooseCard(g, i, cards, title, canSkip, purpose) {
+    let best = null, bv = -1e9;
+    for (const c of cards) { const v = AI.cardWorth(c, purpose); if (v > bv) { bv = v; best = c; } }
+    return best ? best.uid : null;
+  },
+  async chooseRow(g, i, rows, card) {
+    const P = g.P(i); let best = rows[0], bv = -1;
+    for (const r of rows) { let v = g.s.weather[r] ? Math.min(card.str, 1) : card.str; if (P.horns[r] || P.rows[r].some(x => has(x, 'horn'))) v *= 2; if (v > bv) { bv = v; best = r; } }
+    return best;
+  },
+  async chooseFirst(g, i) { return 1 - i; },
+  async mulligan(g, i) {
+    for (let n = 0; n < 2; n++) {
+      const P = g.P(i);
+      const seen = {};
+      const bad = P.hand.find(c => {
+        if (c.type === 'special') { const dup = seen[c.sp]; seen[c.sp] = 1; return dup; }
+        return c.str <= 2 && !c.abil.length;
+      });
+      if (!bad) break;
+      g.redraw(i, bad.uid);
+    }
+  },
+  async simulate(g, i, act) {
+    const st = JSON.parse(JSON.stringify(g.s));
+    const sg = new Game(st, [AI, AI], { sim: true });
+    const h0 = g.P(i).hand.length, o0 = g.P(1 - i).hand.length;
+    await sg.applySim(i, act);
+    const after = sg.score(i) - sg.score(1 - i);
+    const cardAdv = (sg.P(i).hand.length - h0) - (sg.P(1 - i).hand.length - o0) + 1;
+    return { after, cardAdv };
+  },
+  async takeTurn(g, i) {
+    const me = g.P(i), op = g.P(1 - i);
+    const diff = g.score(i) - g.score(1 - i);
+    const tieWin = pk(me.faction) === 'tie' && pk(op.faction) !== 'tie';
+    const ahead = diff > 0 || (diff === 0 && tieWin);
+    const mustWin = me.lives === 1, oppMust = op.lives === 1;
+    const finalish = mustWin && oppMust;
+    const oppActive = !op.passed && (op.hand.length > 0 || g.canUseLeader(1 - i));
+    const W = finalish ? 4 : 9;
+    const acts = g.legalActions(i);
+    if (!acts.length) return { type: 'pass' };
+    const cands = [];
+    for (const a of acts) {
+      const r = await AI.simulate(g, i, a);
+      const card = a.type === 'play' ? me.hand.find(c => c.uid === a.uid) : null;
+      let val = (r.after - diff) + r.cardAdv * W;
+      if (a.type === 'leader') val -= mustWin ? 3 : 8;
+      if (card && has(card, 'hero') && !finalish) val -= 3;
+      const cost = card ? (card.type === 'special' ? 5 : card.str + (has(card, 'hero') ? 8 : 0) + (has(card, 'spy') ? 6 : 0)) : 14;
+      cands.push({ a, val, after: r.after, gain: r.after - diff, cost, uid: card ? card.uid : 'L' });
+    }
+    cands.sort((x, y) => y.val - x.val);
+    const best = cands[0];
+
+    if (!oppActive) {
+      if (ahead) return { type: 'pass' };
+      const wins = cands.filter(c => c.after > 0 || (c.after === 0 && tieWin));
+      if (wins.length) { wins.sort((x, y) => x.cost - y.cost || y.val - x.val); return wins[0].a; }
+      const byGain = cands.slice().sort((x, y) => y.gain - x.gain);
+      if (byGain[0].gain <= 0) return { type: 'pass' };
+      if (mustWin) return byGain[0].a;
+      const per = {}; for (const c of cands) per[c.uid] = Math.max(per[c.uid] || 0, c.gain);
+      const gains = Object.values(per).filter(x => x > 0).sort((a, b) => b - a);
+      const need = -diff + (tieWin ? 0 : 1);
+      let sum = 0, k = 0; for (const x of gains) { sum += x; k++; if (sum >= need) break; }
+      if (sum >= need && (k <= 2 || me.hand.length - k >= op.hand.length)) return byGain[0].a;
+      return { type: 'pass' };
+    }
+    if (!mustWin) {
+      const lead = oppMust ? 8 : 13;
+      if (diff >= lead && me.played >= 1 && me.hand.length >= op.hand.length - 1) return { type: 'pass' };
+      if (diff <= -25 && me.played >= 2 && !oppMust) return { type: 'pass' };
+      if (oppMust && diff <= -18 && me.played >= 1) return { type: 'pass' };
+      if (best.val < -4 && me.played >= 1) return { type: 'pass' };
+    } else {
+      if (ahead && best.val <= 0) return { type: 'pass' };
+    }
+    return best.a;
+  },
+};
+
+
+// ===== 推演式 AI：不看对手手牌，按对手阵营推测，推演本局走势 =====
+const AIP = {
+  LV: { easy: { K: 5, noise: 0.09, top: 6, think: [500, 1100] }, normal: { K: 12, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 26, noise: 0, top: 10, think: [900, 2300] } },
+  worth(c) {
+    if (c.type === 'special') return 1.15;
+    let w = 1 + Math.min(c.str, 15) * 0.035;
+    if (has(c, 'spy')) w = 1.6;
+    if (has(c, 'medic')) w += 0.25;
+    if (has(c, 'muster')) w += 0.3;
+    if (has(c, 'hero')) w += 0.15;
+    return w;
+  },
+  unitsOf(P, row) { return P.rows[row].filter(x => x.type === 'unit' && !has(x, 'hero')); },
+  quick(g, i, a) {
+    const P = g.P(i), O = g.P(1 - i), s = g.s;
+    if (a.type === 'leader') {
+      const L = g.leaderDef(i);
+      if (L_HORN[L.act]) return { v: AIP.unitsOf(P, L_HORN[L.act]).reduce((t, x) => t + x.cur, 0), c: 1 };
+      if (L_WEATHER[L.act]) { const r = WROW[L_WEATHER[L.act]]; return { v: AIP.unitsOf(O, r).reduce((t, x) => t + x.cur - 1, 0) - AIP.unitsOf(P, r).reduce((t, x) => t + x.cur - 1, 0), c: 1 }; }
+      if (L_SCORCH[L.act] || L.act === 'scorchBest') { const r = L.act === 'scorchBest' ? scorchBestRow(g, 1 - i) : L_SCORCH[L.act]; if (!r) return { v: 0, c: 1 }; const vic = AIP.unitsOf(O, r), mx = Math.max(0, ...vic.map(x => x.cur)); return { v: vic.filter(x => x.cur === mx).reduce((t, x) => t + x.cur, 0), c: 1 }; }
+      return { v: 0, c: 1.6 };
+    }
+    const c = P.hand.find(x => x.uid === a.uid);
+    if (!c) return { v: -99, c: 0 };
+    if (c.type === 'unit') {
+      const spy = has(c, 'spy'), side = spy ? 1 - i : i, row = a.target.row, S = g.P(side), R = S.rows[row];
+      const hornOn = !!S.horns[row] || R.some(x => has(x, 'horn'));
+      const base = has(c, 'hero') ? c.str : (s.weather[row] ? Math.min(c.str, 1) : c.str);
+      let v = base;
+      if (!has(c, 'hero')) {
+        if (has(c, 'bond')) { const n = R.filter(x => x.id === c.id).length; v = base * ((n + 1) * (n + 1) - n * n); }
+        v += R.filter(x => has(x, 'morale')).length;
+        if (hornOn) v *= 2;
+      }
+      if (has(c, 'morale')) v += AIP.unitsOf(S, row).length * (hornOn ? 2 : 1);
+      if (has(c, 'horn') && !hornOn) v += AIP.unitsOf(S, row).reduce((t, x) => t + x.cur, 0);
+      if (has(c, 'muster') && c.group) v += P.deck.filter(x => x.group === c.group).reduce((t, x) => t + (s.weather[x.row === 'agile' ? row : x.row] ? 1 : x.str), 0);
+      if (has(c, 'medic')) { const gr = P.grave.filter(x => x.type === 'unit' && !has(x, 'hero')); if (gr.length) v += Math.max(...gr.map(x => has(x, 'spy') ? 5 : x.str)); }
+      if (has(c, 'scorchRow') && g.rowScore(1 - i, row) >= 10) { const vic = AIP.unitsOf(O, row), mx = Math.max(0, ...vic.map(x => x.cur)); v += vic.filter(x => x.cur === mx).reduce((t, x) => t + x.cur, 0); }
+      return spy ? { v: -v, c: 2 } : { v, c: 0 };
+    }
+    switch (c.sp) {
+      case 'frost': case 'fog': case 'rain': {
+        const row = WROW[c.sp]; if (s.weather[row]) return { v: -1, c: 0 };
+        const loss = S => AIP.unitsOf(S, row).reduce((t, x) => t + x.cur - (has(x, 'bond') ? S.rows[row].filter(y => y.id === x.id).length : 1), 0);
+        return { v: loss(O) - loss(P), c: 0 };
+      }
+      case 'clear': { let v = 0; for (const r of ROWS) if (s.weather[r]) v += AIP.unitsOf(P, r).reduce((t, x) => t + x.str - 1, 0) - AIP.unitsOf(O, r).reduce((t, x) => t + x.str - 1, 0); return { v, c: 0 }; }
+      case 'horn': { const R = P.rows[a.target.row]; if (R.some(x => has(x, 'horn'))) return { v: 0, c: 0 }; return { v: AIP.unitsOf(P, a.target.row).reduce((t, x) => t + x.cur, 0), c: 0 }; }
+      case 'scorch': {
+        let mx = 0; for (const j of [0, 1]) for (const r of ROWS) for (const x of AIP.unitsOf(g.P(j), r)) mx = Math.max(mx, x.cur);
+        if (!mx) return { v: -1, c: 0 };
+        let v = 0; for (const j of [0, 1]) for (const r of ROWS) for (const x of AIP.unitsOf(g.P(j), r)) if (x.cur === mx) v += (j === i ? -1 : 1) * x.cur;
+        return { v, c: 0 };
+      }
+      case 'decoy': { let u = null; for (const r of ROWS) u = u || P.rows[r].find(x => x.uid === a.target.uid); return { v: -(u ? u.cur : 0), c: 1 + (u && has(u, 'spy') ? 1.6 : 0) }; }
+    }
+    return { v: 0, c: 0 };
+  },
+  tieWin(g, i) { return pk(g.P(i).faction) === 'tie' && pk(g.P(1 - i).faction) !== 'tie'; },
+  policy(g, i, noise) {
+    const me = g.P(i), op = g.P(1 - i), PASS = { type: 'pass' };
+    const acts = g.legalActions(i); if (!acts.length) return PASS;
+    g.calc();
+    const diff = g.score(i) - g.score(1 - i), tw = AIP.tieWin(g, i), mustWin = me.lives === 1;
+    const ev = acts.map(a => {
+      const q = AIP.quick(g, i, a), card = a.type === 'play' ? me.hand.find(x => x.uid === a.uid) : null;
+      return { a, g: q.v, v: q.v + q.c * 5 + (noise ? (Math.random() - 0.5) * noise : 0), cost: card ? AIP.worth(card) : 1.4 };
+    });
+    if (op.passed) {
+      if (diff > 0 || (diff === 0 && tw)) return PASS;
+      const need = -diff + (tw ? 0 : 1);
+      const ok = ev.filter(e => e.g >= need).sort((x, y) => x.cost - y.cost);
+      if (ok.length) return ok[0].a;
+      ev.sort((x, y) => y.g - x.g);
+      if (ev[0].g <= 0) return PASS;
+      const tot = ev.slice(0, 3).reduce((t, e) => t + Math.max(0, e.g), 0);
+      if (tot >= need && (mustWin || me.hand.length - 2 >= op.hand.length)) return ev[0].a;
+      return PASS;
+    }
+    if (!mustWin && me.played >= 1) {
+      if (diff >= 11 + Math.random() * 8) return PASS;
+      if (diff <= -22 && op.lives > 1) return PASS;
+    }
+    ev.sort((x, y) => y.v - x.v);
+    if (ev[0].v < -3 && me.played >= 1 && !(mustWin && diff <= 0)) return PASS;
+    return ev[0].a;
+  },
+  matchValue(Lm, Lo, hd) {
+    if (Lm <= 0 && Lo <= 0) return 0.5;
+    if (Lo <= 0) return 1;
+    if (Lm <= 0) return 0;
+    return 1 / (1 + Math.exp(-((AIP.W1 || 0.35) * hd + (AIP.W2 || 1.4) * (Lm - Lo))));
+  },
+  unknownPool(g, i) {
+    const o = 1 - i, O = g.P(o), seen = {};
+    const see = c => { if (c && c.own === o && c.id) seen[c.id] = (seen[c.id] || 0) + 1; };
+    for (const j of [0, 1]) { const P = g.P(j); P.grave.forEach(see); ROWS.forEach(r => { P.rows[r].forEach(see); see(P.horns[r]); }); }
+    g.s.weatherCards.forEach(w => see(w.c));
+    const deck = g.s.assumed && g.s.assumed[o] ? g.s.assumed[o] : defaultDeck(O.faction).cards;
+    const pool = [];
+    for (const id in deck) { const n = deck[id] - (seen[id] || 0); for (let k = 0; k < n; k++) pool.push(id); }
+    return pool;
+  },
+  determinize(sg, o, pool) {
+    const P = sg.P(o), ids = shuffle(pool.slice()), hn = P.hand.length, dn = P.deck.length;
+    const take = n => { const out = []; for (let k = 0; k < n; k++) { const id = ids.length ? ids.pop() : pool[Math.floor(Math.random() * pool.length)]; if (id && CARD_BY_ID[id]) { const c = mkCard(CARD_BY_ID[id]); c.own = o; out.push(c); } } return out; };
+    if (pool.length) { P.hand = take(hn); P.deck = take(dn); }
+  },
+  async rollout(g, i, act, pool) {
+    const sg = new Game(JSON.parse(JSON.stringify(g.s)), [AI, AI], { sim: true });
+    AIP.determinize(sg, 1 - i, pool); shuffle(sg.P(i).deck);
+    const step = async (side, a) => { if (a.type === 'pass') sg.P(side).passed = true; else await sg.applySim(side, a); };
+    await step(i, act);
+    let t = i, guard = 0;
+    while (!(sg.P(0).passed && sg.P(1).passed) && guard++ < 40) {
+      t = !sg.P(1 - t).passed ? 1 - t : t;
+      const P = sg.P(t);
+      if (P.hand.length === 0 && !sg.canUseLeader(t)) { P.passed = true; continue; }
+      await step(t, AIP.policy(sg, t, 2));
+    }
+    const sc = [sg.score(0), sg.score(1)];
+    let w = sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1;
+    if (w === -1) { const tw = [0, 1].filter(j => pk(sg.P(j).faction) === 'tie'); if (tw.length === 1) w = tw[0]; }
+    const L = [sg.P(0).lives, sg.P(1).lives]; for (const j of [0, 1]) if (w !== j) L[j]--;
+    const hp = j => sg.P(j).hand.reduce((t, c) => t + AIP.worth(c), 0) + (w === j && pk(sg.P(j).faction) === 'draw' ? 1 : 0) + (sg.canUseLeader(j) ? 0.5 : 0);
+    return AIP.matchValue(L[i], L[1 - i], hp(i) - hp(1 - i));
+  },
+  async decide(g, i) {
+    const lv = AIP.LV[g.s.aiLevel || 'normal'] || AIP.LV.normal;
+    const me = g.P(i), acts = g.legalActions(i);
+    if (!acts.length) return { act: { type: 'pass' }, gap: 1 };
+    g.calc();
+    const diff0 = g.score(i) - g.score(1 - i), W = me.lives === 1 && g.P(1 - i).lives === 1 ? 4 : 9;
+    const scored = [];
+    for (const a of acts) {
+      const r = await AI.simulate(g, i, a), card = a.type === 'play' ? me.hand.find(x => x.uid === a.uid) : null;
+      let v = (r.after - diff0) + r.cardAdv * W;
+      if (a.type === 'leader') v -= 6;
+      if (card && has(card, 'hero')) v -= 3;
+      scored.push({ a, v });
+    }
+    scored.sort((x, y) => y.v - x.v);
+    const seenU = new Set(), cands = [{ a: { type: 'pass' } }];
+    for (const e of scored) {
+      const key = e.a.type === 'leader' ? 'L' : (me.hand.find(x => x.uid === e.a.uid) || {}).id + JSON.stringify(e.a.target || {});
+      if (seenU.has(key)) continue; seenU.add(key);
+      cands.push(e); if (cands.length > lv.top) break;
+    }
+    const pool = AIP.unknownPool(g, i);
+    for (const c of cands) {
+      let sum = 0;
+      for (let k = 0; k < lv.K; k++) sum += await AIP.rollout(g, i, c.a, pool);
+      c.score = sum / lv.K + (lv.noise ? (Math.random() - 0.5) * lv.noise * 2 : 0);
+      if (c.a.type === 'pass' && me.played === 0 && me.hand.length > 0 && g.P(1 - i).played === 0) c.score -= 0.05;
+      const pe = g.s.persona && g.s.persona[i];
+      if (pe) {
+        const cd = c.a.type === 'play' ? me.hand.find(x => x.uid === c.a.uid) : null;
+        if (c.a.type === 'pass') c.score += pe.pass || 0;
+        if (c.a.type === 'leader') c.score += pe.leader || 0;
+        if (cd && ['frost', 'fog', 'rain'].includes(cd.sp)) c.score += pe.weather || 0;
+        if (cd && has(cd, 'spy')) c.score += pe.spy || 0;
+        if (cd && has(cd, 'hero')) c.score += pe.hero || 0;
+        if (cd && (cd.sp === 'scorch' || has(cd, 'scorchRow'))) c.score += pe.scorch || 0;
+        if (cd && has(cd, 'muster')) c.score += pe.muster || 0;
+      }
+    }
+    cands.sort((x, y) => y.score - x.score);
+    return { act: cands[0].a, gap: cands.length > 1 ? cands[0].score - cands[1].score : 1, cands };
+  },
+};
+AI.planTurn = async function (g, i) { return (await AIP.decide(g, i)).act; };
+
+
+
+// ===== 界面 =====
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const UI = { game: null, sel: null, targets: null, inspect: null, turnResolve: null, seen: new Set(), passArm: 0, toastQ: [], toasting: false, setup: { me: PLAYABLE_FACTIONS[0], opp: 'random' } };
+const V = THEME.key === 'sg' ? { leader: '主公', spy: '诈降', hero: '名将', horn: '擂鼓', weather: '天时', clear: '拨云见日', scorch: '火攻', decoy: '金蝉脱壳', morale: '激励' } : { leader: '领袖', spy: '间谍', hero: '英雄', horn: '战号', weather: '天气', clear: '晴空', scorch: '烈焰灼烧', decoy: '诱饵', morale: '鼓舞' };
+document.body.classList.add('theme-' + THEME.key); document.title = THEME.title;
+
+// ---------- 存档 ----------
+const STORE = THEME.key === 'rift' ? 'riftduel_v1' : THEME.key + '_decks_v1';
+let SAVE = (() => {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  if (!d || !d.decks) d = { decks: {} };
+  for (const f of PLAYABLE_FACTIONS) if (!d.decks[f] || !LEADER_BY_ID[d.decks[f].leader]) d.decks[f] = defaultDeck(f);
+  return d;
+})();
+function persist() { try { localStorage.setItem(STORE, JSON.stringify(SAVE)); } catch (e) {} }
+
+function show(id) { document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id)); }
+
+// ---------- 立绘 ----------
+const ART = {}, USER_ART = new Set();
+// ---------- 卡牌渲染 ----------
+function facColor(c) { return (FACTIONS[c.faction] || FACTIONS.neutral).color; }
+function abilIcons(c) { return c.abil.map(a => ABIL_ICON[a] || '').join(''); }
+function cardHTML(c, size, extra) {
+  const col = facColor(c), hero = has(c, 'hero');
+  let cls = 'card ' + (size || '') + (hero ? ' hero' : '') + (c.type === 'special' ? ' special' : '') + (extra || '');
+  let st = '';
+  if (c.type === 'unit') {
+    const v = size === 'board' ? c.cur : c.str;
+    const d = size === 'board' && !hero ? (v > c.str ? 'up' : v < c.str ? 'dn' : '') : '';
+    st = `<div class="st ${d}">${v}</div>`;
+  }
+  const rw = c.type === 'unit' ? ROW_ICON[c.row] : '';
+  if (THEME.glyph) {
+    const seals = c.abil.filter(a => ABIL_ICON[a]).map(a => `<i>${ABIL_ICON[a]}</i>`).join('');
+    const art = ART[c.name];
+    const troop = art && !c.person;
+    return `<div class="${cls} g${art ? ' art' : ''}${troop ? ' troop' : ''}${art && c.scene ? ' scene' : ''}" data-uid="${c.uid || ''}" data-id="${c.id || ''}" style="--c1:${col[0]};--c2:${col[1]}">${art ? `<img class="pt" src="${art}" alt="">` : ''}${st}<div class="gl">${c.icon}</div><div class="rw">${c.type === 'unit' ? ROW_TAG[c.row] : '计'}</div><div class="seals">${seals}</div><div class="nm">${c.name}</div></div>`;
+  }
+  return `<div class="${cls}" data-uid="${c.uid || ''}" data-id="${c.id || ''}" style="--c1:${col[0]};--c2:${col[1]}">${st}<div class="ic">${c.icon}</div><div class="rw">${rw}</div><div class="ab">${abilIcons(c)}</div><div class="nm">${c.name}</div></div>`;
+}
+function cardDesc(c) {
+  const p = [];
+  if (c.type === 'unit') p.push(`${ROW_CN[c.row]} · ${c.str} 点`);
+  else p.push('特殊牌：' + SP_TEXT[c.sp]);
+  for (const a of c.abil) if (ABIL_TEXT[a]) p.push(ABIL_TEXT[a]);
+  if (c.row === 'agile') p.push(ABIL_TEXT.agile);
+  return p.join(' ');
+}
+function findCard(uid) {
+  const g = UI.game; if (!g) return null;
+  for (const P of g.s.players) {
+    for (const c of P.hand) if (c.uid === uid) return c;
+    for (const r of ROWS) { for (const c of P.rows[r]) if (c.uid === uid) return c; if (P.horns[r] && P.horns[r].uid === uid) return P.horns[r]; }
+    for (const c of P.grave) if (c.uid === uid) return c;
+  }
+  for (const w of g.s.weatherCards) if (w.c.uid === uid) return w.c;
+  return null;
+}
+
+// ---------- 提示 ----------
+function toast(msg) { UI.toastQ.push(msg); if (!UI.toasting) runToast(); }
+async function runToast() {
+  UI.toasting = true;
+  const el = $('#toast');
+  while (UI.toastQ.length) {
+    if (UI.toastQ.length > 3) UI.toastQ.splice(0, UI.toastQ.length - 3);
+    el.textContent = UI.toastQ.shift(); el.classList.add('on');
+    await sleep(1100); el.classList.remove('on'); await sleep(200);
+  }
+  UI.toasting = false;
+}
+
+// ---------- 弹窗 ----------
+function modal(html) { const m = $('#modal'); const b = m.querySelector('.mbox'); b.innerHTML = html; m.classList.remove('hidden'); b.scrollTop = 0; return b; }
+function closeModal() { $('#modal').classList.add('hidden'); }
+
+// ---------- 对战渲染 ----------
+function myTurn() { return !!UI.turnResolve; }
+function render() {
+  const g = UI.game; if (!g) return;
+  g.calc();
+  renderBar(1); renderBar(0);
+  renderRows(1, ['siege', 'ranged', 'melee']); renderRows(0, ['melee', 'ranged', 'siege']);
+  const w = g.s.weather, wsp = { melee: 'frost', ranged: 'fog', siege: 'rain' }, wn = {};
+  for (const r of ROWS) { const c = CARD_BY_ID['sp_' + wsp[r]]; wn[r] = (THEME.glyph ? '' : c.icon + ' ') + c.name; }
+  const on = ROWS.filter(r => w[r]);
+  $('#weatherBar').innerHTML = (on.length ? on.map(r => `<span>${wn[r]}</span>`).join('') : `<span class="r">第 ${g.s.round} 局 · ${V.weather}晴好</span>`) + `<button class="voBtn" data-act="vo">${VO.on ? '🔊' : '🔇'}</button>`;
+  renderHand(); renderTip(); renderCoach();
+  document.querySelectorAll('#game .card[data-uid]').forEach(e => {
+    const u = e.dataset.uid; if (!u) return;
+    if (e.closest('.rcards') && !UI.seen.has(u)) e.classList.add('new');
+    UI.seen.add(u);
+  });
+  requestAnimationFrame(() => { layoutRows(); fxAfterRender(); });
+}
+function renderBar(i) {
+  const g = UI.game, P = g.P(i), F = FACTIONS[P.faction], L = g.leaderDef(i);
+  const sc = g.score(i), os = g.score(1 - i);
+  const ready = i === 0 && myTurn() && g.canUseLeader(0);
+  const used = P.leaderUsed || g.leadersBlocked();
+  const gems = [0, 1].map(k => k < P.lives ? '<b>♦</b>' : '<i>♦</i>').join('');
+  const el = i ? $('#oppBar') : $('#myBar');
+  el.classList.toggle('active', !g.s.over && g.s.turn === i && !P.passed);
+  el.innerHTML = `<button class="leader ${used ? 'used' : ''} ${ready ? 'ready' : ''}" data-act="leader" data-side="${i}" style="border-color:${F.accent};background:${ART[L.name] ? '#efe3c8' : `linear-gradient(160deg,${F.color[0]},${F.color[1]})`}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : THEME.glyph ? L.icon : F.emblem}</button>
+    <div class="pinfo"><div class="pname">${i ? '对手' : '你'} · ${THEME.glyph ? F.full + ' · ' + L.name : F.name}</div>
+    <div><span class="gems">${gems}</span>手牌 ${P.hand.length} · 牌组 ${P.deck.length} · <span class="gy" data-act="grave" data-side="${i}">弃牌 ${P.grave.length}</span></div></div>
+    ${P.passed ? '<span class="passtag">已放弃</span>' : ''}
+    ${i === 0 ? `<button class="btn sm passbtn ${UI.passArm ? 'confirm' : ''} ${TUT.cur && TUT.cur.pass ? 'tutpass' : ''}" data-act="pass" ${myTurn() ? '' : 'disabled'}>${UI.passArm ? '确认放弃' : '放弃'}</button>` : ''}
+    <div class="total ${sc > os ? 'lead' : ''}">${sc}</div>`;
+}
+function renderRows(i, order) {
+  const g = UI.game, P = g.P(i), wk = { melee: 'frost', ranged: 'fog', siege: 'rain' };
+  const T = UI.targets;
+  let h = '';
+  for (const r of order) {
+    const tgt = T && T.rows.some(t => t.side === i && t.row === r);
+    const horn = P.horns[r];
+    h += `<div class="row ${g.s.weather[r] ? 'w-' + wk[r] : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
+      <div class="hornslot ${horn ? 'on' : ''}" ${horn && horn.uid > 0 ? `data-uid="${horn.uid}"` : ''}>${horn ? horn.icon : `<span class="ri">${ROW_ICON[r]}</span>`}</div>
+      <div class="rscore">${g.rowScore(i, r)}</div>
+      <div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
+      <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div></div>`;
+  }
+  (i ? $('#oppRows') : $('#myRows')).innerHTML = h;
+}
+function layoutRows() {
+  document.querySelectorAll('.rcards').forEach(el => {
+    const cs = [...el.children]; if (!cs.length) return;
+    const W = el.clientWidth, cw = cs[0].offsetWidth, n = cs.length;
+    let m = 2; if (n > 1 && n * cw + (n - 1) * 2 > W) m = (W - n * cw) / (n - 1);
+    cs.forEach((c, k) => c.style.marginLeft = k ? m + 'px' : '0');
+  });
+}
+function sortHand(h) {
+  const ro = { melee: 0, agile: 1, ranged: 2, siege: 3 };
+  return h.slice().sort((a, b) => (a.type === 'special') - (b.type === 'special') || (ro[a.row] || 0) - (ro[b.row] || 0) || a.str - b.str || a.name.localeCompare(b.name));
+}
+function renderHand() {
+  const P = UI.game.P(0);
+  const el = $('#hand');
+  const tu = TUT.cur && TUT.cur.card ? sortHand(P.hand).find(c => c.name === TUT.cur.card) : null;
+  el.innerHTML = P.hand.length ? sortHand(P.hand).map(c => cardHTML(c, 'big', (UI.sel === c.uid ? ' sel' : '') + (tu === c && UI.sel !== c.uid ? ' tut' : ''))).join('') : '<div class="empty">没有手牌了</div>';
+  if (tu) { const e = el.querySelector('.card.tut'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+}
+function renderTip() {
+  const g = UI.game, el = $('#tip');
+  let txt = '', btns = '';
+  if (UI.sel) {
+    const c = findCard(UI.sel), T = UI.targets;
+    txt = `<b>${c.name}</b> ${cardDesc(c)}`;
+    if (T.direct) { btns = `<button class="btn sm pri" data-act="direct">打出</button>`; txt += '<br>👉 再点一次这张牌，或拖到场上'; }
+    else if (T.rows.length === 1 && !T.uids.length) { btns = `<button class="btn sm pri" data-act="one">打出</button>`; txt += '<br>👉 再点一次这张牌，或拖到高亮的排'; }
+    else if (T.uids.length) txt += '<br>👉 点你场上要换回手牌的单位';
+    else if (T.rows.length) txt += '<br>👉 点或拖到高亮的排';
+    else txt += '<br>⚠️ 现在没有可用的目标';
+    btns += `<button class="btn sm" data-act="cancel">取消</button>`;
+  } else if (UI.inspect) {
+    const c = findCard(UI.inspect) || UI.inspectCard;
+    if (c) { txt = `<b>${c.name}</b> ${cardDesc(c)}`; btns = `<button class="btn sm" data-act="cancel">✕</button>`; }
+  }
+  if (!txt) {
+    if (g.s.over) txt = '对局结束';
+    else if (myTurn()) txt = g.P(0).hand.length ? '你的回合：点一张手牌，或直接往上拖到排里' : '你的回合：可发动领袖或放弃';
+    else if (g.P(0).passed) txt = '你已放弃本局，等待对手出牌…';
+    else txt = '对手思考中…';
+  }
+  el.innerHTML = `<div class="txt">${txt}</div>${btns}`;
+}
+
+// ---------- 交互 ----------
+function selectCard(uid) {
+  const g = UI.game, c = g.P(0).hand.find(x => x.uid === uid);
+  if (!c) return;
+  if (UI.sel === uid && !UI.dragging) {
+    // 再点一次：只有一个去处就直接打出，否则取消
+    const T = UI.targets;
+    if (T && T.direct) return act({ type: 'play', uid, target: {} });
+    if (T && T.rows.length === 1 && !T.uids.length) return act({ type: 'play', uid, target: { row: T.rows[0].row } });
+    UI.sel = null; UI.targets = null; sfx('close'); render(); return;
+  }
+  if (UI.sel === uid) return;
+  sfx('pick');
+  const ts = g.targets(0, c);
+  UI.sel = uid; UI.inspect = null; UI.passArm = 0;
+  UI.targets = { rows: ts.filter(t => t.row), uids: ts.filter(t => t.uid).map(t => t.uid), direct: c.type === 'special' && ['frost', 'fog', 'rain', 'clear', 'scorch'].includes(c.sp), list: ts };
+  if (TUT.cur && TUT.cur.card === c.name && TUT.cur.row) UI.targets.rows = UI.targets.rows.filter(r => r.row === TUT.cur.row);
+  render();
+}
+function act(a) {
+  const r = UI.turnResolve; if (!r) return;
+  if (!tutAllow(a)) return;
+  UI.turnResolve = null; UI.sel = null; UI.targets = null; UI.inspect = null; UI.passArm = 0;
+  r(a);
+}
+$('#game').addEventListener('click', e => {
+  const g = UI.game; if (!g) return;
+  if (UI.swallow && Date.now() - UI.swallow < 400) { UI.swallow = 0; return; }
+  const actEl = e.target.closest('[data-act]');
+  const cardEl = e.target.closest('.card');
+  const a = actEl && actEl.dataset.act;
+  if (a === 'pass') {
+    if (!myTurn()) return;
+    if (TUT.cur && !TUT.cur.pass) { tutNag(); return; }
+    if (UI.passArm) { act({ type: 'pass' }); return; }
+    UI.passArm = 1; render(); setTimeout(() => { if (UI.passArm) { UI.passArm = 0; render(); } }, 3000); return;
+  }
+  if (a === 'tutquit') return tutQuit();
+  if (a === 'vo') return voToggle();
+  if (a === 'leader') { if (TUT.cur && !TUT.cur.leader && +actEl.dataset.side === 0) { tutNag(); return; } return leaderModal(+actEl.dataset.side); }
+  if (a === 'grave') return graveModal(+actEl.dataset.side);
+  if (a === 'cancel') { UI.sel = null; UI.targets = null; UI.inspect = null; render(); return; }
+  if (a === 'direct' && UI.sel && myTurn()) return act({ type: 'play', uid: UI.sel, target: {} });
+  if (a === 'one' && UI.sel && myTurn()) { const t = UI.targets.rows[0]; return act({ type: 'play', uid: UI.sel, target: { row: t.row } }); }
+  if (cardEl && cardEl.closest('#hand')) {
+    const uid = +cardEl.dataset.uid;
+    if (myTurn()) selectCard(uid); else { UI.inspect = uid; render(); }
+    return;
+  }
+  if (cardEl && UI.sel && UI.targets.uids.includes(+cardEl.dataset.uid) && myTurn()) return act({ type: 'play', uid: UI.sel, target: { uid: +cardEl.dataset.uid } });
+  if (UI.sel && a === 'row' && myTurn()) {
+    const side = +actEl.dataset.side, row = actEl.dataset.row;
+    if (UI.targets.rows.some(t => t.side === side && t.row === row)) return act({ type: 'play', uid: UI.sel, target: { row } });
+  }
+  if (UI.sel && !cardEl && (!actEl || a === 'row') && !e.target.closest('#tip,#hand,.pbar,#modal')) { UI.sel = null; UI.targets = null; sfx('close'); render(); return; }
+  const insp = cardEl ? +cardEl.dataset.uid : (e.target.closest('.hornslot[data-uid]') ? +e.target.closest('.hornslot').dataset.uid : null);
+  if (insp) { UI.inspect = insp; render(); }
+});
+
+function leaderModal(i) {
+  const g = UI.game, P = g.P(i), L = g.leaderDef(i), F = FACTIONS[P.faction];
+  const can = i === 0 && myTurn() && g.canUseLeader(0);
+  let state = P.leaderUsed ? '已使用' : g.leadersBlocked() ? '已被封印（' + LEADERS.find(l => l.act === 'block').name + '的被动）' : (i === 0 && !g.canUseLeader(0) ? '当前条件不满足' : '可用');
+  const b = modal(`${ART[L.name] ? `<img class="lpt" src="${ART[L.name]}" style="border-color:${F.accent}" alt="">` : ''}<h3 style="text-align:center">${THEME.glyph ? F.full + ' · ' + V.leader + ' · ' + L.name : F.emblem + ' ' + L.name}</h3><p>${L.desc}</p><p><small>状态：${state}</small></p>
+    <p><small>阵营被动（${F.full || F.name}）：${F.passive}</small></p>
+    <div class="btns">${can ? '<button class="btn pri" id="mUse">发动（消耗本回合）</button>' : ''}<button class="btn" id="mClose">关闭</button></div>`);
+  b.querySelector('#mClose').onclick = closeModal;
+  if (can) b.querySelector('#mUse').onclick = () => { closeModal(); act({ type: 'leader' }); };
+}
+function graveModal(i) {
+  const g = UI.game, P = g.P(i);
+  const b = modal(`<h3>${i ? '对手' : '你'}的弃牌堆（${P.grave.length}）</h3>
+    <div class="pick">${P.grave.length ? P.grave.map(c => cardHTML(c, 'big')).join('') : '<small>空</small>'}</div>
+    <p id="gInfo"><small>点卡牌看说明</small></p><div class="btns"><button class="btn" id="mClose">关闭</button></div>`);
+  b.querySelector('#mClose').onclick = closeModal;
+  b.querySelectorAll('.card').forEach(el => el.onclick = () => { const c = P.grave.find(x => x.uid === +el.dataset.uid); b.querySelector('#gInfo').innerHTML = `<b>${c.name}</b> ${cardDesc(c)}`; });
+}
+
+// ---------- 玩家控制器 ----------
+const Human = {
+  takeTurn(g, i) { return new Promise(res => { UI.turnResolve = res; UI.sel = null; UI.targets = null; render(); }); },
+  chooseCard(g, i, cards, title, canSkip) {
+    return new Promise(res => {
+      const b = modal(`<h3>${title}</h3><div class="pick">${cards.map(c => cardHTML(c, 'big')).join('')}</div>
+        <p id="pInfo"><small>点一张卡选中，再点「确定」</small></p>
+        <div class="btns"><button class="btn pri" id="pOk" disabled>确定</button>${canSkip ? '<button class="btn" id="pSkip">不选</button>' : ''}</div>`);
+      let pick = null;
+      b.querySelectorAll('.card').forEach(el => el.onclick = () => {
+        b.querySelectorAll('.card').forEach(x => x.classList.remove('sel'));
+        el.classList.add('sel'); pick = +el.dataset.uid;
+        const c = cards.find(x => x.uid === pick); b.querySelector('#pInfo').innerHTML = `<b>${c.name}</b> ${cardDesc(c)}`;
+        b.querySelector('#pOk').disabled = false;
+      });
+      b.querySelector('#pOk').onclick = () => { closeModal(); res(pick); };
+      if (canSkip) b.querySelector('#pSkip').onclick = () => { closeModal(); res(null); };
+    });
+  },
+  chooseRow(g, i, rows, card) {
+    return new Promise(res => {
+      const b = modal(`<h3>【${card.name}】放到哪一排？</h3><div class="btns">${rows.map(r => `<button class="btn pri" data-r="${r}">${ROW_ICON[r]} ${ROW_CN[r]}</button>`).join('')}</div>`);
+      b.querySelectorAll('[data-r]').forEach(el => el.onclick = () => { closeModal(); res(el.dataset.r); });
+    });
+  },
+  chooseFirst(g, i) {
+    return new Promise(res => {
+      const b = modal(`<h3>${FACTIONS[g.P(i).faction].full || FACTIONS[g.P(i).faction].name}被动</h3><p>由你决定本局谁先手。</p><p><small>提示：后手通常更有利，可以看对手出什么再应对。</small></p>
+        <div class="btns"><button class="btn" id="f0">我先手</button><button class="btn pri" id="f1">对手先手</button></div>`);
+      b.querySelector('#f0').onclick = () => { closeModal(); res(0); };
+      b.querySelector('#f1').onclick = () => { closeModal(); res(1); };
+    });
+  },
+  mulligan(g, i) {
+    return new Promise(res => {
+      let left = 2;
+      const draw = () => {
+        const P = g.P(i);
+        const b = modal(`<h3>调度手牌</h3><p>点一张牌换掉（还能换 <b>${left}</b> 张）。换掉的牌洗回牌组。</p>
+          <div class="pick">${sortHand(P.hand).map(c => cardHTML(c, 'big')).join('')}</div>
+          <p id="mInfo"><small>先点一张牌看说明，再点「换掉这张」</small></p>
+          <div class="btns"><button class="btn warn" id="mSwap" disabled>换掉这张</button><button class="btn pri" id="mDone">完成，开始对战</button></div>`);
+        let pick = null;
+        b.querySelectorAll('.card').forEach(el => el.onclick = () => {
+          b.querySelectorAll('.card').forEach(x => x.classList.remove('sel'));
+          el.classList.add('sel'); pick = +el.dataset.uid;
+          const c = P.hand.find(x => x.uid === pick); b.querySelector('#mInfo').innerHTML = `<b>${c.name}</b> ${cardDesc(c)}`;
+          b.querySelector('#mSwap').disabled = false;
+        });
+        b.querySelector('#mSwap').onclick = () => {
+          if (pick == null) return;
+          g.redraw(i, pick); left--;
+          if (left <= 0) { closeModal(); render(); res(); } else draw();
+        };
+        b.querySelector('#mDone').onclick = () => { closeModal(); render(); res(); };
+      };
+      draw();
+    });
+  },
+};
+const AIPlayer = Object.assign({}, AI, {
+  async takeTurn(g, i) {
+    const t0 = performance.now(), before = g.score(i) - g.score(1 - i);
+    const r = await AIP.decide(g, i);
+    const lv = AIP.LV[g.s.aiLevel] || AIP.LV.normal;
+    const hard = Math.max(0, 1 - Math.min(1, r.gap * 10));
+    const want = lv.think[0] + (lv.think[1] - lv.think[0]) * hard * (0.55 + Math.random() * 0.45);
+    const el = performance.now() - t0; if (want > el) await sleep(want - el);
+    await sleep(150); await voIdle(5000);  // 等上一句台词说完再出牌
+    if (UI.game === g) aiQuip(g, i, r.act, before);
+    return r.act;
+  },
+  async chooseCard(g, i, cards, t, s, p) { await sleep(500); return AI.chooseCard(g, i, cards, t, s, p); },
+});
+const QUIPS = {
+  passAhead: ['这一局，归我了。', '见好就收。', '你还追得上吗？', '够了，不必再战。'],
+  concede: ['这局让你，后面见分晓。', '留得青山在，不怕没柴烧。', '不急，来日方长。', '先让你一阵。'],
+  spy: ['送你一份薄礼。', '笑纳吧。', '此人……可信否？'],
+  weather: ['天时在我。', '看这天色……'],
+  scorch: ['一把火，烧个干净！', '烧！'],
+  hero: ['大将在此！', '来将通名！'],
+  chase: ['还没完呢。', '且慢！'],
+};
+const LEADER_LINES = { 曹操: ['宁教我负天下人，休教天下人负我！', '天下英雄，唯使君与操耳。'], 司马懿: ['且待时机。', '此人不可轻敌。'], 刘备: ['惟贤惟德，能服于人。', '汉室可兴！'], 诸葛亮: ['万事俱备，只欠东风。', '鞠躬尽瘁，死而后已。'],
+  孙权: ['孤坐断东南！', '江东基业，岂容他人！'], 周瑜: ['火烧赤壁，就在今日！', '既生瑜，何生亮！'], 董卓: ['顺我者昌，逆我者亡！', '谁敢不从？'], 张角: ['苍天已死，黄天当立！', '岁在甲子，天下大吉！'] };
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+function aiQuip(g, i, a, before) {
+  const L = g.leaderDef(i), op = g.P(1 - i);
+  let line = null, chance = 0.45;
+  if (a.type === 'leader') { if (typeof VO_LEADER !== 'undefined' && VO_LEADER[L.name]) return; line = pickOne(LEADER_LINES[L.name] || ['看我手段！']); chance = 1; }
+  else if (a.type === 'pass') line = before > 0 ? pickOne(QUIPS.passAhead) : pickOne(QUIPS.concede);
+  else {
+    const c = g.P(i).hand.find(x => x.uid === a.uid); if (!c) return;
+    if (has(c, 'spy')) line = pickOne(QUIPS.spy);
+    else if (c.sp === 'scorch') line = pickOne(QUIPS.scorch);
+    else if (['frost', 'fog', 'rain'].includes(c.sp)) line = pickOne(QUIPS.weather);
+    else if (has(c, 'hero') && !(typeof VO_CARD !== 'undefined' && VO_CARD[c.name])) line = pickOne(QUIPS.hero);
+    else if (op.passed && before < 0) line = pickOne(QUIPS.chase);
+    else chance = 0;
+  }
+  if (line && Math.random() < chance) say(line, L.name);
+}
+function say(text, who) {
+  const el = $('#say'); if (!el) return;
+  el.innerHTML = `<b>${who}</b>${text}`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+const hooks = {
+  update: render,
+  log(m) { if (/打出【/.test(m)) return; toast(m); },
+  fx(t, d) { if (FXH[t]) FXH[t](d); },
+  roundStamp(info) { return fxRound(info); },
+  roundEnd(info) {
+    return new Promise(res => {
+      const g = UI.game;
+      const title = info.winner === 0 ? '🏆 你赢下了这一局' : info.winner === 1 ? '💀 你输掉了这一局' : '⚖️ 平局，双方各失一颗宝石';
+      const rows = g.s.history.map(h => `<tr><td>第 ${h.round} 局</td><td class="${h.w === 0 ? 'w' : ''}">${h.s[0]}</td><td>:</td><td class="${h.w === 1 ? 'w' : ''}">${h.s[1]}</td></tr>`).join('');
+      const b = modal(`<h2>${title}</h2><table class="hist"><tr><td></td><td>你</td><td></td><td>对手</td></tr>${rows}</table>
+        ${info.notes.map(n => `<p><small>· ${n}</small></p>`).join('')}
+        <p><small>剩余宝石：你 ${'♦'.repeat(g.P(0).lives) || '—'} · 对手 ${'♦'.repeat(g.P(1).lives) || '—'}　手牌：你 ${g.P(0).hand.length} · 对手 ${g.P(1).hand.length}</small></p>
+        <div class="btns"><button class="btn pri" id="rNext">${info.over ? '查看结果' : '下一局'}</button></div>`);
+      b.querySelector('#rNext').onclick = () => { closeModal(); if (TUT.on && TUT.L && TUT.L.stopRound === info.round && !info.over) { UI.game.s.over = true; res(); finishLesson(); return; } res(); };
+    });
+  },
+  gameOver(w) {
+    if (!UI.game) return;
+    if (TUT.on) return finishLesson();
+    if (UI.chal) return chalOver(w);
+    { const g = UI.game, a = g.leaderDef(0).name, b = g.leaderDef(1).name;
+      voLeader(a, w === 0 ? 'win' : 'lose', 0, 0); voLeader(b, w === 1 ? 'win' : 'lose', 1, 0); }
+    const t = w === 0 ? '胜利！' : w === 1 ? '失败' : '平局';
+    const b = modal(`<div class="big-result" style="color:${w === 0 ? '#ffd257' : w === 1 ? '#ff7a7a' : '#ccc'}">${t}</div>
+      <p style="text-align:center"><small>${w === 0 ? '你用更少的牌打赢了这场对决。' : w === 1 ? `下次试试更早放弃劣势局、多用${V.spy}攒牌。` : '旗鼓相当。'}</small></p>
+      <div class="btns"><button class="btn pri" id="gAgain">再来一局</button><button class="btn" id="gMenu">主菜单</button></div>`);
+    b.querySelector('#gAgain').onclick = () => { closeModal(); startGame(); };
+    if (w === 0) try { localStorage.setItem('sg_wins', String(1 + (+localStorage.getItem('sg_wins') || 0))); } catch (e) {}
+    b.querySelector('#gMenu').onclick = () => { closeModal(); UI.game = null; show('menu'); };
+  },
+  roundStart() {},
+};
+
+function chosenDeck(fac, choice) {
+  if (choice && choice !== 'custom') { const p = PRESETS.find(x => x.id === choice); if (p && p.faction === fac) { const d = presetDeck(p); const ov = UI.setup.leadOv && UI.setup.leadOv[p.id]; if (ov) d.leader = ov; return { deck: d, name: p.name }; } }
+  return { deck: JSON.parse(JSON.stringify(SAVE.decks[fac])), name: '我的牌组' };
+}
+function startGame() {
+  let me = UI.setup.me, choice = UI.setup.deck || 'custom', randomNote = '';
+  if (me === 'random') {
+    me = PLAYABLE_FACTIONS[Math.floor(Math.random() * 4)];
+    const opts = ['custom', ...PRESETS.filter(p => p.faction === me).map(p => p.id)];
+    choice = opts[Math.floor(Math.random() * opts.length)];
+  }
+  const mine = chosenDeck(me, choice);
+  if (UI.setup.me === 'random') randomNote = `随机出阵：${FACTIONS[me].full} · ${mine.name}`;
+  const CH = UI.setup.chal ? CHAL.find(c => c.id === UI.setup.chal) : null;
+  let d1;
+  if (CH) d1 = chalDeck(CH);
+  else {
+    const opp = UI.setup.opp === 'random' ? PLAYABLE_FACTIONS[Math.floor(Math.random() * 4)] : UI.setup.opp;
+    const oppOpts = [defaultDeck(opp), ...PRESETS.filter(p => p.faction === opp).map(presetDeck)];
+    d1 = oppOpts[Math.floor(Math.random() * oppOpts.length)];
+    const ls = LEADERS.filter(l => l.faction === opp); if (d1.leader === defaultDeck(opp).leader) d1.leader = ls[Math.floor(Math.random() * ls.length)].id;
+  }
+  const st = Game.create(mine.deck, d1);
+  st.aiLevel = CH ? campLevel(campGet().fac, CH.id) : (UI.setup.level || SAVE.level || 'normal'); st.assumed = [null, null];
+  if (CH) { st.mods = JSON.parse(JSON.stringify(CH.mods)); st.persona = [null, CH.persona || {}]; }
+  UI.chal = CH;
+  if (UI.game) UI.game.s.over = true;
+  TUT.on = false; TUT.cur = null;
+  UI.game = new Game(st, [Human, AIPlayer], hooks);
+  UI.seen = new Set(); UI.sel = null; UI.targets = null; UI.inspect = null; UI.turnResolve = null; UI.toastQ = [];
+  show('game');
+  if (randomNote) toast(randomNote);
+  UI.game.start().catch(err => { console.error(err); toast('出错了：' + err.message); });
+}
+
+// ---------- 开战设置 ----------
+function setupModal() {
+  const fb = (f, on) => { const F = FACTIONS[f]; return `<button class="fbtn ${on ? 'on' : ''}" data-f="${f}" style="--c1:${F.color[0]};--c2:${F.color[1]}"><span class="e">${F.emblem}</span>${F.full || F.name}</button>`; };
+  const draw = () => {
+    const st = deckStats(SAVE.decks[UI.setup.me]);
+    const b = modal(`<h3>你的牌组</h3><div class="fgrid" id="sMe">${PLAYABLE_FACTIONS.map(f => fb(f, UI.setup.me === f)).join('')}</div>
+      <p><small>${FACTIONS[UI.setup.me].passive}　${V.leader}：${LEADER_BY_ID[SAVE.decks[UI.setup.me].leader].name}　单位 ${st.units} · 特殊 ${st.specials}</small></p>
+      ${st.ok ? '' : '<p style="color:#ff7a7a">这套牌组不合规（单位需 ≥22，特殊 ≤10），请先去「组建牌组」调整。</p>'}
+      <h3>对手</h3><div class="fgrid" id="sOpp"><button class="fbtn ${UI.setup.opp === 'random' ? 'on' : ''}" data-f="random" style="--c1:#444;--c2:#111;grid-column:span 2"><span class="e">🎲</span>随机</button>${PLAYABLE_FACTIONS.map(f => fb(f, UI.setup.opp === f)).join('')}</div>
+      <div class="btns"><button class="btn pri" id="sGo" ${st.ok ? '' : 'disabled'}>开战</button><button class="btn" id="sX">返回</button></div>`);
+    b.querySelectorAll('#sMe .fbtn').forEach(e => e.onclick = () => { UI.setup.me = e.dataset.f; draw(); });
+    b.querySelectorAll('#sOpp .fbtn').forEach(e => e.onclick = () => { UI.setup.opp = e.dataset.f; draw(); });
+    b.querySelector('#sGo').onclick = () => { closeModal(); startGame(); };
+    b.querySelector('#sX').onclick = closeModal;
+  };
+  draw();
+}
+
+// ---------- 组卡 ----------
+const DB = { fac: PLAYABLE_FACTIONS[0], filter: 'all' };
+function renderDeck() {
+  const d = SAVE.decks[DB.fac];
+  $('#dTabs').innerHTML = PLAYABLE_FACTIONS.map(f => { const F = FACTIONS[f]; return `<button class="${DB.fac === f ? 'on' : ''}" data-f="${f}" style="--c1:${F.color[0]};--c2:${F.color[1]}">${THEME.glyph ? F.full : F.emblem + ' ' + F.name}</button>`; }).join('');
+  $('#dPresets').innerHTML = (typeof PRESETS !== 'undefined' ? '<span>套用现成套路：</span>' + PRESETS.filter(p => p.faction === DB.fac).map(p => `<button class="btn sm" data-preset="${p.id}">${p.name}</button>`).join('') + '<button class="btn sm" data-preset="default">均衡</button>' : '');
+  $('#dLeaders').innerHTML = LEADERS.filter(l => l.faction === DB.fac).map(l => `<button class="lchoice ${d.leader === l.id ? 'on' : ''}" data-l="${l.id}">${ART[l.name] ? `<img class="lthumb" src="${ART[l.name]}" alt="">` : ''}<b>${THEME.glyph ? V.leader + '：' : '👑 '}${l.name}</b><br>${l.desc}</button>`).join('');
+  const s = deckStats(d);
+  $('#dStats').innerHTML = `<span>单位 <span class="${s.units >= 22 ? 'good' : 'bad'}">${s.units}</span>/22+</span><span>特殊 <span class="${s.specials <= 10 ? 'good' : 'bad'}">${s.specials}</span>/10</span><span>总点数 ${s.str}</span><span>${V.hero} ${s.heroes}</span><span><small>被动：${FACTIONS[DB.fac].passive}</small></span>`;
+  const fl = [['all', '全部'], ['melee', '近战'], ['ranged', '远程'], ['siege', '攻城'], ['special', '特殊'], ['in', '已选']];
+  $('#dFilters').innerHTML = fl.map(([k, n]) => `<button class="${DB.filter === k ? 'on' : ''}" data-flt="${k}">${n}</button>`).join('');
+  const pool = cardPool(DB.fac).filter(c => {
+    const f = DB.filter;
+    if (f === 'all') return true; if (f === 'special') return c.type === 'special'; if (f === 'in') return d.cards[c.id] > 0;
+    return c.type === 'unit' && (c.row === f || (c.row === 'agile' && (f === 'melee' || f === 'ranged')));
+  }).sort((a, b) => (a.type === 'special') - (b.type === 'special') || (a.faction === 'neutral') - (b.faction === 'neutral') || b.str - a.str);
+  $('#dList').innerHTML = pool.map(c => {
+    const n = d.cards[c.id] || 0;
+    return `<div class="pitem ${n ? 'in' : ''}">${cardHTML(c, 'big')}<div class="pdesc"><b>${c.name}</b>${c.faction === 'neutral' ? ' <small>中立</small>' : ''}<br>${cardDesc(c)}</div>
+      <div class="cnt"><button data-m="${c.id}" ${n ? '' : 'disabled'}>−</button><span>${n}/${c.copies}</span><button data-p="${c.id}" ${n < c.copies ? '' : 'disabled'}>+</button></div></div>`;
+  }).join('');
+}
+$('#deck').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const d = SAVE.decks[DB.fac];
+  if (t.dataset.f) { DB.fac = t.dataset.f; }
+  else if (t.dataset.l) d.leader = t.dataset.l;
+  else if (t.dataset.flt) DB.filter = t.dataset.flt;
+  else if (t.dataset.p) { const c = CARD_BY_ID[t.dataset.p]; d.cards[c.id] = Math.min(c.copies, (d.cards[c.id] || 0) + 1); }
+  else if (t.dataset.m) { const id = t.dataset.m; d.cards[id] = Math.max(0, (d.cards[id] || 0) - 1); if (!d.cards[id]) delete d.cards[id]; }
+  else if (t.id === 'dReset') { SAVE.decks[DB.fac] = defaultDeck(DB.fac); }
+  else if (t.dataset.preset) {
+    const pid = t.dataset.preset, p = PRESETS.find(x => x.id === pid), nm = p ? p.name : '均衡';
+    const m = modal(`<h3>套用「${nm}」？</h3><p>会用这套现成套路替换你当前的「${FACTIONS[DB.fac].full}」牌组，之后你还可以接着改。</p><div class="btns"><button class="btn pri" id="pY">套用</button><button class="btn" id="pN">取消</button></div>`);
+    m.querySelector('#pN').onclick = closeModal;
+    m.querySelector('#pY').onclick = () => { closeModal(); SAVE.decks[DB.fac] = p ? presetDeck(p) : defaultDeck(DB.fac); persist(); renderDeck(); toast('已套用「' + nm + '」'); };
+    return;
+  }
+  else return;
+  persist(); const sc = $('#dList').scrollTop; renderDeck(); if (!t.dataset.f && !t.dataset.flt) $('#dList').scrollTop = sc;
+});
+
+// ---------- 导航 ----------
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const go = b.dataset.go;
+  if (go === 'setup') { UI.setup.chal = null; renderSetup(); show('setup'); return; }
+  if (go === 'chal') { renderChal(); show('chal'); return; }
+  if (go === 'tutorial') { renderLessons(); show('lessons'); return; }
+  if (go === 'deck') { DB.fac = UI.setup.me; DB.back = 'menu'; renderDeck(); }
+  if (go === 'menu' && DB.back === 'setup' && document.querySelector('#deck.on')) { DB.back = 'menu'; renderSetup(); show('setup'); return; }
+  if (go === 'art') renderArt();
+  show(go);
+}));
+renderRules();
+function renderRules() {
+  $('#menuLogo').textContent = THEME.logo; $('#menuTitle').textContent = THEME.title; $('#menuSub').textContent = THEME.subtitle;
+  const rb = $('#rules .rbody'); rb.innerHTML = rb.innerHTML.replace(/\{(\w+)\}/g, (m, k) => V[k] || m);
+}
+$('#ruleAbils').innerHTML = Object.keys(ABIL_TEXT).map(k => `<li>${ABIL_TEXT[k]}</li>`).join('');
+$('#ruleSp').innerHTML = RAW_SPECIAL.map(r => `<li><b>${r[0]}</b>：${SP_TEXT[r[1]]}</li>`).join('');
+$('#ruleFac').innerHTML = PLAYABLE_FACTIONS.map(f => `<li><b>${FACTIONS[f].full || FACTIONS[f].name}</b>：${FACTIONS[f].passive}</li>`).join('') + `<li>${V.leader}技能：每场比赛限用一次，组牌时每个阵营有 2 位${V.leader}可选。</li>`;
+window.addEventListener('resize', () => requestAnimationFrame(layoutRows));
+
+
+// ===== 立绘工坊 =====
+const ArtDB = {
+  db: null,
+  open() {
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open(THEME.key + '_art', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('art');
+        r.onsuccess = () => { this.db = r.result; res(this.db); };
+        r.onerror = () => res(null);
+      } catch (e) { res(null); }
+    });
+  },
+  tx(mode) { return this.db.transaction('art', mode).objectStore('art'); },
+  all() {
+    return new Promise(res => {
+      if (!this.db) return res([]);
+      const out = [], req = this.tx('readonly').openCursor();
+      req.onsuccess = () => { const c = req.result; if (c) { out.push([c.key, c.value]); c.continue(); } else res(out); };
+      req.onerror = () => res(out);
+    });
+  },
+  put(k, v) { return new Promise(res => { if (!this.db) return res(false); const r = this.tx('readwrite').put(v, k); r.onsuccess = () => res(true); r.onerror = () => res(false); }); },
+  del(k) { return new Promise(res => { if (!this.db) return res(false); const r = this.tx('readwrite').delete(k); r.onsuccess = () => res(true); r.onerror = () => res(false); }); },
+};
+function dataToURL(d) {
+  try {
+    const i = d.indexOf(','), mime = d.slice(5, d.indexOf(';')), bin = atob(d.slice(i + 1)), a = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
+    return URL.createObjectURL(new Blob([a], { type: mime }));
+  } catch (e) { return d; }
+}
+async function loadArt() {
+  for (const k in EMBED_ART) ART[k] = dataToURL(EMBED_ART[k]);
+}
+function processImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const W = 330, H = 440, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const r = Math.max(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
+      const cx = cv.getContext('2d'); cx.fillStyle = '#efe4cc'; cx.fillRect(0, 0, W, H);
+      cx.drawImage(img, (W - w) / 2, Math.min(0, (H - h) * 0.3), w, h);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b => b ? res(b) : rej(new Error('转换失败')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('无法读取图片')); };
+    img.src = url;
+  });
+}
+async function setArt(name, file) {
+  const b = await processImage(file);
+  await ArtDB.put(name, b); USER_ART.add(name);
+  if (ART[name] && ART[name].startsWith('blob:')) URL.revokeObjectURL(ART[name]);
+  ART[name] = URL.createObjectURL(b);
+}
+async function delArt(name) {
+  await ArtDB.del(name); USER_ART.delete(name);
+  if (ART[name] && ART[name].startsWith('blob:')) URL.revokeObjectURL(ART[name]);
+  delete ART[name];
+  if (EMBED_ART[name]) ART[name] = dataToURL(EMBED_ART[name]);
+}
+function copyText(t) {
+  const done = () => toastArt('已复制提示词，去 Gemini 粘贴生成');
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(done, () => fallback());
+  fallback();
+  function fallback() {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { modal(`<h3>手动复制</h3><textarea style="width:100%;height:200px">${t}</textarea><div class="btns"><button class="btn" onclick="closeModal()">关闭</button></div>`); }
+    ta.remove();
+  }
+}
+function toastArt(m) { const el = $('#artToast'); el.textContent = m; el.classList.add('on'); clearTimeout(toastArt.t); toastArt.t = setTimeout(() => el.classList.remove('on'), 1600); }
+const AW = { filter: 'all', target: null };
+function renderArt() {
+  const list = artList();
+  const done = list.filter(e => ART[e.name]).length;
+  $('#aProg').innerHTML = `已完成 <b>${done}</b> / ${list.length}<div class="bar"><i style="width:${done / list.length * 100}%"></i></div>`;
+  const fl = [['all', '全部'], ['todo', '缺图'], ['done', '已有'], ...PLAYABLE_FACTIONS.map(f => [f, FACTIONS[f].full]), ['neutral', '在野/计策']];
+  $('#aFilters').innerHTML = fl.map(([k, n]) => `<button class="${AW.filter === k ? 'on' : ''}" data-af="${k}">${n}</button>`).join('');
+  const kindCN = { leader: '主公', hero: '名将', unit: '', special: '计策' };
+  $('#aList').innerHTML = list.filter(e => {
+    const f = AW.filter;
+    return f === 'all' || (f === 'todo' && !ART[e.name]) || (f === 'done' && ART[e.name]) || e.faction === f;
+  }).map(e => {
+    const F = FACTIONS[e.faction], a = ART[e.name];
+    return `<div class="aitem ${a ? 'has' : ''}">
+      <div class="athumb" style="--c1:${F.color[0]}">${a ? `<img src="${a}" alt="">` : `<span>${e.glyph}</span>`}</div>
+      <div class="adesc"><b>${e.name}</b> <small>${F.full || F.name}${kindCN[e.kind] ? ' · ' + kindCN[e.kind] : ''}${USER_ART.has(e.name) ? ' · 自定义' : a ? ' · 内置' : ''}</small><br>${PORTRAIT[e.name] || ''}</div>
+      <div class="abtns"><button class="btn sm" data-copy="${e.name}">复制提示词</button><button class="btn sm pri" data-imp="${e.name}">${a ? '替换' : '导入'}</button>${USER_ART.has(e.name) ? `<button class="btn sm" data-del="${e.name}">${EMBED_ART[e.name] ? '恢复内置' : '删除'}</button>` : ''}</div></div>`;
+  }).join('') || '<p style="text-align:center;opacity:.6">这一栏没有内容</p>';
+}
+function matchName(fname, list) {
+  const base = fname.replace(/\.[^.]+$/, '');
+  const names = list.map(e => e.name).sort((a, b) => b.length - a.length);
+  return names.find(n => base.includes(n)) || null;
+}
+async function exportGame() {
+  if (!SRC_HTML) return;
+  toastArt('正在打包…');
+  const map = {};
+  for (const k in ART) {
+    if (ART[k].startsWith('data:')) { map[k] = ART[k]; continue; }
+    const b = await (await fetch(ART[k])).blob();
+    map[k] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+  }
+  const KEY = 'const EMBED' + '_ART = ', END = '/*ART' + '_END*/';
+  const i = SRC_HTML.indexOf(KEY), j = SRC_HTML.indexOf(END, i);
+  if (i < 0 || j < 0) return toastArt('打包失败：找不到插入位置');
+  const html = SRC_HTML.slice(0, i) + KEY + JSON.stringify(map) + ' ' + SRC_HTML.slice(j);
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = THEME.key === 'sg' ? 'sanguo-zhulu-art.html' : 'game-art.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  toastArt(`已导出（${Object.keys(map).length} 张立绘，${(html.length / 1048576).toFixed(1)} MB）`);
+}
+if (THEME.glyph) {
+  $('#aStyle').textContent = ART_STYLE.replace('{COLOR}', '（按阵营：魏靛蓝 / 蜀朱红 / 吴青绿 / 群雄灰褐）');
+  $('#art').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.af) { AW.filter = t.dataset.af; renderArt(); $('#aList').scrollTop = 0; return; }
+    if (t.dataset.copy) { const en = artList().find(x => x.name === t.dataset.copy); copyText(artPrompt(en)); return; }
+    if (t.dataset.imp) { AW.target = t.dataset.imp; $('#aOne').value = ''; $('#aOne').click(); return; }
+    if (t.dataset.del) { await delArt(t.dataset.del); const sc = $('#aList').scrollTop; renderArt(); $('#aList').scrollTop = sc; toastArt('已删除'); return; }
+    if (t.id === 'aBatch') { $('#aMany').value = ''; $('#aMany').click(); return; }
+    if (t.id === 'aExport') return exportGame();
+    if (t.id === 'aHelp') return modal(`<h3>立绘怎么做</h3>
+      <p>1. 点某张卡的「复制提示词」，打开 Gemini 粘贴发送，生成一张水墨立绘。</p>
+      <p>2. 保存图片，回到这里点同一张卡的「导入」选中图片。图片会自动裁成 3:4 存在这个浏览器里。</p>
+      <p>3. 想一次导入很多张：先把图片文件名改成卡名（比如「关羽.png」），再点「批量导入」一起选。</p>
+      <p>4. 全部做完后点「导出带立绘的游戏」，得到一个内嵌全部立绘的 HTML，可以发给朋友或放到 GitHub Pages。</p>
+      <p><small>提示：同一个 Gemini 对话里连续生成，画风会更统一。不满意就让它「保持同样画风，重画一张」。</small></p>
+      <div class="btns"><button class="btn pri" onclick="closeModal()">知道了</button></div>`);
+  });
+  $('#aOne').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f || !AW.target) return;
+    try { await setArt(AW.target, f); toastArt(`【${AW.target}】立绘已导入`); } catch (err) { toastArt(err.message); }
+    const sc = $('#aList').scrollTop; renderArt(); $('#aList').scrollTop = sc;
+  });
+  $('#aMany').addEventListener('change', async e => {
+    const list = artList(); let ok = 0; const miss = [];
+    for (const f of e.target.files) {
+      const n = matchName(f.name, list);
+      if (!n) { miss.push(f.name); continue; }
+      try { await setArt(n, f); ok++; } catch (err) { miss.push(f.name); }
+    }
+    renderArt();
+    if (miss.length) modal(`<h3>导入了 ${ok} 张</h3><p>这些文件名没对上卡名，没有导入：</p><p><small>${miss.join('<br>')}</small></p><p><small>把文件名改成卡名（如「关羽.png」）再试，或者在列表里单张导入。</small></p><div class="btns"><button class="btn pri" onclick="closeModal()">好</button></div>`);
+    else toastArt(`导入了 ${ok} 张立绘`);
+  });
+} else {
+  const b = document.querySelector('[data-go=art]'); if (b) b.remove();
+}
+loadArt().then(() => { if (UI.game) render(); });
+
+
+// ===== 经典战役课程 =====
+const TUT = { on: false, L: null, li: 0, i: 0, ai: 0, cur: null, pick: null };
+function lessonDone() { try { return JSON.parse(localStorage.getItem('sg_lessons') || '[]'); } catch (e) { return []; } }
+function markLesson(id) { const d = lessonDone(); if (!d.includes(id)) d.push(id); try { localStorage.setItem('sg_lessons', JSON.stringify(d)); } catch (e) {} markTutButton(); }
+const TutHuman = Object.assign({}, Human, {
+  async takeTurn(g, i) { TUT.cur = TUT.on && TUT.i < TUT.L.steps.length ? TUT.L.steps[TUT.i] : null; return Human.takeTurn(g, i); },
+  async chooseCard(g, i, cards, title, canSkip, purpose) {
+    const p = Human.chooseCard(g, i, cards, title, canSkip, purpose);
+    if (TUT.pick) { const want = cards.find(c => c.name === TUT.pick); if (want) document.querySelectorAll(`#modal .card[data-uid="${want.uid}"]`).forEach(e => e.classList.add('tut')); }
+    return p;
+  },
+  async mulligan() {},
+});
+const TutAI = Object.assign({}, AIPlayer, {
+  async takeTurn(g, i) {
+    await sleep(1000);
+    const s = TUT.L.ai[TUT.ai++];
+    if (!s || s === 'pass') return { type: 'pass' };
+    if (s === 'leader') return { type: 'leader' };
+    const c = g.P(i).hand.find(x => x.name === s[0]);
+    return c ? { type: 'play', uid: c.uid, target: s[1] ? { row: s[1] } : {} } : { type: 'pass' };
+  },
+  async mulligan() {},
+});
+function tutAllow(a) {
+  const st = TUT.cur; if (!st) return true;
+  let ok;
+  if (st.pass) ok = a.type === 'pass';
+  else if (st.leader) ok = a.type === 'leader';
+  else {
+    const c = a.type === 'play' ? findCard(a.uid) : null;
+    ok = c && c.name === st.card && (!st.row || a.target.row === st.row) && (!st.target || (findCard(a.target.uid) || {}).name === st.target);
+  }
+  if (!ok) { tutNag(); UI.sel = null; UI.targets = null; render(); return false; }
+  TUT.pick = st.pick || null; TUT.i++; TUT.cur = null;
+  return true;
+}
+function tutNag() {
+  const st = TUT.cur; if (!st) return;
+  toast(st.pass ? '先按提示：连点两次「放弃」' : st.leader ? '先按提示：点左下角主公头像，发动技能' : `先按提示：打出【${st.card}】${st.row ? '到' + ROW_CN[st.row] + '排' : ''}${st.target ? '，目标【' + st.target + '】' : ''}`);
+}
+function renderCoach() {
+  const el = $('#coach'); if (!el) return;
+  if (!TUT.on || !UI.game) { el.className = ''; el.innerHTML = ''; return; }
+  let txt = TUT.cur ? TUT.cur.text : (UI.game.s.turn === 1 && !UI.game.s.over ? '对手正在出牌，看看他打了什么…' : '');
+  if (!txt) { el.className = ''; el.innerHTML = ''; return; }
+  el.className = 'on';
+  el.innerHTML = `<div class="ct"><b class="ch">第 ${TUT.li + 1} 课 · ${TUT.L.title}${TUT.cur ? `　${Math.min(TUT.i + 1, TUT.L.steps.length)}/${TUT.L.steps.length}` : ''}</b><button data-act="tutquit">退出</button></div><div class="cx">${txt}</div>`;
+  const lb = document.querySelector('#myBar .leader'); if (lb) lb.classList.toggle('tutglow', !!(TUT.cur && TUT.cur.leader));
+}
+function tutQuit() {
+  const b = modal(`<h3>退出本课？</h3><p>随时可以从课程列表重新开始。</p><div class="btns"><button class="btn warn" id="qY">退出</button><button class="btn" id="qN">继续</button></div>`);
+  b.querySelector('#qN').onclick = closeModal;
+  b.querySelector('#qY').onclick = () => { closeModal(); endGameView(); renderLessons(); show('lessons'); };
+}
+function endGameView() { if (UI.game) UI.game.s.over = true; TUT.on = false; TUT.cur = null; UI.game = null; UI.turnResolve = null; }
+function startLesson(k) {
+  const L = LESSONS[k]; if (UI.game) UI.game.s.over = true;
+  const st = buildLessonState(L);
+  Object.assign(TUT, { on: true, L, li: k, i: 0, ai: 0, cur: null, pick: null });
+  UI.game = new Game(st, [TutHuman, TutAI], hooks);
+  UI.seen = new Set(); UI.sel = null; UI.targets = null; UI.inspect = null; UI.turnResolve = null; UI.toastQ = [];
+  show('game'); render();
+  const b = modal(`<div class="lhead"><span class="lno">第 ${k + 1} 课</span><h2>${L.title}</h2><small>${L.sub}</small></div>
+    <p class="lstory">${L.story}</p><p><b>本课学习</b></p><ul class="llearn">${L.learn.map(x => `<li>${x}</li>`).join('')}</ul>
+    <p><small>你执<b>${FACTIONS[L.me.fac].full}</b>（主公${LEADER_BY_ID[L.me.leader].name}），对手是<b>${FACTIONS[L.opp.fac].full}</b>。跟着上方提示操作，发光的就是该点的。</small></p>
+    <div class="btns"><button class="btn pri" id="tGo">开始</button></div>`);
+  b.querySelector('#tGo').onclick = () => { closeModal(); UI.game.loop().catch(err => { console.error(err); toast('出错了：' + err.message); }); };
+}
+function finishLesson() {
+  const L = TUT.L, k = TUT.li; markLesson(L.id); endGameView();
+  const next = LESSONS[k + 1];
+  const b = modal(`<div class="big-result" style="color:#ffd257">第 ${k + 1} 课完成</div><h3 style="text-align:center">${L.title}</h3>${L.outro}
+    <div class="btns">${next ? `<button class="btn pri" id="lN">下一课：${next.title}</button>` : `<button class="btn pri" id="lF">出师之战</button>`}<button class="btn" id="lL">课程列表</button></div>`);
+  if (next) b.querySelector('#lN').onclick = () => { closeModal(); startLesson(k + 1); };
+  else b.querySelector('#lF').onclick = () => { closeModal(); startGraduation(); };
+  b.querySelector('#lL').onclick = () => { closeModal(); renderLessons(); show('lessons'); };
+}
+function startGraduation() { UI.setup.me = 'shu'; UI.setup.opp = 'wei'; UI.setup.level = 'easy'; startGame(); toast('出师之战：对手为新手难度'); }
+function renderLessons() {
+  const done = lessonDone();
+  $('#lList').innerHTML = LESSONS.map((L, k) => `<button class="lcard ${done.includes(L.id) ? 'done' : ''}" data-lesson="${k}" style="--c1:${FACTIONS[L.me.fac].color[0]}">
+    <span class="lnum">${k + 1}</span><span class="lt"><b>${L.title}</b><small>${L.sub}</small></span><span class="lck">${done.includes(L.id) ? '✓' : '›'}</span></button>`).join('') +
+    `<button class="lcard final" data-lesson="final"><span class="lnum">出</span><span class="lt"><b>出师之战</b><small>学完了？和新手难度的电脑真打一场</small></span><span class="lck">›</span></button>`;
+  $('#lProg').textContent = `已完成 ${done.filter(id => LESSONS.some(L => L.id === id)).length} / ${LESSONS.length}`;
+}
+if ($('#lessons')) $('#lessons').addEventListener('click', e => {
+  const b = e.target.closest('[data-lesson]'); if (!b) return;
+  if (b.dataset.lesson === 'final') return startGraduation();
+  startLesson(+b.dataset.lesson);
+});
+function markTutButton() {
+  const b = document.querySelector('[data-go="tutorial"]'); if (!b) return;
+  if (THEME.key !== 'sg' || typeof LESSONS === 'undefined' || !LESSONS.length) { b.style.display = 'none'; return; }
+  const n = lessonDone().filter(id => LESSONS.some(L => L.id === id)).length;
+  b.innerHTML = '新手教程' + (n ? ` <small>${n}/${LESSONS.length}</small>` : ' <span class="newtag">新手必看</span>');
+}
+markTutButton();
+
+// ===== 开战界面 =====
+const LEVELS = [['easy', '新手', '偶尔失误，适合熟悉规则'], ['normal', '普通', '会算牌、懂得让局和抢节奏'], ['hard', '困难', '推演更深，很少失误']];
+UI.setup.level = SAVE.level || 'normal'; UI.setup.deck = 'custom';
+function renderSetup() {
+  UI.setup.leadOv = UI.setup.leadOv || {};
+  const me = UI.setup.me, rnd = me === 'random';
+  const fcard = (f, sel, opp) => {
+    const F = FACTIONS[f], L = opp ? null : LEADER_BY_ID[SAVE.decks[f].leader];
+    const img = !opp && ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : `<span class="fe">${F.emblem}</span>`;
+    return `<button class="fcard ${sel ? 'on' : ''}" data-${opp ? 'opp' : 'me'}="${f}" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
+      <span class="fimg">${img}</span><span class="fname">${F.full}</span></button>`;
+  };
+  const rcard = (attr, sel) => `<button class="fcard rnd ${sel ? 'on' : ''}" data-${attr}="random" style="--c1:#4a4440;--c2:#1a1614;--ac:#d6cfc4"><span class="fimg"><span class="fe">？</span></span><span class="fname">随机</span></button>`;
+  if (UI.setup.chal) { const cf = campGet().fac; if (cf && UI.setup.me !== cf) { UI.setup.me = cf; UI.setup.deck = 'custom'; return renderSetup(); } }
+  $('#suMe').innerHTML = UI.setup.chal ? fcard(me, true) : rcard('me', rnd) + PLAYABLE_FACTIONS.map(f => fcard(f, f === me)).join('');
+  let ok = true;
+  if (rnd) {
+    $('#suMeInfo').innerHTML = `<div class="sp">开战时随机抽一个阵营，再从它的「我的牌组」和现成套路里随机选一套。想换换口味就选这个。</div>`;
+  } else {
+    const F = FACTIONS[me], presets = PRESETS.filter(p => p.faction === me);
+    if (UI.setup.deck !== 'custom' && !presets.some(p => p.id === UI.setup.deck)) UI.setup.deck = 'custom';
+    const choice = UI.setup.deck, cd = chosenDeck(me, choice).deck, st = deckStats(cd);
+    ok = st.ok;
+    const dcard = (id, name, tag, desc) => `<button class="dk ${choice === id ? 'on' : ''}" data-deck="${id}"><b>${name}</b><i>${tag}</i><small>${desc}</small></button>`;
+    $('#suMeInfo').innerHTML = `<div class="sp">${F.passive}</div>
+      <div class="sub">牌组套路</div>
+      <div class="decks">${dcard('custom', '我的牌组', '可自由编辑', '在「组建牌组」里自己挑的牌，默认是均衡配置。')}${presets.map(p => dcard(p.id, p.name, p.tag, p.desc)).join('')}</div>
+      <div class="sub">主公</div>
+      <div class="sleaders">${LEADERS.filter(l => l.faction === me).map(l => `<button class="sl ${cd.leader === l.id ? 'on' : ''}" data-lead="${l.id}">${ART[l.name] ? `<img src="${ART[l.name]}" alt="">` : ''}<span><b>主公 · ${l.name}</b><small>${l.desc}</small></span></button>`).join('')}</div>
+      <div class="sdeck">单位 <b class="${st.units >= 22 ? 'good' : 'bad'}">${st.units}</b> · 计策 <b class="${st.specials <= 10 ? 'good' : 'bad'}">${st.specials}</b> · 名将 ${st.heroes}${choice === 'custom' ? '　<button class="btn sm" id="suEdit">编辑牌组</button>' : ''}</div>
+      ${st.ok ? '' : '<div class="bad">牌组不合规：单位需至少 22 张、计策最多 10 张</div>'}`;
+  }
+  const CH = UI.setup.chal ? CHAL.find(c => c.id === UI.setup.chal) : null;
+  $('#suOppWrap').style.display = CH ? 'none' : ''; $('#suBoss').innerHTML = CH ? '<div class="stitle"><span>守将</span></div>' + bossCard(CH, campLevel(campGet().fac, CH.id)) : '';
+  $('#suTitle').textContent = CH ? `进攻 ${CH.place}` : '点将出征';
+  $('#suGo').textContent = CH ? '出　战' : '出　征';
+  $('#suOpp').innerHTML = rcard('opp', UI.setup.opp === 'random') + PLAYABLE_FACTIONS.map(f => fcard(f, UI.setup.opp === f, true)).join('');
+  $('#suDiff').innerHTML = LEVELS.map(([k, n, dsc]) => `<button class="dl ${UI.setup.level === k ? 'on' : ''}" data-level="${k}"><b>${n}</b><small>${dsc}</small></button>`).join('');
+  $('#suGo').disabled = !ok;
+}
+if ($('#setup')) $('#setup').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.me) { UI.setup.me = b.dataset.me; UI.setup.deck = 'custom'; }
+  else if (b.dataset.opp) UI.setup.opp = b.dataset.opp;
+  else if (b.dataset.deck) UI.setup.deck = b.dataset.deck;
+  else if (b.dataset.level) { UI.setup.level = b.dataset.level; SAVE.level = b.dataset.level; persist(); }
+  else if (b.dataset.lead) { if (UI.setup.deck && UI.setup.deck !== 'custom') UI.setup.leadOv[UI.setup.deck] = b.dataset.lead; else { SAVE.decks[UI.setup.me].leader = b.dataset.lead; persist(); } }
+  else if (b.id === 'suEdit') { DB.fac = UI.setup.me; DB.back = 'setup'; renderDeck(); show('deck'); return; }
+  else if (b.id === 'suGo') { startGame(); return; }
+  else return;
+  const sc = $('#setup .sbody').scrollTop; renderSetup(); $('#setup .sbody').scrollTop = sc;
+});
+
+// ---------- 拖拽出牌：手牌往上拖到高亮的排（或目标单位）松手即打出 ----------
+(function () {
+  let st = null, ghost = null, over = null;
+  const hit = (x, y) => {
+    const el = document.elementFromPoint(x, y); if (!el) return null;
+    const T = UI.targets; if (!T) return null;
+    const c = el.closest('.rcards .card.target'); if (c) return { el: c, target: { uid: +c.dataset.uid } };
+    const r = el.closest('.row.target'); if (r) return { el: r, target: { row: r.dataset.row } };
+    if (T.direct && el.closest('.half, #weatherBar')) return { el: null, target: {} };
+    return null;
+  };
+  const clear = () => { if (over && over.el) over.el.classList.remove('dropok'); over = null; };
+  document.addEventListener('pointerdown', e => {
+    const c = e.target.closest('#hand .card'); if (!c || !UI.game || !myTurn() || !$('#modal').classList.contains('hidden')) return;
+    st = { uid: +c.dataset.uid, x: e.clientX, y: e.clientY, on: false };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.on) {
+      if (Math.abs(dx) + Math.abs(dy) < 12) return;
+      if (dy > -8 || Math.abs(dx) > Math.abs(dy) * 1.2) { if (Math.abs(dx) > 14) st = null; return; }  // 横向是滑动手牌
+      st.on = true; UI.dragging = true;
+      if (UI.sel !== st.uid) selectCard(st.uid);
+      if (UI.sel !== st.uid) { st = null; UI.dragging = false; return; }
+      const c = findCard(st.uid);
+      ghost = document.createElement('div'); ghost.className = 'dragGhost'; ghost.innerHTML = cardHTML(c, 'big');
+      document.body.appendChild(ghost); document.body.classList.add('dragging');
+    }
+    ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+    const h = hit(e.clientX, e.clientY);
+    if (!h || !over || h.el !== over.el) { clear(); if (h) { over = h; if (h.el) h.el.classList.add('dropok'); } }
+    e.preventDefault();
+  }, { passive: false });
+  const end = e => {
+    if (!st) return;
+    const was = st.on, uid = st.uid; st = null;
+    if (!was) return;
+    UI.dragging = false; UI.swallow = Date.now();
+    document.body.classList.remove('dragging'); if (ghost) { ghost.remove(); ghost = null; }
+    const h = e && e.type === 'pointerup' ? hit(e.clientX, e.clientY) : null; clear();
+    if (h && UI.sel === uid && myTurn()) act({ type: 'play', uid, target: h.target }); else render();
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('#hand, #game')) e.preventDefault(); });
+})();
+
+
+// ===== 逐鹿天下：地图征战 =====
+function campGet() { try { return JSON.parse(localStorage.getItem('sg_camp') || '{}'); } catch (e) { return {}; } }
+function campPut(o) { try { localStorage.setItem('sg_camp', JSON.stringify(o)); } catch (e) {} markChalButton(); }
+const LV_CN = { easy: '易', normal: '中', hard: '难' };
+function campOwned(c) { return new Set([CAPITALS[c.fac].id, ...(c.owned || [])]); }
+function campFrontier(c) { const own = campOwned(c), rival = Object.values(CAPITALS).map(x => x.id); const fr = new Set(); own.forEach(id => campNeighbors(id).forEach(n => { if (!own.has(n) && !rival.includes(n)) fr.add(n); })); return fr; }
+function bossCard(c, lv) {
+  const F = FACTIONS[c.faction], L = LEADER_BY_ID[c.leader];
+  return `<div class="boss" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
+    <div class="bimg">${ART[c.boss] ? `<img src="${ART[c.boss]}" alt="">` : ''}</div>
+    <div class="binfo"><div class="bt"><b>${c.boss}</b><span>守${c.place} · ${F.full} · 主公 ${L.name}${lv ? ' · 难度 ' + LV_CN[lv] : ''}</span></div>
+      <div class="bq">「${chalLine(c).t}」</div>
+      <div class="bs">${c.style}</div>
+      <ul>${c.rules.map(r => `<li>${r.replace(/^([^：]+)：/, '<b>$1</b>：')}</li>`).join('')}</ul></div></div>`;
+}
+function renderChal() {
+  if (typeof CHAL === 'undefined') return;
+  const c = campGet();
+  if (!c.fac) return renderCampStart();
+  const F = FACTIONS[c.fac], own = campOwned(c), fr = campFrontier(c), n = (c.owned || []).length;
+  const L = LEADER_BY_ID[SAVE.decks[c.fac].leader];
+  $('#chProg').textContent = `城池 ${n} / ${CHAL.length}`;
+  const XY = id => CITY_XY[id] || Object.values(CAPITALS).find(x => x.id === id).xy;
+  const capOf = id => Object.keys(CAPITALS).find(f => CAPITALS[f].id === id);
+  // 领土（文明式疆域：己方城池外一圈阵营色）
+  let terr = ''; own.forEach(id => { const [x, y] = XY(id); terr += `<circle cx="${x}" cy="${y}" r="38"/>`; });
+  const roads = ROADS.map(([a, b]) => { const [x1, y1] = XY(a), [x2, y2] = XY(b), mine = own.has(a) && own.has(b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${mine ? 'rd mine' : 'rd'}"/>`; }).join('');
+  let nodes = '';
+  for (const f in CAPITALS) {
+    const C = CAPITALS[f], [x, y] = C.xy, mine = f === c.fac, FF = FACTIONS[f];
+    nodes += `<g class="cap ${mine ? 'mine' : 'rival'}" data-cap="${f}"><rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="4" fill="${FF.color[0]}" stroke="${FF.accent}" stroke-width="2"/><text x="${x}" y="${y + 5}" class="capg">${FF.full[0]}</text><text x="${x}" y="${y + 27}" class="cn2">${C.name}${mine ? '' : ''}</text></g>`;
+  }
+  CHAL.forEach(ch => {
+    const [x, y] = CITY_XY[ch.id], mine = own.has(ch.id), front = fr.has(ch.id), lv = campLevel(c.fac, ch.id), BF = FACTIONS[ch.faction];
+    const cls = mine ? 'mine' : front ? 'front' : 'fog';
+    nodes += `<g class="city ${cls}" data-city="${ch.id}">
+      ${front ? `<circle cx="${x}" cy="${y}" r="17" class="pulse"/>` : ''}
+      <clipPath id="cp_${ch.id}"><circle cx="${x}" cy="${y}" r="12"/></clipPath>
+      <circle cx="${x}" cy="${y}" r="13.5" fill="${mine ? F.color[0] : '#1a1410'}" stroke="${mine ? F.accent : front ? '#ffd257' : BF.color[0]}" stroke-width="2.2"/>
+      ${mine ? `<text x="${x}" y="${y + 5}" class="flag">${F.full[0]}</text>` : ART[ch.boss] ? `<image href="${ART[ch.boss]}" x="${x - 12}" y="${y - 14}" width="24" height="33" clip-path="url(#cp_${ch.id})" preserveAspectRatio="xMidYMin slice"/>` : ''}
+      <text x="${x}" y="${y + 26}" class="cn2">${ch.place}</text>
+      ${mine ? '' : `<text x="${x}" y="${y - 17}" class="lv lv-${lv}">${LV_CN[lv]}</text>`}</g>`;
+  });
+  $('#chList').innerHTML = `<div class="camphead" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
+      ${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · 主公 ${L.name}</b><small>都城 ${CAPITALS[c.fac].name} · 已取 ${n} 城 · ${fr.size ? '金圈是与你接壤、可以进攻的城' : ''}</small></div>
+      <button class="btn sm" id="campReset">重新开局</button></div>
+    <div class="mapwrap"><svg viewBox="0 0 400 520" class="cmap">
+      <defs><filter id="inkb"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+        <radialGradient id="sea" cx="1" cy="0.5" r="0.6"><stop offset="0" stop-color="#1d2a30"/><stop offset="1" stop-color="#1d2a30" stop-opacity="0"/></radialGradient></defs>
+      <rect width="400" height="520" fill="#2a2118"/><rect width="400" height="520" fill="url(#sea)"/>
+      <g class="terr" fill="${F.color[0]}" opacity=".33" filter="url(#inkb)">${terr}</g>
+      <g class="mtn">${[[30, 245], [60, 240], [100, 250], [130, 268], [20, 330], [50, 345], [110, 300], [20, 430], [60, 440], [130, 455], [160, 470]].map(([x, y]) => `<path d="M${x - 12} ${y + 6} L${x} ${y - 9} L${x + 12} ${y + 6}"/>`).join('')}</g>
+      <path class="river" d="M10 178 C60 170 100 190 150 182 S230 150 270 140 S340 128 395 104"/>
+      <path class="river" d="M10 420 C50 400 80 392 120 392 S170 380 205 378 S270 360 300 352 S360 330 395 322"/>
+      <path class="river thin" d="M70 292 C110 300 150 318 190 330 S220 360 228 378"/>
+      <text class="rvn" x="330" y="112">黄河</text><text class="rvn" x="300" y="372">长江</text><text class="rvn" x="112" y="296">汉水</text>
+      ${[['冀州', 330, 95], ['兖州', 330, 200], ['司隶', 120, 160], ['雍州', 22, 160], ['益州', 22, 360], ['荆州', 140, 440], ['扬州', 360, 400], ['豫州', 270, 280], ['南中', 60, 512]].map(([t, x, y]) => `<text class="prov" x="${x}" y="${y}">${t}</text>`).join('')}
+      ${roads}${nodes}</svg></div>
+    <p class="maptip">点金圈城池出兵；打下后它会插上你的旗，疆域向外扩张。越深入敌境，守军越强。</p>`;
+  if (n >= CHAL.length && !c.unified) { c.unified = 1; campPut(c); later(400, campVictory); }
+}
+function renderCampStart() {
+  $('#chProg').textContent = '';
+  $('#chList').innerHTML = `<p class="lintro">选一方势力，从它的都城出发。只能进攻与你领地有道路相连的城池，每打下一城，疆域便向外扩张一分。二十城尽归，则天下一统。</p>
+    <div class="campfac">${PLAYABLE_FACTIONS.map(f => { const F = FACTIONS[f], L = LEADER_BY_ID[SAVE.decks[f].leader];
+      return `<button class="cf" data-cf="${f}" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<span><b>${F.full}</b><i>都城 ${CAPITALS[f].name}</i><small>${CAMP_TEXT[f]}</small></span></button>`; }).join('')}</div>`;
+}
+function campVictory() {
+  const c = campGet(), F = FACTIONS[c.fac];
+  sfx('win'); const L = LEADER_BY_ID[SAVE.decks[c.fac].leader]; voLeader(L.name, 'win', 0, 300);
+  const b = modal(`<div class="big-result" style="color:#ffd257">天下归一</div><p style="text-align:center">二十城尽入${F.full}版图，四方都城望风归附。<br><small>全胜 ${(c.perfect || []).length} 城</small></p><div class="btns"><button class="btn pri" id="cvOk">好</button></div>`);
+  b.querySelector('#cvOk').onclick = closeModal;
+}
+if ($('#chal')) $('#chal').addEventListener('click', e => {
+  const cf = e.target.closest('[data-cf]');
+  if (cf) {
+    const f = cf.dataset.cf, F = FACTIONS[f];
+    const m = modal(`<h3>以${F.full}起兵？</h3><p>${CAMP_TEXT[f]}</p><p><small>整场征战都用${F.full}的牌组（出战前可换套路和主公）。中途可以「重新开局」换势力。</small></p><div class="btns"><button class="btn pri" id="cfY">起兵</button><button class="btn" id="cfN">再想想</button></div>`);
+    m.querySelector('#cfN').onclick = closeModal;
+    m.querySelector('#cfY').onclick = () => { closeModal(); campPut({ fac: f, owned: [], perfect: [] }); sfx('start'); renderChal(); };
+    return;
+  }
+  if (e.target.closest('#campReset')) {
+    const m = modal(`<h3>重新开局？</h3><p>当前的征战进度（已占领的城池）会清空，可以重新选择势力。</p><div class="btns"><button class="btn warn" id="crY">清空重来</button><button class="btn" id="crN">取消</button></div>`);
+    m.querySelector('#crN').onclick = closeModal;
+    m.querySelector('#crY').onclick = () => { closeModal(); campPut({}); renderChal(); };
+    return;
+  }
+  const cap = e.target.closest('[data-cap]');
+  if (cap) { const f = cap.dataset.cap, c = campGet(); toast(f === c.fac ? `${CAPITALS[f].name}：你的都城` : `${CAPITALS[f].name}：${FACTIONS[f].full}都城，天下归一时自会归附`); return; }
+  const node = e.target.closest('[data-city]'); if (!node) return;
+  const c = campGet(), ch = CHAL.find(x => x.id === node.dataset.city), own = campOwned(c), fr = campFrontier(c);
+  if (own.has(ch.id)) { toast(`${ch.place}：已归入你的版图${(c.perfect || []).includes(ch.id) ? '（全胜攻取）' : ''}，${ch.boss}已降`); return; }
+  if (!fr.has(ch.id)) { toast(`${ch.place}：尚未与你的领地接壤，先打下通往那里的城池`); sfx('close'); return; }
+  sfx('pick');
+  const lv = campLevel(c.fac, ch.id);
+  const m = modal(`<h3 style="text-align:center">进攻 ${ch.place} · ${ch.title}</h3>${bossCard(ch, lv)}
+    <p><small>守将只用这一套牌。打赢这一战，${ch.place}即归你所有。</small></p>
+    <div class="btns"><button class="btn pri" id="chGo">点兵出征</button><button class="btn" id="chX">暂缓</button></div>`);
+  m.querySelector('#chX').onclick = closeModal;
+  m.querySelector('#chGo').onclick = () => { closeModal(); UI.setup.chal = ch.id; renderSetup(); show('setup'); };
+});
+if ($('#suBack')) $('#suBack').onclick = () => { if (UI.setup.chal) { renderChal(); show('chal'); } else show('menu'); };
+function chalOver(w) {
+  const g = UI.game, ch = UI.chal, c = campGet();
+  const perfect = w === 0 && g.s.history.every(h => h.w === 0);
+  if (w === 0) { c.owned = [...new Set([...(c.owned || []), ch.id])]; if (perfect) c.perfect = [...new Set([...(c.perfect || []), ch.id])]; campPut(c); }
+  voLeader(g.leaderDef(0).name, w === 0 ? 'win' : 'lose', 0, 0);
+  const F = FACTIONS[c.fac];
+  const b = modal(`<div class="big-result" style="color:${w === 0 ? '#ffd257' : '#ff7a7a'}">${w === 0 ? '攻下' + ch.place : w === 1 ? '攻城失利' : '相持不下'}</div>
+    <p style="text-align:center"><small>${w === 0 ? `${ch.boss}兵败归降，${ch.place}插上了${F.full}的旗号。${perfect ? '一局未失，记「全胜」。' : ''}<br>已取 ${c.owned.length} / ${CHAL.length} 城` : `${ch.place}守军依旧。${ch.boss}的打法：${ch.style}。<br>可以换个套路或主公再攻。`}</small></p>
+    <div class="btns">${w === 0 ? '<button class="btn pri" id="gMap">返回地图</button>' : '<button class="btn pri" id="gAgain">再攻一次</button><button class="btn" id="gMap">返回地图</button>'}</div>`);
+  if (w !== 0) b.querySelector('#gAgain').onclick = () => { closeModal(); startGame(); };
+  b.querySelector('#gMap').onclick = () => { closeModal(); UI.game = null; renderChal(); show('chal'); if (w === 0) later(150, () => { const el = document.querySelector(`[data-city="${ch.id}"]`); if (el) { const r = rectOf(el); stamp(F.full[0], r.x + r.w / 2, r.y + r.h / 2 - 6, 30, { ms: 1400 }); sfx('leader'); } }); };
+}
+function markChalButton() { const b = document.querySelector('.chalbtn'); if (!b) return; if (typeof CHAL === 'undefined' || THEME.key !== 'sg') { b.style.display = 'none'; return; } const c = campGet(); b.innerHTML = '逐鹿天下' + (c.fac ? ` <small>${FACTIONS[c.fac].full} · ${(c.owned || []).length}/${CHAL.length} 城</small>` : ''); }
+markChalButton();
+
+// ===== 水墨特效层 =====
+const FX = { pend: [], hidden: new Set(), lastScore: [null, null], lastGame: null, lastRound: null };
+const INKC = '#1b1612';
+function gameRect() { return $('#game').getBoundingClientRect(); }
+function rectOf(el) { const r = el.getBoundingClientRect(), g = gameRect(); return { x: r.left - g.left, y: r.top - g.top, w: r.width, h: r.height }; }
+function centerOf(r) { return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }
+function fxEl(html, cls, r) {
+  const d = document.createElement('div'); d.className = 'fx ' + (cls || '');
+  if (r) Object.assign(d.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  d.innerHTML = html || ''; $('#fx').appendChild(d); return d;
+}
+const later = (ms, f) => setTimeout(f, ms);
+const rnd = (a, b) => a + Math.random() * (b - a);
+function facCol(i) { const g = UI.game; return g ? FACTIONS[g.P(i).faction].color[0] : INKC; }
+
+// 墨点飞溅
+function splashSVG(col) {
+  let s = '';
+  for (let k = 0; k < 14; k++) {
+    const a = rnd(0, Math.PI * 2), d = rnd(14, 46), r = rnd(1.2, k < 4 ? 7 : 3.6);
+    s += `<circle cx="${Math.cos(a) * d}" cy="${Math.sin(a) * d}" r="${r}" fill="${k % 3 ? INKC : col}"/>`;
+    if (k % 4 === 0) s += `<path d="M${Math.cos(a) * 10},${Math.sin(a) * 10} L${Math.cos(a) * d},${Math.sin(a) * d}" stroke="${INKC}" stroke-width="${rnd(1, 2.4)}" stroke-linecap="round"/>`;
+  }
+  return `<svg viewBox="-50 -50 100 100" width="100%" height="100%">${s}</svg>`;
+}
+function splash(x, y, size, col) { const d = fxEl(splashSVG(col || INKC), 'splash', { x: x - size / 2, y: y - size / 2, w: size, h: size }); d.style.transform = `rotate(${rnd(0, 360)}deg)`; later(750, () => d.remove()); }
+function ring(x, y, size, col, cls) {
+  const d = fxEl(`<svg viewBox="-50 -50 100 100" width="100%" height="100%"><circle r="44" fill="none" stroke="${col || INKC}" stroke-width="5" stroke-dasharray="40 6 18 10 60 8" stroke-linecap="round"/></svg>`, 'ring ' + (cls || ''), { x: x - size / 2, y: y - size / 2, w: size, h: size });
+  later(800, () => d.remove());
+}
+function stamp(text, x, y, size, opts = {}) {
+  const d = fxEl(`<div class="seal${opts.round ? ' round' : ''}" style="font-size:${size * 0.56}px">${text}</div>`, 'stampfx', { x: x - size / 2, y: y - size / 2, w: size, h: size });
+  later(opts.ms || 1100, () => d.remove()); return d;
+}
+function floatText(text, x, y, col) { const d = fxEl(`<span style="color:${col}">${text}</span>`, 'floattx', { x: x - 30, y: y - 12, w: 60, h: 24 }); later(1000, () => d.remove()); }
+function brushTitle(big, sub, col) {
+  const g = gameRect();
+  const d = fxEl(`<svg class="stroke" viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M10,38 C60,22 140,30 200,26 C240,24 270,30 292,22" stroke="${INKC}" stroke-width="26" fill="none" stroke-linecap="round"/></svg>
+    <div class="bt" style="color:${col || '#f6ecd6'}">${big}</div>${sub ? `<div class="bs">${sub}</div>` : ''}`, 'brushtitle', { x: 0, y: g.height * 0.36, w: g.width, h: 110 });
+  later(1300, () => d.remove());
+}
+function revealCard(c, extra) {
+  const g = gameRect(), w = 116, h = 160;
+  const d = fxEl(`<div class="rv">${cardHTML(c, 'big')}${extra || ''}</div>`, 'reveal', { x: g.width / 2 - w / 2, y: g.height * 0.3, w, h });
+  later(1050, () => d.remove());
+  return { x: g.width / 2 - w / 2, y: g.height * 0.3, w, h };
+}
+function flyCard(c, from, el, delay, onLand) {
+  const to = rectOf(el);
+  FX.hidden.add(c.uid); el.style.visibility = 'hidden';
+  const d = fxEl(cardHTML(c, from.w > 50 ? 'big' : 'board'), 'fly', from);
+  d.firstChild.style.width = '100%'; d.firstChild.style.height = '100%';
+  d.style.opacity = '0';
+  later(delay, () => {
+    d.style.opacity = '1';
+    d.style.transition = 'left .38s cubic-bezier(.3,.7,.3,1), top .38s cubic-bezier(.3,.7,.3,1), width .38s, height .38s, transform .38s';
+    requestAnimationFrame(() => Object.assign(d.style, { left: to.x + 'px', top: to.y + 'px', width: to.w + 'px', height: to.h + 'px', transform: `rotate(${rnd(-6, 6)}deg)` }));
+    later(400, () => {
+      d.remove(); FX.hidden.delete(c.uid);
+      document.querySelectorAll(`[data-uid="${c.uid}"]`).forEach(e => e.style.visibility = '');
+      const p = centerOf(to);
+      splash(p.x, p.y, 74, facColorOf(c)); ring(p.x, p.y, 56, facColorOf(c));
+      onLand && onLand(p, to);
+    });
+  });
+}
+function facColorOf(c) { return (FACTIONS[c.faction] || FACTIONS.neutral).color[0]; }
+
+// ---------- 事件 ----------
+const FXH = {
+  play({ i, card }) {
+    const hEl = i === 0 && document.querySelector(`#hand .card[data-uid="${card.uid}"]`);
+    let from = hEl ? rectOf(hEl) : null;
+    if (i === 1 || card.type === 'special') {
+      const r = revealCard(card);
+      if (!from) from = r;
+    }
+    if (has(card, 'hero')) sfx('hero', i === 1 ? 520 : 380);
+    if (has(card, 'hero')) later(i === 1 ? 500 : 380, () => brushTitle(card.name, THEME.key === 'sg' ? '名 将 登 场' : '英 雄', '#ffe08a'));
+    FX.pend.push({ card, from, delay: i === 1 ? 520 : 0, i });
+    if (card.person) voCard(card, i, i === 1 ? 450 : 150);
+  },
+  place({ i, side, card }) {
+    const p = FX.pend.find(x => x.card.uid === card.uid);
+    if (p) { p.side = side; p.spy = side !== i; }
+  },
+  muster({ i, cards }) {
+    const bar = i === 0 ? $('#myBar') : $('#oppBar');
+    const from = rectOf(bar.querySelector('.pinfo') || bar);
+    cards.forEach((c, k) => FX.pend.push({ card: c, from: { x: from.x + 20, y: from.y, w: 34, h: 46 }, delay: 520 + k * 120, i, muster: true }));
+    sfx('muster', 560);
+  },
+  revive({ i, card }) {
+    const g = (i === 0 ? $('#myBar') : $('#oppBar')).querySelector('.gy');
+    FX.pend.push({ card, from: g ? { ...rectOf(g), w: 34, h: 46 } : null, delay: 300, i, revive: true });
+  },
+  burn({ cards }) {
+    cards.forEach((c, k) => {
+      const el = document.querySelector(`.rcards .card[data-uid="${c.uid}"]`);
+      if (!el) return;
+      const r = rectOf(el);
+      const d = fxEl(cardHTML(c, 'board') + `<div class="flames">${flameSVG()}</div>`, 'burn', r);
+      d.firstChild.style.width = '100%'; d.firstChild.style.height = '100%';
+      later(100 + k * 90, () => d.classList.add('go'));
+      later(1300, () => d.remove());
+      for (let j = 0; j < 6; j++) later(500 + j * 60, () => { const a = fxEl('', 'ash', { x: r.x + rnd(0, r.w), y: r.y + rnd(0, r.h), w: 4, h: 4 }); later(900, () => a.remove()); });
+    });
+    sfx('scorch', 80);
+    later(200, () => { const g = gameRect(); brushTitle('焚', '', '#ff9a5a'); });
+  },
+  weather({ row, sp }) {
+    document.querySelectorAll(`.row[data-row="${row}"]`).forEach(el => {
+      const d = fxEl(`<div class="wx-${sp}"></div>`, 'wxin', rectOf(el));
+      later(1400, () => d.remove());
+    });
+    const c = CARD_BY_ID['sp_' + sp];
+    sfx(sp, 120);
+    later(300, () => brushTitle(c.name, THEME.weather, sp === 'frost' ? '#d8ecff' : sp === 'fog' ? '#e8e4dc' : '#a8c8ec'));
+  },
+  clear() {
+    const g = gameRect();
+    const d = fxEl('', 'sunburst', { x: 0, y: 0, w: g.width, h: g.height }); later(1300, () => d.remove());
+    sfx('clear', 100);
+    later(250, () => brushTitle('晴', '拨 云 见 日', '#ffd257'));
+  },
+  horn({ i, row }) {
+    later(i === 1 ? 600 : 250, () => {
+      const el = document.querySelector(`.row[data-side="${i}"][data-row="${row}"]`); if (!el) return;
+      const r = rectOf(el), slot = el.querySelector('.hornslot'), sr = slot ? centerOf(rectOf(slot)) : { x: r.x + 14, y: r.y + r.h / 2 };
+      sfx('horn');
+      [0, 1, 2].forEach(k => later(k * 160, () => ring(sr.x, sr.y, 60 + k * 70, '#b3261e', 'wide')));
+      const f = fxEl('', 'rowflash', r); later(900, () => f.remove());
+      stamp(THEME.key === 'sg' ? '鼓' : '号', sr.x, sr.y, 40);
+    });
+  },
+  decoy({ unit }) {
+    const el = document.querySelector(`.rcards .card[data-uid="${unit.uid}"]`); if (!el) return;
+    const p = centerOf(rectOf(el)); sfx('decoy');
+    for (let k = 0; k < 4; k++) later(k * 80, () => { const s = fxEl('', 'smoke', { x: p.x - 20 + rnd(-8, 8), y: p.y - 20 + rnd(-8, 8), w: 40, h: 40 }); later(900, () => s.remove()); });
+  },
+  start() {
+    const g = UI.game; if (!g) return;
+    sfx('start', 100);
+    if (UI.chal) {  // 过关斩将：守将开口
+      const c = UI.chal, ln = chalLine(c);
+      later((c.mods[1].startW || []).length ? 1800 : 450, () => brushTitle(c.boss, c.place + ' · ' + c.title, '#ffe08a'));
+      later(1000, () => voSay(ln.t, c.boss, 1, true, ln.key));
+      return;
+    }
+    // 开局只让一位主公说一句（随机）
+    const s = Math.random() < 0.5 ? 0 : 1, L = g.leaderDef(s);
+    voLeader(L.name, 'start', s, 1000);
+  },
+  leader({ i, L }) {
+    voLeader(L.name, 'skill', i, 500); sfx('leader');
+    const g = gameRect(), F = FACTIONS[UI.game.P(i).faction];
+    const img = ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : `<div class="lg">${L.icon || F.emblem}</div>`;
+    const d = fxEl(`<div class="lp" style="border-color:${F.accent}">${img}</div><div class="ln">${L.name}</div><div class="ls">${THEME.key === 'sg' ? '主 公 技' : '领 袖 技'}</div>`, 'leaderfx', { x: 0, y: g.height * 0.22, w: g.width, h: 220 });
+    later(1500, () => d.remove());
+  },
+  pass({ i }) {
+    const bar = i === 0 ? $('#myBar') : $('#oppBar');
+    const r = rectOf(bar.querySelector('.total') || bar), p = centerOf(r);
+    stamp(THEME.key === 'sg' ? '弃' : '弃', p.x - 70, p.y, 46, { ms: 1300 }); sfx('pass');
+  },
+};
+function flameSVG() {
+  return `<svg viewBox="0 0 40 60" preserveAspectRatio="none" width="100%" height="100%">
+    <path d="M2,60 C0,44 8,38 6,26 C12,34 14,22 12,10 C22,22 24,34 20,42 C26,36 26,28 28,20 C36,32 38,48 36,60 Z" fill="#c0392b"/>
+    <path d="M10,60 C8,50 14,44 14,36 C20,44 22,52 20,60 Z M24,60 C24,50 30,46 30,40 C36,48 34,56 32,60 Z" fill="#f2a03a"/></svg>`;
+}
+function fxAfterRender() {
+  if (!UI.game) return;
+  if (FX.lastGame !== UI.game) { FX.lastGame = UI.game; FX.lastScore = [null, null]; FX.pend = []; FX.hidden.clear(); }
+  FX.hidden.forEach(uid => document.querySelectorAll(`[data-uid="${uid}"]`).forEach(e => { if (!e.closest('#fx')) e.style.visibility = 'hidden'; }));
+  const keep = [];
+  for (const p of FX.pend) {
+    const el = document.querySelector(`.rcards .card[data-uid="${p.card.uid}"], .hornslot[data-uid="${p.card.uid}"]`);
+    if (!el) { if (!p.tries || p.tries < 3) { p.tries = (p.tries || 0) + 1; keep.push(p); } continue; }
+    if (!p.from) { const g = gameRect(); p.from = { x: g.width / 2 - 29, y: g.height * 0.35, w: 58, h: 80 }; }
+    flyCard(p.card, p.from, el, p.delay || 0, (pt, to) => {
+      const rowOf = (to && el.closest('.row')) ? el.closest('.row').dataset.row : 'melee';
+      if (p.spy) sfx('spy'); else if (p.revive) sfx('revive'); else if (!p.muster) sfxLand(p.card, rowOf);
+      if (p.spy) { stamp(THEME.key === 'sg' ? '降' : '谍', to.x + to.w - 4, to.y + 4, 22, { ms: 1000 }); for (let k = 0; k < 3; k++) later(k * 90, () => { const s = fxEl('', 'smoke', { x: pt.x - 18 + rnd(-6, 6), y: pt.y - 18, w: 36, h: 36 }); later(900, () => s.remove()); }); }
+      if (p.revive) ring(pt.x, pt.y, 80, '#2f8f6f', 'swirl');
+      if (has(p.card, 'bond')) {
+        const n = UI.game ? ROWS.reduce((a, r) => a + [0, 1].reduce((b, s) => b + UI.game.P(s).rows[r].filter(x => x.id === p.card.id).length, 0), 0) : 0;
+        if (n >= 2) sfx('bond', 120);
+        if (n >= 2) stamp((THEME.key === 'sg' ? '袍' : '链') + '×' + n, pt.x, to.y - 6, 30, { ms: 1000 });
+      }
+      if (has(p.card, 'morale')) sfx('morale', 80);
+      if (has(p.card, 'morale')) ring(pt.x, pt.y, 120, '#c9a227', 'wide');
+    });
+  }
+  FX.pend = keep;
+  // 分数浮字（换局时不飘）
+  const rk = UI.game.s.round + ':' + UI.game.s.history.length;
+  if (FX.lastRound !== rk) { FX.lastRound = rk; FX.lastScore = [UI.game.score(0), UI.game.score(1)]; return; }
+  for (const i of [0, 1]) {
+    const sc = UI.game.score(i), last = FX.lastScore[i];
+    if (last !== null && sc !== last) {
+      const el = (i === 0 ? $('#myBar') : $('#oppBar')).querySelector('.total');
+      if (el) { const p = centerOf(rectOf(el)), dlt = sc - last; later(i === 1 ? 900 : 420, () => floatText((dlt > 0 ? '+' : '') + dlt, p.x, p.y - 22, dlt > 0 ? '#ffd257' : '#ff7a7a')); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+    }
+    FX.lastScore[i] = sc;
+  }
+}
+function fxRound(info) {
+  return new Promise(res => {
+    const w = info.winner, t = w === 0 ? '胜' : w === 1 ? '败' : '和';
+    const g = gameRect();
+    const d = fxEl(`<div class="seal big ${w === 1 ? 'lose' : ''}">${t}</div>`, 'roundstamp', { x: g.width / 2 - 70, y: g.height * 0.32, w: 140, h: 140 });
+    splash(g.width / 2, g.height * 0.32 + 70, 220, w === 1 ? '#3a3a40' : '#b3261e'); sfx(w === 0 ? 'win' : w === 1 ? 'lose' : 'draw');
+    later(1250, () => { d.remove(); res(); });
+  });
+}
+
+// ===== 语音播放（系统中文语音朗读 + 字幕）=====
+const VO = { on: true, m: null, f: null, idx: {}, prio: false, log: [], ok: typeof window !== 'undefined' && 'speechSynthesis' in window, cur: null, curPrio: false, q: [], url: {} };
+const VO_PACK = (typeof VO_AUDIO !== 'undefined') ? VO_AUDIO : {};
+try { VO.on = localStorage.getItem(THEME.key + '_voice') !== '0'; } catch (e) {}
+function voPickVoices() {
+  if (!VO.ok) return;
+  const all = speechSynthesis.getVoices().filter(v => /^zh|cmn/i.test(v.lang));
+  const cn = all.filter(v => /CN|cmn|Hans/i.test(v.lang)), pool = cn.length ? cn : all;
+  const fem = /female|女|ting|mei-?jia|xiaoxiao|xiaoyi|huihui|yaoyao|sin-?ji|xiaomo|xiaohan|yu-?shu|shanshan|lili/i;
+  const mal = /\bmale|男|yunxi|yunyang|kangkang|li-?mu|yunjian|zhiwei|yunfeng|yunze/i;
+  VO.f = pool.find(v => fem.test(v.name)) || pool[0] || null;
+  VO.m = pool.find(v => mal.test(v.name.replace(/female/ig, ''))) || pool.find(v => v !== VO.f) || pool[0] || null;
+}
+if (VO.ok) { voPickVoices(); speechSynthesis.onvoiceschanged = voPickVoices; }
+document.addEventListener('click', function unlock() {
+  if (VO.ok && !VO.unlocked) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} VO.unlocked = true; }
+}, { capture: true });
+function voSubtitle(text, who, side) {
+  const id = side === 0 ? '#sayMe' : '#say', el = $(id); if (!el) return;
+  if (side === 0) { const bar = $('#myBar'); if (bar) { const r = rectOf(bar); el.style.top = (r.y - 58) + 'px'; } }
+  el.innerHTML = `<b>${who}</b>${text}`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1600 + text.length * 170);
+}
+function voUrl(key) {
+  if (!VO_PACK[key]) return null;
+  if (!VO.url[key]) { try { VO.url[key] = dataToURL(VO_PACK[key]); } catch (e) { VO.url[key] = VO_PACK[key]; } }
+  return VO.url[key];
+}
+// 播放优先用 Web Audio（直接解码内置数据，不走媒体 URL，内嵌预览/严格环境也能出声），不行再用 <audio>
+const VO_SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+function voCtx() {
+  if (VO.ctx === undefined) { try { const C = window.AudioContext || window.webkitAudioContext; VO.ctx = C ? new C() : null; } catch (e) { VO.ctx = null; } }
+  return VO.ctx;
+}
+function voEl() { if (!VO.el) { VO.el = new Audio(); VO.el.preload = 'auto'; } return VO.el; }
+function voUnlock() {
+  const c = voCtx();
+  if (c && c.state !== 'running') { try { c.resume(); const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {} }
+  if (!VO.elUnlocked && !VO.cur) { VO.elUnlocked = true; const el = voEl(); try { el.src = VO_SILENT; el.muted = true; const p = el.play(); if (p && p.then) p.then(() => { el.pause(); el.muted = false; }).catch(() => { el.muted = false; }); } catch (e) { el.muted = false; } }
+}
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, voUnlock, { capture: true }));
+function voBuf(key) {
+  VO.buf = VO.buf || {};
+  if (!VO.buf[key]) {
+    const d = VO_PACK[key], bin = atob(d.slice(d.indexOf(',') + 1)), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    VO.buf[key] = new Promise((res, rej) => { const r = voCtx().decodeAudioData(u.buffer, res, rej); if (r && r.then) r.then(res, rej); });
+  }
+  return VO.buf[key];
+}
+// 等台词说完（最多等 maxMs），AI 出牌前用，避免抢话
+function voIdle(maxMs) {
+  const t0 = Date.now();
+  return new Promise(res => { const chk = () => { if ((!VO.cur && !VO.q.length) || !VO.on || Date.now() - t0 > maxMs) res(); else setTimeout(chk, 120); }; chk(); });
+}
+function voStop() { if (VO.cur) { try { VO.cur.stop(); } catch (e) {} } VO.cur = null; VO.curPrio = false; }
+function voPlay(item) {
+  voStop();
+  let done = false; const h = { item, stop: () => { done = true; } }; VO.cur = h; VO.curPrio = item.prio;
+  voSubtitle(item.text, item.who, item.side);
+  const next = () => { if (done) return; done = true; if (VO.cur === h) { VO.cur = null; VO.curPrio = false; } const n = VO.q.shift(); if (n) voPlay(n); };
+  const viaEl = () => {
+    if (done) return;
+    const a = voEl(); a.onended = next; a.onerror = () => { VO.err = 'MediaError'; next(); };
+    h.stop = () => { done = true; try { a.pause(); } catch (e) {} };
+    a.muted = false; a.volume = 1; a.src = voUrl(item.key);
+    try { const p = a.play(); if (p && p.then) p.then(() => { VO.played = (VO.played || 0) + 1; VO.how = 'audio'; }).catch(e => { VO.err = e.name; next(); }); } catch (e) { VO.err = e.name; next(); }
+  };
+  const c = voCtx();
+  if (c && c.state === 'running') {
+    voBuf(item.key).then(buf => {
+      if (done) return;
+      const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.onended = next;
+      h.stop = () => { done = true; try { s.onended = null; s.stop(); } catch (e) {} };
+      s.start(0); VO.played = (VO.played || 0) + 1; VO.how = 'webaudio'; VO.err = null;
+    }).catch(e => { VO.err = 'decode:' + (e && e.name); viaEl(); });
+  } else viaEl();
+}
+function voTTS(text, who, prio) {
+  if (!VO.on || !VO.ok) return;
+  try {
+    if (!prio && VO.prio && speechSynthesis.speaking) return;
+    if (!prio && speechSynthesis.speaking) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text), st = VO_STYLE[who] || {};
+    u.lang = 'zh-CN'; const v = st.f ? VO.f : VO.m; if (v) u.voice = v;
+    u.pitch = Math.max(0.1, Math.min(2, st.p || 1)); u.rate = st.r || 1; u.volume = 1;
+    if (prio) { VO.prio = true; u.onend = u.onerror = () => { VO.prio = false; }; }
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function voSay(text, who, side, prio, key) {
+  const k = key ? who + '#' + key : null, has = k && VO_PACK[k];
+  VO.log.push(who + '：' + text + (has ? ' [录音]' : ''));
+  if (has) {
+    if (!VO.on) return voSubtitle(text, who, side);
+    const item = { key: k, text, who, side, prio };
+    if (VO.cur) {
+      // 不打断正在说的话：排队。主公台词一定排上；人物台词最多留一句（新的顶替旧的，免得越积越多）
+      if (prio) { VO.q.push(item); return; }
+      const k2 = VO.q.findIndex(x => !x.prio);
+      if (k2 >= 0) VO.q[k2] = item; else VO.q.push(item);
+      return;
+    }
+    return voPlay(item);
+  }
+  voSubtitle(text, who, side);
+  if (!Object.keys(VO_PACK).length) voTTS(text, who, prio);  // 只有完全没有内置录音的版本才用系统朗读
+}
+// 菜单里的「试听」：在点击手势里直接播一句，顺便报告能不能出声
+function voTest() {
+  const keys = Object.keys(VO_PACK);
+  if (!keys.length) { toast('这个版本没有内置录音'); return; }
+  if (!VO.on) voToggle();
+  voUnlock(); VO.q = []; voStop(); VO.err = null; VO.how = null;
+  const k = VO_PACK['张飞#card0'] ? '张飞#card0' : keys[0];
+  voPlay({ key: k, text: '燕人张翼德在此！谁敢与我决一死战！', who: k.split('#')[0], side: 1, prio: true });
+  setTimeout(() => {
+    if (VO.how) toast('正在播放录音（' + (VO.how === 'webaudio' ? 'Web Audio' : 'audio') + '）。若听不到，请检查系统音量、标签页或手机静音');
+    else toast('录音没能播放（' + (VO.err || '未知') + '）。请下载后用 Chrome / Edge 直接打开 HTML');
+  }, 700);
+}
+function voAlt(name, arr) { let k = VO.idx[name]; if (k === undefined) k = Math.floor(Math.random() * arr.length); VO.idx[name] = (k + 1) % arr.length; return arr[k]; }
+function voCard(c, side, delay) {
+  if (typeof VO_CARD === 'undefined' || !VO_CARD[c.name]) return;
+  const arr = VO_CARD[c.name]; let k = VO.idx[c.name]; if (k === undefined) k = Math.floor(Math.random() * arr.length); VO.idx[c.name] = (k + 1) % arr.length;
+  later(delay || 0, () => voSay(arr[k], c.name, side, false, 'card' + k));
+}
+function voLeader(name, kind, side, delay) {
+  if (typeof VO_LEADER === 'undefined' || !VO_LEADER[name]) return;
+  const L = VO_LEADER[name];
+  let line = L[kind], key = kind;
+  if (kind === 'skill') { let k = VO.idx[name + '#skill']; if (k === undefined) k = Math.floor(Math.random() * 2); VO.idx[name + '#skill'] = (k + 1) % 2; line = L.skill[k]; key = 'skill' + k; }
+  later(delay || 0, () => voSay(line, name, side, true, key));
+}
+function voToggle() {
+  VO.on = !VO.on; try { localStorage.setItem(THEME.key + '_voice', VO.on ? '1' : '0'); } catch (e) {}
+  if (!VO.on && VO.ok) speechSynthesis.cancel();
+  if (!VO.on) { VO.q = []; voStop(); }
+  document.querySelectorAll('.voBtn').forEach(b => b.textContent = VO.on ? '🔊' : '🔇');
+  const m = $('#voMenu'); if (m) m.textContent = '语音：' + (VO.on ? '开' : '关');
+  toast(VO.on ? '语音已开启' : '语音已关闭');
+}
+
+if ($('#voTest')) { $('#voTest').onclick = voTest; if (THEME.key !== 'sg' || !Object.keys(VO_PACK).length) $('#voTest').style.display = 'none'; }
+if ($('#voMenu')) { if (THEME.key !== 'sg' || !VO.ok) $('#voMenu').style.display = THEME.key !== 'sg' ? 'none' : ''; $('#voMenu').textContent = '语音：' + (VO.on ? '开' : '关'); $('#voMenu').onclick = voToggle; }
+
+// ===== 音效：全部用 Web Audio 现场合成，不占文件体积 =====
+const SFX = { on: true, noise: null, master: null };
+try { SFX.on = localStorage.getItem(THEME.key + '_sfx') !== '0'; } catch (e) {}
+function sfxCtx() {
+  const c = voCtx(); if (!c || c.state !== 'running' || !SFX.on) return null;
+  if (!SFX.master) {
+    SFX.master = c.createGain(); SFX.master.gain.value = 0.5;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    SFX.master.connect(comp); comp.connect(c.destination);
+    const len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    SFX.noise = b;
+  }
+  // 有人说话时音效让一让
+  SFX.master.gain.setTargetAtTime(VO.cur ? 0.28 : 0.5, c.currentTime, 0.05);
+  return c;
+}
+// 基本零件
+function sTone(c, t, { f = 440, f2 = null, type = 'sine', a = 0.004, d = 0.3, g = 0.5, dest = null }) {
+  const o = c.createOscillator(), v = c.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  o.connect(v); v.connect(dest || SFX.master); o.start(t); o.stop(t + a + d + 0.05);
+}
+function sNoise(c, t, { type = 'bandpass', f = 1200, f2 = null, q = 1, a = 0.005, d = 0.2, g = 0.4, dest = null }) {
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), v = c.createGain();
+  s.buffer = SFX.noise; s.loop = true; fl.type = type; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  s.connect(fl); fl.connect(v); v.connect(dest || SFX.master); s.start(t, Math.random()); s.stop(t + a + d + 0.05);
+}
+function sDrum(c, t, g = 0.9, f = 95) { sTone(c, t, { f, f2: 42, d: 0.35, g }); sNoise(c, t, { type: 'lowpass', f: 900, d: 0.09, g: g * 0.5 }); }
+function sGong(c, t, g = 0.35, base = 150, d = 2.2) { [1, 1.48, 2.03, 2.71, 3.6].forEach((m, k) => sTone(c, t, { f: base * m, f2: base * m * 0.995, a: 0.01, d: d * (1 - k * 0.12), g: g / (k + 1) })); sNoise(c, t, { type: 'bandpass', f: 2400, d: 0.08, g: g * 0.5 }); }
+const SFX_KIT = {
+  tick(c, t) { sNoise(c, t, { type: 'highpass', f: 3000, d: 0.035, g: 0.18 }); },
+  pick(c, t) { sNoise(c, t, { type: 'bandpass', f: 2200, f2: 3400, q: 2, d: 0.07, g: 0.22 }); },
+  close(c, t) { sTone(c, t, { f: 980, f2: 1400, d: 0.06, g: 0.12, type: 'triangle' }); },
+  melee(c, t) { sDrum(c, t, 0.8, 120); sTone(c, t + 0.01, { f: 1250, type: 'triangle', d: 0.12, g: 0.12 }); sTone(c, t + 0.012, { f: 1870, type: 'square', d: 0.05, g: 0.04 }); },
+  ranged(c, t) { sTone(c, t, { f: 260, f2: 180, type: 'sawtooth', d: 0.16, g: 0.12 }); sNoise(c, t + 0.02, { type: 'highpass', f: 2500, f2: 6000, d: 0.22, g: 0.25 }); sDrum(c, t + 0.22, 0.4, 140); },
+  siege(c, t) { sTone(c, t, { f: 70, f2: 32, d: 0.7, g: 0.9 }); sNoise(c, t, { type: 'lowpass', f: 400, f2: 120, d: 0.6, g: 0.5 }); sNoise(c, t + 0.05, { type: 'bandpass', f: 900, d: 0.15, g: 0.2 }); },
+  hero(c, t) { sDrum(c, t, 0.9, 85); sGong(c, t + 0.06, 0.32, 130, 2.4); },
+  spy(c, t) { sNoise(c, t, { type: 'bandpass', f: 600, f2: 2400, q: 3, a: 0.08, d: 0.35, g: 0.25 }); sTone(c, t + 0.1, { f: 392, d: 0.18, g: 0.18, type: 'triangle' }); sTone(c, t + 0.28, { f: 330, d: 0.3, g: 0.16, type: 'triangle' }); },
+  frost(c, t) { sNoise(c, t, { type: 'highpass', f: 4000, f2: 9000, a: 0.02, d: 0.9, g: 0.22 }); [2093, 2637, 3136, 2794].forEach((f, k) => sTone(c, t + 0.06 + k * 0.07, { f, d: 0.4, g: 0.07 })); },
+  fog(c, t) { sNoise(c, t, { type: 'lowpass', f: 300, f2: 1300, a: 0.45, d: 1.1, g: 0.35 }); sTone(c, t, { f: 110, f2: 98, a: 0.4, d: 1.2, g: 0.12 }); },
+  rain(c, t) { sNoise(c, t, { type: 'bandpass', f: 3200, q: 0.6, a: 0.2, d: 1.4, g: 0.3 }); for (let k = 0; k < 14; k++) sNoise(c, t + Math.random() * 1.2, { type: 'highpass', f: 5000, d: 0.02, g: 0.12 }); sTone(c, t + 0.1, { f: 55, f2: 40, d: 1, g: 0.25 }); },
+  clear(c, t) { [523, 659, 784, 1047].forEach((f, k) => sTone(c, t + k * 0.09, { f, d: 0.9, g: 0.12 })); sNoise(c, t, { type: 'highpass', f: 6000, a: 0.2, d: 0.6, g: 0.06 }); },
+  horn(c, t) { [0, 0.17, 0.34, 0.46].forEach((d, k) => sDrum(c, t + d, k === 3 ? 1 : 0.75, k === 3 ? 80 : 100)); },
+  scorch(c, t) { sNoise(c, t, { type: 'lowpass', f: 500, f2: 2500, a: 0.15, d: 1.2, g: 0.5 }); for (let k = 0; k < 18; k++) sNoise(c, t + 0.1 + Math.random() * 1.1, { type: 'bandpass', f: 1500 + Math.random() * 2500, q: 4, d: 0.02, g: 0.2 }); sTone(c, t, { f: 90, f2: 45, d: 0.8, g: 0.4 }); },
+  decoy(c, t) { sNoise(c, t, { type: 'bandpass', f: 1800, f2: 400, q: 1.5, d: 0.35, g: 0.35 }); sTone(c, t + 0.05, { f: 700, f2: 300, d: 0.2, g: 0.08 }); },
+  muster(c, t) { [0, 0.12, 0.24, 0.36, 0.48].forEach(d => sDrum(c, t + d, 0.45, 130 - d * 60)); sNoise(c, t, { type: 'lowpass', f: 700, a: 0.2, d: 0.6, g: 0.18 }); },
+  revive(c, t) { [659, 880, 1175].forEach((f, k) => sTone(c, t + k * 0.08, { f, d: 1, g: 0.14 })); sNoise(c, t, { type: 'bandpass', f: 4000, a: 0.3, d: 0.6, g: 0.05 }); },
+  bond(c, t) { sTone(c, t, { f: 1568, d: 0.25, g: 0.12, type: 'triangle' }); sTone(c, t + 0.07, { f: 2093, d: 0.35, g: 0.1, type: 'triangle' }); },
+  morale(c, t) { sTone(c, t, { f: 392, d: 0.5, g: 0.12, type: 'triangle' }); sTone(c, t + 0.1, { f: 587, d: 0.6, g: 0.12, type: 'triangle' }); },
+  pass(c, t) { [0, 0.11].forEach(d => { sTone(c, t + d, { f: 820, d: 0.05, g: 0.3, type: 'triangle' }); sNoise(c, t + d, { type: 'bandpass', f: 1800, q: 3, d: 0.03, g: 0.25 }); }); },
+  leader(c, t) { sDrum(c, t, 1, 75); sDrum(c, t + 0.22, 1, 75); sGong(c, t + 0.4, 0.38, 110, 2.6); },
+  start(c, t) { for (let k = 0; k < 10; k++) sDrum(c, t + k * 0.07, 0.2 + k * 0.05, 110); sDrum(c, t + 0.75, 1, 70); },
+  win(c, t) { sGong(c, t, 0.4, 160, 2.6); sDrum(c, t, 0.9, 80); },
+  lose(c, t) { sGong(c, t, 0.3, 95, 1.8); sTone(c, t, { f: 60, f2: 45, d: 1.2, g: 0.4 }); },
+  draw(c, t) { sGong(c, t, 0.25, 125, 1.6); },
+};
+function sfx(name, delay) {
+  if (!SFX_KIT[name]) return;
+  const go = () => { const c = sfxCtx(); if (!c) return; try { SFX_KIT[name](c, c.currentTime + 0.01); } catch (e) {} };
+  if (delay) later(delay, go); else go();
+}
+function sfxLand(card, row) {
+  if (has(card, 'hero')) return;  // 名将出场已经敲过锣
+  sfx(row === 'siege' ? 'siege' : row === 'ranged' ? 'ranged' : 'melee');
+}
+function sfxToggle() {
+  SFX.on = !SFX.on; try { localStorage.setItem(THEME.key + '_sfx', SFX.on ? '1' : '0'); } catch (e) {}
+  const m = $('#sfxMenu'); if (m) m.textContent = '音效：' + (SFX.on ? '开' : '关');
+  toast(SFX.on ? '音效已开启' : '音效已关闭'); if (SFX.on) sfx('pick');
+}
+if ($('#sfxMenu')) { $('#sfxMenu').textContent = '音效：' + (SFX.on ? '开' : '关'); $('#sfxMenu').onclick = sfxToggle; }
+</script>
+</body>
+</html>
