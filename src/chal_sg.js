@@ -19,9 +19,9 @@ const CHAL = [
     mods: [{}, { startW: ['fog', 'rain'] }],
     rules: ['水淹下邳：每局开始，双方远程排起雾、攻城排降雨'], style: '吕布坐镇、陈宫谋划，近战为主' },
   { id: 'c05', place: '虎牢关', title: '三英战吕布', boss: '吕布', faction: 'qun', leader: 'qun_dongzhuo', level: 'normal',
-    deck: { base: 'qun_xiliang', set: { neutral_4: 1, neutral_1: 1 } }, persona: { hero: 0.03 },
+    deck: { base: 'qun_xiliang', set: { neutral_4: 1, neutral_2: 1 } }, persona: { hero: 0.03 },
     mods: [{ draw: 1 }, { heroPlus: 3 }],
-    rules: ['天下无双：对手的名将 +3', '三英合力：你开局多抽 1 张'], style: '吕布、貂蝉、孟获，名将成堆' },
+    rules: ['天下无双：对手的名将 +3', '三英合力：你开局多抽 1 张'], style: '吕布、貂蝉、华佗，名将成堆' },
   { id: 'c06', place: '白马', title: '河北名将', boss: '颜良', faction: 'qun', leader: 'qun_dongzhuo', level: 'normal',
     deck: { base: 'qun_xiliang' }, persona: {},
     mods: [{}, { wImm: ['melee'] }],
@@ -54,14 +54,14 @@ const CHAL = [
     deck: { base: 'wu_shuishi' }, persona: { muster: 0.02 },
     mods: [{}, { roundDraw: 1, roundDrawName: '白衣渡江' }],
     rules: ['白衣渡江：对手第 2、3 局开始时各多抽 1 张'], style: '水师人海，越打越多' },
-  { id: 'c14', place: '南中', title: '七擒孟获', boss: '孟获', faction: 'qun', leader: 'qun_dongzhuo', level: 'normal',
-    deck: { base: 'qun_xiliang', set: { neutral_1: 1, neutral_3: 1 } }, persona: { pass: -0.02 },
+  { id: 'c14', place: '南中', title: '七擒孟获', boss: '孟获', faction: 'man', leader: 'man_menghuo', level: 'normal',
+    deck: { base: 'man_qiqin' }, persona: { pass: -0.02 },
     mods: [{ draw: 2 }, { lives: 3 }],
-    rules: ['七擒七纵：对手有 3 颗宝石，你要赢 3 局才算过关', '攻心为上：你开局多抽 2 张'], style: '蛮兵近战，屡败屡战' },
-  { id: 'c15', place: '泸水', title: '祝融飞刀', boss: '祝融夫人', faction: 'qun', leader: 'qun_zhangjiao', level: 'normal',
-    deck: { base: 'qun_huangjin', set: { neutral_3: 1, neutral_6: 1, sp_scorch: 3, sp_decoy: 0 } }, persona: { scorch: 0.05 },
+    rules: ['七擒七纵：对手有 3 颗宝石，你要赢 3 局才算过关', '攻心为上：你开局多抽 2 张'], style: '藤甲兵、毒箭手打不完，第三局还会复活阵亡的兵' },
+  { id: 'c15', place: '泸水', title: '祝融飞刀', boss: '祝融夫人', faction: 'man', leader: 'man_zhurong', level: 'normal',
+    deck: { base: 'man_qushou', set: { neutral_6: 1, sp_scorch: 3, sp_decoy: 0, sp_clear: 0 } }, persona: { scorch: 0.05 },
     mods: [{}, {}],
-    rules: ['飞刀连环：对手带满 3 张火攻，还有左慈的火计，别把点数堆在一张牌上'], style: '专门烧你点数最高的单位' },
+    rules: ['飞刀连环：对手带满 3 张火攻，还有左慈的火计，别把点数堆在一张牌上', '火神之后：天时只让她的兵减半（祝融被动）'], style: '驱兽冲阵配火攻，专烧你点数最高的单位' },
   { id: 'c16', place: '夷陵', title: '火烧连营', boss: '陆逊', faction: 'wu', leader: 'wu_zhouyu', level: 'hard',
     deck: { base: 'wu_chibi', set: { sp_scorch: 3 } }, persona: { pass: 0.04, scorch: 0.03 },
     mods: [{}, { leaderX: 2 }],
@@ -100,16 +100,17 @@ const CITY_XY = { c03: [300, 62], c01: [262, 112], c06: [300, 168], c07: [258, 2
   c18: [42, 262], c11: [80, 312], c14: [92, 470], c15: [38, 492], c20: [238, 262], c04: [346, 232], c12: [318, 304],
   c19: [190, 312], c08: [168, 352], c10: [140, 388], c16: [96, 368], c13: [176, 418], c09: [236, 396] };
 const CAPITALS = { wei: { id: 'h_wei', name: '邺城', xy: [232, 148] }, shu: { id: 'h_shu', name: '成都', xy: [44, 392] },
-  wu: { id: 'h_wu', name: '建业', xy: [366, 344] }, qun: { id: 'h_qun', name: '长安', xy: [66, 214] } };
+  wu: { id: 'h_wu', name: '建业', xy: [366, 344] }, qun: { id: 'h_qun', name: '长安', xy: [66, 214] }, man: { id: 'h_man', name: '建宁', xy: [158, 486] } };
 const ROADS = [['c03', 'c01'], ['c01', 'h_wei'], ['c01', 'c06'], ['h_wei', 'c06'], ['h_wei', 'c07'], ['c06', 'c07'], ['c06', 'c04'],
   ['c07', 'c20'], ['c07', 'c05'], ['c05', 'c02'], ['c02', 'c17'], ['c17', 'h_qun'], ['h_qun', 'c18'], ['c18', 'c11'], ['c11', 'h_shu'],
   ['h_shu', 'c14'], ['c14', 'c15'], ['c14', 'c16'], ['h_shu', 'c16'], ['c16', 'c10'], ['c10', 'c08'], ['c08', 'c19'], ['c19', 'c20'],
-  ['c10', 'c13'], ['c13', 'c09'], ['c09', 'h_wu'], ['c12', 'h_wu'], ['c12', 'c04'], ['c12', 'c20'], ['c19', 'c11'], ['c09', 'c08'], ['c04', 'c20'], ['h_qun', 'c11'], ['c17', 'c05']];
+  ['c10', 'c13'], ['c13', 'c09'], ['c09', 'h_wu'], ['c12', 'h_wu'], ['c12', 'c04'], ['c12', 'c20'], ['c19', 'c11'], ['c09', 'c08'], ['c04', 'c20'], ['h_qun', 'c11'], ['c17', 'c05'], ['h_man', 'c14'], ['h_man', 'c13'], ['h_man', 'c15'], ['h_man', 'c09'], ['c13', 'c08']];
 const CAMP_TEXT = {
   wei: '挟天子以令诸侯。你坐镇邺城，北有袁绍旧部，南望中原，四面皆敌。',
   shu: '兴复汉室，还于旧都。你据守成都，北出汉中，东下荆襄，南抚南中。',
   wu: '坐断东南，虎踞江东。你立足建业，沿江西上，北图合肥。',
-  qun: '天下大乱，群雄并起。你占据长安，挟关中之险，东向争天下。' };
+  qun: '天下大乱，群雄并起。你占据长安，挟关中之险，东向争天下。',
+  man: '南中蛮王，不服王化。你据守建宁，驱象兵、放瘴气，北出荆襄，问鼎中原。' };
 function campNeighbors(id) { return ROADS.filter(r => r.includes(id)).map(r => r[0] === id ? r[1] : r[0]); }
 // 难度按离你都城的远近：近处的城好打，越深入越难（文明式扩张）
 function campDist(fac) {
@@ -118,4 +119,12 @@ function campDist(fac) {
   while (q.length) { const x = q.shift(); for (const y of campNeighbors(x)) { if (others.includes(y) || d[y] !== undefined) continue; d[y] = d[x] + 1; q.push(y); } }
   return d;
 }
-function campLevel(fac, id) { const d = campDist(fac)[id] || 9; return d <= 2 ? 'easy' : d <= 4 ? 'normal' : 'hard'; }
+// 按道路远近排序：最近的 7 城易、中间 7 城中、最远的 6 城难（各势力一样多）
+const CAMP_LV_CACHE = {};
+function campLevel(fac, id) {
+  if (!CAMP_LV_CACHE[fac]) {
+    const d = campDist(fac), order = CHAL.map((c, k) => [c.id, d[c.id] ?? 99, k]).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+    CAMP_LV_CACHE[fac] = {}; order.forEach(([cid], r) => CAMP_LV_CACHE[fac][cid] = r < 7 ? 'easy' : r < 14 ? 'normal' : 'hard');
+  }
+  return CAMP_LV_CACHE[fac][id] || 'hard';
+}

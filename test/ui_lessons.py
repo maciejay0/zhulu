@@ -17,7 +17,7 @@ async def run_lesson(pg,k,shots):
             t=pg.locator('#modal .card.tut')
             await (t.first if await t.count() else pg.locator('#modal .card').first).click(force=True)
             await pg.click('#pOk'); continue
-        if await pg.locator('#rNext').count(): await pg.click('#rNext'); continue
+        if await pg.locator('#modal:not(.hidden) #rNext').count(): await pg.click('#rNext'); continue
         cur=await pg.evaluate('UI.turnResolve && TUT.cur ? JSON.stringify(TUT.cur) : null')
         if not cur: continue
         import json; st=json.loads(cur)
@@ -38,7 +38,7 @@ async def main():
         pg=await b.new_page(viewport={'width':390,'height':780},device_scale_factor=2)
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         res=[]
-        for k in range(7): res.append(await run_lesson(pg,k,{2,4,6}))
+        for k in range(8): res.append(await run_lesson(pg,k,{2,4,6,7}))
         print('lessons',res,'errors',errs)
         await pg.goto(URL); await pg.wait_for_timeout(300); await pg.screenshot(path='shots/m_menu.png')
         await pg.click('[data-go=tutorial]'); await pg.wait_for_timeout(150); await pg.screenshot(path='shots/l_list2.png')
