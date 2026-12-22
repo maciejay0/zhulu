@@ -42,18 +42,19 @@ function bossCard(c, lv) {
 function battleCard(B, st) {
   const F = FACTIONS[B.faction], L = LEADER_BY_ID[B.deck.leader];
   codexMeet(B.boss);
-  const line = chalLine({ boss: B.boss }).t, perks = st ? campPerkLines(st) : [];
+  const line = chalLine({ boss: B.boss }).t, perks = st ? campPerkLines(st, B.gens || []) : [];
+  const T = B.terrain ? TERRAIN[B.terrain] : null;
   return `<div class="boss" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
-    <div class="bimg">${ART[B.boss] ? `<img src="${ART[B.boss]}" alt="">` : ''}</div>
+    <div class="bimg">${ART[B.boss] ? `<img src="${ART[B.boss]}" alt="">` : ''}${T ? `<span class="tbadge t-${B.terrain}">${T.icon}</span>` : ''}</div>
     <div class="binfo"><div class="bt"><b>${B.boss}</b><span>${EPITHET[B.boss] ? EPITHET[B.boss] + ' · ' : ''}${F.full} · 主公 ${L ? L.name : ''} · 难度 ${LV_CN[B.level]}</span></div>
       <div class="bq">「${line}」</div><div class="bs">${B.style || ''}</div>
       <ul>${B.rules.map(r => `<li>${r.replace(/^([^：]+)：/, '<b>$1</b>：')}</li>`).join('')}</ul></div></div>
-    ${perks.length ? `<div class="myperks"><b>我军加成</b>${perks.map(p => `<span>${p}</span>`).join('')}</div>` : '<div class="myperks"><small>我军暂无加成：在「军团」安排名将，或在「军略」推行科技。</small></div>'}`;
+    ${perks.length ? `<div class="myperks"><b>我军加成${B.uid && st ? `（${campUnitName(st, campUnitById(st, B.uid) || { side: 'me', gens: B.gens })}）` : ''}</b>${perks.map(p => `<span>${p}</span>`).join('')}</div>` : '<div class="myperks"><small>我军暂无加成：给军团编入名将，或在「军略」推行科技。</small></div>'}`;
 }
 // ---------- 地图 ----------
 function campMapSvg(st) {
   const XY = id => CITY_XY[id] || Object.values(CAPITALS).find(x => x.id === id).xy;
-  const fr = campFrontier(st), F = FACTIONS[st.fac];
+  const fr = campFrontier(st), F = FACTIONS[st.fac], selU = UI.campSel ? campUnitById(st, UI.campSel) : null, MV = selU ? campMoves(st, selU) : { move: [], attack: [] };
   const terr = {}; for (const id in st.owner) { const o = st.owner[id]; if (o === null) continue; (terr[o] = terr[o] || []).push(id); }
   let terrSvg = '';
   for (const o in terr) { const col = o === 'me' ? F.color[0] : FACTIONS[o].color[0]; terrSvg += `<g fill="${col}" opacity="${o === 'me' ? .42 : st.ally[o] ? .34 : .24}" filter="url(#inkb)">${terr[o].map(id => { const [x, y] = XY(id); return `<circle cx="${x}" cy="${y}" r="${campIsCap(id) ? 40 : 32}"/>`; }).join('')}</g>`; }
@@ -63,7 +64,8 @@ function campMapSvg(st) {
   let nodes = '';
   for (const f in CAPITALS) {
     const C = CAPITALS[f], [x, y] = C.xy, o = st.owner[C.id], FF = o === 'me' ? F : FACTIONS[o], front = fr.has(C.id), gv = o === 'me' && st.gov[C.id];
-    nodes += `<g class="cap ${o === 'me' ? 'mine' : front ? 'front' : 'rival'}" data-city="${C.id}">${front ? `<rect x="${x - 18}" y="${y - 18}" width="36" height="36" rx="6" class="pulse"/>` : ''}
+    const hl = MV.move.includes(C.id) ? 'hmove' : MV.attack.includes(C.id) ? 'hatk' : '';
+    nodes += `<g class="cap ${o === 'me' ? 'mine' : front ? 'front' : 'rival'} ${hl}" data-city="${C.id}">${front && !hl ? `<rect x="${x - 18}" y="${y - 18}" width="36" height="36" rx="6" class="pulse"/>` : ''}${hl ? `<rect x="${x - 19}" y="${y - 19}" width="38" height="38" rx="7" class="hl"/>` : ''}
       <clipPath id="cp_${C.id}"><rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3"/></clipPath>
       <rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="4" fill="${FF.color[0]}" stroke="${threat.has(C.id) ? '#ff5a4a' : FF.accent}" stroke-width="2"/>
       ${gv && ART[gv] ? `<image href="${ART[gv]}" x="${x - 12}" y="${y - 14}" width="24" height="33" clip-path="url(#cp_${C.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 5}" class="capg">${FF.full[0]}</text>`}
@@ -74,20 +76,42 @@ function campMapSvg(st) {
     const ring = o === 'me' ? F.accent : o ? FACTIONS[o].accent : front ? '#ffd257' : '#6b5a40';
     const fill = o === 'me' ? F.color[0] : o ? FACTIONS[o].color[0] : '#1a1410';
     const b = st.builds[ch.id] || {}, pips = ['market', 'granary', 'wall', 'academy'].filter(k => b[k]).map(k => BUILDS[k].icon).join(''), gv = o === 'me' && st.gov[ch.id];
-    const face = gv || (!o ? ch.boss : null), r = ch.small ? 11.5 : 13.5;
-    nodes += `<g class="city ${o === 'me' ? 'mine' : front ? 'front' : 'fog'}${threat.has(ch.id) ? ' threat' : ''}${ch.small ? ' small' : ''}" data-city="${ch.id}">
-      ${front ? `<circle cx="${x}" cy="${y}" r="${r + 3.5}" class="pulse"/>` : ''}${threat.has(ch.id) ? `<circle cx="${x}" cy="${y}" r="${r + 5.5}" class="danger"/>` : ''}
+    const face = gv || (!o ? ch.boss : null), r = ch.small ? 11.5 : 13.5, T = CITY_TERRAIN[ch.id];
+    const hl = MV.move.includes(ch.id) ? 'hmove' : MV.attack.includes(ch.id) ? 'hatk' : '', sg = st.siege[ch.id];
+    nodes += `<g class="city ${o === 'me' ? 'mine' : front ? 'front' : 'fog'}${threat.has(ch.id) ? ' threat' : ''}${ch.small ? ' small' : ''} ${hl}" data-city="${ch.id}">
+      ${front && !hl ? `<circle cx="${x}" cy="${y}" r="${r + 3.5}" class="pulse"/>` : ''}${hl ? `<circle cx="${x}" cy="${y}" r="${r + 5}" class="hl"/>` : ''}${threat.has(ch.id) ? `<circle cx="${x}" cy="${y}" r="${r + 5.5}" class="danger"/>` : ''}
+      ${sg ? `<circle cx="${x}" cy="${y}" r="${r + 3}" class="siege"/>` : ''}
       <clipPath id="cp_${ch.id}"><circle cx="${x}" cy="${y}" r="${r - 1.5}"/></clipPath>
       <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="2.2"/>
       ${face && ART[face] ? `<image href="${ART[face]}" x="${x - r}" y="${y - r - 2}" width="${2 * r}" height="${2.8 * r}" clip-path="url(#cp_${ch.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 5}" class="flag">${o === 'me' ? F.full[0] : o ? FACTIONS[o].full[0] : ''}</text>`}
-      ${gv ? `<circle cx="${x + r - 2}" cy="${y + r - 3}" r="5" fill="${F.color[0]}" stroke="${F.accent}"/><text x="${x + r - 2}" y="${y + r}" class="badge">${F.full[0]}</text>` : o && o !== 'me' && face == null ? '' : ''}
-      <text x="${x}" y="${y + r + 12}" class="cn2${ch.small ? ' sm' : ''}">${ch.place}</text>
+      ${gv ? `<circle cx="${x + r - 2}" cy="${y + r - 3}" r="5" fill="${F.color[0]}" stroke="${F.accent}"/><text x="${x + r - 2}" y="${y + r}" class="badge">${F.full[0]}</text>` : ''}
+      <text x="${x}" y="${y + r + 12}" class="cn2${ch.small ? ' sm' : ''}">${ch.place}${T ? `<tspan class="tt t-${T}"> ${TERRAIN[T].icon}</tspan>` : ''}</text>
       ${o === 'me' ? (pips ? `<text x="${x}" y="${y - r - 3}" class="pips">${pips}</text>` : '') : `<text x="${x}" y="${y - r - 3}" class="lv lv-${lv}">${LV_CN[lv]}</text>`}
       ${scholarAt[ch.id] ? `<text x="${x - r - 3}" y="${y - r + 4}" class="sch">贤</text>` : ''}</g>`;
   }
+  // 行军箭头：上回合敌军的移动、正在进军的目标
+  let arrows = '';
+  for (const m of UI.campMoves || []) { const [x1, y1] = XY(m.from), [x2, y2] = XY(m.to); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="mvline" stroke="${FACTIONS[m.f].accent}" marker-end="url(#arr)"/>`; }
+  for (const u of st.units) if (u.side !== 'me' && u.target) { const [x1, y1] = XY(u.at), [x2, y2] = XY(u.target); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="tgline" marker-end="url(#arrR)"/>`; }
+  for (const c in st.siege) { const u = campUnitById(st, st.siege[c].uid); if (u) { const [x1, y1] = XY(u.at), [x2, y2] = XY(c); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sgline"/>`; } }
+  // 军团棋子：同一城的几支军团错开放
+  const slot = {}; let tokens = '';
+  for (const u of st.units) {
+    const [cx, cy] = XY(u.at), k = slot[u.at] = (slot[u.at] || 0) + 1, x = cx + 15 - (k - 1) * 13, y = cy - 13 - (k - 1) * 4;
+    const me = u.side === 'me', col = me ? F : FACTIONS[u.side], face = me ? (u.gens[0] || LEADER_BY_ID[SAVE.decks[st.fac].leader].name) : (u.cmd || campLord(st, u.side).name);
+    const sel = me && UI.campSel === u.id, idle = me && !u.acted && u.mv > 0;
+    tokens += `<g class="unit ${me ? 'my' : 'foe'} ${sel ? 'sel' : ''} ${idle ? 'ready' : ''}" data-unit="${u.id}">
+      <clipPath id="cu_${u.id}"><circle cx="${x}" cy="${y}" r="8"/></clipPath>
+      <circle cx="${x}" cy="${y}" r="9.5" fill="${col.color[0]}" stroke="${sel ? '#fff' : me ? '#ffd257' : col.accent}" stroke-width="${sel ? 2.6 : 1.8}"/>
+      ${ART[face] ? `<image href="${ART[face]}" x="${x - 8}" y="${y - 9}" width="16" height="22" clip-path="url(#cu_${u.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 3.5}" class="utx">${col.full[0]}</text>`}
+      <path d="M${x - 7} ${y + 9} h14" class="hpbg"/><path d="M${x - 7} ${y + 9} h${14 * u.hp / UNIT_HP}" class="hp hp${u.hp}"/>
+      ${me && idle ? `<circle cx="${x + 7}" cy="${y - 7}" r="2.6" class="rdy"/>` : ''}</g>`;
+  }
   return `<svg viewBox="0 0 400 520" class="cmap">
     <defs><filter id="inkb"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
-      <radialGradient id="sea" cx="1" cy="0.5" r="0.6"><stop offset="0" stop-color="#1d2a30"/><stop offset="1" stop-color="#1d2a30" stop-opacity="0"/></radialGradient></defs>
+      <radialGradient id="sea" cx="1" cy="0.5" r="0.6"><stop offset="0" stop-color="#1d2a30"/><stop offset="1" stop-color="#1d2a30" stop-opacity="0"/></radialGradient>
+      <marker id="arr" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8d6a8"/></marker>
+      <marker id="arrR" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a4a"/></marker></defs>
     <rect width="400" height="520" fill="#2a2118"/><rect width="400" height="520" fill="url(#sea)"/>${terrSvg}
     <g class="mtn">${[[60, 240], [100, 250], [140, 270], [20, 330], [50, 345], [20, 430], [60, 440], [130, 455], [150, 120], [80, 60]].map(([x, y]) => `<path d="M${x - 12} ${y + 6} L${x} ${y - 9} L${x + 12} ${y + 6}"/>`).join('')}</g>
     <path class="river" d="M10 178 C60 170 100 190 150 182 S230 150 270 140 S340 128 395 104"/>
@@ -95,40 +119,54 @@ function campMapSvg(st) {
     <path class="river thin" d="M70 292 C110 300 150 318 190 330 S220 360 228 378"/>
     <text class="rvn" x="312" y="96">黄河</text><text class="rvn" x="330" y="318">长江</text><text class="rvn" x="112" y="296">汉水</text>
     ${[['幽州', 300, 22], ['冀州', 210, 84], ['兖州', 316, 205], ['司隶', 120, 160], ['凉州', 80, 120], ['益州', 22, 360], ['荆州', 140, 440], ['扬州', 340, 470], ['豫州', 250, 290], ['南中', 60, 512], ['交州', 260, 512]].map(([t, x, y]) => `<text class="prov" x="${x}" y="${y}">${t}</text>`).join('')}
-    ${roads}${nodes}</svg>`;
+    ${roads}${arrows}${nodes}${tokens}</svg>`;
 }
 function renderChal() {
   if (typeof CHAL === 'undefined') return;
   const st = campGet();
   if (!st) return renderCampStart();
   const F = FACTIONS[st.fac], L = LEADER_BY_ID[SAVE.decks[st.fac].leader], y = campYield(st), n = campMine(st).length;
+  if (UI.campSel && !campUnitById(st, UI.campSel)) UI.campSel = null;
   $('#chProg').textContent = `${n} / ${Object.keys(st.owner).length} 城`;
-  const rivals = Object.keys(st.rivals).map(f => { const R = st.rivals[f], c = campCount(st, f), lord = RIVAL_LORD[f].name;
-    return `<button class="rv ${R.alive ? '' : 'dead'} ${st.ally[f] ? 'ally' : ''}" data-dip="${f}" style="--c:${FACTIONS[f].color[0]};--a:${FACTIONS[f].accent}">${pimg(lord)}<span><b>${lord}</b><small>${R.alive ? `${c}城 · ${relText(st, f)}` : '已灭'}</small></span></button>`; }).join('');
+  const rivals = Object.keys(st.rivals).map(f => { const R = st.rivals[f], c = campCount(st, f), lord = campLord(st, f).name, nu = st.units.filter(u => u.side === f).length;
+    return `<button class="rv ${R.alive ? '' : 'dead'} ${st.ally[f] ? 'ally' : ''}" data-dip="${f}" style="--c:${FACTIONS[f].color[0]};--a:${FACTIONS[f].accent}">${pimg(lord)}<span><b>${lord}</b><small>${R.alive ? `${c}城${nu}军·${relText(st, f)}` : '已灭'}</small></span></button>`; }).join('');
   const pend = st.pending.map((p, k) => {
-    const who = p.type === 'defense' ? RIVAL_LORD[p.by].name : p.type === 'rebel' ? '张角' : p.who;
-    const t = p.type === 'defense' ? `${FACTIONS[p.by].full}大军来犯<b>${campCityName(p.city)}</b>` : p.type === 'rebel' ? `<b>${campCityName(p.city)}</b>黄巾余党作乱` : `<b>${p.who}</b>等你比试`;
+    const ru = p.uid ? campUnitById(st, p.uid) : null;
+    const who = p.type === 'defense' ? (ru && ru.cmd) || campLord(st, p.by).name : p.type === 'rebel' ? '张角' : p.who;
+    const t = p.type === 'defense' ? `${ru ? campUnitName(st, ru) : FACTIONS[p.by].full + '大军'}来犯<b>${campCityName(p.city)}</b>${campUnitAt(st, p.city, 'me') ? '' : '（城中无军团）'}` : p.type === 'rebel' ? `<b>${campCityName(p.city)}</b>黄巾余党作乱` : `<b>${p.who}</b>等你比试`;
     return `<div class="pend ${p.type}">${pimg(who)}<span>${t}</span><button class="btn sm pri" data-pend="${k}">${p.type === 'duel' ? '比试' : '迎战'}</button><button class="btn sm" data-pskip="${k}">${p.type === 'duel' ? '作罢' : '弃城'}</button></div>`;
   }).join('');
+  const marching = st.units.filter(u => u.side !== 'me' && u.target);
   const warn = st.gens.filter(m => !st.sworn.includes(m) && st.loy[m] < 40);
+  const mine = campMyUnits(st), ready = mine.filter(u => !u.acted && u.mv > 0).length;
+  const selU = UI.campSel ? campUnitById(st, UI.campSel) : null;
+  const ubar = selU ? (() => { const mv = campMoves(st, selU), sg = Object.keys(st.siege).find(c => st.siege[c].uid === selU.id);
+    return `<div class="ubar"><div class="ugens">${selU.gens.length ? selU.gens.map(g => pimg(g)).join('') : pimg(LEADER_BY_ID[SAVE.decks[st.fac].leader].name)}</div>
+      <div class="uinfo"><b>${campUnitName(st, selU)}</b><small>驻${campCityName(selU.at)} · 兵力 ${'●'.repeat(selU.hp)}${'○'.repeat(UNIT_HP - selU.hp)} · ${selU.acted ? '已行动' : `可走 ${selU.mv} 步`}${sg ? ` · 围${campCityName(sg)} ${st.siege[sg].n} 回合` : ''}</small>
+      <small>${mv.move.length || mv.attack.length ? `绿圈可移动${mv.attack.length ? '，红圈可进攻' : ''}` : selU.acted ? '本回合已行动，结束回合后恢复' : '附近无处可去'}</small></div>
+      <div class="ubtn"><button class="btn sm" id="uEdit">编组</button><button class="btn sm" id="uX">✕</button></div></div>`; })() : '';
   $('#chList').innerHTML = `<div class="camphead" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
-      ${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · ${L.name} · ${campTitle(st)}</b><small>${campDate(st)} · ${DIFFS[st.diff].name} · 名将 ${st.gens.length} · 太守 ${Object.keys(st.gov).length}</small></div>
+      ${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · ${L.name} · ${campTitle(st)}</b><small>${campDate(st)} · ${(SCENARIOS.find(x => x.id === st.scen) || SCENARIOS[0]).name} · ${DIFFS[st.diff].name} · 名将 ${st.gens.length}</small></div>
       <button class="btn sm" id="campMenu">…</button></div>
     <div class="chud">${campRes('gold', st.gold, y.gold)}${campRes('grain', st.grain, y.grain)}${campRes('fame', st.fame, y.fame)}
-      <span class="cacts"><i class="${st.acts.march ? 'on' : ''}">出征 ${st.acts.march}</i><i class="${st.acts.orders ? 'on' : ''}">政令 ${st.acts.orders}</i></span></div>
+      <span class="cacts"><i class="${ready ? 'on' : ''}">军团 ${ready}/${mine.length}</i><i class="${st.acts.orders ? 'on' : ''}">政令 ${st.acts.orders}</i></span></div>
     <div class="rivals">${rivals}</div>${pend}
+    ${marching.length ? `<div class="lwarn">⚔ ${marching.map(u => `${campUnitName(st, u)}正向${campCityName(u.target)}进军`).join('；')}</div>` : ''}
     ${warn.length ? `<div class="lwarn">⚠ ${warn.join('、')} 忠诚偏低，小心出走（在「名将」里赏赐）</div>` : ''}
-    <div class="mapwrap">${campMapSvg(st)}</div>
-    <div class="cbar"><button class="btn" id="cArmy">名将<small>${st.army.length}/${campSlots(st)}</small></button><button class="btn" id="cDip">外交</button><button class="btn" id="cSch">名士</button><button class="btn" id="cTech">军略</button>
-      <button class="btn" id="cFeast">调度</button><button class="btn" id="cCodex">人物志</button><button class="btn" id="cLog">年表</button><button class="btn pri" id="cEnd">结束回合</button></div>
-    <p class="maptip">点己方城池建设、任命太守；点金圈城池出征（耗粮 3），出征前可派名将阵前单挑、请谋士献计。标「贤」的城附近有在野名士可以寻访。政令每回合 2 道。${st.buff ? `<br>临时加成：${st.buff.t}` : ''}</p>`;
+    <div class="mapwrap">${campMapSvg(st)}</div>${ubar}
+    <div class="cbar"><button class="btn" id="cUnits">军团<small>${mine.length}/${campUnitCap(st)}</small></button><button class="btn" id="cArmy">名将<small>${st.gens.length}</small></button><button class="btn" id="cDip">外交</button><button class="btn" id="cSch">名士</button>
+      <button class="btn" id="cTech">军略</button><button class="btn" id="cFeast">调度</button><button class="btn" id="cMore">更多</button><button class="btn pri" id="cEnd">结束回合</button></div>
+    <p class="maptip">点地图上带金边的我军棋子选中，再点绿圈移动、红圈进攻（耗粮 3）。每支军团每回合可走 1 步（有快马名将 2 步），进攻一次。进攻前可以单挑、献计、夜袭、围城、劝降，或交给军师代打。敌军棋子会沿道路行军，红箭头是它的进攻目标。${st.buff ? `<br>临时加成：${st.buff.t}` : ''}</p>`;
   if (st.over && !st.overShown) later(300, () => campEnd(st));
 }
 function renderCampStart() {
   $('#chProg').textContent = '';
-  $('#chList').innerHTML = `<p class="lintro">选一方势力，从它的都城起兵。每回合一个季节：收税征粮、修城练兵、任命太守、招揽名将、结交诸侯与在野名士，再挑一座接壤的城出征。四方诸侯会扩张、结盟、背盟、互相攻伐。攻破其余四国都城，天下归一。</p>
-    <div class="campfac">${PLAYABLE_FACTIONS.map(f => { const F = FACTIONS[f], L = LEADER_BY_ID[SAVE.decks[f].leader];
-      return `<button class="cf" data-cf="${f}" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<span><b>${F.full}</b><i>都城 ${CAPITALS[f].name}</i><small>${CAMP_TEXT[f]}</small></span></button>`; }).join('')}</div>
+  const sc = UI.campScen || 's190';
+  $('#chList').innerHTML = `<p class="lintro">先选剧本，再选一方势力。每回合一个季节：收税征粮、修城练兵、任命太守、结交诸侯与名士；你的军团是地图上的棋子，一步步沿道路推进、攻城略地。诸侯也会带着名将行军、扩张、结盟、背盟、世代更替。攻破其余四国都城，天下归一。</p>
+    <div class="sub">剧本</div><div class="scens">${SCENARIOS.map(S => `<button class="scn ${S.id === sc ? 'on' : ''}" data-scen="${S.id}"><b>${S.year} · ${S.name}</b><small>${S.desc}</small></button>`).join('')}</div>
+    <div class="sub">势力</div>
+    <div class="campfac">${PLAYABLE_FACTIONS.map(f => { const F = FACTIONS[f], L = LEADER_BY_ID[SAVE.decks[f].leader], S = SCENARIOS.find(x => x.id === sc), nc = 1 + ((S.own[f] || []).length), ng = (S.gens[f] || []).length;
+      return `<button class="cf" data-cf="${f}" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<span><b>${F.full}</b><i>都城 ${CAPITALS[f].name} · ${nc} 城${ng ? ` · 名将 ${ng}` : ''}</i><small>${CAMP_TEXT[f]}</small></span></button>`; }).join('')}</div>
     <div class="btns"><button class="btn" id="cCodex">人物志</button><button class="btn" id="cAch">成就</button></div>`;
 }
 // ---------- 城池 ----------
@@ -144,44 +182,89 @@ function campCityModal(st, id) {
       <div class="sub">太守</div>
       <div class="govbox">${gv ? `${pimg(gv)}<span><b>${gv}</b><small>${EPITHET[gv] || ''} · ${campRole(gv)} · ${govEff(gv)}</small>${loyBar(st.loy[gv], st.sworn.includes(gv))}</span><button class="btn sm" id="govX">撤职</button>` : '<span class="lintro">尚未任命。太守按政治多收金粮、智力高的涨名望、武力高的守城更稳，自己每回合忠诚 +1。</span>'}</div>
       <div class="govpick">${st.gens.filter(n => n !== gv).map(n => { const where = campGovOf(st, n), hurt = (st.injured[n] || 0) > st.turn;
-        return `<button class="gp" data-gov="${n}" ${hurt ? 'disabled' : ''}>${pimg(n)}<b>${n}</b><small>政${campStat(n)[2]} · ${govEff(n)}</small><i>${hurt ? '负伤' : where ? '守' + campCityName(where) : st.army.includes(n) ? '出战中' : '待命'}</i></button>`; }).join('') || '<small>帐下还没有名将。</small>'}</div>
+        return `<button class="gp" data-gov="${n}" ${hurt ? 'disabled' : ''}>${pimg(n)}<b>${n}</b><small>政${campStat(n)[2]} · ${govEff(n)}</small><i>${hurt ? '负伤' : where ? '守' + campCityName(where) : campUnitOf(st, n) ? campUnitName(st, campUnitOf(st, n)) : '待命'}</i></button>`; }).join('') || '<small>帐下还没有名将。</small>'}</div>
+      <div class="sub">军团</div><div class="govbox">${(() => { const u = campUnitAt(st, id, 'me'); return u ? `${pimg(u.gens[0] || LEADER_BY_ID[SAVE.decks[st.fac].leader].name)}<span><b>${campUnitName(st, u)}</b><small>兵力 ${'●'.repeat(u.hp)}${'○'.repeat(UNIT_HP - u.hp)} · 名将 ${u.gens.length}/${campSlots(st)}</small></span><button class="btn sm" id="uSel">选中</button>`
+        : `<span class="lintro">城中没有军团。募兵：金 ${RAISE_GOLD}、粮 ${RAISE_GRAIN}、1 道政令（军团上限 ${campUnitCap(st)}，每 6 城 +1）。</span><button class="btn sm ${campCanRaise(st, id) ? 'pri' : ''}" id="uRaise" ${campCanRaise(st, id) ? '' : 'disabled'}>募兵</button>`; })()}</div>
       <div class="sub">建筑</div><div class="blds">${rows}</div><p><small>建筑花 1 道政令（剩 ${st.acts.orders}）。城池失守时建筑全部损毁。</small></p><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
     m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
+    if (m.querySelector('#uSel')) m.querySelector('#uSel').onclick = () => { UI.campSel = campUnitAt(st, id, 'me').id; closeModal(); renderChal(); };
+    if (m.querySelector('#uRaise')) m.querySelector('#uRaise').onclick = () => { const u = campRaise(st, id); if (u) { sfx('start'); campPut(st); closeModal(); UI.campSel = u.id; renderChal(); toast('新军团已组建，下回合可以出动。先在「编组」里给它派名将'); } };
     if (m.querySelector('#govX')) m.querySelector('#govX').onclick = () => { campAppoint(st, id, null); campPut(st); campCityModal(st, id); };
     m.querySelectorAll('[data-gov]').forEach(bt => bt.onclick = () => { if (campAppoint(st, id, bt.dataset.gov)) { sfx('pick'); campPut(st); campCityModal(st, id); } });
     m.querySelectorAll('[data-build]').forEach(bt => bt.onclick = () => { if (campBuild(st, id, bt.dataset.build)) { sfx('pick'); campPut(st); campCityModal(st, id); } });
     return;
   }
-  if (!fr.has(id)) {
-    const why = o && st.ally[o] ? `${FACTIONS[o].full}是你的盟友` : o && (st.truce[o] || 0) > st.turn ? `与${FACTIONS[o].full}有停战之约，到期前不能进攻` : '尚未与你的领地接壤，先打下通往那里的城池';
-    toast(`${name}${o ? `（${FACTIONS[o].full}）` : ''}：${why}`); sfx('close'); return;
-  }
-  sfx('pick');
-  campBattleModal(st, campBattle(st, 'attack', id));
+  // 敌城 / 中立城：哪支军团能打它？
+  const can = campMyUnits(st).filter(u => campMoves(st, u).attack.includes(id));
+  if (can.length === 1) { sfx('pick'); return campBattleModal(st, campBattle(st, 'attack', id, null, can[0].id)); }
+  if (can.length > 1) { UI.campSel = can[0].id; renderChal(); toast(`有 ${can.length} 支军团能进攻${name}：已选中${campUnitName(st, can[0])}，再点一次${name}即可`); return; }
+  const why = o && st.ally[o] ? `${FACTIONS[o].full}是你的盟友` : o && (st.truce[o] || 0) > st.turn ? `与${FACTIONS[o].full}有停战之约，到期前不能进攻` : fr.has(id) ? '没有军团在旁边，或军团本回合已行动／粮草不足 3' : '尚未与你的领地接壤';
+  const B = campBattle(st, 'attack', id, null, null), ru = st.units.filter(u => u.side !== 'me' && u.at === id);
+  const m = modal(`<h3 style="text-align:center">${B.title}</h3>${battleCard(B, null)}
+    ${ru.length ? `<p><small>城中驻军：${ru.map(u => campUnitName(st, u)).join('、')}</small></p>` : ''}
+    <p><small>${why}。把军团移到与它相邻的城，就能进攻。</small></p><div class="btns"><button class="btn" id="mX">知道了</button></div>`);
+  m.querySelector('#mX').onclick = closeModal;
 }
 // 出战前的面板：守将情报 + 阵前单挑 + 献计
 function campBattleModal(st, B) {
-  const can = B.kind !== 'attack' || campCanMarch(st);
-  const duelers = st.army.filter(n => campStat(n)[0] >= 60).sort((a, b) => campStat(b)[0] - campStat(a)[0]);
+  const U = B.uid ? campUnitById(st, B.uid) : null;
+  const can = B.kind !== 'attack' || (U && campMoves(st, U).attack.includes(B.cityId));
+  const duelers = (B.gens || []).filter(n => campStat(n)[0] >= 60).sort((a, b) => campStat(b)[0] - campStat(a)[0]);
   const advisers = st.gens.filter(n => campStat(n)[1] >= 70 && !((st.injured[n] || 0) > st.turn)).sort((a, b) => campStat(b)[1] - campStat(a)[1]).slice(0, 6);
   const pre = B.kind === 'duel' ? '' : `<div class="prebat">
-      <div class="sub">阵前单挑 <small>（武力比拼，赢了敌军少抽 1 张、名将 −1；输了我军少抽 1 张、此将负伤）</small></div>
-      <div class="pbrow">${B.duelDone ? '<small>已单挑过</small>' : duelers.length ? duelers.map(n => `<button class="pb" data-duel="${n}">${pimg(n)}<b>${n}</b><small>武${campStat(n)[0]} · ${Math.round(campDuelChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>出战名将里没有武将</small>'}</div>
-      <div class="sub">献计 <small>（智力比拼，成功随机得一条计策，失败无事）</small></div>
+      <div class="sub">阵前单挑 <small>（本军名将比武力；赢了敌军少抽 1 张、名将 −1，输了我军少抽 1 张、此将负伤）</small></div>
+      <div class="pbrow">${B.duelDone ? '<small>已单挑过</small>' : duelers.length ? duelers.map(n => `<button class="pb" data-duel="${n}">${pimg(n)}<b>${n}</b><small>武${campStat(n)[0]} · ${Math.round(campDuelChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>这支军团里没有能单挑的武将</small>'}</div>
+      <div class="sub">献计 <small>（帐下谋士比智力，成功随机得一条计策）</small></div>
       <div class="pbrow">${B.schemeDone ? '<small>已献过计</small>' : advisers.length ? advisers.map(n => `<button class="pb" data-scheme="${n}">${pimg(n)}<b>${n}</b><small>智${campStat(n)[1]} · ${Math.round(campSchemeChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>帐下没有谋士</small>'}</div></div>`;
-  const cost = B.kind === 'attack' ? `<p><small>出征耗粮 3，每回合 ${st.acts.march} 次${can ? '' : st.acts.march ? '。粮草不足 3，无法出征' : '。本回合已出征过'}。打赢即占城${campIsCap(B.cityId) ? '，并吞并该国全部城池' : ''}；打输名望 −1。${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
-  const m = modal(`<h3 style="text-align:center">${B.kind === 'attack' ? '进攻 ' : ''}${B.title}</h3>${battleCard(B, st)}${pre}${cost}
-    <div class="btns"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${B.kind === 'duel' ? '比试' : B.kind === 'attack' ? '点兵出征' : '迎战'}</button><button class="btn" id="chX">暂缓</button></div>`);
+  let tac = '';
+  if (B.kind === 'attack' && U) {
+    const neu = st.owner[B.cityId] === null && !campIsCap(B.cityId), pc = neu ? campPersuadeChance(st, U, B.cityId) : 0, sn = campSiegeN(st, B.cityId, U.id);
+    tac = `<div class="sub">战术</div><div class="tacs">
+      <button class="tac" id="tSiege" ${U.acted ? 'disabled' : ''}><b>围城</b><small>${sn ? `已围 ${sn} 回合。` : ''}本回合不打，军团停在城外。每围 1 回合守军少抽 1 张，2 回合起名将再 −1；劝降也更容易</small></button>
+      <button class="tac" id="tPers" ${neu && !U.acted && st.acts.orders > 0 ? '' : 'disabled'}><b>劝降 ${neu ? Math.round(pc * 100) + '%' : ''}</b><small>${neu ? '1 道政令。看名望、魅力、围城回合；成功则不战而下、守将归顺；失败守军戒备 4 回合' : '只能劝降无主的城'}</small></button>
+      <button class="tac ${B.night ? 'on' : ''}" id="tNight" ${campCanNight(st, B) ? '' : 'disabled'}><b>夜袭${B.night ? ' ✓' : ''}</b><small>${B.night ? '已定计' : '需要军中有智力 85 以上的谋士，1 道政令：你每局先手，对手不能调度'}</small></button>
+      <button class="tac" id="tAuto" ${can ? '' : 'disabled'}><b>军师代打</b><small>不亲自打这一仗：军师推演几局估算胜率，再掷骰定胜负（没有全胜奖励）</small></button></div>`;
+  }
+  const cost = B.kind === 'attack' ? `<p><small>进攻耗粮 3。打赢军团入城、占城${campIsCap(B.cityId) ? '，并吞并该国全部城池' : ''}；打输名望 −1、军团兵力 −1（兵力耗尽全军覆没）。${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
+  const m = modal(`<h3 style="text-align:center">${B.kind === 'attack' ? '进攻 ' : ''}${B.title}</h3>${battleCard(B, st)}${pre}${tac}${cost}
+    <div class="btns"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${B.kind === 'duel' ? '比试' : B.kind === 'attack' ? '亲自出战' : '迎战'}</button>${B.kind !== 'attack' && B.kind !== 'duel' ? '<button class="btn" id="tAuto2">军师代打</button>' : ''}<button class="btn" id="chX">暂缓</button></div>`);
   m.querySelector('#chX').onclick = () => { closeModal(); renderChal(); };
   m.querySelector('#chGo').onclick = () => { closeModal(); campGo(B); };
   m.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const n = b.dataset.duel, r = campDuel(st, B, n); campPut(st); campClash(n, B.boss, r.win, '单挑', () => campBattleModal(st, B)); });
   m.querySelectorAll('[data-scheme]').forEach(b => b.onclick = () => { const n = b.dataset.scheme, r = campScheme(st, B, n); campPut(st); campClash(n, B.boss, r.win, r.s.n, () => campBattleModal(st, B)); });
+  const q = sel => m.querySelector(sel);
+  if (q('#tSiege')) q('#tSiege').onclick = () => { if (campSiege(st, U.id, B.cityId)) { campPut(st); closeModal(); sfx('melee'); UI.campSel = null; renderChal(); toast(`${campUnitName(st, U)}兵围${campCityName(B.cityId)}`); } };
+  if (q('#tPers')) q('#tPers').onclick = () => { const r = campPersuade(st, U.id, B.cityId); if (!r) return; campPut(st); const ch = CHAL.find(c => c.id === B.cityId);
+    campClash(U.gens[0] || LEADER_BY_ID[SAVE.decks[st.fac].leader].name, ch.boss, r.ok, '劝降', () => { UI.campSel = null; renderChal(); if (r.ok) { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const rr = rectOf(el); stamp(FACTIONS[st.fac].full[0], rr.x + rr.w / 2, rr.y + rr.h / 2 - 6, 30, { ms: 1400 }); } } }, r.msg); };
+  if (q('#tNight')) q('#tNight').onclick = () => { if (campNight(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
+  const auto = q('#tAuto') || q('#tAuto2'); if (auto) auto.onclick = () => campAutoBattle(st, B);
+}
+// 军师代打：双方都交给 AI 推演几局估胜率，再按胜率掷骰
+async function campAutoBattle(st, B) {
+  const m = modal(`<div class="cev">${pimg(campAdvisor(st), 'evimg')}<div class="cevt">军师推演</div><p>${campAdvisor(st)}正在沙盘上推演……</p></div>`);
+  await new Promise(r => setTimeout(r, 60));
+  let w = 0; const N = 8, t0 = Date.now();
+  for (let k = 0; k < N; k++) {
+    try {
+      const S = Game.create(JSON.parse(JSON.stringify(SAVE.decks[st.fac])), JSON.parse(JSON.stringify(B.deck)));
+      S.aiLevel = 'easy'; S.mods = JSON.parse(JSON.stringify(B.mods)); S.persona = [null, B.persona || {}]; S.assumed = [null, null];
+      const g = new Game(S, [AI, AI], {}); await g.start(); if (S.winner === 0) w++;
+    } catch (e) { console.error(e); }
+    if (Date.now() - t0 > 4000) { w = w * N / (k + 1); break; }
+  }
+  const p = Math.max(0.05, Math.min(0.95, (w + 1) / (N + 2))), win = Math.random() < p;
+  const adv = campAdvisor(st);
+  const r = modal(`<div class="cev">${pimg(adv, 'evimg')}<div class="cevt">军师推演</div><p>${adv}：「此战胜算约 <b>${Math.round(p * 100)}%</b>。」</p></div>
+    <div class="btns"><button class="btn pri" id="aGo">依计而行</button><button class="btn" id="aMe">我亲自来</button><button class="btn" id="aX">再想想</button></div>`);
+  r.querySelector('#aX').onclick = () => campBattleModal(st, B);
+  r.querySelector('#aMe').onclick = () => { closeModal(); campGo(B); };
+  r.querySelector('#aGo').onclick = () => { closeModal(); sfx(win ? 'win' : 'lose'); campAfterBattle(st, B, win, false, true); };
 }
 // 单挑 / 献计动画：两幅立绘对冲，盖胜负印
-function campClash(a, b, win, what, after) {
+function campClash(a, b, win, what, after, msg) {
   sfx(what === '单挑' ? 'melee' : 'pick');
   const m = modal(`<div class="clash ${win ? 'win' : 'lose'}"><div class="cl l">${pimg(a)}<b>${a}</b></div><div class="vs">${what}</div><div class="cl r">${pimg(b)}<b>${b}</b></div><div class="seal">${win ? '胜' : '败'}</div></div>
-    <p style="text-align:center">${what === '单挑' ? (win ? `${a}与${b}大战数十回合，一刀斩落其盔缨！敌军胆寒。` : `${a}力有不逮，负伤退回本阵。`) : (win ? `${b}中了「${what}」！` : `「${what}」被${b}识破了。`)}</p>
+    <p style="text-align:center">${msg ? msg : what === '单挑' ? (win ? `${a}与${b}大战数十回合，一刀斩落其盔缨！敌军胆寒。` : `${a}力有不逮，负伤退回本阵。`) : (win ? `${b}中了「${what}」！` : `「${what}」被${b}识破了。`)}</p>
     <div class="btns"><button class="btn pri" id="mX">好</button></div>`);
   later(350, () => { sfx(win ? 'leader' : 'close'); });
   m.querySelector('#mX').onclick = () => { closeModal(); after && after(); };
@@ -189,31 +272,57 @@ function campClash(a, b, win, what, after) {
 function campGo(B) { UI.camp = B; UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
 // ---------- 名将 ----------
 function campArmyModal(st) {
-  const slots = campSlots(st), bonds = campBonds(st).map(b => b.id);
-  const order = st.gens.slice().sort((a, b) => (st.army.includes(b) - st.army.includes(a)) || (campStat(b)[0] + campStat(b)[1]) - (campStat(a)[0] + campStat(a)[1]));
-  const list = order.map(n => { const on = st.army.includes(n), P = GEN_PERK[n], gv = campGovOf(st, n), hurt = (st.injured[n] || 0) > st.turn, sw = st.sworn.includes(n);
-    return `<div class="gcard ${on ? 'on' : ''} ${hurt ? 'hurt' : ''}">${pimg(n)}<div class="gi"><div class="gh"><b>${n}</b><small>${EPITHET[n] || ''} · ${campRole(n)}</small><i>${hurt ? '负伤' : on ? '出战' : gv ? '太守·' + campCityName(gv) : '待命'}</i></div>
+  const order = st.gens.slice().sort((a, b) => (!!campUnitOf(st, b) - !!campUnitOf(st, a)) || (campStat(b)[0] + campStat(b)[1]) - (campStat(a)[0] + campStat(a)[1]));
+  const list = order.map(n => { const U = campUnitOf(st, n), P = GEN_PERK[n], gv = campGovOf(st, n), hurt = (st.injured[n] || 0) > st.turn, sw = st.sworn.includes(n);
+    return `<div class="gcard ${U ? 'on' : ''} ${hurt ? 'hurt' : ''}">${pimg(n)}<div class="gi"><div class="gh"><b>${n}</b><small>${EPITHET[n] || ''} · ${campRole(n)}${FAST_GENS.has(n) ? ' · 快马' : ''}</small><i>${hurt ? '负伤' : U ? campUnitName(st, U) : gv ? '太守·' + campCityName(gv) : '待命'}</i></div>
       ${statBars(n)}<small class="gp2">${P ? P.t : ''}</small>${loyBar(st.loy[n], sw)}
-      <div class="gb"><button class="btn sm ${on ? '' : 'pri'}" data-gen="${n}" ${hurt ? 'disabled' : ''}>${on ? '待命' : '出战'}</button>
-      ${sw ? '' : `<button class="btn sm" data-rew="${n}" ${st.gold >= REWARD_COST && st.loy[n] < 100 ? '' : 'disabled'}>赏赐 金${REWARD_COST}</button>`}
+      <div class="gb">${sw ? '' : `<button class="btn sm" data-rew="${n}" ${st.gold >= REWARD_COST && st.loy[n] < 100 ? '' : 'disabled'}>赏赐 金${REWARD_COST}</button>`}
       ${sw ? '' : `<button class="btn sm" data-swear="${n}" ${campCanSwear(st, n) ? '' : 'disabled'}>结义</button>`}</div></div></div>`; }).join('');
-  const bondHtml = BONDS.filter(b => b.m.some(n => campHas(st, n))).map(b => { const k = b.m.filter(n => st.army.includes(n)).length, on = bonds.includes(b.id);
-    return `<div class="bond ${on ? 'on' : ''}"><b>${b.name}</b><small>${b.t}</small><span>${b.m.map(n => `<i class="${st.army.includes(n) ? 'in' : campHas(st, n) ? 'have' : ''}">${n}</i>`).join('')}</span><em>${k}/${b.need}</em></div>`; }).join('');
-  const m = modal(`<h3>名将 · 出战 ${st.army.length}/${slots}</h3>
-    <p><small>出战名将把加成带进每一场战斗，每人每回合吃 1 粮；闲置的名将每回合忠诚 −1，任太守的 +1。忠诚低于 25 可能出走。忠诚 85 以上可以<b>结义</b>（名望 3、1 道政令，最多 ${SWEAR_MAX} 人）：永不叛离、出战时名将 +1。</small></p>
-    <div class="btns"><button class="btn sm" id="gBanq" ${st.gold >= BANQUET_COST && st.acts.orders > 0 && st.gens.length ? '' : 'disabled'}>大宴群臣（金 ${BANQUET_COST}、1 道政令：全员忠诚 +8）</button></div>
-    ${bondHtml ? `<div class="sub">羁绊</div><div class="bonds">${bondHtml}</div>` : ''}
+  const all = campMyUnits(st);
+  const bondHtml = BONDS.filter(b => b.m.some(n => campHas(st, n))).map(b => { const best = Math.max(0, ...all.map(u => b.m.filter(n => u.gens.includes(n)).length)), on = best >= b.need;
+    return `<div class="bond ${on ? 'on' : ''}"><b>${b.name}</b><small>${b.t}</small><span>${b.m.map(n => `<i class="${campUnitOf(st, n) ? 'in' : campHas(st, n) ? 'have' : ''}">${n}</i>`).join('')}</span><em>${best}/${b.need}</em></div>`; }).join('');
+  const m = modal(`<h3>名将 · ${st.gens.length} 人</h3>
+    <p><small>名将编进军团（在「军团」里编组）才会把加成带进那支军团的战斗；同一支军团里凑齐人数，羁绊才生效。军中名将每人每回合吃 1 粮；闲置的每回合忠诚 −1，任太守的 +1；忠诚低于 25 可能出走。忠诚 85 以上可以<b>结义</b>（名望 3、1 道政令，最多 ${SWEAR_MAX} 人）：永不叛离、出战时名将 +1。</small></p>
+    <div class="btns"><button class="btn sm" id="gBanq" ${st.gold >= BANQUET_COST && st.acts.orders > 0 && st.gens.length ? '' : 'disabled'}>大宴群臣（金 ${BANQUET_COST}、1 道政令：全员忠诚 +8）</button><button class="btn sm" id="gUnits">去编组军团</button></div>
+    ${bondHtml ? `<div class="sub">羁绊（同一支军团内）</div><div class="bonds">${bondHtml}</div>` : ''}
     <div class="gcards">${list || '<p class="lintro">帐下暂无名将。攻城后选「招降」，或在事件、寻访中招揽。</p>'}</div><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
+  m.querySelector('#gUnits').onclick = () => campUnitsModal(st);
   m.querySelector('#gBanq').onclick = () => { if (campBanquet(st)) { sfx('leader'); campPut(st); campArmyModal(st); } };
-  m.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { if (!campAssign(st, b.dataset.gen)) { toast('将位已满，先让一位名将待命'); return; } sfx('pick'); campPut(st); campArmyModal(st); });
   m.querySelectorAll('[data-rew]').forEach(b => b.onclick = () => { if (campReward(st, b.dataset.rew)) { sfx('pick'); campPut(st); campArmyModal(st); } });
   m.querySelectorAll('[data-swear]').forEach(b => b.onclick = () => { const n = b.dataset.swear; if (campSwear(st, n)) { campPut(st); closeModal(); sfx('leader'); later(100, () => brushTitle('结义', `与${n}义结金兰`)); later(1500, () => campArmyModal(st)); } });
+}
+// 军团编组：每支军团的名将、兵力、位置；募兵；解散
+function campUnitsModal(st, focus) {
+  const slots = campSlots(st), all = campMyUnits(st), free = st.gens.filter(n => !campUnitOf(st, n) && !((st.injured[n] || 0) > st.turn));
+  const html = all.map(u => { const bonds = campBonds(st, u.gens);
+    return `<div class="unitc ${focus === u.id ? 'focus' : ''}"><div class="uh"><b>${campUnitName(st, u)}</b><small>驻${campCityName(u.at)} · 兵力 ${'●'.repeat(u.hp)}${'○'.repeat(UNIT_HP - u.hp)} · 名将 ${u.gens.length}/${slots} · 每回合 ${campUnitMv(st, u)} 步</small>
+      <span><button class="btn sm" data-usel="${u.id}">在地图上选中</button>${all.length > 1 ? `<button class="btn sm" data-udis="${u.id}">解散</button>` : ''}</span></div>
+      <div class="ugl">${u.gens.map(n => `<button class="ug" data-uout="${n}">${pimg(n)}<b>${n}</b><small>武${campStat(n)[0]} 智${campStat(n)[1]}</small><i>✕</i></button>`).join('')}
+        ${u.gens.length < slots && free.length ? `<button class="ug add" data-uadd="${u.id}">＋<small>编入</small></button>` : ''}</div>
+      ${bonds.length ? `<small class="ubond">羁绊：${bonds.map(b => b.name + '（' + b.t + '）').join('；')}</small>` : ''}</div>`; }).join('');
+  const raise = campMine(st).filter(id => campCanRaise(st, id));
+  const m = modal(`<h3>军团 · ${all.length}/${campUnitCap(st)}</h3><p><small>每支军团最多 ${slots} 位名将（城多了、推行「将台」会增加）。军团在己方城中不打仗时每回合恢复 1 点兵力。军团上限 2 支起，每 6 城 +1，最多 5 支。</small></p>
+    <div class="units">${html}</div>
+    <div class="sub">募兵（金 ${RAISE_GOLD}、粮 ${RAISE_GRAIN}、1 道政令）</div>
+    <div class="raise">${campMyUnits(st).length >= campUnitCap(st) ? '<small>已达军团上限</small>' : raise.length ? raise.slice(0, 12).map(id => `<button class="btn sm" data-raise="${id}">${campCityName(id)}</button>`).join('') : `<small>${st.acts.orders > 0 ? '钱粮不足，或各城都已驻军' : '本回合政令已用完'}</small>`}</div>
+    <div class="btns"><button class="btn" id="mX">关闭</button></div>`);
+  m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
+  m.querySelectorAll('[data-usel]').forEach(b => b.onclick = () => { UI.campSel = b.dataset.usel; closeModal(); renderChal(); });
+  m.querySelectorAll('[data-udis]').forEach(b => b.onclick = () => { if (campDisband(st, b.dataset.udis)) { campPut(st); campUnitsModal(st); } });
+  m.querySelectorAll('[data-uout]').forEach(b => b.onclick = () => { campAssign(st, b.dataset.uout); campPut(st); campUnitsModal(st, focus); });
+  m.querySelectorAll('[data-raise]').forEach(b => b.onclick = () => { const u = campRaise(st, b.dataset.raise); if (u) { sfx('start'); campPut(st); campUnitsModal(st, u.id); } });
+  m.querySelectorAll('[data-uadd]').forEach(b => b.onclick = () => {
+    const uid = b.dataset.uadd, pick = modal(`<h3>编入${campUnitName(st, campUnitById(st, uid))}</h3><div class="govpick wrap">${free.map(n => { const gv = campGovOf(st, n);
+      return `<button class="gp" data-pick="${n}">${pimg(n)}<b>${n}</b><small>武${campStat(n)[0]} 智${campStat(n)[1]}</small><i>${gv ? '太守·' + campCityName(gv) : '待命'}</i></button>`; }).join('')}</div><div class="btns"><button class="btn" id="mX">返回</button></div>`);
+    pick.querySelector('#mX').onclick = () => campUnitsModal(st, uid);
+    pick.querySelectorAll('[data-pick]').forEach(p => p.onclick = () => { campAssign(st, p.dataset.pick, uid); sfx('pick'); campPut(st); campUnitsModal(st, uid); });
+  });
 }
 // ---------- 外交 ----------
 function campDipModal(st, focus) {
   const fs = Object.keys(st.rivals);
-  const html = fs.map(f => { const R = RIVAL_LORD[f], alive = st.rivals[f].alive, FF = FACTIONS[f];
+  const html = fs.map(f => { const R = Object.assign({}, RIVAL_LORD[f], campLord(st, f)), alive = st.rivals[f].alive, FF = FACTIONS[f];
     codexMeet(R.name);
     const fd = st.feud[f] && st.feud[f].until > st.turn ? `与${FACTIONS[st.feud[f].with].full}交战中` : '';
     const acts = alive ? Object.keys(DIPLO).filter(k => k !== 'war' || st.ally[f]).filter(k => k !== 'loan' || st.ally[f]).filter(k => k !== 'ally' || !st.ally[f]).map(k => { const D = DIPLO[k], ok = D.ok(st, f) && st.acts.orders > 0;
@@ -225,7 +334,7 @@ function campDipModal(st, focus) {
     <div class="dips">${html}</div><p class="dtip"><small>${Object.values(DIPLO).map(D => `<b>${D.name}</b>：${D.desc}`).join('<br>')}</small></p><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
   m.querySelectorAll('[data-dk]').forEach(b => b.onclick = () => { const f = b.dataset.df, r = campDiplo(st, f, b.dataset.dk); if (r == null) return; campPut(st); sfx(b.dataset.dk === 'war' ? 'scorch' : 'leader');
-    const rm = modal(`<div class="cev">${pimg(RIVAL_LORD[f].name, 'evimg')}<div class="cevt">${DIPLO[b.dataset.dk].name}</div><p>${r}</p></div><div class="btns"><button class="btn pri" id="mX">好</button></div>`);
+    const rm = modal(`<div class="cev">${pimg(campLord(st, f).name, 'evimg')}<div class="cevt">${DIPLO[b.dataset.dk].name}</div><p>${r}</p></div><div class="btns"><button class="btn pri" id="mX">好</button></div>`);
     rm.querySelector('#mX').onclick = () => campDipModal(st, f); });
 }
 // ---------- 在野名士 ----------
@@ -283,9 +392,9 @@ function campCodexModal(st) {
 }
 function campPersonModal(n, st) {
   const P = GEN_PERK[n], bonds = BONDS.filter(b => b.m.includes(n)), S = SCHOLARS.find(x => x.n === n);
-  const lord = Object.keys(RIVAL_LORD).find(f => RIVAL_LORD[f].name === n), city = CHAL.find(c => c.boss === n);
+  const lord = Object.keys(LORD_LINE).find(f => LORD_LINE[f].some(l => l.name === n)), city = CHAL.find(c => c.boss === n);
   const line = (typeof VO_LEADER !== 'undefined' && VO_LEADER[n]) ? VO_LEADER[n].start : (typeof VO_CARD !== 'undefined' && VO_CARD[n]) ? VO_CARD[n][0] : '';
-  const where = [city ? `${city.place}守将` : '', lord ? `${FACTIONS[lord].full}之主（${RIVAL_LORD[lord].mood}）` : '', S ? `隐居${S.home}` : ''].filter(Boolean).join(' · ');
+  const where = [city ? `${city.place}守将` : '', lord ? `${FACTIONS[lord].full}之主` : '', S ? `隐居${S.home}` : ''].filter(Boolean).join(' · ');
   const m = modal(`<div class="person">${pimg(n, 'big')}<div><h3>${n}</h3><small>${EPITHET[n] || ''} · ${campRole(n)}</small>${line ? `<p class="bq">「${line}」</p>` : ''}${statBars(n)}</div></div>
     ${where ? `<p><small>${where}</small></p>` : ''}${P ? `<p><b>为将</b>：${P.t}</p>` : ''}${bonds.length ? `<p><b>羁绊</b>：${bonds.map(b => `${b.name}（${b.m.join('、')}；${b.need} 人出战：${b.t}）`).join('；')}</p>` : ''}
     ${st && campHas(st, n) ? `<p><small>现于你帐下 · ${loyBar(st.loy[n], st.sworn.includes(n))}</small></p>` : ''}
@@ -298,19 +407,22 @@ function campAchModal(st) {
   m.querySelector('#mX').onclick = () => { closeModal(); if (st) renderChal(); };
 }
 function campMenuModal(st) {
-  const m = modal(`<h3>征战</h3><p><small>${FACTIONS[st.fac].full} · ${DIFFS[st.diff].name} · ${campDate(st)}　时限 ${CAMP_LAST_YEAR} 年</small></p>
+  const m = modal(`<h3>征战</h3><p><small>${FACTIONS[st.fac].full} · ${DIFFS[st.diff].name} · ${campDate(st)}　时限 ${st.yEnd} 年</small></p>
     <div class="btns col"><button class="btn" id="cmRule">玩法说明</button><button class="btn" id="cAch">成就</button><button class="btn warn" id="cmReset">放弃征战，重新开局</button><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = closeModal;
   m.querySelector('#cAch').onclick = () => campAchModal(st);
   m.querySelector('#cmRule').onclick = () => { const r = modal(`<h3>玩法说明</h3><ul class="crule">
     <li><b>回合</b>：每回合一个季节，四季为一年。回合开始时收金、粮、名望（看城池、建筑和太守）；出战名将每人吃 1 粮；城池超过 6 座要付官吏俸禄。</li>
-    <li><b>出征</b>：每回合 1 次，耗粮 3，只能打与你接壤的城。31 座城各有守将：中立城用他的专属牌组和规则；被敌国占了的城换成那国兵马。攻破敌国都城，该国灭亡、城池全归你。</li>
+    <li><b>军团</b>：你的军团是地图上的棋子。点选后绿圈可移动、红圈可进攻；每回合走 1 步（军中有快马名将 2 步）、进攻一次，耗粮 3。打赢入城占城，打输兵力 −1，兵力耗尽全军覆没。在己方城里休整每回合恢复 1 点兵力。在城里「募兵」组新军团，上限 2 支起、每 6 城 +1。</li>
+    <li><b>战术</b>：围城（每围 1 回合守军少抽 1 张，2 回合起名将 −1）、劝降（无主城，看名望与魅力）、夜袭（需要谋士）、军师代打（推演胜率后掷骰）。</li>
+    <li><b>地形</b>：水战（远程 +1、近战 −1，东吴不减）、关隘（进攻方攻城 −1）、瘴地（非南蛮远程 −1）、平原（近战 +1）。</li>
+    <li><b>剧本</b>：群雄讨董（190）、官渡之战（200）、赤壁之战（208）、三分天下（219），开局领地、名将、宿怨各不相同；每局 30 年为限。诸侯会世代更替（曹操→曹丕→司马懿……）。</li>
     <li><b>阵前单挑 / 献计</b>：出战前可派出战名将与守将单挑（比武力），或请谋士献计（比智力），各一次。</li>
     <li><b>政令</b>：每回合 2 道，用于建筑、军略、调度、外交、寻访、设宴、结义。</li>
     <li><b>名将</b>：有武、智、政、魅四维。出战带战斗加成，同出战凑齐「羁绊」再加成；任太守按政治增产。忠诚太低会出走，可以赏赐、设宴；85 以上可以结义（最多 3 人）。</li>
     <li><b>结交</b>：外交可送礼、联姻、结盟、借兵、离间、威逼纳贡；同盟不来犯、替你打别国，但性格反复的诸侯可能背盟（联姻可防）。在野名士可以登门寻访，交情满了请其出山或求赐教。</li>
-    <li><b>敌国</b>：四方诸侯会吞并中立城、互相攻伐（史事年表也会挑起大战）；第 6 回合起会来打你的边城：迎战是守城战（城墙、太守有加成），弃城直接丢城。都城失守则失败。</li>
-    <li><b>结局</b>：灭掉其余四国即天下归一；${CAMP_LAST_YEAR} 年仍未统一则以割据告终。斩杀与释放的次数决定结局称号。人物志与成就跨征战保留。</li></ul><div class="btns"><button class="btn" id="mX">好</button></div>`); r.querySelector('#mX').onclick = closeModal; };
+    <li><b>敌国</b>：诸侯的军团由君主和麾下名将统率，在地图上行军、吞并中立城、互相攻伐；向你进军时会提前出现红色箭头，兵临城下时迎战（城里有军团、城墙、太守都有加成）或弃城。击溃敌军可以俘虏其统帅。都城失守则失败。</li>
+    <li><b>结局</b>：灭掉其余四国即天下归一；${st.yEnd} 年仍未统一则以割据告终。斩杀与释放的次数决定结局称号。人物志与成就跨征战保留。</li></ul><div class="btns"><button class="btn" id="mX">好</button></div>`); r.querySelector('#mX').onclick = closeModal; };
   m.querySelector('#cmReset').onclick = () => { const c = modal(`<h3>放弃征战？</h3><p>当前的城池、名将、建筑、军略都会清空（人物志与成就保留）。</p><div class="btns"><button class="btn warn" id="crY">清空重来</button><button class="btn" id="crN">取消</button></div>`);
     c.querySelector('#crN').onclick = closeModal; c.querySelector('#crY').onclick = () => { closeModal(); campPut(null); renderChal(); }; };
 }
@@ -330,7 +442,7 @@ function campEventModal(st, e, after) {
 }
 function campEndTurnFlow(st) {
   if (st.pending.length) { toast('还有战事未处理：先迎战或弃城'); sfx('close'); return; }
-  const before = campTitle(st), r = campEndTurn(st);
+  const before = campTitle(st), r = campEndTurn(st); UI.campMoves = r.moves || [];
   if (r.ev) st.evPending = r.ev.id;
   campPut(st); renderChal(); sfx('start');
   const yy = r.income, adv = campAdvisor(st);
@@ -371,6 +483,7 @@ function campEnd(st) {
 if ($('#chal')) $('#chal').addEventListener('click', e => {
   if (e.target.closest('#cCodex')) return campCodexModal(campGet());
   if (e.target.closest('#cAch')) return campAchModal(campGet());
+  const scn = e.target.closest('[data-scen]'); if (scn) { UI.campScen = scn.dataset.scen; sfx('pick'); return renderCampStart(); }
   const cf = e.target.closest('[data-cf]');
   if (cf) {
     const f = cf.dataset.cf, F = FACTIONS[f];
@@ -378,7 +491,7 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
       <div class="cdiff">${Object.keys(DIFFS).map(k => `<button class="dl" data-cd="${k}"><b>${DIFFS[k].name}</b><small>${k === 'easy' ? '起手钱粮多，敌国扩张慢、少来犯，守军弱一档' : k === 'normal' ? '标准体验' : '钱粮紧，敌国扩张快、常来犯，守军强一档'}</small></button>`).join('')}</div>
       <p><small>整场征战都用${F.full}的牌组（出战前可换套路和主公）。</small></p><div class="btns"><button class="btn" id="cfN">再想想</button></div>`);
     m.querySelector('#cfN').onclick = closeModal;
-    m.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { closeModal(); const st = campNew(f, b.dataset.cd); campPut(st); sfx('start'); renderChal(); later(150, () => brushTitle(`${F.full}起兵`, `${campDate(st)} · ${CAPITALS[f].name}`)); });
+    m.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { closeModal(); const st = campNew(f, b.dataset.cd, UI.campScen || 's190'); UI.campSel = campMyUnits(st)[0].id; UI.campMoves = []; campPut(st); sfx('start'); renderChal(); later(150, () => brushTitle(`${F.full}起兵`, `${campDate(st)} · ${CAPITALS[f].name}`)); });
     return;
   }
   const st = campGet(); if (!st) return;
@@ -386,6 +499,17 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
   const dp = e.target.closest('[data-dip]'); if (dp) return campDipModal(st, dp.dataset.dip);
   if (st.over && e.target.closest('#cEnd, #cFeast, [data-city]')) { campEnd(st); return; }
   if (e.target.closest('#cArmy')) return campArmyModal(st);
+  if (e.target.closest('#cUnits')) return campUnitsModal(st, UI.campSel);
+  if (e.target.closest('#cMore')) { const m = modal(`<h3>更多</h3><div class="btns col"><button class="btn" id="mLog">年表</button><button class="btn" id="mCx">人物志</button><button class="btn" id="mAch">成就</button><button class="btn" id="mX">关闭</button></div>`);
+    m.querySelector('#mX').onclick = closeModal; m.querySelector('#mLog').onclick = () => campLogModal(st); m.querySelector('#mCx').onclick = () => campCodexModal(st); m.querySelector('#mAch').onclick = () => campAchModal(st); return; }
+  if (e.target.closest('#uX')) { UI.campSel = null; return renderChal(); }
+  if (e.target.closest('#uEdit')) return campUnitsModal(st, UI.campSel);
+  const un = e.target.closest('[data-unit]');
+  if (un) {
+    const u = campUnitById(st, un.dataset.unit);
+    if (u && u.side === 'me') { UI.campSel = UI.campSel === u.id ? null : u.id; sfx('pick'); return renderChal(); }
+    if (u) { const L = campLord(st, u.side); toast(`${campUnitName(st, u)}（${FACTIONS[u.side].full}）· 兵力 ${u.hp}/${UNIT_HP}${u.target ? ` · 正向${campCityName(u.target)}进军` : ''}${u.cmd && GEN_PERK[u.cmd] ? ` · ${GEN_PERK[u.cmd].t}` : ''}`); codexMeet(u.cmd || L.name); return; }
+  }
   if (e.target.closest('#cDip')) return campDipModal(st);
   if (e.target.closest('#cSch')) return campSchModal(st);
   if (e.target.closest('#cTech')) return campTechModal(st);
@@ -395,7 +519,7 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
   const pk = e.target.closest('[data-pend]');
   if (pk) {
     const p = st.pending[+pk.dataset.pend];
-    const B = p.type === 'defense' ? campBattle(st, 'defense', p.city, p.by) : p.type === 'rebel' ? campBattle(st, 'rebel', p.city) : campBattle(st, 'duel', null, p.who);
+    const B = p.type === 'defense' ? campBattle(st, 'defense', p.city, p.by, p.uid) : p.type === 'rebel' ? campBattle(st, 'rebel', p.city) : campBattle(st, 'duel', null, p.who);
     B.pendIdx = +pk.dataset.pend;
     return campBattleModal(st, B);
   }
@@ -409,28 +533,44 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
     m.querySelector('#pY').onclick = () => { closeModal(); st.pending.splice(k, 1); if (p.type === 'defense') campLose(st, p.city, p.by); else { st.owner[p.city] = null; delete st.builds[p.city]; delete st.gov[p.city]; st.stats.lost++; st.pending = st.pending.filter(q => q.city !== p.city); campLog(st, `弃守${campCityName(p.city)}，黄巾余党入城。`); } campPut(st); renderChal(); };
     return;
   }
-  const node = e.target.closest('[data-city]'); if (node) campCityModal(st, node.dataset.city);
+  const node = e.target.closest('[data-city]');
+  if (node) {
+    const id = node.dataset.city, u = UI.campSel ? campUnitById(st, UI.campSel) : null;
+    if (u) {
+      const mv = campMoves(st, u);
+      if (mv.move.includes(id)) { campMove(st, u.id, id); sfx('melee'); campPut(st); return renderChal(); }
+      if (mv.attack.includes(id)) { sfx('pick'); return campBattleModal(st, campBattle(st, 'attack', id, null, u.id)); }
+      if (id === u.at) return campCityModal(st, id);
+      UI.campSel = null; renderChal();
+    }
+    campCityModal(st, id);
+  }
 });
 if ($('#suBack')) $('#suBack').onclick = () => { if (UI.setup.chal) { UI.setup.chal = null; UI.camp = null; renderChal(); show('chal'); } else show('menu'); };
 function chalOver(w) {
   const g = UI.game, B = UI.chal, st = campGet();
   voLeader(g.leaderDef(0).name, w === 0 ? 'win' : 'lose', 0, 0);
   if (!st || !B) { UI.game = null; show('menu'); return; }
-  const perfect = w === 0 && g.s.history.every(h => h.w === 0);
-  if (B.pendIdx != null) st.pending.splice(B.pendIdx, 1);
-  const before = campTitle(st), out = campResolve(st, B, { win: w === 0, perfect });
+  campAfterBattle(st, B, w === 0, w === 0 && g.s.history.every(h => h.w === 0), false);
+}
+// 战后：结算、回地图、盖印、处置俘虏（守将 + 被击溃敌军的统帅）
+function campAfterBattle(st, B, win, perfect, auto) {
+  if (B.pendIdx != null) { const k = st.pending.findIndex(p => p.city === B.cityId && p.type === B.kind); st.pending.splice(k >= 0 ? k : B.pendIdx, 1); }
+  const before = campTitle(st), out = campResolve(st, B, { win, perfect });
   campPut(st);
-  const F = FACTIONS[st.fac], win = w === 0;
+  const F = FACTIONS[st.fac];
   const head = B.kind === 'attack' ? (win ? '攻下' + campCityName(B.cityId) : '攻城失利') : B.kind === 'defense' ? (win ? '守住了' : '城池失守') : B.kind === 'rebel' ? (win ? '叛乱平定' : '平叛失败') : (win ? '比试获胜' : '比试落败');
   const b = modal(`<div class="big-result" style="color:${win ? '#ffd257' : '#ff7a7a'}">${head}</div>
-    <div class="endcast">${pimg(B.boss)}</div>
-    <p style="text-align:center"><small>${out.msg}${perfect ? '。一局未失：金 +2、名望 +1' : ''}${st.army.length ? `<br>出战名将忠诚 ${win ? '+3' : '−3'}` : ''}</small></p>
+    <div class="endcast">${pimg(B.boss)}${out.captives.map(n => pimg(n)).join('')}</div>
+    <p style="text-align:center"><small>${auto ? '军师代打 · ' : ''}${out.msg}${perfect ? '。一局未失：金 +2、名望 +1' : ''}${(B.gens || []).length ? `<br>参战名将忠诚 ${win ? '+3' : '−3'}` : ''}${out.captives.length ? `<br>俘获敌将：${out.captives.join('、')}` : ''}</small></p>
     <div class="btns"><button class="btn pri" id="gMap">返回地图</button></div>`);
   b.querySelector('#gMap').onclick = () => {
-    closeModal(); UI.game = null; UI.chal = null; UI.camp = null; UI.setup.chal = null; renderChal(); show('chal');
+    closeModal(); UI.game = null; UI.chal = null; UI.camp = null; UI.setup.chal = null; UI.campSel = null; renderChal(); show('chal');
     const done = () => { if (st.over) later(300, () => campEnd(st)); else if (campTitle(st) !== before) later(200, () => brushTitle(campTitle(st), `${F.full}版图 ${campMine(st).length} 城`)); };
     if (out.captured) later(150, () => { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const r = rectOf(el); stamp(F.full[0], r.x + r.w / 2, r.y + r.h / 2 - 6, 30, { ms: 1400 }); sfx('leader'); } });
-    if (out.fate) later(out.captured ? 900 : 100, () => campFateModal(st, B, done)); else done();
+    const q = [...(out.fate ? [B.boss] : []), ...out.captives.filter(n => n !== B.boss)];
+    const next = () => { const n = q.shift(); if (!n) return done(); campFateModal(st, Object.assign({}, B, { boss: n }), () => later(250, next)); };
+    later(out.captured ? 900 : 100, next);
   };
 }
 function markChalButton() {

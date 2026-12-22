@@ -2,84 +2,82 @@ import asyncio, os
 from playwright.async_api import async_playwright
 URL='file://'+os.environ.get('HTML','/home/claude/rift/dist/sanguo-zhulu.html')
 async def shot(pg,n): await pg.screenshot(path=f'/tmp/m_{n}.png')
+async def ok(pg): 
+    if await pg.locator('#modal:not(.hidden) #mX').count(): await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
         pg=await b.new_page(viewport={'width':390,'height':780}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(400)
-        # v2 存档迁移
-        await pg.evaluate("const s=campNew('shu','normal'); s.v=2; delete s.loy; delete s.gov; delete s.rel; s.gens=['黄忠']; s.owner.c11='me'; for (const k of ['k01','k02','k03','k04','k05','k06','k07','k08','k09','k10','k11']) delete s.owner[k]; localStorage.setItem('sg_camp2', JSON.stringify(s))")
+        # v3 存档迁移到 v4（出战名将 → 都城军团）
+        await pg.evaluate("const s=campNew('shu','normal'); s.v=3; s.army=['黄忠']; s.gens=['黄忠']; s.units=[]; localStorage.setItem('sg_camp2', JSON.stringify(s))")
         await pg.click('.chalbtn'); await pg.wait_for_timeout(400)
-        st=await pg.evaluate("campGet()"); print('migrated v', st['v'], 'k01' in st['owner'], st['loy'], st['rel'])
-        await pg.evaluate("campPut(null); renderChal()"); await pg.wait_for_timeout(200); await shot(pg,'start')
+        st=await pg.evaluate("campGet()"); print('migrated v', st['v'], [ (u['side'],u['at'],u.get('gens')) for u in st['units'] if u['side']=='me'], 'rival units', len([u for u in st['units'] if u['side']!='me']))
+        await pg.evaluate("campPut(null); renderChal()"); await pg.wait_for_timeout(200)
+        await pg.click('[data-scen=s208]'); await pg.wait_for_timeout(150); await shot(pg,'start')
         await pg.click('[data-cf=shu]'); await pg.wait_for_timeout(200); await pg.click('[data-cd=normal]'); await pg.wait_for_timeout(2200); await shot(pg,'map')
-        # 攻城：单挑 + 献计
-        await pg.evaluate("const s=campGet(); s.gens=['张飞','庞统']; s.loy={张飞:70,庞统:70}; s.army=['张飞']; campPut(s); renderChal()")
-        await pg.click('[data-city=c11]'); await pg.wait_for_timeout(300); await shot(pg,'brief')
-        await pg.click('[data-duel]'); await pg.wait_for_timeout(900); await shot(pg,'clash'); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(250)
-        await pg.click('[data-scheme]'); await pg.wait_for_timeout(500); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(250); await shot(pg,'brief2')
-        await pg.click('#chGo'); await pg.wait_for_timeout(300)
-        print('setup', await pg.inner_text('#suTitle'))
-        await pg.click('#suGo'); await pg.wait_for_timeout(300)
-        if await pg.locator('#mDone').count(): await pg.click('#mDone')
-        await pg.wait_for_timeout(400)
-        print('mods', await pg.evaluate('JSON.stringify(UI.game.s.mods)'))
-        await pg.evaluate("UI.game.s.history=[{w:0},{w:0}]; UI.game.s.over=true; hooks.gameOver(0)"); await pg.wait_for_timeout(300)
-        await pg.click('#gMap'); await pg.wait_for_timeout(1300); await shot(pg,'fate')
-        await pg.click('#fR'); await pg.wait_for_timeout(400)
-        # 任命太守
-        await pg.click('[data-city=c11]'); await pg.wait_for_timeout(250)
-        await pg.click('[data-gov="庞统"]'); await pg.wait_for_timeout(250); await shot(pg,'city'); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(250)
-        print('gov', await pg.evaluate("JSON.stringify(campGet().gov)"))
+        st=await pg.evaluate("campGet()"); print('s208 shu: cities', sum(1 for v in st['owner'].values() if v=='me'), 'gens', st['gens'], 'units', [(u['at'],u['gens']) for u in st['units'] if u['side']=='me'])
+        # 选中军团（新开局自动选中），移动到相邻己方城或直接打相邻敌城
+        mv=await pg.evaluate("JSON.stringify(campMoves(campGet(), campMyUnits(campGet())[0]))"); print('moves', mv)
+        tgt=await pg.evaluate("campMoves(campGet(), campMyUnits(campGet())[0]).attack[0]")
+        await pg.click(f'[data-city={tgt}]'); await pg.wait_for_timeout(300); await shot(pg,'brief')
+        # 夜袭 + 代打
+        if await pg.locator('#tNight:not([disabled])').count(): await pg.click('#tNight'); await pg.wait_for_timeout(200)
+        await pg.click('#tAuto'); await pg.wait_for_timeout(5000); await shot(pg,'auto')
+        await pg.click('#aGo'); await pg.wait_for_timeout(300); await shot(pg,'autores')
+        await pg.click('#gMap'); await pg.wait_for_timeout(1300)
+        for k in range(3):
+            if await pg.locator('#modal:not(.hidden) #fF').count(): await pg.click('#fF'); await pg.wait_for_timeout(500)
         await shot(pg,'map2')
-        # 名将
-        await pg.evaluate("const s=campGet(); s.gold=60; s.loy['张飞']=90; s.fame=10; campPut(s); renderChal()")
-        await pg.click('#cArmy'); await pg.wait_for_timeout(200); await shot(pg,'army')
-        await pg.click('[data-rew="黄忠"]'); await pg.wait_for_timeout(200)
-        await pg.click('[data-swear="张飞"]'); await pg.wait_for_timeout(1900)
-        if await pg.locator('#modal:not(.hidden) #mX').count(): await pg.click('#modal:not(.hidden) #mX')
-        print('sworn', await pg.evaluate("campGet().sworn"), 'loy', await pg.evaluate("JSON.stringify(campGet().loy)"))
-        # 外交
-        await pg.evaluate("const s=campGet(); s.acts.orders=5; s.rel.wu=70; campPut(s); renderChal()")
-        await pg.click('#cDip'); await pg.wait_for_timeout(200); await shot(pg,'dip')
-        await pg.click('[data-dk=gift][data-df=wei]'); await pg.wait_for_timeout(200); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-        await pg.click('[data-dk=ally][data-df=wu]'); await pg.wait_for_timeout(200); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-        await pg.click('[data-dk=loan][data-df=wu]'); await pg.wait_for_timeout(200); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-        print('dip', await pg.evaluate("JSON.stringify([campGet().rel, campGet().ally, campGet().loan])"))
-        await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-        # 名士
-        await pg.evaluate("const s=campGet(); s.owner.c19='me'; s.acts.orders=5; s.friend['司马徽']=90; campPut(s); renderChal()")
-        await pg.click('#cSch'); await pg.wait_for_timeout(200); await shot(pg,'sch')
-        await pg.click('[data-visit="司马徽"]'); await pg.wait_for_timeout(200); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-        await pg.click('[data-sg="司马徽"]'); await pg.wait_for_timeout(200); await shot(pg,'schgift'); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-        await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-        print('gens', await pg.evaluate("campGet().gens"))
-        # 回合 + 事件
-        for t in range(16):
-            await pg.click('#cEnd'); await pg.wait_for_timeout(250)
-            if await pg.locator('#modal:not(.hidden) .cturn').count():
-                if t==0: await shot(pg,'turn')
-                await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(250)
+        st=await pg.evaluate("campGet()"); print('after auto: owner', tgt, st['owner'][tgt], 'unit', [(u['at'],u['hp'],u['acted']) for u in st['units'] if u['side']=='me'])
+        # 军团面板：募兵 + 编组
+        await pg.evaluate("const s=campGet(); s.gold=80; s.grain=60; s.acts.orders=6; campPut(s); renderChal()")
+        await pg.click('#cUnits'); await pg.wait_for_timeout(200); await shot(pg,'units')
+        await pg.click('[data-raise]'); await pg.wait_for_timeout(200)
+        if await pg.locator('[data-uadd]').count():
+            await pg.click('[data-uadd]'); await pg.wait_for_timeout(200); await pg.click('[data-pick]'); await pg.wait_for_timeout(200)
+        await shot(pg,'units2'); await ok(pg)
+        print('my units', await pg.evaluate("campMyUnits(campGet()).map(u=>u.at+':'+u.gens.join('/'))"))
+        # 下一回合；强制一支敌军向我方进军
+        await pg.evaluate("const s=campGet(); const ru=s.units.find(u=>u.side==='wei'); const myc=campMine(s).find(id=>!campIsCap(id)&&campNeighbors(id).some(n=>s.owner[n]==='wei'))||campMine(s)[0]; ru.at=campNeighbors(myc).find(n=>s.owner[n]==='wei')||ru.at; ru.target=myc; campPut(s)")
+        await pg.click('#cEnd'); await pg.wait_for_timeout(300); await shot(pg,'turn'); await ok(pg)
+        if await pg.locator('#modal:not(.hidden) .cev [data-opt]:not([disabled])').count():
+            await pg.click('#modal:not(.hidden) .cev [data-opt]:not([disabled])'); await pg.wait_for_timeout(200); await ok(pg)
+        await shot(pg,'map3')
+        print('pending', await pg.evaluate("JSON.stringify(campGet().pending)"))
+        # 迎战：亲自打（真开一局），随后判胜
+        if await pg.locator('.pend [data-pend]').count():
+            await pg.click('.pend [data-pend]'); await pg.wait_for_timeout(300); await shot(pg,'def')
+            await pg.click('#chGo'); await pg.wait_for_timeout(300)
+            print('setup', await pg.inner_text('#suTitle'))
+            await pg.click('#suGo'); await pg.wait_for_timeout(300)
+            if await pg.locator('#mDone').count(): await pg.click('#mDone')
+            await pg.wait_for_timeout(2500); print('mods', await pg.evaluate('JSON.stringify(UI.game.s.mods)'))
+            await pg.evaluate("UI.game.s.history=[{w:0},{w:0}]; UI.game.s.over=true; hooks.gameOver(0)"); await pg.wait_for_timeout(300)
+            print('res', (await pg.inner_text('#modal .mbox')).replace('\n',' ')[:80])
+            await pg.click('#gMap'); await pg.wait_for_timeout(1200)
+            for k in range(3):
+                if await pg.locator('#modal:not(.hidden) #fR:not([disabled])').count(): await pg.click('#fR'); await pg.wait_for_timeout(500)
+                elif await pg.locator('#modal:not(.hidden) #fF').count(): await pg.click('#fF'); await pg.wait_for_timeout(500)
+        # 围城 + 劝降
+        await pg.evaluate("const s=campGet(); const u=campMyUnits(s)[0]; u.acted=false; u.mv=1; s.grain=30; campPut(s); UI.campSel=u.id; renderChal()")
+        tgt2=await pg.evaluate("(()=>{const s=campGet(); const u=campMyUnits(s)[0]; return campMoves(s,u).attack.find(id=>s.owner[id]===null) || campMoves(s,u).attack[0];})()")
+        print('siege target', tgt2)
+        if tgt2:
+            await pg.click(f'[data-city={tgt2}]'); await pg.wait_for_timeout(300); await shot(pg,'tac')
+            await pg.click('#tSiege'); await pg.wait_for_timeout(300); await shot(pg,'siege')
+            print('siege', await pg.evaluate("JSON.stringify(campGet().siege)"))
+        # 多回合
+        for t in range(8):
+            await pg.click('#cEnd'); await pg.wait_for_timeout(250); await ok(pg)
             if await pg.locator('#modal:not(.hidden) .cev [data-opt]:not([disabled])').count():
-                if not await pg.evaluate("window._evshot||0"): await shot(pg,'event'); await pg.evaluate("window._evshot=1")
-                await pg.click('#modal:not(.hidden) .cev [data-opt]:not([disabled])'); await pg.wait_for_timeout(200)
-                await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-            while await pg.locator('.pend').count():
-                await pg.click('.pend [data-pend]'); await pg.wait_for_timeout(250); await pg.click('#chGo'); await pg.wait_for_timeout(200)
-                await pg.click('#suGo'); await pg.wait_for_timeout(300)
-                if await pg.locator('#mDone').count(): await pg.click('#mDone')
-                await pg.wait_for_timeout(300)
-                await pg.evaluate("UI.game.s.history=[{w:0},{w:1},{w:0}]; UI.game.s.over=true; hooks.gameOver(0)"); await pg.wait_for_timeout(300)
-                await pg.click('#gMap'); await pg.wait_for_timeout(900)
-                if await pg.locator('#modal:not(.hidden) #fF').count(): await pg.click('#fF'); await pg.wait_for_timeout(300)
-        st=await pg.evaluate("campGet()"); print('turn', st['turn'], 'events', st['stats']['events'], 'log', len(st['log']))
-        await pg.click('#cCodex'); await pg.wait_for_timeout(200); await shot(pg,'codex')
-        await pg.click('[data-cx]'); await pg.wait_for_timeout(200); await shot(pg,'person'); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200); await pg.click('#modal:not(.hidden) #mX')
-        await pg.evaluate("const s=campGet(); for(const k in s.owner) s.owner[k]='me'; for(const f in s.rivals) s.rivals[f].alive=false; s.over='win'; campPut(s); renderChal()"); await pg.wait_for_timeout(1500)
-        await shot(pg,'end')
-        await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
-        await pg.click('#campMenu'); await pg.click('#cAch'); await pg.wait_for_timeout(200); await shot(pg,'ach'); await pg.click('#modal:not(.hidden) #mX')
-        print('ach', await pg.evaluate("Object.keys(metaGet('sg_ach'))"), 'codex', await pg.evaluate("Object.keys(metaGet('sg_codex')).length"))
+                await pg.click('#modal:not(.hidden) .cev [data-opt]:not([disabled])'); await pg.wait_for_timeout(200); await ok(pg)
+            while await pg.locator('.pend [data-pskip]').count():
+                await pg.click('.pend [data-pskip]'); await pg.wait_for_timeout(200)
+                if await pg.locator('#modal:not(.hidden) #pY').count(): await pg.click('#pY'); await pg.wait_for_timeout(200)
+        await shot(pg,'map4')
+        st=await pg.evaluate("campGet()"); print('turn', st['turn'], 'year', await pg.evaluate("campYear(campGet())"), 'lords', await pg.evaluate("Object.keys(campGet().rivals).map(f=>campLord(campGet(),f).name)"), 'rival units', len([u for u in st['units'] if u['side']!='me']))
+        await pg.click('#cMore'); await pg.click('#mLog'); await pg.wait_for_timeout(200); await shot(pg,'log'); await ok(pg)
         await pg.click('#chal [data-go=menu]'); await pg.wait_for_timeout(200)
         print('menu label', await pg.evaluate('document.querySelector(".chalbtn").innerText'), errs)
         await b.close()
