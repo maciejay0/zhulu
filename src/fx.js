@@ -122,21 +122,46 @@ const FXH = {
   beast({ i, row }) {
     later(i === 1 ? 600 : 250, () => {
       const el = document.querySelector(`.row[data-side="${i}"][data-row="${row}"]`); if (!el) return;
-      const r = rectOf(el), f = fxEl('', 'rowflash beastflash', r); later(900, () => f.remove());
-      stamp('兽', r.x + 26, r.y + r.h / 2, 40); sfx('beast');
+      const r = rectOf(el), f = fxEl('', 'rowflash beastflash', r); later(1100, () => f.remove());
+      sfx('beast'); brushTitle('木鹿驱兽', '百兽听令', '#f0b860');
+      // 蒂钟声波 + 兽影奔过
+      const c = centerOf(r); [0, 1, 2].forEach(k => later(k * 170, () => ring(c.x, c.y, 120 + k * 40, '#f0b860', 'wide')));
+      const run = fxEl(`<svg viewBox="0 0 120 40"><path d="M6,30 C8,18 20,14 34,16 C40,8 52,8 56,16 L60,16 C62,10 70,10 72,16 C80,18 84,24 84,30 L78,30 L76,24 L70,30 L62,30 L60,24 L42,26 L40,32 L32,32 L30,26 L16,28 L14,34 L6,34 Z" fill="#2a1a10" opacity=".75"/><path d="M84,22 C94,22 100,28 98,36" stroke="#2a1a10" stroke-width="3" fill="none" opacity=".75"/></svg>`, 'beastrun', { x: r.x - 120, y: r.y + r.h / 2 - 24, w: 120, h: 40 });
+      run.style.setProperty('--dx', (r.w + 240) + 'px'); later(1300, () => run.remove());
     });
   },
   transform({ side, card, from }) {
-    later(side === 1 ? 900 : 550, () => {
+    const t = side === 1 ? 900 : 550;
+    later(t, () => {
       const el = document.querySelector(`.rcards .card[data-uid="${card.uid}"]`); if (!el) return;
-      const p = centerOf(rectOf(el)); splash(p.x, p.y, 70, '#8a5a1e'); stamp('象', p.x, p.y, 34, { ms: 1000 });
+      const r = rectOf(el), p = centerOf(r);
+      el.classList.add('morph'); later(900, () => el.classList.remove('morph'));
+      splash(p.x, p.y, 90, '#8a5a1e'); splash(p.x + 10, p.y - 8, 60, '#2a1a10');
+      const big = fxEl(`<svg viewBox="0 0 100 80"><path d="M8,70 C6,40 22,26 46,26 C70,26 82,38 82,58 L82,74 L72,74 L70,60 L60,62 L58,76 L46,76 L44,62 L28,62 L26,76 L14,76 L12,62 Z" fill="#2a1a10"/><path d="M78,34 C92,34 96,50 90,62 C86,70 92,76 96,74" stroke="#2a1a10" stroke-width="6" fill="none"/><path d="M76,46 C82,52 88,52 90,46" stroke="#f4efe4" stroke-width="3" fill="none"/></svg>`, 'beastrise', { x: p.x - 60, y: p.y - 70, w: 120, h: 96 });
+      later(1100, () => big.remove());
+      stamp('象', p.x, p.y + 6, 34, { ms: 1000 });
+      const g = document.getElementById('game'); if (g) { g.classList.add('shake'); later(420, () => g.classList.remove('shake')); }
     });
-    later(side === 1 ? 900 : 550, () => sfx('roar'));
+    later(t, () => sfx('roar'));
   },
   avenge({ side, card }) {
     later(700, () => {
       const el = document.querySelector(`.rcards .card[data-uid="${card.uid}"]`); if (!el) return;
-      const p = centerOf(rectOf(el)); ring(p.x, p.y, 90, '#8a5a1e', 'wide'); stamp('仇', p.x, p.y, 36, { ms: 1200 }); sfx('revive');
+      const r = rectOf(el), p = centerOf(r);
+      el.classList.add('rise'); later(1200, () => el.classList.remove('rise'));
+      const fl = fxEl('', 'ashfire', { x: r.x - 10, y: r.y - 10, w: r.w + 20, h: r.h + 20 }); later(1200, () => fl.remove());
+      ring(p.x, p.y, 90, '#8a5a1e', 'wide'); stamp('仇', p.x, p.y, 36, { ms: 1200 }); sfx('revive');
+      brushTitle('藤甲军', '兀突骨倒下，藤甲军接替上阵', '#e0b070');
+    });
+  },
+  qiqin({ i, cards }) {
+    later(500, () => {
+      brushTitle('七擒七纵', '阵亡的蛮兵又杀回来了', '#f0b860'); sfx('revive');
+      cards.forEach((c, k) => later(300 + k * 260, () => {
+        const el = document.querySelector(`.rcards .card[data-uid="${c.uid}"]`); if (!el) return;
+        const p = centerOf(rectOf(el)); el.classList.add('rise'); later(1200, () => el.classList.remove('rise'));
+        ring(p.x, p.y, 70, '#f0b860'); splash(p.x, p.y, 60, '#8a5a1e');
+      }));
     });
   },
   clear() {
@@ -165,7 +190,7 @@ const FXH = {
     sfx('start', 100);
     if (UI.chal) {  // 过关斩将：守将开口
       const c = UI.chal, ln = chalLine(c);
-      later((c.mods[1].startW || []).length ? 1800 : 450, () => brushTitle(c.boss, c.place + ' · ' + c.title, '#ffe08a'));
+      later(((c.mods[1].startW || []).length || (c.mods[0].startW || []).length) ? 1800 : 450, () => brushTitle(c.boss, c.place ? c.place + ' · ' + c.title : c.title, '#ffe08a'));
       later(1000, () => voSay(ln.t, c.boss, 1, true, ln.key));
       return;
     }

@@ -16,7 +16,7 @@ let SAVE = (() => {
   for (const f of PLAYABLE_FACTIONS) {
     const cs = d.decks[f].cards; let lost = 0;
     for (const id in cs) { const c = CARD_BY_ID[id]; if (!c || !c.copies) { lost += cs[id]; delete cs[id]; } else if (cs[id] > c.copies) cs[id] = c.copies; }
-    for (const n of DEFAULT_NEUTRAL) { if (lost <= 0) break; const c = CARDS.find(x => x.name === n && x.faction === 'neutral'); if (c && !cs[c.id]) { cs[c.id] = 1; lost--; } }
+    for (const n of (typeof DEFAULT_NEUTRAL !== 'undefined' ? DEFAULT_NEUTRAL : [])) { if (lost <= 0) break; const c = CARDS.find(x => x.name === n && x.faction === 'neutral'); if (c && !cs[c.id]) { cs[c.id] = 1; lost--; } }
   }
   return d;
 })();
@@ -91,8 +91,8 @@ function render() {
   renderBar(1); renderBar(0);
   renderRows(1, ['siege', 'ranged', 'melee']); renderRows(0, ['melee', 'ranged', 'siege']);
   const w = g.s.weather, wsp = { melee: 'frost', ranged: 'fog', siege: 'rain' }, wn = {};
-  for (const r of ROWS) { const c = CARD_BY_ID['sp_' + wsp[r]]; wn[r] = (THEME.glyph ? '' : c.icon + ' ') + c.name; }
-  const on = ROWS.filter(r => w[r]);
+  for (const r of ROWS) { const c = CARD_BY_ID['sp_' + (((g.s.wsrc || {})[r]) || wsp[r])]; wn[r] = (THEME.glyph ? '' : c.icon + ' ') + c.name; }
+  const on = ROWS.filter(r => w[r]).filter((r, k, arr) => !(g.s.wsrc && g.s.wsrc[r] === 'storm' && arr.slice(0, k).some(x => g.s.wsrc[x] === 'storm')));
   $('#weatherBar').innerHTML = (on.length ? on.map(r => `<span>${wn[r]}</span>`).join('') : `<span class="r">第 ${g.s.round} 局 · ${V.weather}晴好</span>`) + `<button class="voBtn" data-act="vo">${VO.on ? '🔊' : '🔇'}</button>`;
   renderHand(); renderTip(); renderCoach();
   document.querySelectorAll('#game .card[data-uid]').forEach(e => {
@@ -107,7 +107,7 @@ function renderBar(i) {
   const sc = g.score(i), os = g.score(1 - i);
   const ready = i === 0 && myTurn() && g.canUseLeader(0);
   const used = P.leaderUsed || g.leadersBlocked();
-  const gems = [0, 1].map(k => k < P.lives ? '<b>♦</b>' : '<i>♦</i>').join('');
+  const gems = [...Array(Math.max(2, P.lives)).keys()].map(k => k < P.lives ? '<b>♦</b>' : '<i>♦</i>').join('');
   const el = i ? $('#oppBar') : $('#myBar');
   el.classList.toggle('active', !g.s.over && g.s.turn === i && !P.passed);
   el.innerHTML = `<button class="leader ${used ? 'used' : ''} ${ready ? 'ready' : ''}" data-act="leader" data-side="${i}" style="border-color:${F.accent};background:${ART[L.name] ? '#efe3c8' : `linear-gradient(160deg,${F.color[0]},${F.color[1]})`}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : THEME.glyph ? L.icon : F.emblem}</button>
@@ -124,7 +124,7 @@ function renderRows(i, order) {
   for (const r of order) {
     const tgt = T && T.rows.some(t => t.side === i && t.row === r);
     const horn = P.horns[r];
-    h += `<div class="row ${g.s.weather[r] ? 'w-' + wk[r] : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
+    h += `<div class="row ${g.s.weather[r] ? 'w-' + (((g.s.wsrc || {})[r]) || wk[r]) : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
       <div class="hornslot ${horn ? 'on' : ''}" ${horn && horn.uid > 0 ? `data-uid="${horn.uid}"` : ''}>${horn ? horn.icon : `<span class="ri">${ROW_ICON[r]}</span>`}</div>
       <div class="rscore">${g.rowScore(i, r)}</div>
       <div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
@@ -416,9 +416,9 @@ function startGame() {
   }
   const mine = chosenDeck(me, choice);
   if (UI.setup.me === 'random') randomNote = `随机出阵：${FACTIONS[me].full} · ${mine.name}`;
-  const CH = UI.setup.chal ? CHAL.find(c => c.id === UI.setup.chal) : null;
+  const CB = UI.setup.chal && UI.camp ? UI.camp : null;
   let d1;
-  if (CH) d1 = chalDeck(CH);
+  if (CB) d1 = JSON.parse(JSON.stringify(CB.deck));
   else {
     const opp = UI.setup.opp === 'random' ? PLAYABLE_FACTIONS[Math.floor(Math.random() * PLAYABLE_FACTIONS.length)] : UI.setup.opp;
     const oppOpts = [defaultDeck(opp), ...PRESETS.filter(p => p.faction === opp).map(presetDeck)];
@@ -426,9 +426,9 @@ function startGame() {
     const ls = LEADERS.filter(l => l.faction === opp); if (d1.leader === defaultDeck(opp).leader) d1.leader = ls[Math.floor(Math.random() * ls.length)].id;
   }
   const st = Game.create(mine.deck, d1);
-  st.aiLevel = CH ? campLevel(campGet().fac, CH.id) : (UI.setup.level || SAVE.level || 'normal'); st.assumed = [null, null];
-  if (CH) { st.mods = JSON.parse(JSON.stringify(CH.mods)); st.persona = [null, CH.persona || {}]; }
-  UI.chal = CH;
+  st.aiLevel = CB ? CB.level : (UI.setup.level || SAVE.level || 'normal'); st.assumed = [null, null];
+  if (CB) { st.mods = JSON.parse(JSON.stringify(CB.mods)); st.persona = [null, CB.persona || {}]; }
+  UI.chal = CB;
   if (UI.game) UI.game.s.over = true;
   TUT.on = false; TUT.cur = null;
   UI.game = new Game(st, [Human, AIPlayer], hooks);
@@ -787,7 +787,7 @@ function renderSetup() {
       <span class="fimg">${img}</span><span class="fname">${F.full}</span></button>`;
   };
   const rcard = (attr, sel) => `<button class="fcard rnd ${sel ? 'on' : ''}" data-${attr}="random" style="--c1:#4a4440;--c2:#1a1614;--ac:#d6cfc4"><span class="fimg"><span class="fe">？</span></span><span class="fname">随机</span></button>`;
-  if (UI.setup.chal) { const cf = campGet().fac; if (cf && UI.setup.me !== cf) { UI.setup.me = cf; UI.setup.deck = 'custom'; return renderSetup(); } }
+  if (UI.setup.chal) { const cs = campGet(), cf = cs && cs.fac; if (cf && UI.setup.me !== cf) { UI.setup.me = cf; UI.setup.deck = 'custom'; return renderSetup(); } }
   $('#suMe').innerHTML = UI.setup.chal ? fcard(me, true) : rcard('me', rnd) + PLAYABLE_FACTIONS.map(f => fcard(f, f === me)).join('');
   let ok = true;
   if (rnd) {
@@ -806,9 +806,9 @@ function renderSetup() {
       <div class="sdeck">单位 <b class="${st.units >= 22 ? 'good' : 'bad'}">${st.units}</b> · 计策 <b class="${st.specials <= 10 ? 'good' : 'bad'}">${st.specials}</b> · 名将 ${st.heroes}${choice === 'custom' ? '　<button class="btn sm" id="suEdit">编辑牌组</button>' : ''}</div>
       ${st.ok ? '' : '<div class="bad">牌组不合规：单位需至少 22 张、计策最多 10 张</div>'}`;
   }
-  const CH = UI.setup.chal ? CHAL.find(c => c.id === UI.setup.chal) : null;
-  $('#suOppWrap').style.display = CH ? 'none' : ''; $('#suBoss').innerHTML = CH ? '<div class="stitle"><span>守将</span></div>' + bossCard(CH, campLevel(campGet().fac, CH.id)) : '';
-  $('#suTitle').textContent = CH ? `进攻 ${CH.place}` : '点将出征';
+  const CH = UI.setup.chal && UI.camp ? UI.camp : null;
+  $('#suOppWrap').style.display = CH ? 'none' : ''; $('#suBoss').innerHTML = CH ? `<div class="stitle"><span>${CH.kind === 'duel' ? '对手' : CH.kind === 'attack' ? '守将' : '来敌'}</span></div>` + battleCard(CH, campGet()) : '';
+  $('#suTitle').textContent = CH ? CH.title : '点将出征';
   $('#suGo').textContent = CH ? '出　战' : '出　征';
   $('#suOpp').innerHTML = rcard('opp', UI.setup.opp === 'random') + PLAYABLE_FACTIONS.map(f => fcard(f, UI.setup.opp === f, true)).join('');
   $('#suDiff').innerHTML = LEVELS.map(([k, n, dsc]) => `<button class="dl ${UI.setup.level === k ? 'on' : ''}" data-level="${k}"><b>${n}</b><small>${dsc}</small></button>`).join('');
@@ -873,122 +873,5 @@ if ($('#setup')) $('#setup').addEventListener('click', e => {
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('#hand, #game')) e.preventDefault(); });
 })();
-
-
-// ===== 逐鹿天下：地图征战 =====
-function campGet() { try { return JSON.parse(localStorage.getItem('sg_camp') || '{}'); } catch (e) { return {}; } }
-function campPut(o) { try { localStorage.setItem('sg_camp', JSON.stringify(o)); } catch (e) {} markChalButton(); }
-const LV_CN = { easy: '易', normal: '中', hard: '难' };
-function campOwned(c) { return new Set([CAPITALS[c.fac].id, ...(c.owned || [])]); }
-function campFrontier(c) { const own = campOwned(c), rival = Object.values(CAPITALS).map(x => x.id); const fr = new Set(); own.forEach(id => campNeighbors(id).forEach(n => { if (!own.has(n) && !rival.includes(n)) fr.add(n); })); return fr; }
-function bossCard(c, lv) {
-  const F = FACTIONS[c.faction], L = LEADER_BY_ID[c.leader];
-  return `<div class="boss" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
-    <div class="bimg">${ART[c.boss] ? `<img src="${ART[c.boss]}" alt="">` : ''}</div>
-    <div class="binfo"><div class="bt"><b>${c.boss}</b><span>守${c.place} · ${F.full} · 主公 ${L.name}${lv ? ' · 难度 ' + LV_CN[lv] : ''}</span></div>
-      <div class="bq">「${chalLine(c).t}」</div>
-      <div class="bs">${c.style}</div>
-      <ul>${c.rules.map(r => `<li>${r.replace(/^([^：]+)：/, '<b>$1</b>：')}</li>`).join('')}</ul></div></div>`;
-}
-function renderChal() {
-  if (typeof CHAL === 'undefined') return;
-  const c = campGet();
-  if (!c.fac) return renderCampStart();
-  const F = FACTIONS[c.fac], own = campOwned(c), fr = campFrontier(c), n = (c.owned || []).length;
-  const L = LEADER_BY_ID[SAVE.decks[c.fac].leader];
-  $('#chProg').textContent = `城池 ${n} / ${CHAL.length}`;
-  const XY = id => CITY_XY[id] || Object.values(CAPITALS).find(x => x.id === id).xy;
-  const capOf = id => Object.keys(CAPITALS).find(f => CAPITALS[f].id === id);
-  // 领土（文明式疆域：己方城池外一圈阵营色）
-  let terr = ''; own.forEach(id => { const [x, y] = XY(id); terr += `<circle cx="${x}" cy="${y}" r="38"/>`; });
-  const roads = ROADS.map(([a, b]) => { const [x1, y1] = XY(a), [x2, y2] = XY(b), mine = own.has(a) && own.has(b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${mine ? 'rd mine' : 'rd'}"/>`; }).join('');
-  let nodes = '';
-  for (const f in CAPITALS) {
-    const C = CAPITALS[f], [x, y] = C.xy, mine = f === c.fac, FF = FACTIONS[f];
-    nodes += `<g class="cap ${mine ? 'mine' : 'rival'}" data-cap="${f}"><rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="4" fill="${FF.color[0]}" stroke="${FF.accent}" stroke-width="2"/><text x="${x}" y="${y + 5}" class="capg">${FF.full[0]}</text><text x="${x}" y="${y + 27}" class="cn2">${C.name}${mine ? '' : ''}</text></g>`;
-  }
-  CHAL.forEach(ch => {
-    const [x, y] = CITY_XY[ch.id], mine = own.has(ch.id), front = fr.has(ch.id), lv = campLevel(c.fac, ch.id), BF = FACTIONS[ch.faction];
-    const cls = mine ? 'mine' : front ? 'front' : 'fog';
-    nodes += `<g class="city ${cls}" data-city="${ch.id}">
-      ${front ? `<circle cx="${x}" cy="${y}" r="17" class="pulse"/>` : ''}
-      <clipPath id="cp_${ch.id}"><circle cx="${x}" cy="${y}" r="12"/></clipPath>
-      <circle cx="${x}" cy="${y}" r="13.5" fill="${mine ? F.color[0] : '#1a1410'}" stroke="${mine ? F.accent : front ? '#ffd257' : BF.color[0]}" stroke-width="2.2"/>
-      ${mine ? `<text x="${x}" y="${y + 5}" class="flag">${F.full[0]}</text>` : ART[ch.boss] ? `<image href="${ART[ch.boss]}" x="${x - 12}" y="${y - 14}" width="24" height="33" clip-path="url(#cp_${ch.id})" preserveAspectRatio="xMidYMin slice"/>` : ''}
-      <text x="${x}" y="${y + 26}" class="cn2">${ch.place}</text>
-      ${mine ? '' : `<text x="${x}" y="${y - 17}" class="lv lv-${lv}">${LV_CN[lv]}</text>`}</g>`;
-  });
-  $('#chList').innerHTML = `<div class="camphead" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
-      ${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · 主公 ${L.name}</b><small>都城 ${CAPITALS[c.fac].name} · 已取 ${n} 城 · ${fr.size ? '金圈是与你接壤、可以进攻的城' : ''}</small></div>
-      <button class="btn sm" id="campReset">重新开局</button></div>
-    <div class="mapwrap"><svg viewBox="0 0 400 520" class="cmap">
-      <defs><filter id="inkb"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
-        <radialGradient id="sea" cx="1" cy="0.5" r="0.6"><stop offset="0" stop-color="#1d2a30"/><stop offset="1" stop-color="#1d2a30" stop-opacity="0"/></radialGradient></defs>
-      <rect width="400" height="520" fill="#2a2118"/><rect width="400" height="520" fill="url(#sea)"/>
-      <g class="terr" fill="${F.color[0]}" opacity=".33" filter="url(#inkb)">${terr}</g>
-      <g class="mtn">${[[30, 245], [60, 240], [100, 250], [130, 268], [20, 330], [50, 345], [110, 300], [20, 430], [60, 440], [130, 455], [160, 470]].map(([x, y]) => `<path d="M${x - 12} ${y + 6} L${x} ${y - 9} L${x + 12} ${y + 6}"/>`).join('')}</g>
-      <path class="river" d="M10 178 C60 170 100 190 150 182 S230 150 270 140 S340 128 395 104"/>
-      <path class="river" d="M10 420 C50 400 80 392 120 392 S170 380 205 378 S270 360 300 352 S360 330 395 322"/>
-      <path class="river thin" d="M70 292 C110 300 150 318 190 330 S220 360 228 378"/>
-      <text class="rvn" x="330" y="112">黄河</text><text class="rvn" x="300" y="372">长江</text><text class="rvn" x="112" y="296">汉水</text>
-      ${[['冀州', 330, 95], ['兖州', 330, 200], ['司隶', 120, 160], ['雍州', 22, 160], ['益州', 22, 360], ['荆州', 140, 440], ['扬州', 360, 400], ['豫州', 270, 280], ['南中', 60, 512]].map(([t, x, y]) => `<text class="prov" x="${x}" y="${y}">${t}</text>`).join('')}
-      ${roads}${nodes}</svg></div>
-    <p class="maptip">点金圈城池出兵；打下后它会插上你的旗，疆域向外扩张。越深入敌境，守军越强。</p>`;
-  if (n >= CHAL.length && !c.unified) { c.unified = 1; campPut(c); later(400, campVictory); }
-}
-function renderCampStart() {
-  $('#chProg').textContent = '';
-  $('#chList').innerHTML = `<p class="lintro">选一方势力，从它的都城出发。只能进攻与你领地有道路相连的城池，每打下一城，疆域便向外扩张一分。二十城尽归，则天下一统。</p>
-    <div class="campfac">${PLAYABLE_FACTIONS.map(f => { const F = FACTIONS[f], L = LEADER_BY_ID[SAVE.decks[f].leader];
-      return `<button class="cf" data-cf="${f}" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<span><b>${F.full}</b><i>都城 ${CAPITALS[f].name}</i><small>${CAMP_TEXT[f]}</small></span></button>`; }).join('')}</div>`;
-}
-function campVictory() {
-  const c = campGet(), F = FACTIONS[c.fac];
-  sfx('win'); const L = LEADER_BY_ID[SAVE.decks[c.fac].leader]; voLeader(L.name, 'win', 0, 300);
-  const b = modal(`<div class="big-result" style="color:#ffd257">天下归一</div><p style="text-align:center">二十城尽入${F.full}版图，四方都城望风归附。<br><small>全胜 ${(c.perfect || []).length} 城</small></p><div class="btns"><button class="btn pri" id="cvOk">好</button></div>`);
-  b.querySelector('#cvOk').onclick = closeModal;
-}
-if ($('#chal')) $('#chal').addEventListener('click', e => {
-  const cf = e.target.closest('[data-cf]');
-  if (cf) {
-    const f = cf.dataset.cf, F = FACTIONS[f];
-    const m = modal(`<h3>以${F.full}起兵？</h3><p>${CAMP_TEXT[f]}</p><p><small>整场征战都用${F.full}的牌组（出战前可换套路和主公）。中途可以「重新开局」换势力。</small></p><div class="btns"><button class="btn pri" id="cfY">起兵</button><button class="btn" id="cfN">再想想</button></div>`);
-    m.querySelector('#cfN').onclick = closeModal;
-    m.querySelector('#cfY').onclick = () => { closeModal(); campPut({ fac: f, owned: [], perfect: [] }); sfx('start'); renderChal(); };
-    return;
-  }
-  if (e.target.closest('#campReset')) {
-    const m = modal(`<h3>重新开局？</h3><p>当前的征战进度（已占领的城池）会清空，可以重新选择势力。</p><div class="btns"><button class="btn warn" id="crY">清空重来</button><button class="btn" id="crN">取消</button></div>`);
-    m.querySelector('#crN').onclick = closeModal;
-    m.querySelector('#crY').onclick = () => { closeModal(); campPut({}); renderChal(); };
-    return;
-  }
-  const cap = e.target.closest('[data-cap]');
-  if (cap) { const f = cap.dataset.cap, c = campGet(); toast(f === c.fac ? `${CAPITALS[f].name}：你的都城` : `${CAPITALS[f].name}：${FACTIONS[f].full}都城，天下归一时自会归附`); return; }
-  const node = e.target.closest('[data-city]'); if (!node) return;
-  const c = campGet(), ch = CHAL.find(x => x.id === node.dataset.city), own = campOwned(c), fr = campFrontier(c);
-  if (own.has(ch.id)) { toast(`${ch.place}：已归入你的版图${(c.perfect || []).includes(ch.id) ? '（全胜攻取）' : ''}，${ch.boss}已降`); return; }
-  if (!fr.has(ch.id)) { toast(`${ch.place}：尚未与你的领地接壤，先打下通往那里的城池`); sfx('close'); return; }
-  sfx('pick');
-  const lv = campLevel(c.fac, ch.id);
-  const m = modal(`<h3 style="text-align:center">进攻 ${ch.place} · ${ch.title}</h3>${bossCard(ch, lv)}
-    <p><small>守将只用这一套牌。打赢这一战，${ch.place}即归你所有。</small></p>
-    <div class="btns"><button class="btn pri" id="chGo">点兵出征</button><button class="btn" id="chX">暂缓</button></div>`);
-  m.querySelector('#chX').onclick = closeModal;
-  m.querySelector('#chGo').onclick = () => { closeModal(); UI.setup.chal = ch.id; renderSetup(); show('setup'); };
-});
-if ($('#suBack')) $('#suBack').onclick = () => { if (UI.setup.chal) { renderChal(); show('chal'); } else show('menu'); };
-function chalOver(w) {
-  const g = UI.game, ch = UI.chal, c = campGet();
-  const perfect = w === 0 && g.s.history.every(h => h.w === 0);
-  if (w === 0) { c.owned = [...new Set([...(c.owned || []), ch.id])]; if (perfect) c.perfect = [...new Set([...(c.perfect || []), ch.id])]; campPut(c); }
-  voLeader(g.leaderDef(0).name, w === 0 ? 'win' : 'lose', 0, 0);
-  const F = FACTIONS[c.fac];
-  const b = modal(`<div class="big-result" style="color:${w === 0 ? '#ffd257' : '#ff7a7a'}">${w === 0 ? '攻下' + ch.place : w === 1 ? '攻城失利' : '相持不下'}</div>
-    <p style="text-align:center"><small>${w === 0 ? `${ch.boss}兵败归降，${ch.place}插上了${F.full}的旗号。${perfect ? '一局未失，记「全胜」。' : ''}<br>已取 ${c.owned.length} / ${CHAL.length} 城` : `${ch.place}守军依旧。${ch.boss}的打法：${ch.style}。<br>可以换个套路或主公再攻。`}</small></p>
-    <div class="btns">${w === 0 ? '<button class="btn pri" id="gMap">返回地图</button>' : '<button class="btn pri" id="gAgain">再攻一次</button><button class="btn" id="gMap">返回地图</button>'}</div>`);
-  if (w !== 0) b.querySelector('#gAgain').onclick = () => { closeModal(); startGame(); };
-  b.querySelector('#gMap').onclick = () => { closeModal(); UI.game = null; renderChal(); show('chal'); if (w === 0) later(150, () => { const el = document.querySelector(`[data-city="${ch.id}"]`); if (el) { const r = rectOf(el); stamp(F.full[0], r.x + r.w / 2, r.y + r.h / 2 - 6, 30, { ms: 1400 }); sfx('leader'); } }); };
-}
-function markChalButton() { const b = document.querySelector('.chalbtn'); if (!b) return; if (typeof CHAL === 'undefined' || THEME.key !== 'sg') { b.style.display = 'none'; return; } const c = campGet(); b.innerHTML = '逐鹿天下' + (c.fac ? ` <small>${FACTIONS[c.fac].full} · ${(c.owned || []).length}/${CHAL.length} 城</small>` : ''); }
-markChalButton();
+// 没有征战模块的版本（裂隙牌局）隐藏「逐鹿天下」按钮
+if (typeof CHAL === 'undefined') { const b = document.querySelector('.chalbtn'); if (b) b.style.display = 'none'; }
