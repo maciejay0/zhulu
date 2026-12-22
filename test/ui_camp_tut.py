@@ -1,0 +1,32 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        pg=await b.new_page(viewport={'width':390,'height':780}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.goto('file://'+__import__('os').environ.get('HTML','/home/claude/rift/dist/sanguo-zhulu.html')); await pg.wait_for_timeout(300)
+        await pg.evaluate("localStorage.removeItem('sg_camp2'); localStorage.removeItem('sg_camp_tut')")
+        await pg.click('.chalbtn'); await pg.wait_for_timeout(300)
+        await pg.click('[data-cf=shu]'); await pg.click('[data-cd=normal]'); await pg.wait_for_timeout(2600)
+        async def snap(n): await pg.screenshot(path=f'/tmp/t_{n}.png')
+        async def step(): return await pg.evaluate("UI.ctut")
+        print('step', await step()); await snap(0)
+        for k in range(3): await pg.click('#ctNext'); await pg.wait_for_timeout(350); await snap(k+1)
+        print('step', await step())
+        uid=await pg.evaluate("campMyUnits(campGet())[0].id")
+        await pg.click(f'[data-unit="{uid}"]', force=True); await pg.wait_for_timeout(700); await snap(4); print('step after select', await step())
+        tgt=await pg.evaluate("(()=>{const s=campGet(); const u=campMyUnits(s)[0]; return campMoves(s,u).attack[0];})()")
+        await pg.click(f'[data-city="{tgt}"]', force=True); await pg.wait_for_timeout(700); await snap(5); print('step after attack', await step())
+        await pg.click('#ctNext'); await pg.wait_for_timeout(400); await snap(6)
+        await pg.locator('#tAuto').scroll_into_view_if_needed(); await pg.click('#tAuto'); await pg.wait_for_timeout(5000); await pg.click('#aGo'); await pg.wait_for_timeout(500); print('step after auto', await step())
+        await pg.click('#gMap'); await pg.wait_for_timeout(1300)
+        for k in range(3):
+            if await pg.locator('#modal:not(.hidden) #fF').count(): await pg.click('#fF'); await pg.wait_for_timeout(500)
+        await pg.wait_for_timeout(600); await snap(7)
+        for k in range(4): await pg.click('#ctNext'); await pg.wait_for_timeout(350); await snap(8+k)
+        print('step', await step())
+        await pg.click('#cEnd', force=True); await pg.wait_for_timeout(1000); print('final', await step(), await pg.evaluate("localStorage.getItem('sg_camp_tut')"))
+        await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(300); await snap(12)
+        print('advice', await pg.inner_text('#advBar'), errs)
+        await b.close()
+asyncio.run(main())

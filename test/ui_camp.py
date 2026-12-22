@@ -8,7 +8,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
         pg=await b.new_page(viewport={'width':390,'height':780}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(400)
+        await pg.goto(URL); await pg.wait_for_timeout(400); await pg.evaluate("localStorage.setItem('sg_camp_tut','1')")
         # v3 存档迁移到 v4（出战名将 → 都城军团）
         await pg.evaluate("const s=campNew('shu','normal'); s.v=3; s.army=['黄忠']; s.gens=['黄忠']; s.units=[]; localStorage.setItem('sg_camp2', JSON.stringify(s))")
         await pg.click('.chalbtn'); await pg.wait_for_timeout(400)
