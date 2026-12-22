@@ -713,6 +713,168 @@ body.dragging{cursor:grabbing}
 #ctut .bb{font-size:13px;line-height:1.6;margin:4px 0 8px}#ctut .bb b{color:#ffe08a}
 #ctut .bn{display:flex;gap:6px;justify-content:flex-end}
 .scn .rec{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;margin-left:4px;vertical-align:middle}
+/* ===== 征战 v3.0：文明式界面 + 精细地图 ===== */
+#chal.civ .shead{display:none}#chal.civ .sbody{padding:0;overflow:hidden;position:relative}#chal.civ #chList{position:absolute;inset:0}
+.cv{position:absolute;inset:0;overflow:hidden;font-family:"Noto Serif SC","Songti SC",serif}
+.cv .mapwrap{position:absolute;inset:0;touch-action:none;background:#1f3a40;cursor:grab}
+.cv .mapwrap:active{cursor:grabbing}
+.cmap2{width:100%;height:100%;display:block;user-select:none}
+/* 底图 */
+.cmap2 .coast{fill:none;stroke:#c9b48a;stroke-width:1.2;opacity:.6}
+.cmap2 .land{filter:none}
+.cmap2 .wave{fill:none;stroke:#5e8f98;stroke-width:.7;opacity:.45}
+.cmap2 .tree{fill:#2a4a2a;opacity:.45}.cmap2 .sand{fill:#b89a62;opacity:.35}.cmap2 .grass{fill:none;stroke:#8a9a5a;stroke-width:.5;opacity:.5}
+.cmap2 .rv0{fill:none;stroke:#18343a;stroke-linecap:round;opacity:.55}.cmap2 .rv1{fill:none;stroke:#5fa0ae;stroke-linecap:round;opacity:.85}
+.cmap2 .lake{fill:#3e7f8c;stroke:#18343a;stroke-width:1.4}
+.cmap2 .pk{fill:#8a7552;stroke:#2a1e12;stroke-width:.5}.cmap2 .pkd{fill:#4e3e28;stroke:#2a1e12;stroke-width:.5}.cmap2 .snow{fill:#e8e0cc;opacity:.85}
+.cmap2 .mlab{fill:#d8c8a0;font-size:6.5px;text-anchor:middle;opacity:.55;letter-spacing:1px}
+.cmap2 .rlab{fill:#9fd0dc;font-size:7.5px;opacity:.8;letter-spacing:2px;font-style:italic}
+.cmap2 .wall0{fill:none;stroke:#1a120a;stroke-width:3.2;opacity:.6}.cmap2 .wall1{fill:none;stroke:#b8a47a;stroke-width:1.6;stroke-dasharray:3 1.5}
+.cmap2 .tower{fill:#b8a47a;stroke:#1a120a;stroke-width:.5}
+.cmap2 .compass circle{fill:none;stroke:#c9b48a;stroke-width:1;opacity:.6}.cmap2 .compass path{fill:#c9a24a;opacity:.8}.cmap2 .compass .c2{fill:#8a7a5a}.cmap2 .compass text{fill:#e8d6a8;font-size:9px;text-anchor:middle}
+.cmap2 .cartouche rect{fill:#2a1e12;stroke:#c9a24a;stroke-width:1.2}.cmap2 .cartouche .in{fill:none;stroke:#8a6a3a;stroke-width:.6}
+.cmap2 .cartouche text{fill:#f1c66d;font-size:11px;text-anchor:middle;letter-spacing:2px}.cmap2 .cartouche .sm{font-size:6.5px;fill:#c9b48a}
+.cmap2 .sealab{fill:#8fb8c0;font-size:16px;opacity:.35;text-anchor:middle;letter-spacing:6px}
+/* 领土、州界 */
+.cmap2 .tf{opacity:.26}.cmap2 .tf.me{opacity:.34}
+.cmap2 .tb{stroke-width:2.2;stroke-linecap:round;opacity:.95}.cmap2 .tb.me{stroke-width:2.6}
+.cmap2 .pb{stroke:#e8d6a8;stroke-width:.6;stroke-dasharray:2 2.5;opacity:.35}
+.cmap2 .prov2{fill:#f3e6cc;font-size:13px;text-anchor:middle;opacity:.2;letter-spacing:5px;pointer-events:none}
+.cmap2 .rd2{fill:none;stroke:#c9a87a;stroke-width:1.1;stroke-dasharray:2.5 2;opacity:.65}.cmap2 .rd2.mine{stroke:#ffd257;stroke-dasharray:none;opacity:.85;stroke-width:1.4}
+/* 城市 */
+.cmap2 [data-city]{cursor:pointer}
+.cmap2 .bn rect{stroke-width:.8;opacity:.95}.cmap2 .bn.me rect{stroke-width:1.2}
+.cmap2 .bname{fill:#fff;font-size:8.6px;text-anchor:middle;font-weight:bold;letter-spacing:.5px;paint-order:stroke;stroke:#0008;stroke-width:1.2px}
+.cmap2 .bcap{fill:#ffd257;font-size:7.5px;text-anchor:middle;font-weight:bold}
+.cmap2 .lvd{stroke:#140e09;stroke-width:.8}
+.cmap2 .tt2{font-size:7px;text-anchor:end;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2px;fill:#a8e0ff}
+.cmap2 .tt2.t-pass{fill:#e0c08a}.cmap2 .tt2.t-jungle{fill:#a8d878}.cmap2 .tt2.t-plain{fill:#efe2b0}
+.cmap2 .flag2{fill:#fff;font-size:10px;text-anchor:middle;font-weight:bold}
+.cmap2 .capg{fill:#fff;font-size:12px;text-anchor:middle;font-weight:bold}
+.cmap2 .wallc{filter:drop-shadow(0 1px 1px #000)}
+.cmap2 .pips{fill:#ffe08a;font-size:7px;text-anchor:middle;paint-order:stroke;stroke:#140e09;stroke-width:2.2px;letter-spacing:1px}
+.cmap2 .sch{fill:#a8e0ff;font-size:8px;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2.5px}
+.cmap2 .allyk{fill:#8fd16a;font-size:8px;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2.5px}
+.cmap2 .pulse2{fill:none;stroke:#ffd257;stroke-width:1.4;opacity:.7;animation:cpulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.cmap2 .hl{fill:none;stroke-width:2.6;animation:cpulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.cmap2 .hmove .hl{stroke:#8fd16a}.cmap2 .hatk .hl{stroke:#ff5a4a}
+.cmap2 .danger{fill:none;stroke:#ff4a3a;stroke-width:2.4;animation:danger 1s ease-in-out infinite}
+.cmap2 .siege{fill:none;stroke:#ff9a4a;stroke-width:2;stroke-dasharray:3 3}
+.cmap2 .mvline{stroke-width:1.5;stroke-dasharray:5 4;opacity:.8}
+.cmap2 .tgline{stroke:#ff5a4a;stroke-width:2.2;stroke-dasharray:6 4;opacity:.9;animation:tgdash 1s linear infinite}
+.cmap2 .sgline{stroke:#ff9a4a;stroke-width:2;stroke-dasharray:2 3}
+.cmap2 .unit2{cursor:pointer}.cmap2 .unit2 .shield{filter:drop-shadow(0 1.5px 1.5px #000a)}
+.cmap2 .unit2.my.ready .shield{filter:drop-shadow(0 0 3px #ffd257)}
+.cmap2 .unit2.sel .shield{animation:usel 1s ease-in-out infinite}
+.cmap2 .utx{fill:#fff;font-size:8px;text-anchor:middle;font-weight:bold}
+.cmap2 .hpbg{stroke:#140e09;stroke-width:3;stroke-linecap:round}.cmap2 .hp{stroke-width:2;stroke-linecap:round}
+.cmap2 .hp3{stroke:#8fd16a}.cmap2 .hp2{stroke:#e6c35a}.cmap2 .hp1{stroke:#ff6a4a}
+.cmap2 .rdy{fill:#ffd257;stroke:#140e09;stroke-width:1}
+.cmap2:not(.zin) .mlab,.cmap2:not(.zin) .rlab{opacity:.35}
+/* 叠加面板：漆金边框 */
+.cv .cvtop,.cv .cvrib,.cv .cvadv,.cv .cvnote,.cv .cvleft,.cv .cvunit,.cv .cvend,.cv .cvzoom,.cv .cvbuff{position:absolute;z-index:5}
+.cvtop{left:0;right:0;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 8px;background:linear-gradient(180deg,rgba(26,16,9,.97),rgba(26,16,9,.88));border-bottom:2px solid #a07c45;box-shadow:0 3px 12px #000a}
+.cvtop::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:3px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.6}
+.cvback{width:30px;height:30px;border-radius:50%;border:1.5px solid #a07c45;background:#2a1e12;color:#f1c66d;font-size:18px;line-height:26px}
+.cvlead{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.cvlead img{width:30px;height:40px;object-fit:cover;object-position:50% 18%;border-radius:50% 50% 6px 6px;border:1.5px solid var(--ac)}
+.cvlead div{display:flex;flex-direction:column;min-width:0}.cvlead b{font-size:13px;color:#f1c66d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvlead small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvtop .chud{margin:0;flex-wrap:nowrap;order:3;width:100%;gap:4px}
+.cvtop .cres{padding:2px 7px}.cvtop .cres b{font-size:13px}
+.cvmenu{display:flex;gap:4px}
+.mi{width:28px;height:28px;border-radius:50%;border:1.5px solid #a07c45;background:radial-gradient(circle at 40% 35%,#4a3420,#1d140b);color:#f1c66d;font-size:12px;font-weight:bold}
+.cvrib{right:6px;top:84px;display:flex;gap:4px}
+.rv2{position:relative;display:flex;flex-direction:column;align-items:center;width:46px;color:#f3e6cc;cursor:pointer}
+.rv2 img,.rv2 .noimg{width:40px;height:40px;object-fit:cover;object-position:50% 14%;border-radius:50%;border:2.5px solid var(--r);box-shadow:0 0 0 2px var(--c),0 2px 6px #000;background:var(--c)}
+.rv2 span{display:flex;flex-direction:column;align-items:center;margin-top:1px}.rv2 b{font-size:10px;text-shadow:0 1px 2px #000;white-space:nowrap}.rv2 small{display:none}
+.rv2.ally img{box-shadow:0 0 0 2px #8fd16a,0 0 8px #8fd16a}.rv2.dead{opacity:.35;filter:grayscale(1)}
+.cvadv{left:6px;right:6px;top:142px}.cvadv .advbar{margin:0;box-shadow:0 3px 10px #000a;background:linear-gradient(90deg,rgba(42,58,30,.95),rgba(26,20,16,.92))}
+.cvadv .advbar.warn{background:linear-gradient(90deg,rgba(74,26,18,.95),rgba(26,20,16,.92))}.cvadv .advbar.end{background:linear-gradient(90deg,rgba(58,44,20,.95),rgba(26,20,16,.92))}
+.cvnote{right:6px;top:196px;left:6px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
+.cvnote>*{pointer-events:auto}
+.cvnote .pend{margin:0;width:100%;box-shadow:0 3px 10px #000a}
+.note{display:flex;align-items:center;gap:6px;max-width:260px;padding:3px 8px 3px 3px;border-radius:20px;background:rgba(26,16,9,.92);border:1px solid #ff7a5a;color:#f3e6cc;font-size:11.5px;text-align:left;box-shadow:0 2px 8px #000a}
+.note img,.note .noimg{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 14%}.note b{color:#ffb08a}.note.warn{border-color:#e6c35a;padding-left:8px}
+.cvleft{left:6px;bottom:8px;display:flex;gap:3px}
+.md{display:flex;flex-direction:column;align-items:center;width:44px;color:#f3e6cc}
+.md i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-style:normal;font-size:17px;font-weight:bold;color:#f1c66d;background:radial-gradient(circle at 40% 32%,#5a4026,#1d140b 70%);border:2px solid #a07c45;box-shadow:0 0 0 2px #1a120a,0 3px 8px #000}
+.md:active i{transform:scale(.94)}.md span{display:flex;flex-direction:column;align-items:center;font-size:10px;margin-top:1px;text-shadow:0 1px 2px #000;line-height:1.15}.md small{font-size:8.5px;opacity:.8}
+.cvend{right:8px;bottom:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.endbtn{width:78px;height:78px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1b1206;
+  background:radial-gradient(circle at 40% 32%,#ffe08a,#d39b38 45%,#7a4f14);border:3px solid #ffe8a8;box-shadow:0 0 0 3px #3a2410,0 0 0 5px #a07c45,0 6px 18px #000}
+.endbtn b{font-size:15px;line-height:1.1;letter-spacing:2px}.endbtn small{font-size:8.5px;opacity:.85}
+.nextu{padding:4px 10px;border-radius:14px;background:rgba(26,16,9,.92);border:1px solid #ffd257;color:#ffe08a;font-size:11.5px;box-shadow:0 2px 8px #000a}
+.cvunit{left:6px;right:96px;bottom:70px}
+.cvunit .ubar{margin:0;box-shadow:0 3px 12px #000;background:linear-gradient(120deg,rgba(58,44,20,.96),rgba(26,20,16,.94))}
+.cvunit .ubar.empty{border-color:#5a4a30;padding:6px 10px;font-size:11.5px;opacity:.9}.cvunit .ubar.empty b{color:#ffd257}
+.ubar .uface{width:44px;height:58px;object-fit:cover;object-position:50% 18%;border-radius:50% 50% 8px 8px;border:2px solid #ffd257;flex:none}
+.ubar .ugens{display:flex;gap:2px;margin-top:2px}.ubar .ugens img,.ubar .ugens .noimg{width:20px;height:26px;border-radius:3px;object-fit:cover;object-position:50% 18%}
+.ubar .hpp{font-style:normal;color:#8fd16a;letter-spacing:-1px}.ubar .uhint{opacity:1}
+.cvzoom{right:8px;bottom:180px;display:flex;flex-direction:column;gap:4px}
+.cvzoom button{width:30px;height:30px;border-radius:50%;background:rgba(26,16,9,.9);border:1.5px solid #a07c45;color:#f1c66d;font-size:15px}
+.cvbuff{left:50%;transform:translateX(-50%);bottom:150px;font-size:11px;padding:2px 10px;border-radius:10px;background:rgba(26,16,9,.9);border:1px solid #8fd16a;white-space:nowrap}
+/* 平板 / 电脑：《文明》式布局 */
+@media (min-width:760px){
+  .cvtop{flex-wrap:nowrap;padding:6px 14px;height:54px}
+  .cvtop .chud{order:0;width:auto}
+  .cvlead{flex:0 1 auto;max-width:360px}.cvlead img{width:36px;height:48px}.cvlead b{font-size:15px}.cvlead small{font-size:11px}
+  .cvtop .chud{margin-left:auto}.cvtop .cres{padding:3px 10px}.cvtop .cres b{font-size:16px}
+  .mi{width:34px;height:34px;font-size:14px}
+  .cvrib{top:70px;right:14px;gap:8px}
+  .rv2{width:auto;flex-direction:row;gap:6px;padding:3px 10px 3px 3px;border-radius:30px;background:linear-gradient(90deg,var(--c),rgba(26,16,9,.9));border:1px solid var(--a);box-shadow:0 3px 10px #000a}
+  .rv2 img,.rv2 .noimg{width:44px;height:44px}.rv2 span{align-items:flex-start}.rv2 b{font-size:12.5px}.rv2 small{display:block;font-size:10px;opacity:.85}
+  .cvadv{left:50%;right:auto;transform:translateX(-50%);top:132px;width:min(560px,46vw)}
+  .cvnote{left:auto;right:14px;top:132px;width:300px}
+  .cvleft{left:14px;top:76px;bottom:auto;flex-direction:column;gap:8px}
+  .md{width:auto;flex-direction:row;gap:8px}.md i{width:50px;height:50px;font-size:21px}.md span{align-items:flex-start;font-size:13px}.md small{font-size:10.5px}
+  .cvunit{left:14px;right:auto;bottom:14px;width:380px}
+  .ubar .uface{width:64px;height:84px}.uinfo b{font-size:16px}.uinfo small{font-size:12px}
+  .ubar .ugens img,.ubar .ugens .noimg{width:26px;height:34px}
+  .cvend{right:18px;bottom:18px}
+  .endbtn{width:118px;height:118px}.endbtn b{font-size:21px}.endbtn small{font-size:11px}
+  .nextu{font-size:13px;padding:6px 14px}
+  .cvzoom{right:22px;bottom:200px}.cvzoom button{width:36px;height:36px;font-size:17px}
+  .cvbuff{bottom:24px;font-size:12px}
+}
+@media (min-width:1200px){ .cvunit{width:440px} .cvadv{width:620px} }
+/* ===== 平板 / 电脑适配 ===== */
+@media (min-width:760px){
+  #app{max-width:none}
+  .sbody{padding:10px max(16px,calc((100% - 1000px)/2)) 20px}
+  .shead{padding:12px max(14px,calc((100% - 1000px)/2)) 8px}
+  #rules .rbody{padding:16px max(16px,calc((100% - 860px)/2))}
+  .mbox{max-width:560px}
+  #game{padding:0 max(0px,calc((100% - 1280px)/2)) env(safe-area-inset-bottom)}
+  #menu .btn{width:280px;font-size:17px;padding:12px 18px}
+  .title{font-size:56px}.logo{font-size:80px}
+}
+@media (min-width:760px) and (min-height:700px){
+  .card{--w:46px;--h:62px}
+  .card.big{--w:80px;--h:110px}
+  .card.big .nm{font-size:12px}
+  #hand{height:140px;gap:8px;padding:16px 10px 6px}
+  .pbar{height:60px;gap:10px;padding:6px 12px}
+  .row{min-height:66px}
+  .pitem .card{--w:58px;--h:80px}
+}
+@media (min-width:1100px) and (min-height:860px){
+  .card{--w:54px;--h:74px}
+  .card.big{--w:92px;--h:126px}
+  #hand{height:158px}
+}
+@media (min-width:760px){
+  .fcards.five{grid-template-columns:repeat(6,1fr)}
+  .fcards.five .fname{font-size:14px}
+  .decks{grid-template-columns:1fr 1fr}
+  .leaders,.sleaders{grid-template-columns:repeat(4,1fr)}
+  .dfoot{padding:10px max(10px,calc((100% - 1000px)/2))}
+  .dhead{padding:10px max(10px,calc((100% - 1000px)/2))}
+  .dlist{padding:8px max(10px,calc((100% - 1000px)/2))}
+  #game{padding:0 max(0px,calc((100% - 1120px)/2)) env(safe-area-inset-bottom)}
+  .pbar{font-size:14px}
+  .gens{grid-template-columns:repeat(3,1fr)}.cxs{grid-template-columns:repeat(7,1fr)}
+}
+@media (min-width:900px){ #dList{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-content:start} .pitem .card.big{--w:64px;--h:88px} }
 </style>
 </head>
 <body>

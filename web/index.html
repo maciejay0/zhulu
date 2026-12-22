@@ -713,6 +713,168 @@ body.dragging{cursor:grabbing}
 #ctut .bb{font-size:13px;line-height:1.6;margin:4px 0 8px}#ctut .bb b{color:#ffe08a}
 #ctut .bn{display:flex;gap:6px;justify-content:flex-end}
 .scn .rec{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;margin-left:4px;vertical-align:middle}
+/* ===== 征战 v3.0：文明式界面 + 精细地图 ===== */
+#chal.civ .shead{display:none}#chal.civ .sbody{padding:0;overflow:hidden;position:relative}#chal.civ #chList{position:absolute;inset:0}
+.cv{position:absolute;inset:0;overflow:hidden;font-family:"Noto Serif SC","Songti SC",serif}
+.cv .mapwrap{position:absolute;inset:0;touch-action:none;background:#1f3a40;cursor:grab}
+.cv .mapwrap:active{cursor:grabbing}
+.cmap2{width:100%;height:100%;display:block;user-select:none}
+/* 底图 */
+.cmap2 .coast{fill:none;stroke:#c9b48a;stroke-width:1.2;opacity:.6}
+.cmap2 .land{filter:none}
+.cmap2 .wave{fill:none;stroke:#5e8f98;stroke-width:.7;opacity:.45}
+.cmap2 .tree{fill:#2a4a2a;opacity:.45}.cmap2 .sand{fill:#b89a62;opacity:.35}.cmap2 .grass{fill:none;stroke:#8a9a5a;stroke-width:.5;opacity:.5}
+.cmap2 .rv0{fill:none;stroke:#18343a;stroke-linecap:round;opacity:.55}.cmap2 .rv1{fill:none;stroke:#5fa0ae;stroke-linecap:round;opacity:.85}
+.cmap2 .lake{fill:#3e7f8c;stroke:#18343a;stroke-width:1.4}
+.cmap2 .pk{fill:#8a7552;stroke:#2a1e12;stroke-width:.5}.cmap2 .pkd{fill:#4e3e28;stroke:#2a1e12;stroke-width:.5}.cmap2 .snow{fill:#e8e0cc;opacity:.85}
+.cmap2 .mlab{fill:#d8c8a0;font-size:6.5px;text-anchor:middle;opacity:.55;letter-spacing:1px}
+.cmap2 .rlab{fill:#9fd0dc;font-size:7.5px;opacity:.8;letter-spacing:2px;font-style:italic}
+.cmap2 .wall0{fill:none;stroke:#1a120a;stroke-width:3.2;opacity:.6}.cmap2 .wall1{fill:none;stroke:#b8a47a;stroke-width:1.6;stroke-dasharray:3 1.5}
+.cmap2 .tower{fill:#b8a47a;stroke:#1a120a;stroke-width:.5}
+.cmap2 .compass circle{fill:none;stroke:#c9b48a;stroke-width:1;opacity:.6}.cmap2 .compass path{fill:#c9a24a;opacity:.8}.cmap2 .compass .c2{fill:#8a7a5a}.cmap2 .compass text{fill:#e8d6a8;font-size:9px;text-anchor:middle}
+.cmap2 .cartouche rect{fill:#2a1e12;stroke:#c9a24a;stroke-width:1.2}.cmap2 .cartouche .in{fill:none;stroke:#8a6a3a;stroke-width:.6}
+.cmap2 .cartouche text{fill:#f1c66d;font-size:11px;text-anchor:middle;letter-spacing:2px}.cmap2 .cartouche .sm{font-size:6.5px;fill:#c9b48a}
+.cmap2 .sealab{fill:#8fb8c0;font-size:16px;opacity:.35;text-anchor:middle;letter-spacing:6px}
+/* 领土、州界 */
+.cmap2 .tf{opacity:.26}.cmap2 .tf.me{opacity:.34}
+.cmap2 .tb{stroke-width:2.2;stroke-linecap:round;opacity:.95}.cmap2 .tb.me{stroke-width:2.6}
+.cmap2 .pb{stroke:#e8d6a8;stroke-width:.6;stroke-dasharray:2 2.5;opacity:.35}
+.cmap2 .prov2{fill:#f3e6cc;font-size:13px;text-anchor:middle;opacity:.2;letter-spacing:5px;pointer-events:none}
+.cmap2 .rd2{fill:none;stroke:#c9a87a;stroke-width:1.1;stroke-dasharray:2.5 2;opacity:.65}.cmap2 .rd2.mine{stroke:#ffd257;stroke-dasharray:none;opacity:.85;stroke-width:1.4}
+/* 城市 */
+.cmap2 [data-city]{cursor:pointer}
+.cmap2 .bn rect{stroke-width:.8;opacity:.95}.cmap2 .bn.me rect{stroke-width:1.2}
+.cmap2 .bname{fill:#fff;font-size:8.6px;text-anchor:middle;font-weight:bold;letter-spacing:.5px;paint-order:stroke;stroke:#0008;stroke-width:1.2px}
+.cmap2 .bcap{fill:#ffd257;font-size:7.5px;text-anchor:middle;font-weight:bold}
+.cmap2 .lvd{stroke:#140e09;stroke-width:.8}
+.cmap2 .tt2{font-size:7px;text-anchor:end;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2px;fill:#a8e0ff}
+.cmap2 .tt2.t-pass{fill:#e0c08a}.cmap2 .tt2.t-jungle{fill:#a8d878}.cmap2 .tt2.t-plain{fill:#efe2b0}
+.cmap2 .flag2{fill:#fff;font-size:10px;text-anchor:middle;font-weight:bold}
+.cmap2 .capg{fill:#fff;font-size:12px;text-anchor:middle;font-weight:bold}
+.cmap2 .wallc{filter:drop-shadow(0 1px 1px #000)}
+.cmap2 .pips{fill:#ffe08a;font-size:7px;text-anchor:middle;paint-order:stroke;stroke:#140e09;stroke-width:2.2px;letter-spacing:1px}
+.cmap2 .sch{fill:#a8e0ff;font-size:8px;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2.5px}
+.cmap2 .allyk{fill:#8fd16a;font-size:8px;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2.5px}
+.cmap2 .pulse2{fill:none;stroke:#ffd257;stroke-width:1.4;opacity:.7;animation:cpulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.cmap2 .hl{fill:none;stroke-width:2.6;animation:cpulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.cmap2 .hmove .hl{stroke:#8fd16a}.cmap2 .hatk .hl{stroke:#ff5a4a}
+.cmap2 .danger{fill:none;stroke:#ff4a3a;stroke-width:2.4;animation:danger 1s ease-in-out infinite}
+.cmap2 .siege{fill:none;stroke:#ff9a4a;stroke-width:2;stroke-dasharray:3 3}
+.cmap2 .mvline{stroke-width:1.5;stroke-dasharray:5 4;opacity:.8}
+.cmap2 .tgline{stroke:#ff5a4a;stroke-width:2.2;stroke-dasharray:6 4;opacity:.9;animation:tgdash 1s linear infinite}
+.cmap2 .sgline{stroke:#ff9a4a;stroke-width:2;stroke-dasharray:2 3}
+.cmap2 .unit2{cursor:pointer}.cmap2 .unit2 .shield{filter:drop-shadow(0 1.5px 1.5px #000a)}
+.cmap2 .unit2.my.ready .shield{filter:drop-shadow(0 0 3px #ffd257)}
+.cmap2 .unit2.sel .shield{animation:usel 1s ease-in-out infinite}
+.cmap2 .utx{fill:#fff;font-size:8px;text-anchor:middle;font-weight:bold}
+.cmap2 .hpbg{stroke:#140e09;stroke-width:3;stroke-linecap:round}.cmap2 .hp{stroke-width:2;stroke-linecap:round}
+.cmap2 .hp3{stroke:#8fd16a}.cmap2 .hp2{stroke:#e6c35a}.cmap2 .hp1{stroke:#ff6a4a}
+.cmap2 .rdy{fill:#ffd257;stroke:#140e09;stroke-width:1}
+.cmap2:not(.zin) .mlab,.cmap2:not(.zin) .rlab{opacity:.35}
+/* 叠加面板：漆金边框 */
+.cv .cvtop,.cv .cvrib,.cv .cvadv,.cv .cvnote,.cv .cvleft,.cv .cvunit,.cv .cvend,.cv .cvzoom,.cv .cvbuff{position:absolute;z-index:5}
+.cvtop{left:0;right:0;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 8px;background:linear-gradient(180deg,rgba(26,16,9,.97),rgba(26,16,9,.88));border-bottom:2px solid #a07c45;box-shadow:0 3px 12px #000a}
+.cvtop::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:3px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.6}
+.cvback{width:30px;height:30px;border-radius:50%;border:1.5px solid #a07c45;background:#2a1e12;color:#f1c66d;font-size:18px;line-height:26px}
+.cvlead{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.cvlead img{width:30px;height:40px;object-fit:cover;object-position:50% 18%;border-radius:50% 50% 6px 6px;border:1.5px solid var(--ac)}
+.cvlead div{display:flex;flex-direction:column;min-width:0}.cvlead b{font-size:13px;color:#f1c66d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvlead small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvtop .chud{margin:0;flex-wrap:nowrap;order:3;width:100%;gap:4px}
+.cvtop .cres{padding:2px 7px}.cvtop .cres b{font-size:13px}
+.cvmenu{display:flex;gap:4px}
+.mi{width:28px;height:28px;border-radius:50%;border:1.5px solid #a07c45;background:radial-gradient(circle at 40% 35%,#4a3420,#1d140b);color:#f1c66d;font-size:12px;font-weight:bold}
+.cvrib{right:6px;top:84px;display:flex;gap:4px}
+.rv2{position:relative;display:flex;flex-direction:column;align-items:center;width:46px;color:#f3e6cc;cursor:pointer}
+.rv2 img,.rv2 .noimg{width:40px;height:40px;object-fit:cover;object-position:50% 14%;border-radius:50%;border:2.5px solid var(--r);box-shadow:0 0 0 2px var(--c),0 2px 6px #000;background:var(--c)}
+.rv2 span{display:flex;flex-direction:column;align-items:center;margin-top:1px}.rv2 b{font-size:10px;text-shadow:0 1px 2px #000;white-space:nowrap}.rv2 small{display:none}
+.rv2.ally img{box-shadow:0 0 0 2px #8fd16a,0 0 8px #8fd16a}.rv2.dead{opacity:.35;filter:grayscale(1)}
+.cvadv{left:6px;right:6px;top:142px}.cvadv .advbar{margin:0;box-shadow:0 3px 10px #000a;background:linear-gradient(90deg,rgba(42,58,30,.95),rgba(26,20,16,.92))}
+.cvadv .advbar.warn{background:linear-gradient(90deg,rgba(74,26,18,.95),rgba(26,20,16,.92))}.cvadv .advbar.end{background:linear-gradient(90deg,rgba(58,44,20,.95),rgba(26,20,16,.92))}
+.cvnote{right:6px;top:196px;left:6px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
+.cvnote>*{pointer-events:auto}
+.cvnote .pend{margin:0;width:100%;box-shadow:0 3px 10px #000a}
+.note{display:flex;align-items:center;gap:6px;max-width:260px;padding:3px 8px 3px 3px;border-radius:20px;background:rgba(26,16,9,.92);border:1px solid #ff7a5a;color:#f3e6cc;font-size:11.5px;text-align:left;box-shadow:0 2px 8px #000a}
+.note img,.note .noimg{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 14%}.note b{color:#ffb08a}.note.warn{border-color:#e6c35a;padding-left:8px}
+.cvleft{left:6px;bottom:8px;display:flex;gap:3px}
+.md{display:flex;flex-direction:column;align-items:center;width:44px;color:#f3e6cc}
+.md i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-style:normal;font-size:17px;font-weight:bold;color:#f1c66d;background:radial-gradient(circle at 40% 32%,#5a4026,#1d140b 70%);border:2px solid #a07c45;box-shadow:0 0 0 2px #1a120a,0 3px 8px #000}
+.md:active i{transform:scale(.94)}.md span{display:flex;flex-direction:column;align-items:center;font-size:10px;margin-top:1px;text-shadow:0 1px 2px #000;line-height:1.15}.md small{font-size:8.5px;opacity:.8}
+.cvend{right:8px;bottom:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.endbtn{width:78px;height:78px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1b1206;
+  background:radial-gradient(circle at 40% 32%,#ffe08a,#d39b38 45%,#7a4f14);border:3px solid #ffe8a8;box-shadow:0 0 0 3px #3a2410,0 0 0 5px #a07c45,0 6px 18px #000}
+.endbtn b{font-size:15px;line-height:1.1;letter-spacing:2px}.endbtn small{font-size:8.5px;opacity:.85}
+.nextu{padding:4px 10px;border-radius:14px;background:rgba(26,16,9,.92);border:1px solid #ffd257;color:#ffe08a;font-size:11.5px;box-shadow:0 2px 8px #000a}
+.cvunit{left:6px;right:96px;bottom:70px}
+.cvunit .ubar{margin:0;box-shadow:0 3px 12px #000;background:linear-gradient(120deg,rgba(58,44,20,.96),rgba(26,20,16,.94))}
+.cvunit .ubar.empty{border-color:#5a4a30;padding:6px 10px;font-size:11.5px;opacity:.9}.cvunit .ubar.empty b{color:#ffd257}
+.ubar .uface{width:44px;height:58px;object-fit:cover;object-position:50% 18%;border-radius:50% 50% 8px 8px;border:2px solid #ffd257;flex:none}
+.ubar .ugens{display:flex;gap:2px;margin-top:2px}.ubar .ugens img,.ubar .ugens .noimg{width:20px;height:26px;border-radius:3px;object-fit:cover;object-position:50% 18%}
+.ubar .hpp{font-style:normal;color:#8fd16a;letter-spacing:-1px}.ubar .uhint{opacity:1}
+.cvzoom{right:8px;bottom:180px;display:flex;flex-direction:column;gap:4px}
+.cvzoom button{width:30px;height:30px;border-radius:50%;background:rgba(26,16,9,.9);border:1.5px solid #a07c45;color:#f1c66d;font-size:15px}
+.cvbuff{left:50%;transform:translateX(-50%);bottom:150px;font-size:11px;padding:2px 10px;border-radius:10px;background:rgba(26,16,9,.9);border:1px solid #8fd16a;white-space:nowrap}
+/* 平板 / 电脑：《文明》式布局 */
+@media (min-width:760px){
+  .cvtop{flex-wrap:nowrap;padding:6px 14px;height:54px}
+  .cvtop .chud{order:0;width:auto}
+  .cvlead{flex:0 1 auto;max-width:360px}.cvlead img{width:36px;height:48px}.cvlead b{font-size:15px}.cvlead small{font-size:11px}
+  .cvtop .chud{margin-left:auto}.cvtop .cres{padding:3px 10px}.cvtop .cres b{font-size:16px}
+  .mi{width:34px;height:34px;font-size:14px}
+  .cvrib{top:70px;right:14px;gap:8px}
+  .rv2{width:auto;flex-direction:row;gap:6px;padding:3px 10px 3px 3px;border-radius:30px;background:linear-gradient(90deg,var(--c),rgba(26,16,9,.9));border:1px solid var(--a);box-shadow:0 3px 10px #000a}
+  .rv2 img,.rv2 .noimg{width:44px;height:44px}.rv2 span{align-items:flex-start}.rv2 b{font-size:12.5px}.rv2 small{display:block;font-size:10px;opacity:.85}
+  .cvadv{left:50%;right:auto;transform:translateX(-50%);top:132px;width:min(560px,46vw)}
+  .cvnote{left:auto;right:14px;top:132px;width:300px}
+  .cvleft{left:14px;top:76px;bottom:auto;flex-direction:column;gap:8px}
+  .md{width:auto;flex-direction:row;gap:8px}.md i{width:50px;height:50px;font-size:21px}.md span{align-items:flex-start;font-size:13px}.md small{font-size:10.5px}
+  .cvunit{left:14px;right:auto;bottom:14px;width:380px}
+  .ubar .uface{width:64px;height:84px}.uinfo b{font-size:16px}.uinfo small{font-size:12px}
+  .ubar .ugens img,.ubar .ugens .noimg{width:26px;height:34px}
+  .cvend{right:18px;bottom:18px}
+  .endbtn{width:118px;height:118px}.endbtn b{font-size:21px}.endbtn small{font-size:11px}
+  .nextu{font-size:13px;padding:6px 14px}
+  .cvzoom{right:22px;bottom:200px}.cvzoom button{width:36px;height:36px;font-size:17px}
+  .cvbuff{bottom:24px;font-size:12px}
+}
+@media (min-width:1200px){ .cvunit{width:440px} .cvadv{width:620px} }
+/* ===== 平板 / 电脑适配 ===== */
+@media (min-width:760px){
+  #app{max-width:none}
+  .sbody{padding:10px max(16px,calc((100% - 1000px)/2)) 20px}
+  .shead{padding:12px max(14px,calc((100% - 1000px)/2)) 8px}
+  #rules .rbody{padding:16px max(16px,calc((100% - 860px)/2))}
+  .mbox{max-width:560px}
+  #game{padding:0 max(0px,calc((100% - 1280px)/2)) env(safe-area-inset-bottom)}
+  #menu .btn{width:280px;font-size:17px;padding:12px 18px}
+  .title{font-size:56px}.logo{font-size:80px}
+}
+@media (min-width:760px) and (min-height:700px){
+  .card{--w:46px;--h:62px}
+  .card.big{--w:80px;--h:110px}
+  .card.big .nm{font-size:12px}
+  #hand{height:140px;gap:8px;padding:16px 10px 6px}
+  .pbar{height:60px;gap:10px;padding:6px 12px}
+  .row{min-height:66px}
+  .pitem .card{--w:58px;--h:80px}
+}
+@media (min-width:1100px) and (min-height:860px){
+  .card{--w:54px;--h:74px}
+  .card.big{--w:92px;--h:126px}
+  #hand{height:158px}
+}
+@media (min-width:760px){
+  .fcards.five{grid-template-columns:repeat(6,1fr)}
+  .fcards.five .fname{font-size:14px}
+  .decks{grid-template-columns:1fr 1fr}
+  .leaders,.sleaders{grid-template-columns:repeat(4,1fr)}
+  .dfoot{padding:10px max(10px,calc((100% - 1000px)/2))}
+  .dhead{padding:10px max(10px,calc((100% - 1000px)/2))}
+  .dlist{padding:8px max(10px,calc((100% - 1000px)/2))}
+  #game{padding:0 max(0px,calc((100% - 1120px)/2)) env(safe-area-inset-bottom)}
+  .pbar{font-size:14px}
+  .gens{grid-template-columns:repeat(3,1fr)}.cxs{grid-template-columns:repeat(7,1fr)}
+}
+@media (min-width:900px){ #dList{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-content:start} .pitem .card.big{--w:64px;--h:88px} }
 </style>
 </head>
 <body>
@@ -4294,115 +4456,58 @@ function battleCard(B, st) {
     ${perks.length ? `<div class="myperks"><b>我军加成${B.uid && st ? `（${campUnitName(st, campUnitById(st, B.uid) || { side: 'me', gens: B.gens })}）` : ''}</b>${perks.map(p => `<span>${p}</span>`).join('')}</div>` : '<div class="myperks"><small>我军暂无加成：给军团编入名将，或在「军略」推行科技。</small></div>'}`;
 }
 // ---------- 地图 ----------
-function campMapSvg(st) {
-  const XY = id => CITY_XY[id] || Object.values(CAPITALS).find(x => x.id === id).xy;
-  const fr = campFrontier(st), F = FACTIONS[st.fac], selU = UI.campSel ? campUnitById(st, UI.campSel) : null, MV = selU ? campMoves(st, selU) : { move: [], attack: [] };
-  const terr = {}; for (const id in st.owner) { const o = st.owner[id]; if (o === null) continue; (terr[o] = terr[o] || []).push(id); }
-  let terrSvg = '';
-  for (const o in terr) { const col = o === 'me' ? F.color[0] : FACTIONS[o].color[0]; terrSvg += `<g fill="${col}" opacity="${o === 'me' ? .42 : st.ally[o] ? .34 : .24}" filter="url(#inkb)">${terr[o].map(id => { const [x, y] = XY(id); return `<circle cx="${x}" cy="${y}" r="${campIsCap(id) ? 40 : 32}"/>`; }).join('')}</g>`; }
-  const roads = ROADS.map(([a, b]) => { const [x1, y1] = XY(a), [x2, y2] = XY(b), mine = st.owner[a] === 'me' && st.owner[b] === 'me'; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${mine ? 'rd mine' : 'rd'}"/>`; }).join('');
-  const threat = new Set(st.pending.filter(p => p.city).map(p => p.city));
-  const scholarAt = {}; for (const S of SCHOLARS) if (campCanVisit(st, S)) scholarAt[S.city] = S.n;
-  let nodes = '';
-  for (const f in CAPITALS) {
-    const C = CAPITALS[f], [x, y] = C.xy, o = st.owner[C.id], FF = o === 'me' ? F : FACTIONS[o], front = fr.has(C.id), gv = o === 'me' && st.gov[C.id];
-    const hl = MV.move.includes(C.id) ? 'hmove' : MV.attack.includes(C.id) ? 'hatk' : '';
-    nodes += `<g class="cap ${o === 'me' ? 'mine' : front ? 'front' : 'rival'} ${hl}" data-city="${C.id}">${front && !hl ? `<rect x="${x - 18}" y="${y - 18}" width="36" height="36" rx="6" class="pulse"/>` : ''}${hl ? `<rect x="${x - 19}" y="${y - 19}" width="38" height="38" rx="7" class="hl"/>` : ''}
-      <clipPath id="cp_${C.id}"><rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="3"/></clipPath>
-      <rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="4" fill="${FF.color[0]}" stroke="${threat.has(C.id) ? '#ff5a4a' : FF.accent}" stroke-width="2"/>
-      ${gv && ART[gv] ? `<image href="${ART[gv]}" x="${x - 12}" y="${y - 14}" width="24" height="33" clip-path="url(#cp_${C.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 5}" class="capg">${FF.full[0]}</text>`}
-      <text x="${x}" y="${y + 27}" class="cn2">${C.name}</text>${o !== 'me' && o === f ? `<text x="${x}" y="${y - 18}" class="lv lv-hard">都</text>` : ''}${o && o !== 'me' && st.ally[o] ? `<text x="${x + 15}" y="${y - 10}" class="allyk">盟</text>` : ''}</g>`;
-  }
-  for (const ch of CHAL) {
-    const [x, y] = CITY_XY[ch.id], o = st.owner[ch.id], front = fr.has(ch.id), lv = o !== 'me' ? campBattle(st, 'attack', ch.id).level : null;
-    const ring = o === 'me' ? F.accent : o ? FACTIONS[o].accent : front ? '#ffd257' : '#6b5a40';
-    const fill = o === 'me' ? F.color[0] : o ? FACTIONS[o].color[0] : '#1a1410';
-    const b = st.builds[ch.id] || {}, pips = ['market', 'granary', 'wall', 'academy'].filter(k => b[k]).map(k => BUILDS[k].icon).join(''), gv = o === 'me' && st.gov[ch.id];
-    const face = gv || (!o ? ch.boss : null), r = ch.small ? 11.5 : 13.5, T = CITY_TERRAIN[ch.id];
-    const hl = MV.move.includes(ch.id) ? 'hmove' : MV.attack.includes(ch.id) ? 'hatk' : '', sg = st.siege[ch.id];
-    nodes += `<g class="city ${o === 'me' ? 'mine' : front ? 'front' : 'fog'}${threat.has(ch.id) ? ' threat' : ''}${ch.small ? ' small' : ''} ${hl}" data-city="${ch.id}">
-      ${front && !hl ? `<circle cx="${x}" cy="${y}" r="${r + 3.5}" class="pulse"/>` : ''}${hl ? `<circle cx="${x}" cy="${y}" r="${r + 5}" class="hl"/>` : ''}${threat.has(ch.id) ? `<circle cx="${x}" cy="${y}" r="${r + 5.5}" class="danger"/>` : ''}
-      ${sg ? `<circle cx="${x}" cy="${y}" r="${r + 3}" class="siege"/>` : ''}
-      <clipPath id="cp_${ch.id}"><circle cx="${x}" cy="${y}" r="${r - 1.5}"/></clipPath>
-      <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="2.2"/>
-      ${face && ART[face] ? `<image href="${ART[face]}" x="${x - r}" y="${y - r - 2}" width="${2 * r}" height="${2.8 * r}" clip-path="url(#cp_${ch.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 5}" class="flag">${o === 'me' ? F.full[0] : o ? FACTIONS[o].full[0] : ''}</text>`}
-      ${gv ? `<circle cx="${x + r - 2}" cy="${y + r - 3}" r="5" fill="${F.color[0]}" stroke="${F.accent}"/><text x="${x + r - 2}" y="${y + r}" class="badge">${F.full[0]}</text>` : ''}
-      <text x="${x}" y="${y + r + 12}" class="cn2${ch.small ? ' sm' : ''}">${ch.place}${T ? `<tspan class="tt t-${T}"> ${TERRAIN[T].icon}</tspan>` : ''}</text>
-      ${o === 'me' ? (pips ? `<text x="${x}" y="${y - r - 3}" class="pips">${pips}</text>` : '') : `<text x="${x}" y="${y - r - 3}" class="lv lv-${lv}">${LV_CN[lv]}</text>`}
-      ${scholarAt[ch.id] ? `<text x="${x - r - 3}" y="${y - r + 4}" class="sch">贤</text>` : ''}</g>`;
-  }
-  // 行军箭头：上回合敌军的移动、正在进军的目标
-  let arrows = '';
-  for (const m of UI.campMoves || []) { const [x1, y1] = XY(m.from), [x2, y2] = XY(m.to); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="mvline" stroke="${FACTIONS[m.f].accent}" marker-end="url(#arr)"/>`; }
-  for (const u of st.units) if (u.side !== 'me' && u.target) { const [x1, y1] = XY(u.at), [x2, y2] = XY(u.target); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="tgline" marker-end="url(#arrR)"/>`; }
-  for (const c in st.siege) { const u = campUnitById(st, st.siege[c].uid); if (u) { const [x1, y1] = XY(u.at), [x2, y2] = XY(c); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sgline"/>`; } }
-  // 军团棋子：同一城的几支军团错开放
-  const slot = {}; let tokens = '';
-  for (const u of st.units) {
-    const [cx, cy] = XY(u.at), k = slot[u.at] = (slot[u.at] || 0) + 1, x = cx + 15 - (k - 1) * 13, y = cy - 13 - (k - 1) * 4;
-    const me = u.side === 'me', col = me ? F : FACTIONS[u.side], face = me ? (u.gens[0] || LEADER_BY_ID[SAVE.decks[st.fac].leader].name) : (u.cmd || campLord(st, u.side).name);
-    const sel = me && UI.campSel === u.id, idle = me && !u.acted && u.mv > 0;
-    tokens += `<g class="unit ${me ? 'my' : 'foe'} ${sel ? 'sel' : ''} ${idle ? 'ready' : ''}" data-unit="${u.id}">
-      <clipPath id="cu_${u.id}"><circle cx="${x}" cy="${y}" r="8"/></clipPath>
-      <circle cx="${x}" cy="${y}" r="9.5" fill="${col.color[0]}" stroke="${sel ? '#fff' : me ? '#ffd257' : col.accent}" stroke-width="${sel ? 2.6 : 1.8}"/>
-      ${ART[face] ? `<image href="${ART[face]}" x="${x - 8}" y="${y - 9}" width="16" height="22" clip-path="url(#cu_${u.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 3.5}" class="utx">${col.full[0]}</text>`}
-      <path d="M${x - 7} ${y + 9} h14" class="hpbg"/><path d="M${x - 7} ${y + 9} h${14 * u.hp / UNIT_HP}" class="hp hp${u.hp}"/>
-      ${me && idle ? `<circle cx="${x + 7}" cy="${y - 7}" r="2.6" class="rdy"/>` : ''}</g>`;
-  }
-  return `<svg viewBox="0 0 400 520" class="cmap">
-    <defs><filter id="inkb"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
-      <radialGradient id="sea" cx="1" cy="0.5" r="0.6"><stop offset="0" stop-color="#1d2a30"/><stop offset="1" stop-color="#1d2a30" stop-opacity="0"/></radialGradient>
-      <marker id="arr" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8d6a8"/></marker>
-      <marker id="arrR" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a4a"/></marker></defs>
-    <rect width="400" height="520" fill="#2a2118"/><rect width="400" height="520" fill="url(#sea)"/>${terrSvg}
-    <g class="mtn">${[[60, 240], [100, 250], [140, 270], [20, 330], [50, 345], [20, 430], [60, 440], [130, 455], [150, 120], [80, 60]].map(([x, y]) => `<path d="M${x - 12} ${y + 6} L${x} ${y - 9} L${x + 12} ${y + 6}"/>`).join('')}</g>
-    <path class="river" d="M10 178 C60 170 100 190 150 182 S230 150 270 140 S340 128 395 104"/>
-    <path class="river" d="M10 420 C50 400 80 392 120 392 S170 380 205 378 S270 360 300 352 S360 330 395 322"/>
-    <path class="river thin" d="M70 292 C110 300 150 318 190 330 S220 360 228 378"/>
-    <text class="rvn" x="312" y="96">黄河</text><text class="rvn" x="330" y="318">长江</text><text class="rvn" x="112" y="296">汉水</text>
-    ${[['幽州', 300, 22], ['冀州', 210, 84], ['兖州', 316, 205], ['司隶', 120, 160], ['凉州', 80, 120], ['益州', 22, 360], ['荆州', 140, 440], ['扬州', 340, 470], ['豫州', 250, 290], ['南中', 60, 512], ['交州', 260, 512]].map(([t, x, y]) => `<text class="prov" x="${x}" y="${y}">${t}</text>`).join('')}
-    ${roads}${arrows}${nodes}${tokens}</svg>`;
-}
 function renderChal() {
   if (typeof CHAL === 'undefined') return;
   const st = campGet();
+  $('#chal').classList.toggle('civ', !!st);
   if (!st) return renderCampStart();
   const F = FACTIONS[st.fac], L = LEADER_BY_ID[SAVE.decks[st.fac].leader], y = campYield(st), n = campMine(st).length;
   if (UI.campSel && !campUnitById(st, UI.campSel)) UI.campSel = null;
   $('#chProg').textContent = `${n} / ${Object.keys(st.owner).length} 城`;
+  const relCol = f => st.ally[f] ? '#8fd16a' : (st.rel[f] || 0) >= 25 ? '#b8e08a' : (st.rel[f] || 0) <= -25 ? '#ff6a4a' : '#e6c35a';
   const rivals = Object.keys(st.rivals).map(f => { const R = st.rivals[f], c = campCount(st, f), lord = campLord(st, f).name, nu = st.units.filter(u => u.side === f).length;
-    return `<button class="rv ${R.alive ? '' : 'dead'} ${st.ally[f] ? 'ally' : ''}" data-dip="${f}" style="--c:${FACTIONS[f].color[0]};--a:${FACTIONS[f].accent}">${pimg(lord)}<span><b>${lord}</b><small>${R.alive ? `${c}城${nu}军·${relText(st, f)}` : '已灭'}</small></span></button>`; }).join('');
+    return `<button class="rv2 ${R.alive ? '' : 'dead'} ${st.ally[f] ? 'ally' : ''}" data-dip="${f}" style="--c:${FACTIONS[f].color[0]};--a:${FACTIONS[f].accent};--r:${relCol(f)}">${pimg(lord)}<span><b>${lord}</b><small>${R.alive ? `${c}城 ${nu}军 · ${relText(st, f)}` : '已灭'}</small></span></button>`; }).join('');
   const pend = st.pending.map((p, k) => {
     const ru = p.uid ? campUnitById(st, p.uid) : null;
     const who = p.type === 'defense' ? (ru && ru.cmd) || campLord(st, p.by).name : p.type === 'rebel' ? '张角' : p.who;
     const t = p.type === 'defense' ? `${ru ? campUnitName(st, ru) : FACTIONS[p.by].full + '大军'}来犯<b>${campCityName(p.city)}</b>${campUnitAt(st, p.city, 'me') ? '' : '（城中无军团）'}` : p.type === 'rebel' ? `<b>${campCityName(p.city)}</b>黄巾余党作乱` : `<b>${p.who}</b>等你比试`;
     return `<div class="pend ${p.type}">${pimg(who)}<span>${t}</span><button class="btn sm pri" data-pend="${k}">${p.type === 'duel' ? '比试' : '迎战'}</button><button class="btn sm" data-pskip="${k}">${p.type === 'duel' ? '作罢' : '弃城'}</button></div>`;
   }).join('');
-  const marching = st.units.filter(u => u.side !== 'me' && u.target);
+  const marching = st.units.filter(u => u.side !== 'me' && u.target).map(u => `<button class="note" data-focus="${u.target}">${pimg(u.cmd || campLord(st, u.side).name)}<span>${campUnitName(st, u)}正向<b>${campCityName(u.target)}</b>进军</span></button>`).join('');
   const warn = st.gens.filter(m => !st.sworn.includes(m) && st.loy[m] < 40);
-  const mine = campMyUnits(st), ready = mine.filter(u => !u.acted && u.mv > 0).length;
+  const mine = campMyUnits(st), ready = mine.filter(u => !u.acted && u.mv > 0);
   const selU = UI.campSel ? campUnitById(st, UI.campSel) : null;
-  const ubar = selU ? (() => { const mv = campMoves(st, selU), sg = Object.keys(st.siege).find(c => st.siege[c].uid === selU.id);
-    return `<div class="ubar"><div class="ugens">${selU.gens.length ? selU.gens.map(g => pimg(g)).join('') : pimg(LEADER_BY_ID[SAVE.decks[st.fac].leader].name)}</div>
-      <div class="uinfo"><b>${campUnitName(st, selU)}</b><small>驻${campCityName(selU.at)} · 兵力 ${'●'.repeat(selU.hp)}${'○'.repeat(UNIT_HP - selU.hp)} · ${selU.acted ? '已行动' : `可走 ${selU.mv} 步`}${sg ? ` · 围${campCityName(sg)} ${st.siege[sg].n} 回合` : ''}</small>
-      <small>${mv.move.length || mv.attack.length ? `绿圈可移动${mv.attack.length ? '，红圈可进攻' : ''}` : selU.acted ? '本回合已行动，结束回合后恢复' : '附近无处可去'}</small></div>
-      <div class="ubtn"><button class="btn sm" id="uEdit">编组</button><button class="btn sm" id="uX">✕</button></div></div>`; })() : '';
-  $('#chList').innerHTML = `<div class="camphead" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
-      ${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · ${L.name} · ${campTitle(st)}</b><small>${campDate(st)} · ${(SCENARIOS.find(x => x.id === st.scen) || SCENARIOS[0]).name} · ${DIFFS[st.diff].name} · 名将 ${st.gens.length}</small></div>
-      <button class="btn sm" id="campMenu">…</button></div>
-    <div class="chud">${campRes('gold', st.gold, y.gold)}${campRes('grain', st.grain, y.grain)}${campRes('fame', st.fame, y.fame)}
-      <span class="cacts"><i class="${ready ? 'on' : ''}">军团 ${ready}/${mine.length}</i><i class="${st.acts.orders ? 'on' : ''}">政令 ${st.acts.orders}</i></span></div>
-    <div class="rivals">${rivals}</div>${pend}
-    ${marching.length ? `<div class="lwarn">⚔ ${marching.map(u => `${campUnitName(st, u)}正向${campCityName(u.target)}进军`).join('；')}</div>` : ''}
-    ${warn.length ? `<div class="lwarn">⚠ ${warn.join('、')} 忠诚偏低，小心出走（在「名将」里赏赐）</div>` : ''}
-    <div class="mapwrap">${campMapSvg(st)}</div>${ubar}
-    <div class="cbar"><button class="btn" id="cUnits">军团<small>${mine.length}/${campUnitCap(st)}</small></button><button class="btn" id="cArmy">名将<small>${st.gens.length}</small></button><button class="btn" id="cDip">外交</button><button class="btn" id="cSch">名士</button>
-      <button class="btn" id="cTech">军略</button><button class="btn" id="cFeast">调度</button><button class="btn" id="cMore">更多</button><button class="btn pri" id="cEnd">结束回合</button></div>
-    <p class="maptip">玩法：选中金边棋子（你的军团）→ 绿圈移动、红圈进攻 → 花政令搞内政 → 结束回合。不懂就看上面的军师提示，或点「…」→ 新手引导。${st.buff ? `<br>临时加成：${st.buff.t}` : ''}</p>`;
+  const ubar = selU ? (() => { const mv = campMoves(st, selU), sg = Object.keys(st.siege).find(c => st.siege[c].uid === selU.id), lead = selU.gens[0] || L.name;
+    return `<div class="ubar">${pimg(lead, 'uface')}<div class="uinfo"><b>${campUnitName(st, selU)}</b>
+      <small>驻${campCityName(selU.at)} · 兵力 <i class="hpp">${'●'.repeat(selU.hp)}${'○'.repeat(UNIT_HP - selU.hp)}</i> · ${selU.acted ? '已行动' : `可走 ${selU.mv} 步`}${sg ? ` · 围${campCityName(sg)} ${st.siege[sg].n} 回合` : ''}</small>
+      <div class="ugens">${selU.gens.slice(1).map(g => pimg(g)).join('')}</div>
+      <small class="uhint">${mv.move.length || mv.attack.length ? `<b style="color:#8fd16a">绿圈</b>可移动${mv.attack.length ? '，<b style="color:#ff7a5a">红圈</b>可进攻' : ''}` : selU.acted ? '本回合已行动，结束回合后恢复' : '附近无处可去'}</small></div>
+      <div class="ubtn"><button class="btn sm" id="uEdit">编组</button><button class="btn sm" id="uX">✕</button></div></div>`; })()
+    : `<div class="ubar empty"><span>${ready.length ? `点地图上带<b>金边</b>的盾牌选中军团（还有 ${ready.length} 支可以行动）` : '军团都已行动。做做内政，或结束回合。'}</span></div>`;
+  const md = (id, ic, nm, sub) => `<button class="md" id="${id}"><i>${ic}</i><span>${nm}${sub != null ? `<small>${sub}</small>` : ''}</span></button>`;
+  $('#chList').innerHTML = `<div class="cv" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
+    <div class="mapwrap">${campMapSvg(st)}</div>
+    <div class="cvtop">
+      <button class="cvback" id="cvBack">‹</button>
+      <div class="cvlead">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · ${L.name} · ${campTitle(st)}</b><small>${campDate(st)} · ${(SCENARIOS.find(x => x.id === st.scen) || SCENARIOS[0]).name} · ${DIFFS[st.diff].name} · ${n} 城</small></div></div>
+      <div class="chud">${campRes('gold', st.gold, y.gold)}${campRes('grain', st.grain, y.grain)}${campRes('fame', st.fame, y.fame)}
+        <span class="cacts"><i class="${ready.length ? 'on' : ''}">军团 ${ready.length}/${mine.length}</i><i class="${st.acts.orders ? 'on' : ''}">政令 ${st.acts.orders}</i></span></div>
+      <div class="cvmenu"><button class="mi" id="cLog" title="年表">年</button><button class="mi" id="cCodex" title="人物志">志</button><button class="mi" id="cAch" title="成就">勋</button><button class="mi" id="campMenu" title="菜单">…</button></div>
+    </div>
+    <div class="rivals cvrib">${rivals}</div>
+    <div class="cvadv">${campAdviceBar(st)}</div>
+    <div class="cvnote">${pend}${marching}${warn.length ? `<button class="note warn" id="cArmy2">⚠<span>${warn.join('、')} 忠诚偏低</span></button>` : ''}</div>
+    <div class="cvleft">${md('cUnits', '军', '军团', `${mine.length}/${campUnitCap(st)}`)}${md('cArmy', '将', '名将', st.gens.length)}${md('cDip', '交', '外交')}${md('cSch', '贤', '名士')}${md('cTech', '略', '军略')}${md('cFeast', '令', '调度')}</div>
+    <div class="cvunit">${ubar}</div>
+    <div class="cvend">${ready.length ? `<button class="nextu" id="cNextU">${ready.length} 支军团待命 ›</button>` : ''}<button class="endbtn" id="cEnd"><b>结束<br>回合</b><small>${campDate(st)}</small></button></div>
+    <div class="cvzoom"><button data-z="1">＋</button><button data-z="-1">－</button><button data-z="0">⟲</button></div>
+    ${st.buff ? `<div class="cvbuff">临时加成：${st.buff.t}</div>` : ''}
+  </div>`;
+  later(0, mapAttach);
   if (st.over && !st.overShown) later(300, () => campEnd(st));
 }
 function renderCampStart() {
-  $('#chProg').textContent = '';
+  $('#chal').classList.remove('civ'); $('#chProg').textContent = '';
   const sc = UI.campScen || 's190';
   $('#chList').innerHTML = `<p class="lintro">先选剧本，再选一方势力。每回合一个季节：收税征粮、修城练兵、任命太守、结交诸侯与名士；你的军团是地图上的棋子，一步步沿道路推进、攻城略地。诸侯也会带着名将行军、扩张、结盟、背盟、世代更替。攻破其余四国都城，天下归一。</p>
     <div class="sub">剧本</div><div class="scens">${SCENARIOS.map(S => `<button class="scn ${S.id === sc ? 'on' : ''}" data-scen="${S.id}"><b>${S.year} · ${S.name}${S.id === 's190' ? ' <i class="rec">新手推荐</i>' : ''}</b><small>${S.desc}</small></button>`).join('')}</div>
@@ -4746,6 +4851,11 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
   if (e.target.closest('#cMore')) { const m = modal(`<h3>更多</h3><div class="btns col"><button class="btn" id="mLog">年表</button><button class="btn" id="mCx">人物志</button><button class="btn" id="mAch">成就</button><button class="btn" id="mX">关闭</button></div>`);
     m.querySelector('#mX').onclick = closeModal; m.querySelector('#mLog').onclick = () => campLogModal(st); m.querySelector('#mCx').onclick = () => campCodexModal(st); m.querySelector('#mAch').onclick = () => campAchModal(st); return; }
   if (e.target.closest('#uX')) { UI.campSel = null; return renderChal(); }
+  if (e.target.closest('#cvBack')) { UI.campSel = null; markChalButton(); return show('menu'); }
+  const zb = e.target.closest('[data-z]'); if (zb) return mapZoom(+zb.dataset.z);
+  const fc = e.target.closest('[data-focus]'); if (fc) { mapCenterOn(fc.dataset.focus); return; }
+  if (e.target.closest('#cArmy2')) return campArmyModal(st);
+  if (e.target.closest('#cNextU')) { const rd = campMyUnits(st).filter(u => !u.acted && u.mv > 0); if (!rd.length) return; const i = rd.findIndex(u => u.id === UI.campSel); const u = rd[(i + 1) % rd.length]; UI.campSel = u.id; sfx('pick'); renderChal(); later(30, () => mapCenterOn(u.at)); return; }
   if (e.target.closest('#uEdit')) return campUnitsModal(st, UI.campSel);
   const un = e.target.closest('[data-unit]');
   if (un) {
@@ -4864,16 +4974,15 @@ const CTUT_KEY = 'sg_camp_tut';
 const CTUT = [
   { t: '欢迎来到逐鹿天下', b: '目标只有一个：<b>攻破其余四国的都城</b>（地图上的方块）。<br><br>每回合是一个季节，你要做三件事：<br>① <b>调兵</b>：移动军团、攻城<br>② <b>内政</b>：花「政令」修建筑、募兵、外交<br>③ <b>结束回合</b>：收钱粮，敌国行动<br><br>我带你走一遍第一回合。' },
   { sel: '.chud', t: '资源', b: '<b>金</b>：修建筑、募兵、赏赐；<b>粮</b>：每次进攻耗 3，名将吃粮；<b>望</b>（名望）：招降名将、外交要用。旁边的小字是每回合收入。<br>右边：还能动的<b>军团</b>数，和剩下的<b>政令</b>（每回合 2 道）。' },
-  { sel: '.rivals', t: '四方诸侯', b: '这是另外四国的君主，显示城数、军团数和对你的态度。点头像可以送礼、结盟。他们会扩张、互相打，也会来打你。' },
-  { sel: () => { const st = campGet(), u = st && campMyUnits(st)[0]; return u ? `[data-unit="${u.id}"]` : null; }, t: '你的军团', b: '地图上带金边的小圆头像就是<b>你的军团</b>，下面的小条是兵力。<br><b>点它一下，选中它。</b>', wait: () => !!UI.campSel, pad: 14, enter: () => { UI.campSel = null; _renderChal(); } },
-  { sel: '.mapwrap', t: '移动和进攻', b: '选中后：<b style="color:#8fd16a">绿圈</b>是能走到的己方城，<b style="color:#ff7a5a">红圈</b>是能进攻的城。城上的「易 / 中 / 难」是守军强弱。<br><b>点一个红圈（最好是「易」）。</b>', wait: () => !$('#modal').classList.contains('hidden') && !!document.querySelector('#modal:not(.hidden) #chGo'), skipIf: () => { const st = campGet(); return st && !campMyUnits(st).some(u => campMoves(st, u).attack.length); } },
+    { sel: () => { const st = campGet(), u = st && campMyUnits(st)[0]; return u ? `[data-unit="${u.id}"]` : null; }, t: '你的军团', b: '地图上带金边的<b>盾牌</b>就是你的军团（里面是统帅头像），下面的小条是兵力。<br><b>点它一下，选中它。</b>地图可以拖动、双指或滚轮缩放。', wait: () => !!UI.campSel, pad: 14, enter: () => { UI.campSel = null; _renderChal(); } },
+  { sel: '.cvunit', at: 'top', t: '移动和进攻', b: '这里显示选中的军团。地图上：<b style="color:#8fd16a">绿圈</b>是能走到的己方城，<b style="color:#ff7a5a">红圈</b>是能进攻的城。城名牌右边的小圆点是守军强弱（绿易、黄中、红难）。<br><b>在地图上点一个红圈（最好是绿点的城）。</b>', wait: () => !$('#modal').classList.contains('hidden') && !!document.querySelector('#modal:not(.hidden) #chGo'), skipIf: () => { const st = campGet(); return st && !campMyUnits(st).some(u => campMoves(st, u).attack.length); } },
   { sel: '#modal:not(.hidden) .boss', at: 'bottom', t: '打仗前先看情报', b: '上面是守将和他的特殊规则；下面「我军加成」是你这支军团带来的好处。<br>往下还有<b>单挑</b>、<b>献计</b>、<b>战术</b>（围城、劝降、夜袭）。新手先不用管。', modal: 1 },
   { sel: '#modal:not(.hidden) #chGo', at: 'top', t: '开打', b: '<b>亲自出战</b>：进入一局昆特牌，三局两胜。<br>不想打也可以点「战术」里的<b>军师代打</b>：军师估个胜率，直接出结果。<br><b>选一个（「军师代打」在上面「战术」里，往上滑），打完会回到地图继续引导。</b>', modal: 1, wait: () => $('#modal').classList.contains('hidden') || !document.querySelector('#modal:not(.hidden) .boss'), pad: 6 },
-  { sel: '#chList .mapwrap', t: '打下城池之后', b: '打赢了军团会进城，城池插上你的旗。俘虏的守将可以<b>招降</b>（变成你的名将）、斩首或释放。<br><br><b>点一座你自己的城</b>：可以修<b>建筑</b>、任命<b>太守</b>、<b>募兵</b>。', waitShown: 'chal' },
-  { sel: '#cUnits', t: '军团与名将', b: '<b>军团</b>：给每支军团编入名将（他们的加成只在这支军团的战斗里生效），也能在这里募兵。<br><b>名将</b>：看四维、忠诚，赏赐、结义。' },
-  { sel: '#cDip', t: '结交', b: '<b>外交</b>：送礼、联姻、结盟（盟友不打你）。<b>名士</b>：领地挨着隐士的住处就能拜访，交情满了请他出山。<br>军略、调度是花钱换全军加成。' },
+  { sel: '#chList .mapwrap', at: 'mid', t: '打下城池之后', b: '打赢了军团会进城，城池插上你的旗。俘虏的守将可以<b>招降</b>（变成你的名将）、斩首或释放。<br><br><b>点一座你自己的城</b>：可以修<b>建筑</b>、任命<b>太守</b>、<b>募兵</b>。', waitShown: 'chal' },
+  { sel: '.cvleft', t: '指令', b: '<b>军团</b>：给每支军团编入名将（加成只在这支军团的战斗里生效）、募兵。<b>名将</b>：四维、忠诚、赏赐、结义。<b>外交</b>：送礼、结盟。<b>名士</b>：拜访隐士。<b>军略</b>、<b>调度</b>：花钱换全军加成。' },
+  { sel: '.rivals', t: '诸侯', b: '上方是四方诸侯：城数、军团数、对你的态度（圈的颜色：绿友好、黄中立、红敌视）。点头像可以外交。<br>右侧会弹出<b>通知</b>：敌军来犯、行军动向，点一下地图会移过去。' },
   { sel: '#advBar', t: '不知道干嘛？看军师', b: '这一行会一直告诉你<b>现在最该做什么</b>，点它会直接帮你选中军团或打开对应的面板。' },
-  { sel: '#cEnd', t: '结束回合', b: '做完了就点<b>结束回合</b>。敌军要来打你时，地图上会出现<b style="color:#ff5a4a">红色虚线箭头</b>；兵临城下时顶上会出现「迎战」。<br><b>点一下结束回合，引导就完成了。</b>', wait: () => { const st = campGet(); return st && st.turn > (UI.tutTurn0 || 0); } },
+  { sel: '#cEnd', t: '结束回合', b: '做完了就点右下角的<b>结束回合</b>（上面的「N 支军团待命」可以挨个选中还没动的军团）。敌军要来打你时，地图上会出现<b style="color:#ff5a4a">红色虚线箭头</b>；兵临城下时顶上会出现「迎战」。<br><b>点一下结束回合，引导就完成了。</b>', wait: () => { const st = campGet(); return st && st.turn > (UI.tutTurn0 || 0); } },
 ];
 function campTutStart(force) {
   if (!force) { try { if (localStorage.getItem(CTUT_KEY)) return; } catch (e) {} }
@@ -4894,12 +5003,17 @@ function campTutShow() {
   const sel = typeof S.sel === 'function' ? S.sel() : S.sel, el = sel ? document.querySelector(sel) : null, hole = o.querySelector('.hole'), bub = o.querySelector('.bub');
   const mOpen = !$('#modal').classList.contains('hidden'), onChal = document.querySelector('#chal.on');
   o.style.display = (onChal && (S.modal ? mOpen : !mOpen)) ? '' : 'none';
+  const place = e2 => {
+    if (!e2) { hole.style.display = 'none'; Object.assign(bub.style, { top: '28%', bottom: '' }); return; }
+    const r = e2.getBoundingClientRect(), p = S.pad || 4;
+    Object.assign(hole.style, { display: '', left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
+    const below = S.at ? S.at === 'bottom' : (innerHeight - r.bottom > r.top);
+    const at = S.at || (Math.max(innerHeight - r.bottom, r.top) < 150 ? 'mid' : '');
+    if (at === 'mid') Object.assign(bub.style, { top: '30%', bottom: '' }); else if (S.at === 'top') Object.assign(bub.style, { top: '8px', bottom: '' }); else if (S.at === 'bottom') Object.assign(bub.style, { top: '', bottom: '8px' });
+    else Object.assign(bub.style, below ? { top: Math.min(innerHeight - 120, r.bottom + p + 10) + 'px', bottom: '' } : { top: '', bottom: Math.max(8, innerHeight - r.top + p + 10) + 'px' });
+  };
   if (el && UI.ctutScrolled !== UI.ctut) { const r0 = el.getBoundingClientRect(); UI.ctutScrolled = UI.ctut; if (r0.bottom > innerHeight - 10 || r0.top < 0) el.scrollIntoView({ block: r0.height > innerHeight * 0.6 ? 'start' : 'center' }); }
-  if (el) { const r = el.getBoundingClientRect(), p = S.pad || 4; Object.assign(hole.style, { display: '', left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
-    const below = S.at ? S.at === 'bottom' : (r.bottom + 170 < innerHeight || r.top < 220);
-    if (S.at === 'top') Object.assign(bub.style, { top: '8px', bottom: '' }); else if (S.at === 'bottom') Object.assign(bub.style, { top: '', bottom: '8px' });
-    else Object.assign(bub.style, { top: below ? Math.min(innerHeight - 180, r.bottom + p + 10) + 'px' : '', bottom: below ? '' : Math.max(8, innerHeight - r.top + p + 10) + 'px' }); }
-  else { hole.style.display = 'none'; Object.assign(bub.style, { top: '28%', bottom: '' }); }
+  place(el);
   o.classList.toggle('dim', !el);
   bub.innerHTML = `<div class="bt">${S.t}<small>${UI.ctut + 1}/${CTUT.length}</small></div><div class="bb">${S.b}</div><div class="bn">${S.wait ? '' : '<button class="btn sm pri" id="ctNext">下一步</button>'}<button class="btn sm" id="ctSkip">跳过引导</button></div>`;
   bub.querySelector('#ctSkip').onclick = () => campTutEnd(false);
@@ -4909,9 +5023,9 @@ function campTutShow() {
     if (UI.ctut == null) return clearInterval(UI.ctutTimer);
     const mo = !$('#modal').classList.contains('hidden'), on = !!document.querySelector('#chal.on') && (S.modal ? mo : !mo);
     o.style.display = on ? '' : 'none';
-    if (S.wait && S.wait()) { UI.ctut++; return later(250, campTutShow); }
+    if (S.wait && S.wait()) { clearInterval(UI.ctutTimer); UI.ctut++; return later(250, campTutShow); }
     const e2 = sel ? document.querySelector(sel) : null;
-    if (e2 && on) { const r = e2.getBoundingClientRect(), p = S.pad || 4; Object.assign(hole.style, { display: '', left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' }); }
+    if (on) place(e2);
   }, 300);
 }
 // 每次画地图都补上军师条，并在第一次进入时启动引导
@@ -4928,6 +5042,270 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
   const st = campGet(); if (!st) return; const a = campAdvice(st);
   if (a.act) a.act(); else if (a.end) { const b = $('#cEnd'); if (b) { b.classList.add('flash'); later(1200, () => b.classList.remove('flash')); } }
 }, true);
+
+// ===== 逐鹿天下 · 精细地图（v3.0）=====
+// 地理底图（海岸、山脉、江河湖泊、长城、地貌）只生成一次；领土与州界用 Voronoi 划分，国界画成《文明》式的双色边线。
+// 坐标仍是 400×520 的逻辑坐标，画布向四周延伸，宽屏时显示更多海洋和高原。
+const MAPB = { x0: -320, y0: -140, x1: 720, y1: 660 };
+const PROV = { k01: '幽州', c01: '冀州', c03: '冀州', h_wei: '冀州', k02: '冀州', c06: '兖州', c07: '兖州', k03: '青州', c04: '徐州', c20: '豫州', k07: '扬州',
+  c17: '司隶', c02: '司隶', c05: '司隶', h_qun: '司隶', k04: '凉州', k05: '凉州', c18: '雍州', h_shu: '益州', c11: '益州', k06: '益州', c16: '荆州',
+  c08: '荆州', c09: '荆州', c10: '荆州', c13: '荆州', c19: '荆州', k10: '荆州', h_wu: '扬州', c12: '扬州', k08: '扬州', k09: '扬州', k11: '交州',
+  h_man: '南中', c14: '南中', c15: '南中' };
+const COAST = [[392, -140], [384, -40], [378, 0], [371, 20], [386, 46], [372, 74], [366, 98], [382, 104], [397, 132], [404, 152], [424, 164], [428, 182],
+  [404, 194], [380, 206], [372, 236], [388, 276], [398, 318], [404, 340], [396, 366], [400, 400], [394, 430], [398, 448], [382, 470], [362, 492], [346, 514],
+  [322, 534], [272, 548], [200, 580], [80, 620], [-320, 660]];
+const RIVERS = [
+  { n: '黄河', w: 4.2, lab: [318, 126], d: 'M-120 118 C-60 104 -10 140 28 128 C60 116 72 150 100 176 S170 188 206 178 S262 182 292 166 S350 140 404 128' },
+  { n: '长江', w: 4.8, lab: [302, 344], d: 'M-160 452 C-80 432 -20 430 12 420 C50 400 80 392 120 392 S170 380 205 378 S270 360 300 352 S360 330 404 324' },
+  { n: '汉水', w: 2.6, lab: [150, 318], d: 'M70 292 C110 300 150 318 190 330 S220 360 228 378' },
+  { n: '淮河', w: 2.4, lab: [254, 302], d: 'M200 296 C235 300 262 296 290 292 S330 278 360 272 S385 262 402 262' },
+  { n: '渭水', w: 2, lab: [84, 196], d: 'M-20 168 C10 172 30 160 44 168 C62 188 92 196 118 182' },
+  { n: '湘江', w: 2, lab: [238, 482], d: 'M244 512 C236 492 228 474 222 458 S210 442 204 436' },
+  { n: '赣江', w: 1.8, d: 'M312 480 C308 456 314 434 322 416' },
+  { n: '岷江', w: 1.8, d: 'M16 300 C24 330 36 360 42 380 S46 400 44 408' },
+  { n: '西江', w: 2.2, d: 'M90 520 C150 512 210 520 260 530 S320 536 346 520' },
+];
+const LAKES = [{ n: '洞庭', x: 204, y: 436, rx: 13, ry: 8 }, { n: '鄱阳', x: 322, y: 410, rx: 8, ry: 12 }, { n: '巢湖', x: 333, y: 318, rx: 6, ry: 4 }, { n: '滇池', x: 132, y: 506, rx: 5, ry: 7 }];
+const RANGES = [
+  { n: '祁连山', pts: [[-90, 70], [-40, 62], [0, 70], [44, 66], [70, 74]], h: 15 },
+  { n: '太行山', pts: [[206, 92], [212, 118], [207, 142], [200, 168]], h: 12 },
+  { n: '秦岭', pts: [[72, 240], [100, 244], [134, 238], [166, 246], [196, 238]], h: 13 },
+  { n: '大巴山', pts: [[56, 334], [90, 340], [126, 332]], h: 11 },
+  { n: '巫山', pts: [[114, 360], [126, 372]], h: 9 },
+  { n: '南岭', pts: [[186, 494], [218, 486], [252, 492], [280, 484]], h: 11 },
+  { n: '武夷山', pts: [[340, 452], [350, 474]], h: 10 },
+  { n: '泰山', pts: [[330, 144], [342, 150]], h: 9 },
+  { n: '大别山', pts: [[262, 344], [290, 348]], h: 9 },
+  { n: '横断山', pts: [[0, 420], [6, 450], [12, 482], [16, 512]], h: 14 },
+  { n: '', pts: [[-260, 300], [-200, 286], [-140, 300], [-90, 290], [-40, 310]], h: 18 },
+  { n: '', pts: [[-250, 380], [-190, 372], [-130, 390], [-70, 380], [-30, 396]], h: 18 },
+  { n: '', pts: [[-240, 200], [-170, 190], [-110, 206], [-60, 196]], h: 14 },
+];
+const WALL = [[-150, 70], [-80, 58], [-20, 50], [30, 44], [80, 30], [140, 24], [200, 14], [260, 8], [320, 6], [366, 14]];
+// 简易伪随机（地图每次都一样）
+function mrand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const ptsStr = a => a.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+let MAP_BASE = null;
+function mapBase() {
+  if (MAP_BASE) return MAP_BASE;
+  const R = mrand(7);
+  const land = `M${MAPB.x0} ${MAPB.y0} L${ptsStr(COAST)} L${MAPB.x0} ${MAPB.y1}Z`;
+  // 山：沿山脊线排一串水墨山峰（受光面浅、背光面深、高的有雪）
+  let mtn = '';
+  for (const g of RANGES) {
+    for (let i = 0; i < g.pts.length - 1; i++) {
+      const [ax, ay] = g.pts[i], [bx, by] = g.pts[i + 1], len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / 9));
+      for (let k = 0; k < n; k++) {
+        const t = (k + R() * 0.5) / n, x = ax + (bx - ax) * t + (R() - 0.5) * 6, y = ay + (by - ay) * t + (R() - 0.5) * 5, h = g.h * (0.6 + R() * 0.55), w = h * (0.9 + R() * 0.4);
+        mtn += `<path class="pk" d="M${(x - w).toFixed(1)} ${y.toFixed(1)} Q${(x - w * 0.4).toFixed(1)} ${(y - h * 0.55).toFixed(1)} ${x.toFixed(1)} ${(y - h).toFixed(1)} L${(x + w * 0.15).toFixed(1)} ${y.toFixed(1)}Z"/><path class="pkd" d="M${x.toFixed(1)} ${(y - h).toFixed(1)} Q${(x + w * 0.45).toFixed(1)} ${(y - h * 0.5).toFixed(1)} ${(x + w).toFixed(1)} ${y.toFixed(1)} L${(x + w * 0.15).toFixed(1)} ${y.toFixed(1)}Z"/>${h > 13 ? `<path class="snow" d="M${(x - w * 0.22).toFixed(1)} ${(y - h * 0.72).toFixed(1)} L${x.toFixed(1)} ${(y - h).toFixed(1)} L${(x + w * 0.24).toFixed(1)} ${(y - h * 0.7).toFixed(1)} L${(x + w * 0.05).toFixed(1)} ${(y - h * 0.78).toFixed(1)}Z"/>` : ''}`;
+      }
+    }
+  }
+  const mlab = RANGES.filter(g => g.n).map(g => { const m = g.pts[Math.floor(g.pts.length / 2)]; return `<text class="mlab" x="${m[0]}" y="${m[1] + 9}">${g.n}</text>`; }).join('');
+  // 森林（南方）、沙漠（西北）、草原（北方）的点缀
+  let flora = '';
+  for (let k = 0; k < 220; k++) { const x = -60 + R() * 420, y = 400 + R() * 140; if (y > 528 - (x > 300 ? (x - 300) * 0.8 : 0)) continue; flora += `<path class="tree" d="M${x.toFixed(1)} ${y.toFixed(1)} l-2.2 4.4 h4.4z"/>`; }
+  for (let k = 0; k < 90; k++) { const x = -200 + R() * 270, y = 60 + R() * 110; flora += `<circle class="sand" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + R()).toFixed(1)}"/>`; }
+  for (let k = 0; k < 70; k++) { const x = -40 + R() * 380, y = -40 + R() * 60; flora += `<path class="grass" d="M${x.toFixed(1)} ${y.toFixed(1)} q1 -3 2 0 q1 -3 2 0"/>`; }
+  // 海浪
+  let waves = '';
+  for (let k = 0; k < 120; k++) { const x = 380 + R() * 340, y = -120 + R() * 760; waves += `<path class="wave" d="M${x.toFixed(1)} ${y.toFixed(1)} q3 -3 6 0 q3 -3 6 0"/>`; }
+  const rivers = RIVERS.map(r => `<path class="rv0" d="${r.d}" stroke-width="${r.w + 2.4}"/><path class="rv1" d="${r.d}" stroke-width="${r.w}"/>`).join('');
+  const rlab = RIVERS.filter(r => r.lab).map(r => `<text class="rlab" x="${r.lab[0]}" y="${r.lab[1]}">${r.n}</text>`).join('');
+  const lakes = LAKES.map(l => `<ellipse class="lake" cx="${l.x}" cy="${l.y}" rx="${l.rx}" ry="${l.ry}"/>`).join('');
+  const wall = `<path class="wall0" d="M${ptsStr(WALL)}"/><path class="wall1" d="M${ptsStr(WALL)}"/>` + WALL.slice(1, -1).map(([x, y]) => `<rect class="tower" x="${x - 2}" y="${y - 3}" width="4" height="4"/>`).join('') + `<text class="mlab" x="236" y="6">长城</text>`;
+  // 罗盘、题签
+  const deco = `<g class="compass" transform="translate(470 470)"><circle r="22"/><circle r="15"/><path d="M0 -26 L5 0 L0 26 L-5 0Z"/><path d="M-26 0 L0 -5 L26 0 L0 5Z" class="c2"/><text y="-30">北</text></g>
+    <g class="cartouche" transform="translate(-150 -40)"><rect x="-54" y="-20" width="108" height="40" rx="4"/><rect x="-50" y="-16" width="100" height="32" rx="3" class="in"/><text y="-1">汉末天下舆图</text><text y="11" class="sm">十三州 · 三十六城</text></g>
+    <text class="sealab" x="470" y="250">东 海</text><text class="sealab" x="440" y="560">南 海</text><text class="sealab" x="-180" y="460">高 原</text><text class="sealab" x="-160" y="120">西 域</text>`;
+  MAP_BASE = `<defs>
+      <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.10"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="inkb"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+      <linearGradient id="landg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a30"/><stop offset=".45" stop-color="#4c432c"/><stop offset=".75" stop-color="#3c4630"/><stop offset="1" stop-color="#2f3e2c"/></linearGradient>
+      <linearGradient id="westg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2e24"/><stop offset="1" stop-color="#3a2e24" stop-opacity="0"/></linearGradient>
+      <radialGradient id="seag" cx=".85" cy=".5" r=".9"><stop offset="0" stop-color="#173038"/><stop offset="1" stop-color="#1f3a40"/></radialGradient>
+      <clipPath id="landclip"><path d="${land}"/></clipPath>
+      <marker id="arr" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8d6a8"/></marker>
+      <marker id="arrR" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a4a"/></marker></defs>
+    <rect x="${MAPB.x0}" y="${MAPB.y0}" width="${MAPB.x1 - MAPB.x0}" height="${MAPB.y1 - MAPB.y0}" fill="url(#seag)"/>
+    <g class="waves">${waves}</g>
+    <path d="${land}" fill="url(#landg)" class="land"/>
+    <rect x="${MAPB.x0}" y="${MAPB.y0}" width="420" height="${MAPB.y1 - MAPB.y0}" fill="url(#westg)" clip-path="url(#landclip)"/>
+    <path d="${land}" class="coast"/>
+    <rect x="${MAPB.x0}" y="${MAPB.y0}" width="${MAPB.x1 - MAPB.x0}" height="${MAPB.y1 - MAPB.y0}" filter="url(#paper)" fill="#fff"/>
+    <g clip-path="url(#landclip)" class="flora">${flora}</g>
+    <g class="rivers">${rivers}</g>${lakes}
+    <g class="mtn2">${mtn}</g>${wall}${rlab}${mlab}${deco}`;
+  return MAP_BASE;
+}
+// ---------- Voronoi：每座城一块，边记下是和谁分界 ----------
+let MAP_CELLS = null;
+function mapCells() {
+  if (MAP_CELLS) return MAP_CELLS;
+  const pts = []; for (const c of CHAL) pts.push([c.id, ...CITY_XY[c.id]]); for (const f in CAPITALS) pts.push([CAPITALS[f].id, ...CAPITALS[f].xy]);
+  MAP_CELLS = {};
+  for (const [id, px, py] of pts) {
+    let poly = [[MAPB.x0, MAPB.y0, 'box'], [MAPB.x1, MAPB.y0, 'box'], [MAPB.x1, MAPB.y1, 'box'], [MAPB.x0, MAPB.y1, 'box']];
+    for (const [qid, qx, qy] of pts) {
+      if (qid === id) continue;
+      const nx = qx - px, ny = qy - py, c = (qx * qx + qy * qy - px * px - py * py) / 2;  // 在 p 这边：x·n <= c
+      const inside = v => v[0] * nx + v[1] * ny <= c + 1e-9, out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const A = poly[i], B = poly[(i + 1) % poly.length], ia = inside(A), ib = inside(B);
+        const I = () => { const da = A[0] * nx + A[1] * ny - c, db = B[0] * nx + B[1] * ny - c, t = da / (da - db); return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; };
+        if (ia && ib) out.push([A[0], A[1], A[2]]);
+        else if (ia && !ib) { out.push([A[0], A[1], A[2]]); const p = I(); out.push([p[0], p[1], qid]); }
+        else if (!ia && ib) { const p = I(); out.push([p[0], p[1], A[2]]); }
+      }
+      poly = out; if (poly.length < 3) break;
+    }
+    // 再用一个圆（多边形近似）限制领土范围，圆边记作 'rim'（外缘国界）
+    const RR = campIsCap(id) ? 54 : 44, N = 20;
+    for (let k = 0; k < N && poly.length >= 3; k++) {
+      const a0 = k / N * Math.PI * 2, a1 = (k + 1) / N * Math.PI * 2, ax = px + RR * Math.cos(a0), ay = py + RR * Math.sin(a0), bx = px + RR * Math.cos(a1), by = py + RR * Math.sin(a1);
+      const nx = by - ay, ny = -(bx - ax), c = nx * ax + ny * ay, inside = v => v[0] * nx + v[1] * ny <= c + 1e-9, out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const A = poly[i], B = poly[(i + 1) % poly.length], ia = inside(A), ib = inside(B);
+        const I = () => { const da = A[0] * nx + A[1] * ny - c, db = B[0] * nx + B[1] * ny - c, t = da / (da - db); return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; };
+        if (ia && ib) out.push([A[0], A[1], A[2]]);
+        else if (ia && !ib) { out.push([A[0], A[1], A[2]]); const p = I(); out.push([p[0], p[1], 'rim']); }
+        else if (!ia && ib) { const p = I(); out.push([p[0], p[1], A[2]]); }
+      }
+      poly = out;
+    }
+    MAP_CELLS[id] = { x: px, y: py, poly };
+  }
+  return MAP_CELLS;
+}
+// 州名标签：各州城池的中心
+function provLabels() {
+  const g = {}; for (const id in PROV) { const xy = CITY_XY[id] || Object.values(CAPITALS).find(c => c.id === id).xy; (g[PROV[id]] = g[PROV[id]] || []).push(xy); }
+  const off = { 幽州: [-26, -6], 冀州: [-30, -22], 兖州: [8, 22], 青州: [4, -22], 徐州: [8, 18], 豫州: [-6, 20], 司隶: [0, -30], 凉州: [26, -2], 雍州: [-12, 26], 益州: [-10, -30],
+    荆州: [-8, 6], 扬州: [10, 30], 交州: [-10, 18], 南中: [-26, 24] };
+  return Object.keys(g).map(p => { const a = g[p], x = a.reduce((s, v) => s + v[0], 0) / a.length + (off[p] || [0, 0])[0], y = a.reduce((s, v) => s + v[1], 0) / a.length + (off[p] || [0, 0])[1]; return `<text class="prov2" x="${x.toFixed(0)}" y="${y.toFixed(0)}">${p}</text>`; }).join('');
+}
+// 领土层：按归属填色 + 国界（向内缩一点的双色线）+ 州界虚线
+function mapTerritory(st) {
+  const C = mapCells(), F = FACTIONS[st.fac], col = o => o === 'me' ? F : FACTIONS[o];
+  let fill = '', bord = '', prov = '';
+  for (const id in C) {
+    const o = st.owner[id], cell = C[id], P = cell.poly;
+    if (o) fill += `<path d="M${ptsStr(P)}Z" fill="${col(o).color[0]}" class="tf ${o === 'me' ? 'me' : ''}"/>`;
+    for (let i = 0; i < P.length; i++) {
+      const A = P[i], B = P[(i + 1) % P.length], q = A[2]; if (q === 'box') continue;
+      const oq = q === 'rim' ? undefined : st.owner[q];
+      if (o && oq !== o) {  // 国界：往自己这边缩 1.8
+        const ins = v => { const dx = cell.x - v[0], dy = cell.y - v[1], L = Math.hypot(dx, dy) || 1; return [v[0] + dx / L * 1.8, v[1] + dy / L * 1.8]; };
+        const a = ins(A), b = ins(B);
+        bord += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${o === 'me' ? F.accent : col(o).accent}" class="tb ${o === 'me' ? 'me' : ''}"/>`;
+      }
+      if (q !== 'rim' && id < q && PROV[id] !== PROV[q]) prov += `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" class="pb"/>`;
+    }
+  }
+  return `<g clip-path="url(#landclip)"><g class="terr2">${fill}</g><g class="provb">${prov}</g><g class="bord">${bord}</g></g><g class="provl">${provLabels()}</g>`;
+}
+// ---------- 整张地图 ----------
+function campMapSvg(st) {
+  const XY = id => CITY_XY[id] || Object.values(CAPITALS).find(x => x.id === id).xy;
+  const fr = campFrontier(st), F = FACTIONS[st.fac], selU = UI.campSel ? campUnitById(st, UI.campSel) : null, MV = selU ? campMoves(st, selU) : { move: [], attack: [] };
+  const threat = new Set(st.pending.filter(p => p.city).map(p => p.city));
+  const scholarAt = {}; for (const S of SCHOLARS) if (campCanVisit(st, S)) scholarAt[S.city] = S.n;
+  // 道路：微弯的驿道
+  const roads = ROADS.map(([a, b]) => { const [x1, y1] = XY(a), [x2, y2] = XY(b), mx = (x1 + x2) / 2 + (y2 - y1) * 0.08, my = (y1 + y2) / 2 - (x2 - x1) * 0.08, mine = st.owner[a] === 'me' && st.owner[b] === 'me';
+    return `<path d="M${x1} ${y1} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2} ${y2}" class="rd2 ${mine ? 'mine' : ''}"/>`; }).join('');
+  const LVC = { easy: '#8fd16a', normal: '#e6c35a', hard: '#ff6a4a' };
+  let nodes = '', labels = '';
+  const banner = (x, y, name, o, extra, cap) => {
+    const C = o === 'me' ? F : o ? FACTIONS[o] : null, w = name.length * 9 + (extra ? 11 : 6) + (cap ? 9 : 0);
+    return `<g class="bn ${o === 'me' ? 'me' : ''}"><rect x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w}" height="12" rx="3" fill="${C ? C.color[0] : '#1d1610'}" stroke="${C ? C.accent : '#7a6a4a'}"/>
+      ${cap ? `<text x="${(x - w / 2 + 6).toFixed(1)}" y="${y + 9}" class="bcap">都</text>` : ''}<text x="${(x + (cap ? 4 : 0) - (extra ? 3 : 0)).toFixed(1)}" y="${y + 9.2}" class="bname">${name}</text>${extra || ''}</g>`;
+  };
+  for (const f in CAPITALS) {
+    const C = CAPITALS[f], [x, y] = C.xy, o = st.owner[C.id], FF = o === 'me' ? F : FACTIONS[o], front = fr.has(C.id), gv = o === 'me' && st.gov[C.id], lord = o !== 'me' ? campLord(st, o).name : null;
+    const hl = MV.move.includes(C.id) ? 'hmove' : MV.attack.includes(C.id) ? 'hatk' : '', face = gv || (o !== 'me' && o === f ? lord : null);
+    nodes += `<g class="cap2 ${hl}" data-city="${C.id}">${hl ? `<rect x="${x - 17}" y="${y - 17}" width="34" height="34" rx="6" class="hl"/>` : front ? `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" rx="6" class="pulse2"/>` : ''}
+      <path d="M${x - 13} ${y - 9} h4 v-4 h4 v4 h4 v-4 h4 v4 h4 v-4 h4 v4 v20 h-26z" fill="${FF.color[0]}" stroke="${threat.has(C.id) ? '#ff5a4a' : FF.accent}" stroke-width="1.6" class="wallc"/>
+      <clipPath id="cp_${C.id}"><rect x="${x - 10}" y="${y - 8}" width="20" height="17" rx="2"/></clipPath>
+      ${face && ART[face] ? `<image href="${ART[face]}" x="${x - 10}" y="${y - 10}" width="20" height="28" clip-path="url(#cp_${C.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 5}" class="capg">${FF.full[0]}</text>`}
+      ${o && o !== 'me' && st.ally[o] ? `<text x="${x + 15}" y="${y - 10}" class="allyk">盟</text>` : ''}</g>`;
+    labels += `<g data-city="${C.id}">${banner(x, y + 13, C.name, o, '', true)}</g>`;
+  }
+  for (const ch of CHAL) {
+    const [x, y] = CITY_XY[ch.id], o = st.owner[ch.id], front = fr.has(ch.id), lv = o !== 'me' ? campBattle(st, 'attack', ch.id).level : null;
+    const ring = o === 'me' ? F.accent : o ? FACTIONS[o].accent : front ? '#ffd257' : '#8a7a5a';
+    const fill = o === 'me' ? F.color[0] : o ? FACTIONS[o].color[0] : '#1a1410';
+    const b = st.builds[ch.id] || {}, pips = ['market', 'granary', 'wall', 'academy'].filter(k => b[k]).map(k => BUILDS[k].icon).join(''), gv = o === 'me' && st.gov[ch.id];
+    const face = gv || (!o ? ch.boss : null), r = ch.small ? 8.5 : 10, T = CITY_TERRAIN[ch.id];
+    const hl = MV.move.includes(ch.id) ? 'hmove' : MV.attack.includes(ch.id) ? 'hatk' : '', sg = st.siege[ch.id];
+    nodes += `<g class="city2 ${o === 'me' ? 'mine' : front ? 'front' : 'fog'}${threat.has(ch.id) ? ' threat' : ''} ${hl}" data-city="${ch.id}">
+      ${hl ? `<circle cx="${x}" cy="${y}" r="${r + 5}" class="hl"/>` : front ? `<circle cx="${x}" cy="${y}" r="${r + 3.5}" class="pulse2"/>` : ''}${threat.has(ch.id) ? `<circle cx="${x}" cy="${y}" r="${r + 6}" class="danger"/>` : ''}
+      ${sg ? `<circle cx="${x}" cy="${y}" r="${r + 3}" class="siege"/>` : ''}
+      <clipPath id="cp_${ch.id}"><circle cx="${x}" cy="${y}" r="${r - 1.2}"/></clipPath>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="2"/>
+      ${face && ART[face] ? `<image href="${ART[face]}" x="${x - r}" y="${y - r - 2}" width="${2 * r}" height="${2.8 * r}" clip-path="url(#cp_${ch.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 4}" class="flag2">${o === 'me' ? F.full[0] : o ? FACTIONS[o].full[0] : ''}</text>`}
+      ${o === 'me' && pips ? `<text x="${x}" y="${y - r - 2}" class="pips">${pips}</text>` : ''}
+      ${scholarAt[ch.id] ? `<text x="${x - r - 3}" y="${y - r + 3}" class="sch">贤</text>` : ''}</g>`;
+    const extra = lv ? `<circle cx="0" cy="0" r="2.6" fill="${LVC[lv]}" class="lvd" transform="translate(${(x + (ch.place.length * 9 + 11) / 2 - 5).toFixed(1)} ${y + r + 8})"/>` : '';
+    labels += `<g data-city="${ch.id}">${banner(x, y + r + 2, ch.place + (T ? '' : ''), o, extra)}${T ? `<text x="${(x - (ch.place.length * 9 + 11) / 2 - 1).toFixed(1)}" y="${y + r + 11}" class="tt2 t-${T}">${TERRAIN[T].icon}</text>` : ''}</g>`;
+  }
+  // 行军箭头
+  let arrows = '';
+  for (const m of UI.campMoves || []) { const [x1, y1] = XY(m.from), [x2, y2] = XY(m.to); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="mvline" stroke="${FACTIONS[m.f].accent}" marker-end="url(#arr)"/>`; }
+  for (const u of st.units) if (u.side !== 'me' && u.target) { const [x1, y1] = XY(u.at), [x2, y2] = XY(u.target); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="tgline" marker-end="url(#arrR)"/>`; }
+  for (const c in st.siege) { const u = campUnitById(st, st.siege[c].uid); if (u) { const [x1, y1] = XY(u.at), [x2, y2] = XY(c); arrows += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sgline"/>`; } }
+  // 军团：盾形标记
+  const slot = {}; let tokens = '';
+  for (const u of st.units) {
+    const [cx, cy] = XY(u.at), k = slot[u.at] = (slot[u.at] || 0) + 1, x = cx + 14 - (k - 1) * 12, y = cy - 16 - (k - 1) * 3;
+    const me = u.side === 'me', col = me ? F : FACTIONS[u.side], face = me ? (u.gens[0] || LEADER_BY_ID[SAVE.decks[st.fac].leader].name) : (u.cmd || campLord(st, u.side).name);
+    const sel = me && UI.campSel === u.id, idle = me && !u.acted && u.mv > 0;
+    tokens += `<g class="unit2 ${me ? 'my' : 'foe'} ${sel ? 'sel' : ''} ${idle ? 'ready' : ''}" data-unit="${u.id}">
+      <path d="M${x - 9} ${y - 10} h18 v9 q0 8 -9 12 q-9 -4 -9 -12z" fill="${col.color[0]}" stroke="${sel ? '#fff' : me ? '#ffd257' : col.accent}" stroke-width="${sel ? 2.4 : 1.6}" class="shield"/>
+      <clipPath id="cu_${u.id}"><path d="M${x - 7.5} ${y - 8.5} h15 v7.5 q0 6.8 -7.5 10.2 q-7.5 -3.4 -7.5 -10.2z"/></clipPath>
+      ${ART[face] ? `<image href="${ART[face]}" x="${x - 8}" y="${y - 10}" width="16" height="22" clip-path="url(#cu_${u.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 1}" class="utx">${col.full[0]}</text>`}
+      <path d="M${x - 7} ${y + 14} h14" class="hpbg"/><path d="M${x - 7} ${y + 14} h${14 * u.hp / UNIT_HP}" class="hp hp${u.hp}"/>
+      ${me && idle ? `<circle cx="${x + 8}" cy="${y - 9}" r="2.6" class="rdy"/>` : ''}</g>`;
+  }
+  return `<svg class="cmap2" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${mapBase()}${mapTerritory(st)}<g class="roads2">${roads}</g>${arrows}${nodes}${labels}${tokens}</svg>`;
+}
+// ---------- 缩放与拖动（改 viewBox，不重画）----------
+UI.mapView = UI.mapView || null;
+function mapFit(box) {
+  const W = box.clientWidth || 400, H = box.clientHeight || 520, s = Math.min(W / 400, H / 520);
+  return { cx: 200, cy: 262, k: 1, base: s, W, H };
+}
+function mapApply(svg, box) {
+  const v = UI.mapView; if (!v) return;
+  const W = box.clientWidth || v.W, H = box.clientHeight || v.H, s = v.base * v.k, w = W / s, h = H / s;
+  v.cx = Math.max(-80, Math.min(480, v.cx)); v.cy = Math.max(-60, Math.min(580, v.cy));
+  svg.setAttribute('viewBox', `${(v.cx - w / 2).toFixed(2)} ${(v.cy - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+  svg.classList.toggle('zin', v.k >= 1.6);
+}
+function mapAttach() {
+  const box = document.querySelector('#chList .mapwrap'), svg = box && box.querySelector('svg'); if (!svg) return;
+  const fit = mapFit(box);
+  if (!UI.mapView || Math.abs(UI.mapView.W - fit.W) > 40 || Math.abs(UI.mapView.H - fit.H) > 40) UI.mapView = Object.assign(fit, UI.mapView ? { cx: UI.mapView.cx, cy: UI.mapView.cy, k: UI.mapView.k } : {});
+  mapApply(svg, box);
+  const P = new Map(); let start = null, pinch = null;
+  const toMap = (cx, cy) => { const v = UI.mapView, r = box.getBoundingClientRect(), s = v.base * v.k; return [v.cx + (cx - r.left - r.width / 2) / s, v.cy + (cy - r.top - r.height / 2) / s]; };
+  box.onpointerdown = e => { P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) start = { x: e.clientX, y: e.clientY, cx: UI.mapView.cx, cy: UI.mapView.cy, moved: false }; else if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: UI.mapView.k }; } };
+  box.onpointermove = e => {
+    if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
+    const v = UI.mapView, s = v.base * v.k;
+    if (P.size === 2 && pinch) { const [a, b] = [...P.values()]; v.k = Math.max(0.8, Math.min(4, pinch.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)); start && (start.moved = true); mapApply(svg, box); return; }
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!start.moved && Math.hypot(dx, dy) > 7) { start.moved = true; try { box.setPointerCapture(e.pointerId); } catch (er) {} }
+    if (start.moved) { v.cx = start.cx - dx / s; v.cy = start.cy - dy / s; mapApply(svg, box); }
+  };
+  const up = e => { P.delete(e.pointerId); if (P.size < 2) pinch = null; if (!P.size && start) { if (start.moved) UI.mapDragged = Date.now(); start = null; } };
+  box.onpointerup = up; box.onpointercancel = up;
+  box.onwheel = e => { e.preventDefault(); const v = UI.mapView, [mx, my] = toMap(e.clientX, e.clientY), k0 = v.k; v.k = Math.max(0.8, Math.min(4, v.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); const f = k0 / v.k; v.cx = mx - (mx - v.cx) * f; v.cy = my - (my - v.cy) * f; mapApply(svg, box); };
+}
+function mapZoom(d) { const box = document.querySelector('#chList .mapwrap'), svg = box && box.querySelector('svg'); if (!svg || !UI.mapView) return; if (d === 0) { UI.mapView.k = 1; UI.mapView.cx = 200; UI.mapView.cy = 262; } else UI.mapView.k = Math.max(0.8, Math.min(4, UI.mapView.k * (d > 0 ? 1.3 : 1 / 1.3))); mapApply(svg, box); }
+function mapCenterOn(id) { const xy = CITY_XY[id] || (Object.values(CAPITALS).find(c => c.id === id) || {}).xy; if (!xy || !UI.mapView) return; UI.mapView.cx = xy[0]; UI.mapView.cy = xy[1]; const box = document.querySelector('#chList .mapwrap'); if (box) mapApply(box.querySelector('svg'), box); }
+// 拖动地图后松手不算点击
+document.addEventListener('click', e => { if (UI.mapDragged && Date.now() - UI.mapDragged < 300 && e.target.closest('#chList .mapwrap')) { e.stopPropagation(); e.preventDefault(); UI.mapDragged = 0; } }, true);
 
 // ===== 水墨特效层 =====
 const FX = { pend: [], hidden: new Set(), lastScore: [null, null], lastGame: null, lastRound: null };
