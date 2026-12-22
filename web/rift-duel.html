@@ -574,7 +574,7 @@ body.dragging{cursor:grabbing}
 .rivals{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .rv{display:flex;align-items:center;gap:4px;padding:3px;border-radius:8px;background:linear-gradient(120deg,var(--c),#1a1410);border:1px solid var(--a);color:#f3e6cc;text-align:left;cursor:pointer;min-width:0}
 .rv img,.rv .noimg{width:24px;height:32px;object-fit:cover;object-position:50% 18%;border-radius:4px;flex:none}
-.rv span{display:flex;flex-direction:column;min-width:0}.rv b{font-size:11.5px;white-space:nowrap}.rv small{font-size:10px;opacity:.85;white-space:nowrap}
+.rv span{display:flex;flex-direction:column;min-width:0}.rv b{font-size:11.5px;white-space:nowrap}.rv small{font-size:9.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
 .rv.ally{box-shadow:0 0 0 1.5px #8fd16a inset}.rv.dead{opacity:.35;filter:grayscale(1)}
 .pend img,.pend .noimg{width:26px;height:34px;object-fit:cover;object-position:50% 18%;border-radius:4px}
 .lwarn{font-size:12px;color:#ffb08a;margin:0 0 6px}
@@ -656,6 +656,63 @@ body.dragging{cursor:grabbing}
 .endcast .lead{width:64px;height:86px;border-color:#ffd257}
 .fate>img,.fate>.noimg{width:84px;height:114px;object-fit:cover;object-position:50% 18%;border-radius:8px;border:2px solid #a88a40;filter:grayscale(.4)}
 .fate>div{flex:1;min-width:0}
+/* ===== 征战 v2.8：军团棋子、战术、剧本 ===== */
+.cmap .unit{cursor:pointer}.cmap .unit.my.ready circle:first-of-type{filter:drop-shadow(0 0 3px #ffd257)}
+.cmap .unit.sel>circle:nth-of-type(2){animation:usel 1s ease-in-out infinite}
+@keyframes usel{50%{stroke-width:4}}
+.cmap .unit .utx{fill:#fff;font-size:9px;text-anchor:middle;font-weight:bold}
+.cmap .hpbg{stroke:#140e09;stroke-width:3;stroke-linecap:round}.cmap .hp{stroke-width:2;stroke-linecap:round}
+.cmap .hp3{stroke:#8fd16a}.cmap .hp2{stroke:#e6c35a}.cmap .hp1{stroke:#ff6a4a}
+.cmap .rdy{fill:#ffd257;stroke:#140e09;stroke-width:1}
+.cmap .hl{fill:none;stroke-width:2.6;animation:cpulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.cmap .hmove .hl{stroke:#8fd16a}.cmap .hatk .hl{stroke:#ff5a4a}
+.cmap .siege{fill:none;stroke:#ff9a4a;stroke-width:2;stroke-dasharray:3 3}
+.cmap .mvline{stroke-width:1.6;stroke-dasharray:5 4;opacity:.8}
+.cmap .tgline{stroke:#ff5a4a;stroke-width:2.2;stroke-dasharray:6 4;opacity:.9;animation:tgdash 1s linear infinite}
+@keyframes tgdash{to{stroke-dashoffset:-20}}
+.cmap .sgline{stroke:#ff9a4a;stroke-width:2;stroke-dasharray:2 3}
+.cmap .tt{font-size:8px;fill:#a8e0ff}.cmap .tt.t-pass{fill:#d8b48a}.cmap .tt.t-jungle{fill:#a8d878}.cmap .tt.t-plain{fill:#e8d6a8}
+.ubar{display:flex;align-items:center;gap:6px;padding:6px;margin:6px 0 0;border-radius:9px;background:linear-gradient(90deg,#3a2c14,#1d1610);border:1px solid #ffd257}
+.ugens{display:flex;gap:2px}.ugens img,.ugens .noimg{width:30px;height:40px;object-fit:cover;object-position:50% 18%;border-radius:4px}
+.uinfo{flex:1;display:flex;flex-direction:column;min-width:0}.uinfo b{font-size:13.5px}.uinfo small{font-size:10.5px;opacity:.85}
+.ubtn{display:flex;gap:3px}
+.cacts i{white-space:nowrap}
+.tacs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:4px 0}
+.tac{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px;border-radius:8px;background:#1d1610;border:1px solid #5a4a30;color:#f3e6cc;cursor:pointer}
+.tac b{font-size:13px;color:#ffe08a}.tac small{font-size:10.5px;opacity:.8;line-height:1.35}.tac:disabled{opacity:.35}.tac.on{border-color:#8fd16a;background:#1e2614}
+.tbadge{position:absolute;right:3px;bottom:3px;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;font-size:12px;font-weight:bold;background:#1a1410cc;border:1px solid #a88a40;color:#ffe08a}
+.boss .bimg{position:relative}
+.scens{display:flex;flex-direction:column;gap:5px;margin-bottom:6px}
+.scn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:7px 10px;border-radius:9px;background:#1d1610;border:1px solid #3e3226;color:#f3e6cc;cursor:pointer}
+.scn.on{border-color:#ffd257;background:linear-gradient(120deg,#3a2c14,#1d1610)}.scn b{font-size:14px}.scn small{font-size:11px;opacity:.8;line-height:1.4}
+.units{display:flex;flex-direction:column;gap:7px}
+.unitc{padding:7px;border-radius:9px;background:#1d1610;border:1px solid #3e3226}.unitc.focus{border-color:#ffd257}
+.uh{display:flex;flex-direction:column;gap:2px}.uh b{font-size:14px}.uh small{font-size:11px;opacity:.85}.uh span{display:flex;gap:4px;margin-top:3px}
+.ugl{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.ug{position:relative;width:64px;display:flex;flex-direction:column;align-items:center;padding:3px;border-radius:7px;background:#2a2218;border:1px solid #5a4a30;color:#f3e6cc;cursor:pointer}
+.ug img,.ug .noimg{width:40px;height:54px;object-fit:cover;object-position:50% 18%;border-radius:5px}.ug b{font-size:11.5px}.ug small{font-size:9px;opacity:.75}
+.ug i{position:absolute;top:1px;right:3px;font-style:normal;font-size:10px;color:#ff9a7a}
+.ug.add{justify-content:center;font-size:22px;color:#ffd257;border-style:dashed;min-height:84px}
+.ubond{display:block;margin-top:4px;font-size:11px;color:#8fd16a}
+.raise{display:flex;flex-wrap:wrap;gap:4px}
+.govpick.wrap{flex-wrap:wrap;overflow:visible}
+/* ===== 征战引导 v2.9 ===== */
+.advbar{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 6px;padding:5px 8px;border-radius:9px;background:linear-gradient(90deg,#2a3a1e,#1a1410);border:1px solid #8fd16a;color:#f3e6cc;text-align:left;cursor:pointer}
+.advbar.warn{background:linear-gradient(90deg,#4a1a12,#1a1410);border-color:#ff7a5a}.advbar.end{border-color:#ffd257;background:linear-gradient(90deg,#3a2c14,#1a1410)}
+.advbar img,.advbar .noimg{width:28px;height:38px;object-fit:cover;object-position:50% 18%;border-radius:5px;flex:none}
+.advbar span{flex:1;font-size:12.5px;line-height:1.4}.advbar b{color:#ffe08a}.advbar i{font-style:normal;font-size:11.5px;color:#8fd16a;white-space:nowrap}
+#cEnd.flash{animation:flashEnd .4s ease-in-out 3}
+@keyframes flashEnd{50%{box-shadow:0 0 0 4px #ffd257,0 0 18px #ffd257}}
+#ctut{position:fixed;inset:0;z-index:70;pointer-events:none}
+#ctut.dim{background:rgba(0,0,0,.6)}
+#ctut .hole{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);border:2px solid #ffd257;animation:tuthole 1.2s ease-in-out infinite;transition:all .25s}
+@keyframes tuthole{50%{border-color:#fff;box-shadow:0 0 0 9999px rgba(0,0,0,.6),0 0 16px #ffd257}}
+#ctut .bub{position:fixed;left:12px;right:12px;max-width:440px;margin:0 auto;pointer-events:auto;background:linear-gradient(#2c2014,#1c140c);border:1.5px solid #ffd257;border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px #000;color:#f3e6cc}
+#ctut .bt{font-size:16px;color:#ffe08a;font-family:"Noto Serif SC","Songti SC",serif;letter-spacing:2px;display:flex;justify-content:space-between;align-items:baseline}
+#ctut .bt small{font-size:11px;opacity:.6;letter-spacing:0}
+#ctut .bb{font-size:13px;line-height:1.6;margin:4px 0 8px}#ctut .bb b{color:#ffe08a}
+#ctut .bn{display:flex;gap:6px;justify-content:flex-end}
+.scn .rec{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;margin-left:4px;vertical-align:middle}
 </style>
 </head>
 <body>
