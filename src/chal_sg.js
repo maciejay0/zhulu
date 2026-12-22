@@ -78,10 +78,10 @@ const CHAL = [
     deck: { base: 'shu_wuhu', set: { sp_fog: 2 } }, persona: { weather: 0.02 },
     mods: [{}, { leaderX: 2, draw: 1, rowPlus: { ranged: 1 } }],
     rules: ['神机妙算：草船借箭可用两次，对手开局多抽 1 张，远程排非名将 +1'], style: '名将压阵，大雾封你远程' },
-  { id: 'c20', place: '许昌', title: '天下归一', boss: '曹操', faction: 'wei', leader: 'wei_caocao', level: 'hard',
+  { id: 'c20', place: '许昌', title: '受禅台', boss: '曹丕', faction: 'wei', leader: 'wei_caopi', level: 'hard',
     deck: { base: 'wei_hubao', set: { neutral_2: 1, neutral_4: 1 } }, persona: {},
     mods: [{}, { heroPlus: 2, draw: 1, leaderX: 2 }],
-    rules: ['挟天子以令诸侯：平局算魏赢（曹魏被动）', '天下英雄：对手名将 +2、开局多抽 1 张、主公技可用两次'], style: '终局之战，全力以赴' },
+    rules: ['挟天子以令诸侯：平局算魏赢（曹魏被动）', '受禅代汉：对手名将 +2、开局多抽 1 张、主公技（看你手牌）可用两次'], style: '天子脚下的精兵，能看穿你的手牌' },
 ];
 function chalDeck(st) {
   const base = st.deck.base === 'default' ? defaultDeck(st.faction) : presetDeck(PRESETS.find(p => p.id === st.deck.base));

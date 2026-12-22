@@ -494,3 +494,71 @@ body.dragging{cursor:grabbing}
 /* 每阵营 4 位主公：两列排布 */
 .leaders,.sleaders{display:grid !important;grid-template-columns:1fr 1fr;gap:6px}
 .sleaders .sl b{white-space:nowrap}
+
+/* ===== v2.6 南蛮特效 ===== */
+.theme-sg .row.w-storm{background:rgba(120,160,80,.24)}
+.theme-sg .row.w-storm::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
+  background:radial-gradient(ellipse 30px 12px at 20% 60%,rgba(170,210,120,.45),transparent 70%) 0 0/90px 100%,radial-gradient(ellipse 40px 14px at 70% 40%,rgba(140,190,100,.4),transparent 70%) 0 0/130px 100%,radial-gradient(circle at 50% 50%,rgba(210,240,160,.7) 0 1.4px,transparent 2px) 0 0/26px 22px;
+  animation:stormA 9s linear infinite}
+@keyframes stormA{to{background-position:90px 0,-130px 0,10px -44px}}
+.wx-storm{background:linear-gradient(90deg,rgba(170,200,130,.9),rgba(110,140,80,.7))}
+#fx .beastrun{animation:beastRun 1.2s ease-in forwards}
+@keyframes beastRun{to{transform:translateX(var(--dx))}}
+#fx .beastrise{opacity:0;animation:beastRise 1.1s ease-out forwards}
+@keyframes beastRise{0%{opacity:0;transform:translateY(30px) scale(.5)}35%{opacity:.85;transform:translateY(-6px) scale(1.1)}100%{opacity:0;transform:translateY(-24px) scale(1.25)}}
+.card.morph{animation:morphA .9s ease-out}
+@keyframes morphA{0%{transform:scale(1)}25%{transform:scale(.7) rotate(-6deg);filter:brightness(.3) sepia(1)}60%{transform:scale(1.25);filter:brightness(1.4)}100%{transform:scale(1)}}
+.card.rise{animation:riseA 1.1s ease-out}
+@keyframes riseA{0%{transform:translateY(26px) scale(.6);opacity:0;filter:grayscale(1) brightness(.4)}60%{opacity:1;filter:none}100%{transform:none}}
+#fx .ashfire{border-radius:10px;background:radial-gradient(ellipse at 50% 90%,rgba(255,150,60,.7),rgba(255,80,20,.25) 45%,transparent 70%);animation:ashA 1.2s ease-out forwards}
+@keyframes ashA{0%{opacity:0;transform:scaleY(.4)}30%{opacity:1}100%{opacity:0;transform:scaleY(1.3) translateY(-12px)}}
+#game.shake{animation:shakeA .4s linear}
+@keyframes shakeA{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
+#fx .beastrun svg,#fx .beastrise svg{width:100%;height:100%;display:block}
+/* ===== 征战 v2.6 ===== */
+.chud{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.cres{display:inline-flex;align-items:baseline;gap:3px;padding:3px 8px;border-radius:14px;background:#1d1610;border:1px solid #5a4a30}
+.cres i{font-style:normal;font-size:11px;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;color:#1a120a;align-self:center}
+.r-gold i{background:#e6c35a}.r-grain i{background:#b7d27a}.r-fame i{background:#e8a0c8}
+.cres b{font-size:15px;color:#f3e6cc}.cres small{font-size:10.5px;color:#a8e08a}.cres small:empty{display:none}
+.cacts{margin-left:auto;display:flex;gap:4px}.cacts i{font-style:normal;font-size:11.5px;padding:3px 7px;border-radius:10px;background:#2a221a;color:#8a7a62;border:1px solid #3a3024}
+.cacts i.on{color:#ffe08a;border-color:#a88a40;background:#3a2c14}
+.rivals{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.rv{font-size:11px;padding:2px 7px;border-radius:9px;background:var(--c);border:1px solid var(--a);color:#f3e6cc}.rv.dead{opacity:.35;text-decoration:line-through}
+.pend{display:flex;align-items:center;gap:6px;padding:6px 8px;margin:0 0 6px;border-radius:8px;background:linear-gradient(90deg,#5a1a12,#2a120c);border:1px solid #ff6a4a;animation:pendGlow 1.6s ease-in-out infinite}
+.pend.duel{background:linear-gradient(90deg,#3a3010,#1e180a);border-color:#ffd257}
+.pend span{flex:1;font-size:13px}.pend b{color:#ffd257}
+@keyframes pendGlow{50%{box-shadow:0 0 12px #ff6a4a88}}
+.cbar{display:flex;gap:5px;margin:8px 0 4px}.cbar .btn{flex:1;padding:8px 2px;font-size:13px}.cbar .btn small{opacity:.7;font-size:10.5px}
+.cmap .pips{fill:#ffe08a;font-size:9px;text-anchor:middle;paint-order:stroke;stroke:#140e09;stroke-width:2.5px;letter-spacing:1px}
+.cmap .danger{fill:none;stroke:#ff4a3a;stroke-width:2.5;animation:danger 1s ease-in-out infinite}
+@keyframes danger{50%{stroke-opacity:.2;r:23}}
+.myperks{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px;font-size:11.5px}
+.myperks b{width:100%;font-size:12px;color:#ffe08a}.myperks span{padding:2px 7px;border-radius:8px;background:#2a2218;border:1px solid #5a4a30}
+.blds{display:flex;flex-direction:column;gap:5px}
+.bld{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#1d1610;border:1px solid #3e3226}
+.bld .bi{flex:none;width:30px;height:30px;line-height:30px;text-align:center;border-radius:6px;background:#3a2c18;color:#ffe08a;font-size:15px;font-weight:bold}
+.bld .bt2{flex:1;min-width:0;display:flex;flex-direction:column}.bld .bt2 b{font-size:13.5px}.bld .bt2 small{font-size:11.5px;opacity:.8}
+.bld>i{font-style:normal;font-size:12px;opacity:.6}
+.gens{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gen{display:flex;align-items:center;gap:6px;padding:5px;border-radius:8px;background:#1d1610;border:1px solid #3e3226;color:#f3e6cc;text-align:left;cursor:pointer;position:relative}
+.gen.on{border-color:#ffd257;background:linear-gradient(120deg,#3a2c14,#1d1610)}
+.gen img{width:34px;height:46px;object-fit:cover;object-position:50% 18%;border-radius:5px;flex:none}
+.gen span{display:flex;flex-direction:column;min-width:0}.gen b{font-size:13px}.gen small{font-size:10.5px;opacity:.8;line-height:1.3}
+.gen i{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;color:#8a7a62}.gen.on i{color:#ffd257}
+.cstats{text-align:center;font-size:12px;opacity:.85}
+.clog{list-style:none;padding:0;margin:6px 0;max-height:52vh;overflow:auto;font-size:12.5px}
+.clog li{padding:4px 0;border-bottom:1px dashed #3e3226}.clog i{font-style:normal;color:#ffe08a;margin-right:6px;font-size:11.5px}
+.crule{padding-left:16px;font-size:12.5px}.crule li{margin:4px 0}
+.btns.col{flex-direction:column}
+.cev{text-align:center}.cevt{font-size:22px;letter-spacing:6px;color:#ffe08a;margin:4px 0 6px;font-family:"Noto Serif SC","Songti SC",serif}
+.cev p{font-size:14px;line-height:1.6}
+.cevo{display:flex;flex-direction:column;gap:6px;margin-top:8px}.cevo .btn{display:flex;flex-direction:column;align-items:center;padding:8px}
+.cevo .btn small{font-size:11.5px;opacity:.8;font-weight:normal}.cevo .btn.dis{opacity:.4}
+.cturn{text-align:center}.cdate{font-size:24px;letter-spacing:6px;color:#ffe08a;font-family:"Noto Serif SC","Songti SC",serif}
+.cturn ul{text-align:left;font-size:13px;padding-left:18px}
+.fate{display:flex;gap:10px;align-items:center}.fate img{width:80px;height:110px;object-fit:cover;object-position:50% 18%;border-radius:8px;border:2px solid #a88a40;filter:grayscale(.4)}
+.fate h3{margin:0 0 4px}
+.cdiff{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.cdiff .dl{display:flex;flex-direction:column;align-items:flex-start;padding:8px 10px;border-radius:8px;background:#1d1610;border:1px solid #5a4a30;color:#f3e6cc;cursor:pointer;text-align:left}
+.cdiff .dl small{opacity:.8;font-size:11.5px}

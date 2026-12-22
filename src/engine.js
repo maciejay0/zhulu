@@ -26,7 +26,7 @@ function newPlayer(d, own) {
 class Game {
   constructor(state, ctrls, hooks) { this.s = state; this.ctrls = ctrls; this.h = hooks || {}; this.sim = !!this.h.sim; }
   static create(d0, d1) {
-    return { players: [newPlayer(d0, 0), newPlayer(d1, 1)], aiLevel: 'normal', weather: { melee: false, ranged: false, siege: false },
+    return { players: [newPlayer(d0, 0), newPlayer(d1, 1)], aiLevel: 'normal', weather: { melee: false, ranged: false, siege: false }, wsrc: {},
       weatherCards: [], round: 1, turn: 0, starter: 0, over: false, winner: null, history: [] };
   }
   P(i) { return this.s.players[i]; }
@@ -133,10 +133,10 @@ class Game {
     const hornU = cards.filter(c => has(c, 'horn')), morU = cards.filter(c => has(c, 'morale'));
     for (const c of cards) {
       if (c.type !== 'unit') { c.cur = 0; continue; }
-      if (has(c, 'hero')) { c.cur = c.str + (M.heroPlus || 0); continue; }
+      if (has(c, 'hero')) { c.cur = Math.max(0, c.str + (M.heroPlus || 0)); continue; }
       const base = (has(c, 'spy') && this.anyPassive('spy2')) ? c.str * 2 : c.str;
       let v = w ? (this.passiveOn(i, 'halfW') ? Math.ceil(base / 2) : Math.min(base, 1)) : base;
-      if (M.rowPlus && M.rowPlus[row]) v += M.rowPlus[row];
+      if (M.rowPlus && M.rowPlus[row]) v = Math.max(0, v + M.rowPlus[row]);
       if (has(c, 'bond')) v *= cards.filter(x => x.id === c.id).length;
       v += morU.filter(x => x !== c).length;
       if (hornSp || hornU.some(x => x !== c)) v *= 2;
@@ -232,7 +232,7 @@ class Game {
     switch (c.sp) {
       case 'frost': case 'fog': case 'rain': case 'storm': {
         const rows = WROWS[c.sp].filter(r => !s.weather[r]);
-        if (!rows.length) P.grave.push(c); else { rows.forEach(r => s.weather[r] = true); s.weatherCards.push({ c, owner: i }); }
+        if (!rows.length) P.grave.push(c); else { s.wsrc = s.wsrc || {}; rows.forEach(r => { s.weather[r] = true; s.wsrc[r] = c.sp; }); s.weatherCards.push({ c, owner: i }); }
         for (const row of WROWS[c.sp]) this.fx('weather', { i, row, sp: c.sp });
         break;
       }
@@ -260,11 +260,11 @@ class Game {
   }
   clearWeather() {
     for (const w of this.s.weatherCards) this.P(w.owner).grave.push(w.c);
-    this.s.weatherCards = []; this.s.weather = { melee: false, ranged: false, siege: false };
+    this.s.weatherCards = []; this.s.weather = { melee: false, ranged: false, siege: false }; this.s.wsrc = {};
   }
   startWeather() {
     const sw = [...new Set([0, 1].flatMap(i => md(this, i).startW || []))];
-    for (const sp of sw) for (const r of (WROWS[sp] || [])) if (!this.s.weather[r]) { this.s.weather[r] = true; this.fx('weather', { row: r, sp }); }
+    for (const sp of sw) for (const r of (WROWS[sp] || [])) if (!this.s.weather[r]) { this.s.weather[r] = true; (this.s.wsrc = this.s.wsrc || {})[r] = sp; this.fx('weather', { row: r, sp }); }
     if (sw.length) this.calc();
   }
   transformRow(j, row) {
@@ -382,7 +382,8 @@ class Game {
     if (s.round === 3) for (const i of [0, 1]) if (pk(this.P(i).faction) === 'revive3') {
       const P = this.P(i), cands = P.grave.filter(c => c.type === 'unit' && !has(c, 'spy') && !has(c, 'hero')); shuffle(cands);
       const pick = cands.slice(0, 2);
-      for (const c of pick) { P.grave.splice(P.grave.indexOf(c), 1); c.cur = c.str; P.rows[c.row === 'agile' ? 'melee' : c.row].push(c); this.fx('revive', { i, card: c }); }
+      for (const c of pick) { P.grave.splice(P.grave.indexOf(c), 1); c.cur = c.str; P.rows[c.row === 'agile' ? 'melee' : c.row].push(c); }
+      if (pick.length) this.fx('qiqin', { i, cards: pick });
       if (pick.length) this.log(`${FACTIONS[P.faction].name}被动【七擒七纵】：${this.nm(i)}的 ${pick.map(c => '【' + c.name + '】').join('')} 重返战场`);
       this.calc();
     }
