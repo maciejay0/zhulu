@@ -12,6 +12,12 @@ let SAVE = (() => {
   try { d = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   if (!d || !d.decks) d = { decks: {} };
   for (const f of PLAYABLE_FACTIONS) if (!d.decks[f] || !LEADER_BY_ID[d.decks[f].leader]) d.decks[f] = defaultDeck(f);
+  // 旧存档清理：已下架（张数为 0）的牌去掉，空出来的名额补成默认在野名将，保证牌组仍然合规
+  for (const f of PLAYABLE_FACTIONS) {
+    const cs = d.decks[f].cards; let lost = 0;
+    for (const id in cs) { const c = CARD_BY_ID[id]; if (!c || !c.copies) { lost += cs[id]; delete cs[id]; } else if (cs[id] > c.copies) cs[id] = c.copies; }
+    for (const n of DEFAULT_NEUTRAL) { if (lost <= 0) break; const c = CARDS.find(x => x.name === n && x.faction === 'neutral'); if (c && !cs[c.id]) { cs[c.id] = 1; lost--; } }
+  }
   return d;
 })();
 function persist() { try { localStorage.setItem(STORE, JSON.stringify(SAVE)); } catch (e) {} }
@@ -185,7 +191,7 @@ function selectCard(uid) {
   sfx('pick');
   const ts = g.targets(0, c);
   UI.sel = uid; UI.inspect = null; UI.passArm = 0;
-  UI.targets = { rows: ts.filter(t => t.row), uids: ts.filter(t => t.uid).map(t => t.uid), direct: c.type === 'special' && ['frost', 'fog', 'rain', 'clear', 'scorch'].includes(c.sp), list: ts };
+  UI.targets = { rows: ts.filter(t => t.row), uids: ts.filter(t => t.uid).map(t => t.uid), direct: c.type === 'special' && ['frost', 'fog', 'rain', 'storm', 'clear', 'scorch'].includes(c.sp), list: ts };
   if (TUT.cur && TUT.cur.card === c.name && TUT.cur.row) UI.targets.rows = UI.targets.rows.filter(r => r.row === TUT.cur.row);
   render();
 }
@@ -232,7 +238,8 @@ $('#game').addEventListener('click', e => {
 function leaderModal(i) {
   const g = UI.game, P = g.P(i), L = g.leaderDef(i), F = FACTIONS[P.faction];
   const can = i === 0 && myTurn() && g.canUseLeader(0);
-  let state = P.leaderUsed ? '已使用' : g.leadersBlocked() ? '已被封印（' + LEADERS.find(l => l.act === 'block').name + '的被动）' : (i === 0 && !g.canUseLeader(0) ? '当前条件不满足' : '可用');
+  const passive = typeof L_PASSIVE !== 'undefined' && L_PASSIVE[L.act];
+  let state = passive ? (L.act !== 'block' && g.leadersBlocked() ? '已被封印（司马懿的被动）' : '被动技能，整场自动生效') : P.leaderUsed ? '已使用' : g.leadersBlocked() ? '已被封印（' + LEADERS.find(l => l.act === 'block').name + '的被动）' : (i === 0 && !g.canUseLeader(0) ? '当前条件不满足' : '可用');
   const b = modal(`${ART[L.name] ? `<img class="lpt" src="${ART[L.name]}" style="border-color:${F.accent}" alt="">` : ''}<h3 style="text-align:center">${THEME.glyph ? F.full + ' · ' + V.leader + ' · ' + L.name : F.emblem + ' ' + L.name}</h3><p>${L.desc}</p><p><small>状态：${state}</small></p>
     <p><small>阵营被动（${F.full || F.name}）：${F.passive}</small></p>
     <div class="btns">${can ? '<button class="btn pri" id="mUse">发动（消耗本回合）</button>' : ''}<button class="btn" id="mClose">关闭</button></div>`);
@@ -343,7 +350,7 @@ function aiQuip(g, i, a, before) {
     const c = g.P(i).hand.find(x => x.uid === a.uid); if (!c) return;
     if (has(c, 'spy')) line = pickOne(QUIPS.spy);
     else if (c.sp === 'scorch') line = pickOne(QUIPS.scorch);
-    else if (['frost', 'fog', 'rain'].includes(c.sp)) line = pickOne(QUIPS.weather);
+    else if (['frost', 'fog', 'rain', 'storm'].includes(c.sp)) line = pickOne(QUIPS.weather);
     else if (has(c, 'hero') && !(typeof VO_CARD !== 'undefined' && VO_CARD[c.name])) line = pickOne(QUIPS.hero);
     else if (op.passed && before < 0) line = pickOne(QUIPS.chase);
     else chance = 0;
@@ -361,6 +368,12 @@ const hooks = {
   log(m) { if (/打出【/.test(m)) return; toast(m); },
   fx(t, d) { if (FXH[t]) FXH[t](d); },
   roundStamp(info) { return fxRound(info); },
+  reveal(cards, title) {  // 曹丕：看对手手牌
+    return new Promise(res => {
+      const b = modal(`<h3>${title}</h3><div class="pick">${cards.map(c => cardHTML(c, 'big')).join('')}</div><p><small>只有你能看到，对手不知道你看了哪几张。</small></p><div class="btns"><button class="btn pri" id="rvOk">记住了</button></div>`);
+      b.querySelector('#rvOk').onclick = () => { closeModal(); res(); };
+    });
+  },
   roundEnd(info) {
     return new Promise(res => {
       const g = UI.game;
@@ -397,7 +410,7 @@ function chosenDeck(fac, choice) {
 function startGame() {
   let me = UI.setup.me, choice = UI.setup.deck || 'custom', randomNote = '';
   if (me === 'random') {
-    me = PLAYABLE_FACTIONS[Math.floor(Math.random() * 4)];
+    me = PLAYABLE_FACTIONS[Math.floor(Math.random() * PLAYABLE_FACTIONS.length)];
     const opts = ['custom', ...PRESETS.filter(p => p.faction === me).map(p => p.id)];
     choice = opts[Math.floor(Math.random() * opts.length)];
   }
@@ -407,7 +420,7 @@ function startGame() {
   let d1;
   if (CH) d1 = chalDeck(CH);
   else {
-    const opp = UI.setup.opp === 'random' ? PLAYABLE_FACTIONS[Math.floor(Math.random() * 4)] : UI.setup.opp;
+    const opp = UI.setup.opp === 'random' ? PLAYABLE_FACTIONS[Math.floor(Math.random() * PLAYABLE_FACTIONS.length)] : UI.setup.opp;
     const oppOpts = [defaultDeck(opp), ...PRESETS.filter(p => p.faction === opp).map(presetDeck)];
     d1 = oppOpts[Math.floor(Math.random() * oppOpts.length)];
     const ls = LEADERS.filter(l => l.faction === opp); if (d1.leader === defaultDeck(opp).leader) d1.leader = ls[Math.floor(Math.random() * ls.length)].id;
@@ -503,7 +516,7 @@ function renderRules() {
 }
 $('#ruleAbils').innerHTML = Object.keys(ABIL_TEXT).map(k => `<li>${ABIL_TEXT[k]}</li>`).join('');
 $('#ruleSp').innerHTML = RAW_SPECIAL.map(r => `<li><b>${r[0]}</b>：${SP_TEXT[r[1]]}</li>`).join('');
-$('#ruleFac').innerHTML = PLAYABLE_FACTIONS.map(f => `<li><b>${FACTIONS[f].full || FACTIONS[f].name}</b>：${FACTIONS[f].passive}</li>`).join('') + `<li>${V.leader}技能：每场比赛限用一次，组牌时每个阵营有 2 位${V.leader}可选。</li>`;
+$('#ruleFac').innerHTML = PLAYABLE_FACTIONS.map(f => `<li><b>${FACTIONS[f].full || FACTIONS[f].name}</b>：${FACTIONS[f].passive}</li>`).join('') + `<li>${V.leader}技能：每场比赛限用一次（标「被动」的整场自动生效），组牌时每个阵营有 4 位${V.leader}可选。</li>`;
 window.addEventListener('resize', () => requestAnimationFrame(layoutRows));
 
 

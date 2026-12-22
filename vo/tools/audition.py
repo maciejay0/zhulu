@@ -1,7 +1,12 @@
 # 生成试听页：python3 audition.py <pack.json> <out.html>
 import sys, json
 sys.path.insert(0, __import__('os').path.dirname(__file__))
-MAN = json.load(open(__import__('os').path.join(__import__('os').path.dirname(__file__), '..', 'manifest.json'), encoding='utf-8'))
+_d = __import__('os').path.dirname(__file__)
+MAN = json.load(open(__import__('os').path.join(_d, '..', 'manifest.json'), encoding='utf-8'))
+_j = __import__('os').path.join(_d, '..', 'jobs_v25.json')
+if __import__('os').path.exists(_j):
+    J = json.load(open(_j, encoding='utf-8'))
+    MAN.append({'group': 9, 'name': '新主公与南蛮（v2.5）', 'lines': [{'who': j['who'], 'key': l['key'], 't': l['t']} for j in J for l in j['lines']]})
 pack = json.load(open(sys.argv[1], encoding='utf-8'))
 KEYN = {'start': '开局', 'skill0': '技能①', 'skill1': '技能②', 'win': '胜利', 'lose': '失败', 'card0': '出牌①', 'card1': '出牌②'}
 rows = []

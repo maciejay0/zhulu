@@ -357,7 +357,7 @@ small{opacity:.75}
 
 /* ===== 开战界面 ===== */
 .fcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.fcards.five{grid-template-columns:repeat(5,1fr);gap:6px}
+.fcards.five{grid-template-columns:repeat(3,1fr);gap:6px}
 .fcard{position:relative;border-radius:10px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:linear-gradient(170deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 3px 8px rgba(0,0,0,.5);opacity:.62;transition:transform .15s,opacity .15s}
 .fcard.on{opacity:1;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 16px color-mix(in srgb,var(--ac) 60%,transparent);transform:translateY(-2px)}
 .fcard .fimg{width:100%;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:#efe3c8;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
@@ -494,6 +494,13 @@ body.dragging{cursor:grabbing}
 .cf:active{transform:scale(.98)}
 .cf img{width:60px;height:82px;object-fit:cover;object-position:50% 18%;border-radius:8px;border:2px solid var(--ac);flex:none}
 .cf span{display:flex;flex-direction:column;gap:3px}.cf b{font-size:18px;letter-spacing:2px}.cf i{font-style:normal;font-size:12px;color:var(--ac)}.cf small{font-size:12px;opacity:.85;line-height:1.5}
+
+/* 南中瘴气 / 驱兽 */
+.wx-storm{background:linear-gradient(90deg,rgba(170,200,130,.9),rgba(110,140,80,.7))}
+.beastflash{background:radial-gradient(ellipse,rgba(240,184,96,.45),transparent 70%) !important}
+/* 每阵营 4 位主公：两列排布 */
+.leaders,.sleaders{display:grid !important;grid-template-columns:1fr 1fr;gap:6px}
+.sleaders .sl b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -818,8 +825,10 @@ let UID_SEQ = 1;
 function has(c, a) { return !!(c && c.abil && c.abil.indexOf(a) >= 0); }
 function mkCard(def) { return Object.assign({ uid: UID_SEQ++, cur: def.str }, def); }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const WROW = { frost: 'melee', fog: 'ranged', rain: 'siege' };
-const L_WEATHER = { wFrost: 'frost', wFog: 'fog', wRain: 'rain' };
+const WROW = { frost: 'melee', fog: 'ranged', rain: 'siege', storm: 'ranged' };
+const WROWS = { frost: ['melee'], fog: ['ranged'], rain: ['siege'], storm: ['ranged', 'siege'] };  // 南中瘴气同时压远程和攻城
+const L_WEATHER = { wFrost: 'frost', wFog: 'fog', wRain: 'rain', wStorm: 'storm' };
+const L_PASSIVE = { block: 1, draw1: 1, spy2: 1, halfW: 1 };  // 被动主公技（不能主动发动，被鹰视狼顾封住时失效）
 const L_HORN = { hornM: 'melee', hornR: 'ranged', hornS: 'siege' };
 const L_SCORCH = { scorchM: 'melee', scorchR: 'ranged', scorchS: 'siege' };
 function scorchBestRow(g, o) { g.calc(); let best = null, bv = 9; for (const r of ROWS) { const v = g.rowScore(o, r); if (v > bv && g.P(o).rows[r].some(c => c.type === 'unit' && !has(c, 'hero') && c.cur > 0)) { bv = v; best = r; } } return best; }
@@ -832,7 +841,7 @@ function newPlayer(d, own) {
   for (const id in d.cards) { const def = CARD_BY_ID[id]; if (!def) continue; for (let k = 0; k < d.cards[id]; k++) { const c = mkCard(def); c.own = own; deck.push(c); } }
   shuffle(deck);
   return { faction: d.faction, leader: d.leader, leaderUsed: false, deck, hand: [], grave: [],
-    rows: { melee: [], ranged: [], siege: [] }, horns: { melee: null, ranged: null, siege: null },
+    rows: { melee: [], ranged: [], siege: [] }, horns: { melee: null, ranged: null, siege: null }, beast: { melee: false, ranged: false, siege: false },
     lives: 2, passed: false, played: 0 };
 }
 
@@ -860,10 +869,18 @@ class Game {
   // ---------- 领袖 ----------
   leaderDef(i) { return LEADER_BY_ID[this.P(i).leader]; }
   leadersBlocked() { return [0, 1].some(i => this.leaderDef(i).act === 'block'); }
+  passiveOn(i, act) { const L = this.leaderDef(i); return L && L.act === act && (act === 'block' || !this.leadersBlocked()); }
+  anyPassive(act) { return this.passiveOn(0, act) || this.passiveOn(1, act); }
   canUseLeader(i) {
     const P = this.P(i), L = this.leaderDef(i);
     if (P.leaderUsed || this.leadersBlocked() || md(this, i).noLeader) return false;
-    if (L_WEATHER[L.act]) { const k = L_WEATHER[L.act]; return !this.s.weather[WROW[k]] && P.deck.some(c => c.sp === k); }
+    if (L_PASSIVE[L.act]) return false;
+    if (L_WEATHER[L.act]) { const k = L_WEATHER[L.act]; return WROWS[k].some(r => !this.s.weather[r]) && P.deck.some(c => c.sp === k); }
+    if (L.act === 'anyW') return P.deck.some(c => WROWS[c.sp] && WROWS[c.sp].some(r => !this.s.weather[r]));
+    if (L.act === 'clearW') return ROWS.some(r => this.s.weather[r]);
+    if (L.act === 'peek3') return this.P(1 - i).hand.length > 0;
+    if (L.act === 'discard2') return P.hand.length >= 2 && P.deck.length > 0;
+    if (L.act === 'reshuffle') return P.grave.length + this.P(1 - i).grave.length > 0;
     if (L_HORN[L.act]) return !P.horns[L_HORN[L.act]];
     if (L.act === 'scorchBest') return !!scorchBestRow(this, 1 - i);
     if (L_SCORCH[L.act]) { const r = L_SCORCH[L.act]; this.calc(); return this.rowScore(1 - i, r) >= 10 && this.P(1 - i).rows[r].some(c => c.type === 'unit' && !has(c, 'hero') && c.cur > 0); }
@@ -897,6 +914,36 @@ class Game {
         const c = src.grave.splice(k, 1)[0]; c.cur = c.str; P.hand.push(c);
         this.log(`${this.nm(i)}把【${c.name}】收入手牌`);
       }
+    } else if (L.act === 'anyW') {
+      const cands = P.deck.filter(c => WROWS[c.sp] && WROWS[c.sp].some(r => !this.s.weather[r]));
+      const seen = {}, opts = cands.filter(c => !seen[c.sp] && (seen[c.sp] = 1));
+      if (opts.length) {
+        this.upd();
+        const uid = opts.length === 1 ? opts[0].uid : await this.ctrls[i].chooseCard(this, i, opts, '选择一张天时，从牌组中打出', false, 'weather');
+        const k = P.deck.findIndex(c => c.uid === (uid == null ? opts[0].uid : uid));
+        if (k >= 0) this.playSpecial(i, P.deck.splice(k, 1)[0], {});
+      }
+    } else if (L.act === 'clearW') {
+      this.fx('clear', { i }); this.clearWeather(); if (this.draw(i, 1)) this.log(`${this.nm(i)}抽了 1 张牌`);
+    } else if (L.act === 'peek3') {
+      const h = this.P(1 - i).hand.slice(); shuffle(h); const seen = h.slice(0, 3);
+      this.log(`${this.nm(i)}看到了${this.nm(1 - i)}的 ${seen.length} 张手牌`);
+      if (!this.sim && this.h.reveal && i === 0) await this.h.reveal(seen, `【${L.name}】对手的 ${seen.length} 张手牌`);
+      if (i === 1) this.s.peeked = seen.map(c => c.uid);
+    } else if (L.act === 'discard2') {
+      this.upd();
+      for (let n = 0; n < 2 && P.hand.length; n++) {
+        const uid = await this.ctrls[i].chooseCard(this, i, P.hand.slice(), `弃掉第 ${n + 1} 张手牌（共 2 张）`, false, 'discard');
+        const k = Math.max(0, P.hand.findIndex(c => c.uid === uid)); P.grave.push(P.hand.splice(k, 1)[0]);
+      }
+      if (P.deck.length) {
+        const uid = await this.ctrls[i].chooseCard(this, i, P.deck.slice(), '从牌组中任选一张加入手牌', false, 'deckpick');
+        const k = Math.max(0, P.deck.findIndex(c => c.uid === uid)); P.hand.push(P.deck.splice(k, 1)[0]);
+      }
+      this.log(`${this.nm(i)}弃 2 张手牌，从牌组挑了 1 张`);
+    } else if (L.act === 'reshuffle') {
+      for (const j of [0, 1]) { const Q = this.P(j); for (const c of Q.grave) { c.cur = c.str; Q.deck.push(c); } Q.grave = []; shuffle(Q.deck); }
+      this.log('双方弃牌堆都洗回了牌组');
     }
     this.calc();
   }
@@ -909,7 +956,8 @@ class Game {
     for (const c of cards) {
       if (c.type !== 'unit') { c.cur = 0; continue; }
       if (has(c, 'hero')) { c.cur = c.str + (M.heroPlus || 0); continue; }
-      let v = w ? Math.min(c.str, 1) : c.str;
+      const base = (has(c, 'spy') && this.anyPassive('spy2')) ? c.str * 2 : c.str;
+      let v = w ? (this.passiveOn(i, 'halfW') ? Math.ceil(base / 2) : Math.min(base, 1)) : base;
       if (M.rowPlus && M.rowPlus[row]) v += M.rowPlus[row];
       if (has(c, 'bond')) v *= cards.filter(x => x.id === c.id).length;
       v += morU.filter(x => x !== c).length;
@@ -929,6 +977,7 @@ class Game {
     }
     switch (c.sp) {
       case 'horn': return ROWS.filter(r => !P.horns[r]).map(r => ({ row: r, side: i }));
+      case 'beast': return ROWS.filter(r => !P.beast[r]).map(r => ({ row: r, side: i }));
       case 'decoy': {
         const t = [];
         for (const r of ROWS) for (const x of P.rows[r]) if (x.type === 'unit' && !has(x, 'hero')) t.push({ uid: x.uid });
@@ -961,6 +1010,8 @@ class Game {
     c.cur = c.str;
     this.P(side).rows[row].push(c);
     this.fx('place', { i, side, card: c, row });
+    if (has(c, 'beast')) { this.P(side).beast[row] = true; }
+    if (has(c, 'beast') || (has(c, 'berserk') && this.P(side).beast[row])) this.transformRow(side, row);
     if (spy) { const n = this.draw(i, 2); this.log(`${this.nm(i)}的间谍潜入敌阵，抽了 ${n} 张牌`); }
     if (has(c, 'muster') && c.group) {
       const grp = me.deck.filter(x => x.group === c.group);
@@ -1001,12 +1052,14 @@ class Game {
   playSpecial(i, c, target) {
     const P = this.P(i), s = this.s;
     switch (c.sp) {
-      case 'frost': case 'fog': case 'rain': {
-        const row = WROW[c.sp];
-        if (s.weather[row]) P.grave.push(c); else { s.weather[row] = true; s.weatherCards.push({ c, owner: i }); }
-        this.fx('weather', { i, row, sp: c.sp });
+      case 'frost': case 'fog': case 'rain': case 'storm': {
+        const rows = WROWS[c.sp].filter(r => !s.weather[r]);
+        if (!rows.length) P.grave.push(c); else { rows.forEach(r => s.weather[r] = true); s.weatherCards.push({ c, owner: i }); }
+        for (const row of WROWS[c.sp]) this.fx('weather', { i, row, sp: c.sp });
         break;
       }
+      case 'beast':
+        P.beast[target.row] = true; this.fx('beast', { i, row: target.row }); this.transformRow(i, target.row); P.grave.push(c); break;
       case 'clear':
         this.fx('clear', { i }); this.clearWeather(); P.grave.push(c); break;
       case 'horn':
@@ -1033,22 +1086,40 @@ class Game {
   }
   startWeather() {
     const sw = [...new Set([0, 1].flatMap(i => md(this, i).startW || []))];
-    for (const sp of sw) { const r = WROW[sp]; if (r && !this.s.weather[r]) { this.s.weather[r] = true; this.fx('weather', { row: r, sp }); } }
+    for (const sp of sw) for (const r of (WROWS[sp] || [])) if (!this.s.weather[r]) { this.s.weather[r] = true; this.fx('weather', { row: r, sp }); }
     if (sw.length) this.calc();
+  }
+  transformRow(j, row) {
+    const R = this.P(j).rows[row]; let n = 0;
+    for (const c of R) if (has(c, 'berserk') && c.into && CARD_BY_ID[c.into]) {
+      const t = CARD_BY_ID[c.into], from = c.name;
+      Object.assign(c, { id: t.id, name: t.name, str: t.str, cur: t.str, abil: t.abil.slice(), icon: t.icon, into: null, row: t.row || c.row });
+      n++; this.fx('transform', { side: j, card: c, from });
+    }
+    if (n) this.log(`${n} 名驯兽蛮兵化作猛兽！`);
+  }
+  avenge(list) {  // 复仇：被消灭的单位召唤继任者到原排
+    for (const { c, j, r } of list) {
+      const t = c.summon && CARD_BY_ID[c.summon]; if (!t) continue;
+      const nc = mkCard(t); nc.own = j; this.P(j).rows[r].push(nc);
+      this.log(`【${c.name}】倒下，【${nc.name}】接替上阵`); this.fx('avenge', { side: j, card: nc, row: r });
+    }
   }
   kill(list, why, sideHint) {
     if (!list.length) return;
     this.fx('burn', { cards: list });
+    const av = [];
     for (const j of [0, 1]) for (const r of ROWS) {
       const P = this.P(j);
-      P.rows[r] = P.rows[r].filter(x => { if (list.includes(x)) { x.cur = x.str; P.grave.push(x); return false; } return true; });
+      P.rows[r] = P.rows[r].filter(x => { if (list.includes(x)) { x.cur = x.str; P.grave.push(x); if (has(x, 'avenger')) av.push({ c: x, j, r }); return false; } return true; });
     }
     this.log(`${why}烧毁了 ${list.map(x => '【' + x.name + '】').join('')}`);
+    this.avenge(av);
   }
 
   // ---------- 流程 ----------
   async start() {
-    for (const i of [0, 1]) { this.draw(i, 10 + (md(this, i).draw || 0)); if (md(this, i).lives) this.P(i).lives = md(this, i).lives; }
+    for (const i of [0, 1]) { this.draw(i, 10 + (md(this, i).draw || 0) + (this.passiveOn(i, 'draw1') ? 1 : 0)); if (md(this, i).lives) this.P(i).lives = md(this, i).lives; }
     this.upd();
     if (!md(this, 1).noMull) await this.ctrls[1].mulligan(this, 1);
     if (!md(this, 0).noMull) await this.ctrls[0].mulligan(this, 0);
@@ -1108,15 +1179,19 @@ class Game {
         const units = ROWS.flatMap(r => P.rows[r]).filter(c => c.type === 'unit');
         if (units.length) { keep = units[Math.floor(Math.random() * units.length)]; notes.push(`${FACTIONS[P.faction].name}被动：${this.nm(i)}的【${keep.name}】留在了场上`); }
       }
+      const av = [];
       for (const r of ROWS) {
-        for (const c of P.rows[r]) if (c !== keep) { c.cur = c.str; P.grave.push(c); }
+        for (const c of P.rows[r]) if (c !== keep) { c.cur = c.str; P.grave.push(c); if (has(c, 'avenger')) av.push({ c, j: i, r }); }
         P.rows[r] = P.rows[r].includes(keep) ? [keep] : [];
+        P.beast[r] = false;
         if (P.horns[r] && !P.horns[r].leaderHorn) P.grave.push(P.horns[r]);
         P.horns[r] = null;
       }
+      P.avPending = av;
       P.passed = false; P.played = 0;
     }
     this.clearWeather();
+    for (const i of [0, 1]) { const av = this.P(i).avPending || []; this.P(i).avPending = null; if (av.length) this.avenge(av); }
     const L = [this.P(0).lives, this.P(1).lives];
     if (L[0] <= 0 || L[1] <= 0) { s.over = true; s.winner = L[0] > 0 ? 0 : L[1] > 0 ? 1 : -1; }
     this.calc(); this.upd();
@@ -1126,6 +1201,13 @@ class Game {
     s.turn = w >= 0 ? w : 1 - s.starter; { const ff = [0, 1].filter(i => md(this, i).first); if (ff.length === 1) s.turn = ff[0]; } s.starter = s.turn;
     for (const i of [0, 1]) if (md(this, i).roundDraw) { const n = this.draw(i, md(this, i).roundDraw); if (n) this.log(`${this.nm(i)}【${md(this, i).roundDrawName || '援军'}】额外抽 ${n} 张牌`); }
     this.startWeather();
+    if (s.round === 3) for (const i of [0, 1]) if (pk(this.P(i).faction) === 'revive3') {
+      const P = this.P(i), cands = P.grave.filter(c => c.type === 'unit' && !has(c, 'spy') && !has(c, 'hero')); shuffle(cands);
+      const pick = cands.slice(0, 2);
+      for (const c of pick) { P.grave.splice(P.grave.indexOf(c), 1); c.cur = c.str; P.rows[c.row === 'agile' ? 'melee' : c.row].push(c); this.fx('revive', { i, card: c }); }
+      if (pick.length) this.log(`${FACTIONS[P.faction].name}被动【七擒七纵】：${this.nm(i)}的 ${pick.map(c => '【' + c.name + '】').join('')} 重返战场`);
+      this.calc();
+    }
     this.log(`第 ${s.round} 局开始，${this.nm(s.turn)}先手`);
   }
 }
@@ -1142,8 +1224,14 @@ const AI = {
     return v;
   },
   async chooseCard(g, i, cards, title, canSkip, purpose) {
+    if (purpose === 'weather') {  // 选对自己最有利的天时
+      let best = null, bv = -1e9; const P = g.P(i), O = g.P(1 - i);
+      for (const c of cards) { let v = 0; for (const r of WROWS[c.sp] || []) if (!g.s.weather[r]) v += AIP.unitsOf(O, r).reduce((t, x) => t + x.cur - 1, 0) - AIP.unitsOf(P, r).reduce((t, x) => t + x.cur - 1, 0); if (v > bv) { bv = v; best = c; } }
+      return best ? best.uid : null;
+    }
+    const sign = purpose === 'discard' ? -1 : 1;
     let best = null, bv = -1e9;
-    for (const c of cards) { const v = AI.cardWorth(c, purpose); if (v > bv) { bv = v; best = c; } }
+    for (const c of cards) { const v = sign * AI.cardWorth(c, purpose === 'deckpick' ? 'hand' : purpose); if (v > bv) { bv = v; best = c; } }
     return best ? best.uid : null;
   },
   async chooseRow(g, i, rows, card) {
@@ -1243,7 +1331,10 @@ const AIP = {
     if (a.type === 'leader') {
       const L = g.leaderDef(i);
       if (L_HORN[L.act]) return { v: AIP.unitsOf(P, L_HORN[L.act]).reduce((t, x) => t + x.cur, 0), c: 1 };
-      if (L_WEATHER[L.act]) { const r = WROW[L_WEATHER[L.act]]; return { v: AIP.unitsOf(O, r).reduce((t, x) => t + x.cur - 1, 0) - AIP.unitsOf(P, r).reduce((t, x) => t + x.cur - 1, 0), c: 1 }; }
+      if (L_WEATHER[L.act]) { let v = 0; for (const r of WROWS[L_WEATHER[L.act]]) if (!s.weather[r]) v += AIP.unitsOf(O, r).reduce((t, x) => t + x.cur - 1, 0) - AIP.unitsOf(P, r).reduce((t, x) => t + x.cur - 1, 0); return { v, c: 1 }; }
+      if (L.act === 'clearW') { let v = 6; for (const r of ROWS) if (s.weather[r]) v += AIP.unitsOf(P, r).reduce((t, x) => t + x.str - 1, 0) - AIP.unitsOf(O, r).reduce((t, x) => t + x.str - 1, 0); return { v, c: 1 }; }
+      if (L.act === 'discard2') return { v: 4, c: 1.2 };
+      if (L.act === 'reshuffle') return { v: 0, c: 0.6 };
       if (L_SCORCH[L.act] || L.act === 'scorchBest') { const r = L.act === 'scorchBest' ? scorchBestRow(g, 1 - i) : L_SCORCH[L.act]; if (!r) return { v: 0, c: 1 }; const vic = AIP.unitsOf(O, r), mx = Math.max(0, ...vic.map(x => x.cur)); return { v: vic.filter(x => x.cur === mx).reduce((t, x) => t + x.cur, 0), c: 1 }; }
       return { v: 0, c: 1.6 };
     }
@@ -1267,11 +1358,12 @@ const AIP = {
       return spy ? { v: -v, c: 2 } : { v, c: 0 };
     }
     switch (c.sp) {
-      case 'frost': case 'fog': case 'rain': {
-        const row = WROW[c.sp]; if (s.weather[row]) return { v: -1, c: 0 };
-        const loss = S => AIP.unitsOf(S, row).reduce((t, x) => t + x.cur - (has(x, 'bond') ? S.rows[row].filter(y => y.id === x.id).length : 1), 0);
-        return { v: loss(O) - loss(P), c: 0 };
+      case 'frost': case 'fog': case 'rain': case 'storm': {
+        const rows = WROWS[c.sp].filter(r => !s.weather[r]); if (!rows.length) return { v: -1, c: 0 };
+        const loss = (S, row) => AIP.unitsOf(S, row).reduce((t, x) => t + x.cur - (has(x, 'bond') ? S.rows[row].filter(y => y.id === x.id).length : 1), 0);
+        return { v: rows.reduce((t, row) => t + loss(O, row) - loss(P, row), 0), c: 0 };
       }
+      case 'beast': { const n = P.rows[a.target.row].filter(x => has(x, 'berserk') && x.into && CARD_BY_ID[x.into]); return { v: n.reduce((t, x) => t + CARD_BY_ID[x.into].str - x.cur, 0) - 1, c: 0 }; }
       case 'clear': { let v = 0; for (const r of ROWS) if (s.weather[r]) v += AIP.unitsOf(P, r).reduce((t, x) => t + x.str - 1, 0) - AIP.unitsOf(O, r).reduce((t, x) => t + x.str - 1, 0); return { v, c: 0 }; }
       case 'horn': { const R = P.rows[a.target.row]; if (R.some(x => has(x, 'horn'))) return { v: 0, c: 0 }; return { v: AIP.unitsOf(P, a.target.row).reduce((t, x) => t + x.cur, 0), c: 0 }; }
       case 'scorch': {
@@ -1385,7 +1477,7 @@ const AIP = {
         const cd = c.a.type === 'play' ? me.hand.find(x => x.uid === c.a.uid) : null;
         if (c.a.type === 'pass') c.score += pe.pass || 0;
         if (c.a.type === 'leader') c.score += pe.leader || 0;
-        if (cd && ['frost', 'fog', 'rain'].includes(cd.sp)) c.score += pe.weather || 0;
+        if (cd && ['frost', 'fog', 'rain', 'storm'].includes(cd.sp)) c.score += pe.weather || 0;
         if (cd && has(cd, 'spy')) c.score += pe.spy || 0;
         if (cd && has(cd, 'hero')) c.score += pe.hero || 0;
         if (cd && (cd.sp === 'scorch' || has(cd, 'scorchRow'))) c.score += pe.scorch || 0;
@@ -1414,6 +1506,12 @@ let SAVE = (() => {
   try { d = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   if (!d || !d.decks) d = { decks: {} };
   for (const f of PLAYABLE_FACTIONS) if (!d.decks[f] || !LEADER_BY_ID[d.decks[f].leader]) d.decks[f] = defaultDeck(f);
+  // 旧存档清理：已下架（张数为 0）的牌去掉，空出来的名额补成默认在野名将，保证牌组仍然合规
+  for (const f of PLAYABLE_FACTIONS) {
+    const cs = d.decks[f].cards; let lost = 0;
+    for (const id in cs) { const c = CARD_BY_ID[id]; if (!c || !c.copies) { lost += cs[id]; delete cs[id]; } else if (cs[id] > c.copies) cs[id] = c.copies; }
+    for (const n of DEFAULT_NEUTRAL) { if (lost <= 0) break; const c = CARDS.find(x => x.name === n && x.faction === 'neutral'); if (c && !cs[c.id]) { cs[c.id] = 1; lost--; } }
+  }
   return d;
 })();
 function persist() { try { localStorage.setItem(STORE, JSON.stringify(SAVE)); } catch (e) {} }
@@ -1587,7 +1685,7 @@ function selectCard(uid) {
   sfx('pick');
   const ts = g.targets(0, c);
   UI.sel = uid; UI.inspect = null; UI.passArm = 0;
-  UI.targets = { rows: ts.filter(t => t.row), uids: ts.filter(t => t.uid).map(t => t.uid), direct: c.type === 'special' && ['frost', 'fog', 'rain', 'clear', 'scorch'].includes(c.sp), list: ts };
+  UI.targets = { rows: ts.filter(t => t.row), uids: ts.filter(t => t.uid).map(t => t.uid), direct: c.type === 'special' && ['frost', 'fog', 'rain', 'storm', 'clear', 'scorch'].includes(c.sp), list: ts };
   if (TUT.cur && TUT.cur.card === c.name && TUT.cur.row) UI.targets.rows = UI.targets.rows.filter(r => r.row === TUT.cur.row);
   render();
 }
@@ -1634,7 +1732,8 @@ $('#game').addEventListener('click', e => {
 function leaderModal(i) {
   const g = UI.game, P = g.P(i), L = g.leaderDef(i), F = FACTIONS[P.faction];
   const can = i === 0 && myTurn() && g.canUseLeader(0);
-  let state = P.leaderUsed ? '已使用' : g.leadersBlocked() ? '已被封印（' + LEADERS.find(l => l.act === 'block').name + '的被动）' : (i === 0 && !g.canUseLeader(0) ? '当前条件不满足' : '可用');
+  const passive = typeof L_PASSIVE !== 'undefined' && L_PASSIVE[L.act];
+  let state = passive ? (L.act !== 'block' && g.leadersBlocked() ? '已被封印（司马懿的被动）' : '被动技能，整场自动生效') : P.leaderUsed ? '已使用' : g.leadersBlocked() ? '已被封印（' + LEADERS.find(l => l.act === 'block').name + '的被动）' : (i === 0 && !g.canUseLeader(0) ? '当前条件不满足' : '可用');
   const b = modal(`${ART[L.name] ? `<img class="lpt" src="${ART[L.name]}" style="border-color:${F.accent}" alt="">` : ''}<h3 style="text-align:center">${THEME.glyph ? F.full + ' · ' + V.leader + ' · ' + L.name : F.emblem + ' ' + L.name}</h3><p>${L.desc}</p><p><small>状态：${state}</small></p>
     <p><small>阵营被动（${F.full || F.name}）：${F.passive}</small></p>
     <div class="btns">${can ? '<button class="btn pri" id="mUse">发动（消耗本回合）</button>' : ''}<button class="btn" id="mClose">关闭</button></div>`);
@@ -1745,7 +1844,7 @@ function aiQuip(g, i, a, before) {
     const c = g.P(i).hand.find(x => x.uid === a.uid); if (!c) return;
     if (has(c, 'spy')) line = pickOne(QUIPS.spy);
     else if (c.sp === 'scorch') line = pickOne(QUIPS.scorch);
-    else if (['frost', 'fog', 'rain'].includes(c.sp)) line = pickOne(QUIPS.weather);
+    else if (['frost', 'fog', 'rain', 'storm'].includes(c.sp)) line = pickOne(QUIPS.weather);
     else if (has(c, 'hero') && !(typeof VO_CARD !== 'undefined' && VO_CARD[c.name])) line = pickOne(QUIPS.hero);
     else if (op.passed && before < 0) line = pickOne(QUIPS.chase);
     else chance = 0;
@@ -1763,6 +1862,12 @@ const hooks = {
   log(m) { if (/打出【/.test(m)) return; toast(m); },
   fx(t, d) { if (FXH[t]) FXH[t](d); },
   roundStamp(info) { return fxRound(info); },
+  reveal(cards, title) {  // 曹丕：看对手手牌
+    return new Promise(res => {
+      const b = modal(`<h3>${title}</h3><div class="pick">${cards.map(c => cardHTML(c, 'big')).join('')}</div><p><small>只有你能看到，对手不知道你看了哪几张。</small></p><div class="btns"><button class="btn pri" id="rvOk">记住了</button></div>`);
+      b.querySelector('#rvOk').onclick = () => { closeModal(); res(); };
+    });
+  },
   roundEnd(info) {
     return new Promise(res => {
       const g = UI.game;
@@ -1799,7 +1904,7 @@ function chosenDeck(fac, choice) {
 function startGame() {
   let me = UI.setup.me, choice = UI.setup.deck || 'custom', randomNote = '';
   if (me === 'random') {
-    me = PLAYABLE_FACTIONS[Math.floor(Math.random() * 4)];
+    me = PLAYABLE_FACTIONS[Math.floor(Math.random() * PLAYABLE_FACTIONS.length)];
     const opts = ['custom', ...PRESETS.filter(p => p.faction === me).map(p => p.id)];
     choice = opts[Math.floor(Math.random() * opts.length)];
   }
@@ -1809,7 +1914,7 @@ function startGame() {
   let d1;
   if (CH) d1 = chalDeck(CH);
   else {
-    const opp = UI.setup.opp === 'random' ? PLAYABLE_FACTIONS[Math.floor(Math.random() * 4)] : UI.setup.opp;
+    const opp = UI.setup.opp === 'random' ? PLAYABLE_FACTIONS[Math.floor(Math.random() * PLAYABLE_FACTIONS.length)] : UI.setup.opp;
     const oppOpts = [defaultDeck(opp), ...PRESETS.filter(p => p.faction === opp).map(presetDeck)];
     d1 = oppOpts[Math.floor(Math.random() * oppOpts.length)];
     const ls = LEADERS.filter(l => l.faction === opp); if (d1.leader === defaultDeck(opp).leader) d1.leader = ls[Math.floor(Math.random() * ls.length)].id;
@@ -1905,7 +2010,7 @@ function renderRules() {
 }
 $('#ruleAbils').innerHTML = Object.keys(ABIL_TEXT).map(k => `<li>${ABIL_TEXT[k]}</li>`).join('');
 $('#ruleSp').innerHTML = RAW_SPECIAL.map(r => `<li><b>${r[0]}</b>：${SP_TEXT[r[1]]}</li>`).join('');
-$('#ruleFac').innerHTML = PLAYABLE_FACTIONS.map(f => `<li><b>${FACTIONS[f].full || FACTIONS[f].name}</b>：${FACTIONS[f].passive}</li>`).join('') + `<li>${V.leader}技能：每场比赛限用一次，组牌时每个阵营有 2 位${V.leader}可选。</li>`;
+$('#ruleFac').innerHTML = PLAYABLE_FACTIONS.map(f => `<li><b>${FACTIONS[f].full || FACTIONS[f].name}</b>：${FACTIONS[f].passive}</li>`).join('') + `<li>${V.leader}技能：每场比赛限用一次（标「被动」的整场自动生效），组牌时每个阵营有 4 位${V.leader}可选。</li>`;
 window.addEventListener('resize', () => requestAnimationFrame(layoutRows));
 
 
@@ -2498,8 +2603,30 @@ const FXH = {
       later(1400, () => d.remove());
     });
     const c = CARD_BY_ID['sp_' + sp];
+    if (FX.lastW && FX.lastW.sp === sp && Date.now() - FX.lastW.t < 400) return;  // 瘴气一次压两排，只出一次标题
+    FX.lastW = { sp, t: Date.now() };
     sfx(sp, 120);
-    later(300, () => brushTitle(c.name, THEME.weather, sp === 'frost' ? '#d8ecff' : sp === 'fog' ? '#e8e4dc' : '#a8c8ec'));
+    later(300, () => brushTitle(c.name, THEME.weather, sp === 'frost' ? '#d8ecff' : sp === 'fog' ? '#e8e4dc' : sp === 'storm' ? '#b8d89a' : '#a8c8ec'));
+  },
+  beast({ i, row }) {
+    later(i === 1 ? 600 : 250, () => {
+      const el = document.querySelector(`.row[data-side="${i}"][data-row="${row}"]`); if (!el) return;
+      const r = rectOf(el), f = fxEl('', 'rowflash beastflash', r); later(900, () => f.remove());
+      stamp('兽', r.x + 26, r.y + r.h / 2, 40); sfx('beast');
+    });
+  },
+  transform({ side, card, from }) {
+    later(side === 1 ? 900 : 550, () => {
+      const el = document.querySelector(`.rcards .card[data-uid="${card.uid}"]`); if (!el) return;
+      const p = centerOf(rectOf(el)); splash(p.x, p.y, 70, '#8a5a1e'); stamp('象', p.x, p.y, 34, { ms: 1000 });
+    });
+    later(side === 1 ? 900 : 550, () => sfx('roar'));
+  },
+  avenge({ side, card }) {
+    later(700, () => {
+      const el = document.querySelector(`.rcards .card[data-uid="${card.uid}"]`); if (!el) return;
+      const p = centerOf(rectOf(el)); ring(p.x, p.y, 90, '#8a5a1e', 'wide'); stamp('仇', p.x, p.y, 36, { ms: 1200 }); sfx('revive');
+    });
   },
   clear() {
     const g = gameRect();
@@ -2790,6 +2917,9 @@ const SFX_KIT = {
   frost(c, t) { sNoise(c, t, { type: 'highpass', f: 4000, f2: 9000, a: 0.02, d: 0.9, g: 0.22 }); [2093, 2637, 3136, 2794].forEach((f, k) => sTone(c, t + 0.06 + k * 0.07, { f, d: 0.4, g: 0.07 })); },
   fog(c, t) { sNoise(c, t, { type: 'lowpass', f: 300, f2: 1300, a: 0.45, d: 1.1, g: 0.35 }); sTone(c, t, { f: 110, f2: 98, a: 0.4, d: 1.2, g: 0.12 }); },
   rain(c, t) { sNoise(c, t, { type: 'bandpass', f: 3200, q: 0.6, a: 0.2, d: 1.4, g: 0.3 }); for (let k = 0; k < 14; k++) sNoise(c, t + Math.random() * 1.2, { type: 'highpass', f: 5000, d: 0.02, g: 0.12 }); sTone(c, t + 0.1, { f: 55, f2: 40, d: 1, g: 0.25 }); },
+  storm(c, t) { SFX_KIT.fog(c, t); SFX_KIT.rain(c, t + 0.15); },
+  beast(c, t) { [0, 0.2, 0.4].forEach(d => sDrum(c, t + d, 0.7, 70)); sTone(c, t + 0.1, { f: 180, f2: 120, type: 'sawtooth', a: 0.05, d: 0.5, g: 0.12 }); },
+  roar(c, t) { sTone(c, t, { f: 320, f2: 520, type: 'sawtooth', a: 0.08, d: 0.25, g: 0.14 }); sTone(c, t + 0.3, { f: 520, f2: 260, type: 'sawtooth', d: 0.5, g: 0.14 }); sNoise(c, t, { type: 'bandpass', f: 900, q: 2, a: 0.05, d: 0.7, g: 0.2 }); sDrum(c, t + 0.05, 0.8, 60); },
   clear(c, t) { [523, 659, 784, 1047].forEach((f, k) => sTone(c, t + k * 0.09, { f, d: 0.9, g: 0.12 })); sNoise(c, t, { type: 'highpass', f: 6000, a: 0.2, d: 0.6, g: 0.06 }); },
   horn(c, t) { [0, 0.17, 0.34, 0.46].forEach((d, k) => sDrum(c, t + d, k === 3 ? 1 : 0.75, k === 3 ? 80 : 100)); },
   scorch(c, t) { sNoise(c, t, { type: 'lowpass', f: 500, f2: 2500, a: 0.15, d: 1.2, g: 0.5 }); for (let k = 0; k < 18; k++) sNoise(c, t + 0.1 + Math.random() * 1.1, { type: 'bandpass', f: 1500 + Math.random() * 2500, q: 4, d: 0.02, g: 0.2 }); sTone(c, t, { f: 90, f2: 45, d: 0.8, g: 0.4 }); },

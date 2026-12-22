@@ -4,20 +4,21 @@
 
 **在线游玩**：开启 GitHub Pages（Settings → Pages → Branch: `main` / root）后访问 `https://<用户名>.github.io/zhulu/web/`。
 
-![主菜单](docs/menu.png) ![征战地图](docs/campaign-map.png)
+![主菜单](docs/menu.png) ![点将出征](docs/setup-nanman.png) ![征战地图](docs/campaign-map.png)
 
 ## 玩法
 
-- **开始对战**：魏 / 蜀 / 吴 / 群雄四个阵营，各有被动、2 位主公和 2 套现成套路；对手 AI 有新手 / 普通 / 困难三档（不看你的手牌，靠推测和推演出牌）。
-- **逐鹿天下**：选一方势力，从都城（邺城、成都、建业、长安）出发，只能进攻与你领地有道路相连的城池。20 座城各有一位守将、一套固定牌组和一条特殊规则（开局天时、名将加点、主公技两次、要赢 3 局……），打下一城就插旗扩张，直到天下归一。
-- **新手教程**：7 课「经典战役」（桃园结义、长坂坡、群英会、借东风、赤壁、黄巾之乱、挟天子），覆盖全部规则。
+- **开始对战**：魏 / 蜀 / 吴 / 群雄 / 南蛮五个阵营，各有被动、4 位主公和 2 套现成套路；对手 AI 有新手 / 普通 / 困难三档（不看你的手牌，靠推测和推演出牌）。
+- **南蛮**（对应原版史凯利杰）：第三局复活阵亡单位（七擒七纵）、驯兽蛮兵遇「木鹿驱兽」变战象、兀突骨倒下召唤藤甲军（复仇）、新天时「南中瘴气」同时压远程和攻城。
+- **逐鹿天下**：选一方势力，从都城（邺城、成都、建业、长安、建宁）出发，只能进攻与你领地有道路相连的城池。20 座城各有一位守将、一套固定牌组和一条特殊规则（开局天时、名将加点、主公技两次、要赢 3 局……），打下一城就插旗扩张，直到天下归一。
+- **新手教程**：8 课「经典战役」（桃园结义、长坂坡、群英会、借东风、赤壁、黄巾之乱、挟天子、七擒孟获），覆盖全部规则。
 - **组建牌组**：单位至少 22 张、计策最多 10 张，可一键套用现成套路。
 - 操作：点牌再点排，或把手牌直接往上拖到发光的排；只有一个去处的牌再点一次就打出。
 
 ## 美术与声音
 
-- 90 张水墨卡面（49 位人物 + 兵种 + 器械 + 计策）由 `art/portraits.js` 程序化生成 SVG，再用 Chrome 渲染成 WebP 内嵌。
-- 49 位人物、122 句台词用 Google AI Studio 的 Gemini TTS 按人设生成，再按角色做了音色后期（`vo/tools/`）。
+- 117 张水墨卡面（66 位人物 + 兵种 + 器械 + 计策）由 `art/portraits.js` 程序化生成 SVG，再用 Chrome 渲染成 WebP 内嵌。
+- 68 位人物、196 句台词用 Google AI Studio 的 Gemini TTS 按人设生成，再按角色做了音色后期（`vo/tools/`）。
 - 音效用 Web Audio 现场合成（`src/sfx.js`），不占文件体积。
 
 ## 目录
@@ -36,6 +37,8 @@ web/        构建好的游戏：index.html（逐鹿）、rift-duel.html（早�
 python3 build.py                 # 生成 web/index.html 和 web/rift-duel.html
 node test/sim.js && node /tmp/run_sim.js 200     # 规则引擎 AI 对打 + 卡牌守恒检查
 node test/chal.js && node /tmp/chal_run.js 20    # 征战守将牌组校验 + 粗略胜率
+node test/man.js && node /tmp/man_run.js         # 南蛮机制与新主公技能单元测试
+node test/balance.js && node /tmp/balance_run.js 2000   # 五阵营 / 20 位主公胜率
 python3 test/ui_test.py          # 完整对局界面测试（需要 Playwright + Chrome）
 python3 test/ui_camp.py          # 征战地图流程
 ```

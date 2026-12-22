@@ -66,6 +66,16 @@ FX = {
  'echo':  'aecho=0.8:0.6:260|520:0.32|0.18',
  'breath':'highpass=f=120,treble=g=3',
 }
+P.update({
+ '曹丕': dict(f=0, p=-0.5, t=0.95, fx=['hall']), '曹植': dict(f=0.5, p=0.5, t=0.98, fx=['room']), '黄月英': dict(f=0.5, p=0.5, t=1.02),
+ '姜维': dict(f=0, p=0, t=1.04, treble=2), '孙策': dict(f=0.5, p=0.5, t=1.08, treble=2), '孙坚': dict(f=-1, p=-1, t=1.0, bass=2, fx=['grit']),
+ '王允': dict(f=-0.5, p=-1, t=0.92, fx=['room']), '袁绍': dict(f=0, p=-0.5, t=0.95, fx=['hall']),
+ '朵思大王': dict(f=-1, p=-1.5, t=0.95, fx=['echo']), '孟节': dict(f=0, p=-0.5, t=0.88, fx=['room']),
+ '兀突骨': dict(f=-3, p=-2.5, t=0.95, bass=5, fx=['grit']), '木鹿大王': dict(f=-2, p=-1, t=1.0, bass=3, fx=['echo']),
+ '带来洞主': dict(f=0.5, p=0.5, t=1.06), '孟优': dict(f=0.5, p=1, t=1.08), '金环三结': dict(f=-1, p=-0.5, t=1.05, fx=['grit']),
+ '董荼那': dict(f=-1.5, p=-1, t=1.0, bass=2), '阿会喃': dict(f=0, p=0.5, t=1.06),
+})
+
 def chain(who, k=1.0):
     # k: 后期强度（Gemini 已按人设区分音色时用 0.5~0.7 即可）
     c = P[who]; f, p, t = c.get('f', 0) * k, c.get('p', 0) * k, 1 + (c.get('t', 1) - 1) * k

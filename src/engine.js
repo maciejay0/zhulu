@@ -3,8 +3,10 @@ let UID_SEQ = 1;
 function has(c, a) { return !!(c && c.abil && c.abil.indexOf(a) >= 0); }
 function mkCard(def) { return Object.assign({ uid: UID_SEQ++, cur: def.str }, def); }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const WROW = { frost: 'melee', fog: 'ranged', rain: 'siege' };
-const L_WEATHER = { wFrost: 'frost', wFog: 'fog', wRain: 'rain' };
+const WROW = { frost: 'melee', fog: 'ranged', rain: 'siege', storm: 'ranged' };
+const WROWS = { frost: ['melee'], fog: ['ranged'], rain: ['siege'], storm: ['ranged', 'siege'] };  // 南中瘴气同时压远程和攻城
+const L_WEATHER = { wFrost: 'frost', wFog: 'fog', wRain: 'rain', wStorm: 'storm' };
+const L_PASSIVE = { block: 1, draw1: 1, spy2: 1, halfW: 1 };  // 被动主公技（不能主动发动，被鹰视狼顾封住时失效）
 const L_HORN = { hornM: 'melee', hornR: 'ranged', hornS: 'siege' };
 const L_SCORCH = { scorchM: 'melee', scorchR: 'ranged', scorchS: 'siege' };
 function scorchBestRow(g, o) { g.calc(); let best = null, bv = 9; for (const r of ROWS) { const v = g.rowScore(o, r); if (v > bv && g.P(o).rows[r].some(c => c.type === 'unit' && !has(c, 'hero') && c.cur > 0)) { bv = v; best = r; } } return best; }
@@ -17,7 +19,7 @@ function newPlayer(d, own) {
   for (const id in d.cards) { const def = CARD_BY_ID[id]; if (!def) continue; for (let k = 0; k < d.cards[id]; k++) { const c = mkCard(def); c.own = own; deck.push(c); } }
   shuffle(deck);
   return { faction: d.faction, leader: d.leader, leaderUsed: false, deck, hand: [], grave: [],
-    rows: { melee: [], ranged: [], siege: [] }, horns: { melee: null, ranged: null, siege: null },
+    rows: { melee: [], ranged: [], siege: [] }, horns: { melee: null, ranged: null, siege: null }, beast: { melee: false, ranged: false, siege: false },
     lives: 2, passed: false, played: 0 };
 }
 
@@ -45,10 +47,18 @@ class Game {
   // ---------- 领袖 ----------
   leaderDef(i) { return LEADER_BY_ID[this.P(i).leader]; }
   leadersBlocked() { return [0, 1].some(i => this.leaderDef(i).act === 'block'); }
+  passiveOn(i, act) { const L = this.leaderDef(i); return L && L.act === act && (act === 'block' || !this.leadersBlocked()); }
+  anyPassive(act) { return this.passiveOn(0, act) || this.passiveOn(1, act); }
   canUseLeader(i) {
     const P = this.P(i), L = this.leaderDef(i);
     if (P.leaderUsed || this.leadersBlocked() || md(this, i).noLeader) return false;
-    if (L_WEATHER[L.act]) { const k = L_WEATHER[L.act]; return !this.s.weather[WROW[k]] && P.deck.some(c => c.sp === k); }
+    if (L_PASSIVE[L.act]) return false;
+    if (L_WEATHER[L.act]) { const k = L_WEATHER[L.act]; return WROWS[k].some(r => !this.s.weather[r]) && P.deck.some(c => c.sp === k); }
+    if (L.act === 'anyW') return P.deck.some(c => WROWS[c.sp] && WROWS[c.sp].some(r => !this.s.weather[r]));
+    if (L.act === 'clearW') return ROWS.some(r => this.s.weather[r]);
+    if (L.act === 'peek3') return this.P(1 - i).hand.length > 0;
+    if (L.act === 'discard2') return P.hand.length >= 2 && P.deck.length > 0;
+    if (L.act === 'reshuffle') return P.grave.length + this.P(1 - i).grave.length > 0;
     if (L_HORN[L.act]) return !P.horns[L_HORN[L.act]];
     if (L.act === 'scorchBest') return !!scorchBestRow(this, 1 - i);
     if (L_SCORCH[L.act]) { const r = L_SCORCH[L.act]; this.calc(); return this.rowScore(1 - i, r) >= 10 && this.P(1 - i).rows[r].some(c => c.type === 'unit' && !has(c, 'hero') && c.cur > 0); }
@@ -82,6 +92,36 @@ class Game {
         const c = src.grave.splice(k, 1)[0]; c.cur = c.str; P.hand.push(c);
         this.log(`${this.nm(i)}把【${c.name}】收入手牌`);
       }
+    } else if (L.act === 'anyW') {
+      const cands = P.deck.filter(c => WROWS[c.sp] && WROWS[c.sp].some(r => !this.s.weather[r]));
+      const seen = {}, opts = cands.filter(c => !seen[c.sp] && (seen[c.sp] = 1));
+      if (opts.length) {
+        this.upd();
+        const uid = opts.length === 1 ? opts[0].uid : await this.ctrls[i].chooseCard(this, i, opts, '选择一张天时，从牌组中打出', false, 'weather');
+        const k = P.deck.findIndex(c => c.uid === (uid == null ? opts[0].uid : uid));
+        if (k >= 0) this.playSpecial(i, P.deck.splice(k, 1)[0], {});
+      }
+    } else if (L.act === 'clearW') {
+      this.fx('clear', { i }); this.clearWeather(); if (this.draw(i, 1)) this.log(`${this.nm(i)}抽了 1 张牌`);
+    } else if (L.act === 'peek3') {
+      const h = this.P(1 - i).hand.slice(); shuffle(h); const seen = h.slice(0, 3);
+      this.log(`${this.nm(i)}看到了${this.nm(1 - i)}的 ${seen.length} 张手牌`);
+      if (!this.sim && this.h.reveal && i === 0) await this.h.reveal(seen, `【${L.name}】对手的 ${seen.length} 张手牌`);
+      if (i === 1) this.s.peeked = seen.map(c => c.uid);
+    } else if (L.act === 'discard2') {
+      this.upd();
+      for (let n = 0; n < 2 && P.hand.length; n++) {
+        const uid = await this.ctrls[i].chooseCard(this, i, P.hand.slice(), `弃掉第 ${n + 1} 张手牌（共 2 张）`, false, 'discard');
+        const k = Math.max(0, P.hand.findIndex(c => c.uid === uid)); P.grave.push(P.hand.splice(k, 1)[0]);
+      }
+      if (P.deck.length) {
+        const uid = await this.ctrls[i].chooseCard(this, i, P.deck.slice(), '从牌组中任选一张加入手牌', false, 'deckpick');
+        const k = Math.max(0, P.deck.findIndex(c => c.uid === uid)); P.hand.push(P.deck.splice(k, 1)[0]);
+      }
+      this.log(`${this.nm(i)}弃 2 张手牌，从牌组挑了 1 张`);
+    } else if (L.act === 'reshuffle') {
+      for (const j of [0, 1]) { const Q = this.P(j); for (const c of Q.grave) { c.cur = c.str; Q.deck.push(c); } Q.grave = []; shuffle(Q.deck); }
+      this.log('双方弃牌堆都洗回了牌组');
     }
     this.calc();
   }
@@ -94,7 +134,8 @@ class Game {
     for (const c of cards) {
       if (c.type !== 'unit') { c.cur = 0; continue; }
       if (has(c, 'hero')) { c.cur = c.str + (M.heroPlus || 0); continue; }
-      let v = w ? Math.min(c.str, 1) : c.str;
+      const base = (has(c, 'spy') && this.anyPassive('spy2')) ? c.str * 2 : c.str;
+      let v = w ? (this.passiveOn(i, 'halfW') ? Math.ceil(base / 2) : Math.min(base, 1)) : base;
       if (M.rowPlus && M.rowPlus[row]) v += M.rowPlus[row];
       if (has(c, 'bond')) v *= cards.filter(x => x.id === c.id).length;
       v += morU.filter(x => x !== c).length;
@@ -114,6 +155,7 @@ class Game {
     }
     switch (c.sp) {
       case 'horn': return ROWS.filter(r => !P.horns[r]).map(r => ({ row: r, side: i }));
+      case 'beast': return ROWS.filter(r => !P.beast[r]).map(r => ({ row: r, side: i }));
       case 'decoy': {
         const t = [];
         for (const r of ROWS) for (const x of P.rows[r]) if (x.type === 'unit' && !has(x, 'hero')) t.push({ uid: x.uid });
@@ -146,6 +188,8 @@ class Game {
     c.cur = c.str;
     this.P(side).rows[row].push(c);
     this.fx('place', { i, side, card: c, row });
+    if (has(c, 'beast')) { this.P(side).beast[row] = true; }
+    if (has(c, 'beast') || (has(c, 'berserk') && this.P(side).beast[row])) this.transformRow(side, row);
     if (spy) { const n = this.draw(i, 2); this.log(`${this.nm(i)}的间谍潜入敌阵，抽了 ${n} 张牌`); }
     if (has(c, 'muster') && c.group) {
       const grp = me.deck.filter(x => x.group === c.group);
@@ -186,12 +230,14 @@ class Game {
   playSpecial(i, c, target) {
     const P = this.P(i), s = this.s;
     switch (c.sp) {
-      case 'frost': case 'fog': case 'rain': {
-        const row = WROW[c.sp];
-        if (s.weather[row]) P.grave.push(c); else { s.weather[row] = true; s.weatherCards.push({ c, owner: i }); }
-        this.fx('weather', { i, row, sp: c.sp });
+      case 'frost': case 'fog': case 'rain': case 'storm': {
+        const rows = WROWS[c.sp].filter(r => !s.weather[r]);
+        if (!rows.length) P.grave.push(c); else { rows.forEach(r => s.weather[r] = true); s.weatherCards.push({ c, owner: i }); }
+        for (const row of WROWS[c.sp]) this.fx('weather', { i, row, sp: c.sp });
         break;
       }
+      case 'beast':
+        P.beast[target.row] = true; this.fx('beast', { i, row: target.row }); this.transformRow(i, target.row); P.grave.push(c); break;
       case 'clear':
         this.fx('clear', { i }); this.clearWeather(); P.grave.push(c); break;
       case 'horn':
@@ -218,22 +264,40 @@ class Game {
   }
   startWeather() {
     const sw = [...new Set([0, 1].flatMap(i => md(this, i).startW || []))];
-    for (const sp of sw) { const r = WROW[sp]; if (r && !this.s.weather[r]) { this.s.weather[r] = true; this.fx('weather', { row: r, sp }); } }
+    for (const sp of sw) for (const r of (WROWS[sp] || [])) if (!this.s.weather[r]) { this.s.weather[r] = true; this.fx('weather', { row: r, sp }); }
     if (sw.length) this.calc();
+  }
+  transformRow(j, row) {
+    const R = this.P(j).rows[row]; let n = 0;
+    for (const c of R) if (has(c, 'berserk') && c.into && CARD_BY_ID[c.into]) {
+      const t = CARD_BY_ID[c.into], from = c.name;
+      Object.assign(c, { id: t.id, name: t.name, str: t.str, cur: t.str, abil: t.abil.slice(), icon: t.icon, into: null, row: t.row || c.row });
+      n++; this.fx('transform', { side: j, card: c, from });
+    }
+    if (n) this.log(`${n} 名驯兽蛮兵化作猛兽！`);
+  }
+  avenge(list) {  // 复仇：被消灭的单位召唤继任者到原排
+    for (const { c, j, r } of list) {
+      const t = c.summon && CARD_BY_ID[c.summon]; if (!t) continue;
+      const nc = mkCard(t); nc.own = j; this.P(j).rows[r].push(nc);
+      this.log(`【${c.name}】倒下，【${nc.name}】接替上阵`); this.fx('avenge', { side: j, card: nc, row: r });
+    }
   }
   kill(list, why, sideHint) {
     if (!list.length) return;
     this.fx('burn', { cards: list });
+    const av = [];
     for (const j of [0, 1]) for (const r of ROWS) {
       const P = this.P(j);
-      P.rows[r] = P.rows[r].filter(x => { if (list.includes(x)) { x.cur = x.str; P.grave.push(x); return false; } return true; });
+      P.rows[r] = P.rows[r].filter(x => { if (list.includes(x)) { x.cur = x.str; P.grave.push(x); if (has(x, 'avenger')) av.push({ c: x, j, r }); return false; } return true; });
     }
     this.log(`${why}烧毁了 ${list.map(x => '【' + x.name + '】').join('')}`);
+    this.avenge(av);
   }
 
   // ---------- 流程 ----------
   async start() {
-    for (const i of [0, 1]) { this.draw(i, 10 + (md(this, i).draw || 0)); if (md(this, i).lives) this.P(i).lives = md(this, i).lives; }
+    for (const i of [0, 1]) { this.draw(i, 10 + (md(this, i).draw || 0) + (this.passiveOn(i, 'draw1') ? 1 : 0)); if (md(this, i).lives) this.P(i).lives = md(this, i).lives; }
     this.upd();
     if (!md(this, 1).noMull) await this.ctrls[1].mulligan(this, 1);
     if (!md(this, 0).noMull) await this.ctrls[0].mulligan(this, 0);
@@ -293,15 +357,19 @@ class Game {
         const units = ROWS.flatMap(r => P.rows[r]).filter(c => c.type === 'unit');
         if (units.length) { keep = units[Math.floor(Math.random() * units.length)]; notes.push(`${FACTIONS[P.faction].name}被动：${this.nm(i)}的【${keep.name}】留在了场上`); }
       }
+      const av = [];
       for (const r of ROWS) {
-        for (const c of P.rows[r]) if (c !== keep) { c.cur = c.str; P.grave.push(c); }
+        for (const c of P.rows[r]) if (c !== keep) { c.cur = c.str; P.grave.push(c); if (has(c, 'avenger')) av.push({ c, j: i, r }); }
         P.rows[r] = P.rows[r].includes(keep) ? [keep] : [];
+        P.beast[r] = false;
         if (P.horns[r] && !P.horns[r].leaderHorn) P.grave.push(P.horns[r]);
         P.horns[r] = null;
       }
+      P.avPending = av;
       P.passed = false; P.played = 0;
     }
     this.clearWeather();
+    for (const i of [0, 1]) { const av = this.P(i).avPending || []; this.P(i).avPending = null; if (av.length) this.avenge(av); }
     const L = [this.P(0).lives, this.P(1).lives];
     if (L[0] <= 0 || L[1] <= 0) { s.over = true; s.winner = L[0] > 0 ? 0 : L[1] > 0 ? 1 : -1; }
     this.calc(); this.upd();
@@ -311,6 +379,13 @@ class Game {
     s.turn = w >= 0 ? w : 1 - s.starter; { const ff = [0, 1].filter(i => md(this, i).first); if (ff.length === 1) s.turn = ff[0]; } s.starter = s.turn;
     for (const i of [0, 1]) if (md(this, i).roundDraw) { const n = this.draw(i, md(this, i).roundDraw); if (n) this.log(`${this.nm(i)}【${md(this, i).roundDrawName || '援军'}】额外抽 ${n} 张牌`); }
     this.startWeather();
+    if (s.round === 3) for (const i of [0, 1]) if (pk(this.P(i).faction) === 'revive3') {
+      const P = this.P(i), cands = P.grave.filter(c => c.type === 'unit' && !has(c, 'spy') && !has(c, 'hero')); shuffle(cands);
+      const pick = cands.slice(0, 2);
+      for (const c of pick) { P.grave.splice(P.grave.indexOf(c), 1); c.cur = c.str; P.rows[c.row === 'agile' ? 'melee' : c.row].push(c); this.fx('revive', { i, card: c }); }
+      if (pick.length) this.log(`${FACTIONS[P.faction].name}被动【七擒七纵】：${this.nm(i)}的 ${pick.map(c => '【' + c.name + '】').join('')} 重返战场`);
+      this.calc();
+    }
     this.log(`第 ${s.round} 局开始，${this.nm(s.turn)}先手`);
   }
 }
@@ -327,8 +402,14 @@ const AI = {
     return v;
   },
   async chooseCard(g, i, cards, title, canSkip, purpose) {
+    if (purpose === 'weather') {  // 选对自己最有利的天时
+      let best = null, bv = -1e9; const P = g.P(i), O = g.P(1 - i);
+      for (const c of cards) { let v = 0; for (const r of WROWS[c.sp] || []) if (!g.s.weather[r]) v += AIP.unitsOf(O, r).reduce((t, x) => t + x.cur - 1, 0) - AIP.unitsOf(P, r).reduce((t, x) => t + x.cur - 1, 0); if (v > bv) { bv = v; best = c; } }
+      return best ? best.uid : null;
+    }
+    const sign = purpose === 'discard' ? -1 : 1;
     let best = null, bv = -1e9;
-    for (const c of cards) { const v = AI.cardWorth(c, purpose); if (v > bv) { bv = v; best = c; } }
+    for (const c of cards) { const v = sign * AI.cardWorth(c, purpose === 'deckpick' ? 'hand' : purpose); if (v > bv) { bv = v; best = c; } }
     return best ? best.uid : null;
   },
   async chooseRow(g, i, rows, card) {
@@ -428,7 +509,10 @@ const AIP = {
     if (a.type === 'leader') {
       const L = g.leaderDef(i);
       if (L_HORN[L.act]) return { v: AIP.unitsOf(P, L_HORN[L.act]).reduce((t, x) => t + x.cur, 0), c: 1 };
-      if (L_WEATHER[L.act]) { const r = WROW[L_WEATHER[L.act]]; return { v: AIP.unitsOf(O, r).reduce((t, x) => t + x.cur - 1, 0) - AIP.unitsOf(P, r).reduce((t, x) => t + x.cur - 1, 0), c: 1 }; }
+      if (L_WEATHER[L.act]) { let v = 0; for (const r of WROWS[L_WEATHER[L.act]]) if (!s.weather[r]) v += AIP.unitsOf(O, r).reduce((t, x) => t + x.cur - 1, 0) - AIP.unitsOf(P, r).reduce((t, x) => t + x.cur - 1, 0); return { v, c: 1 }; }
+      if (L.act === 'clearW') { let v = 6; for (const r of ROWS) if (s.weather[r]) v += AIP.unitsOf(P, r).reduce((t, x) => t + x.str - 1, 0) - AIP.unitsOf(O, r).reduce((t, x) => t + x.str - 1, 0); return { v, c: 1 }; }
+      if (L.act === 'discard2') return { v: 4, c: 1.2 };
+      if (L.act === 'reshuffle') return { v: 0, c: 0.6 };
       if (L_SCORCH[L.act] || L.act === 'scorchBest') { const r = L.act === 'scorchBest' ? scorchBestRow(g, 1 - i) : L_SCORCH[L.act]; if (!r) return { v: 0, c: 1 }; const vic = AIP.unitsOf(O, r), mx = Math.max(0, ...vic.map(x => x.cur)); return { v: vic.filter(x => x.cur === mx).reduce((t, x) => t + x.cur, 0), c: 1 }; }
       return { v: 0, c: 1.6 };
     }
@@ -452,11 +536,12 @@ const AIP = {
       return spy ? { v: -v, c: 2 } : { v, c: 0 };
     }
     switch (c.sp) {
-      case 'frost': case 'fog': case 'rain': {
-        const row = WROW[c.sp]; if (s.weather[row]) return { v: -1, c: 0 };
-        const loss = S => AIP.unitsOf(S, row).reduce((t, x) => t + x.cur - (has(x, 'bond') ? S.rows[row].filter(y => y.id === x.id).length : 1), 0);
-        return { v: loss(O) - loss(P), c: 0 };
+      case 'frost': case 'fog': case 'rain': case 'storm': {
+        const rows = WROWS[c.sp].filter(r => !s.weather[r]); if (!rows.length) return { v: -1, c: 0 };
+        const loss = (S, row) => AIP.unitsOf(S, row).reduce((t, x) => t + x.cur - (has(x, 'bond') ? S.rows[row].filter(y => y.id === x.id).length : 1), 0);
+        return { v: rows.reduce((t, row) => t + loss(O, row) - loss(P, row), 0), c: 0 };
       }
+      case 'beast': { const n = P.rows[a.target.row].filter(x => has(x, 'berserk') && x.into && CARD_BY_ID[x.into]); return { v: n.reduce((t, x) => t + CARD_BY_ID[x.into].str - x.cur, 0) - 1, c: 0 }; }
       case 'clear': { let v = 0; for (const r of ROWS) if (s.weather[r]) v += AIP.unitsOf(P, r).reduce((t, x) => t + x.str - 1, 0) - AIP.unitsOf(O, r).reduce((t, x) => t + x.str - 1, 0); return { v, c: 0 }; }
       case 'horn': { const R = P.rows[a.target.row]; if (R.some(x => has(x, 'horn'))) return { v: 0, c: 0 }; return { v: AIP.unitsOf(P, a.target.row).reduce((t, x) => t + x.cur, 0), c: 0 }; }
       case 'scorch': {
@@ -570,7 +655,7 @@ const AIP = {
         const cd = c.a.type === 'play' ? me.hand.find(x => x.uid === c.a.uid) : null;
         if (c.a.type === 'pass') c.score += pe.pass || 0;
         if (c.a.type === 'leader') c.score += pe.leader || 0;
-        if (cd && ['frost', 'fog', 'rain'].includes(cd.sp)) c.score += pe.weather || 0;
+        if (cd && ['frost', 'fog', 'rain', 'storm'].includes(cd.sp)) c.score += pe.weather || 0;
         if (cd && has(cd, 'spy')) c.score += pe.spy || 0;
         if (cd && has(cd, 'hero')) c.score += pe.hero || 0;
         if (cd && (cd.sp === 'scorch' || has(cd, 'scorchRow'))) c.score += pe.scorch || 0;

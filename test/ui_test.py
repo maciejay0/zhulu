@@ -11,6 +11,11 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/1_menu.png')
         await pg.click('text=开始对战'); await pg.wait_for_timeout(200)
+        E=__import__('os').environ
+        if E.get('ME'): await pg.click(f"[data-me={E['ME']}]")
+        if E.get('DECK'): await pg.click(f"[data-deck={E['DECK']}]")
+        if E.get('LEAD'): await pg.click(f"[data-lead={E['LEAD']}]")
+        if E.get('OPP'): await pg.click(f"[data-opp={E['OPP']}]")
         await pg.screenshot(path='shots/2_setup.png')
         await pg.click('#suGo'); await pg.wait_for_timeout(400)
         # forest first-choice modal possible? we are oath
@@ -50,6 +55,10 @@ async def main():
             elif await pg.locator('.row.target').count(): await pg.locator('.row.target').first.click()
             else: await pg.click('[data-act=cancel]'); await pg.click('[data-act=pass]'); await pg.click('[data-act=pass]')
             if steps==14: await pg.screenshot(path='shots/5_mid.png')
+            if await pg.evaluate('!!UI.turnResolve') and not await pg.evaluate('UI.game.P(0).leaderUsed') and await pg.evaluate('UI.game.canUseLeader(0)') and steps%5==0:
+                await pg.click('.leader[data-side="0"]'); await pg.wait_for_timeout(100)
+                if await pg.locator('#mUse').count(): await pg.click('#mUse')
+                elif await pg.locator('#mClose').count(): await pg.click('#mClose')
         print('steps',steps,'errors',errs[:5])
         # deck builder
         await pg.goto(URL); await pg.click('text=组建牌组'); await pg.wait_for_timeout(200)

@@ -470,9 +470,9 @@ const PEOPLE = {
   陈宫: { fac: 'qun', skin: 'sallow', eyes: 'tired', brows: 'worried', beard: 'goatee', hat: 'scholar', color: '#6a6458', mouth: 'frown', front: ['seal'] },
   // 在野
   吕布: { fac: 'neutral', face: 'young', eyes: 'fierce', brows: 'sword', hat: 'pheasant', body: 'armor', armorColor: '#c99a4a', color: C.red, back: ['halberd'], mouth: 'smirk', bg: ['redhorse'] },
-  孟获: { fac: 'neutral', skin: 'tan', eyes: 'fierce', brows: 'bushy', beard: 'short', hat: 'nanman', body: 'barbarian', color: '#b07a3a', necklace: 1, earrings: 1, mouth: 'roar', bg: ['elephant'] },
+  孟获: { fac: 'man', skin: 'tan', eyes: 'fierce', brows: 'bushy', beard: 'short', hat: 'nanman', body: 'barbarian', color: '#b07a3a', necklace: 1, earrings: 1, mouth: 'roar', bg: ['elephant'] },
   华佗: { fac: 'neutral', eyes: 'gentle', brows: 'white', beard: 'long', hair: 'white', hat: 'daoist', hatColor: '#5a6b5a', color: '#a9b4a0', wrinkles: 1, mouth: 'smile', front: ['gourd', 'needles'] },
-  祝融夫人: { fac: 'neutral', face: 'female', skin: 'tan', eyes: 'fierce', brows: 'arch', mouth: 'lips', hat: 'nanman', body: 'barbarian', color: '#b07a3a', earrings: 1, necklace: 1, front: ['knives'], bg: ['fire'] },
+  祝融夫人: { fac: 'man', face: 'female', skin: 'tan', eyes: 'fierce', brows: 'arch', mouth: 'lips', hat: 'nanman', body: 'barbarian', color: '#b07a3a', earrings: 1, necklace: 1, front: ['knives'], bg: ['fire'] },
   貂蝉: { fac: 'neutral', face: 'female', eyes: 'gentle', brows: 'arch', mouth: 'lips', hat: 'female', flowers: 1, color: C.pink, trim: '#9a4050', blush: 1, bg: ['cloudmoon'] },
   蔡文姬: { fac: 'neutral', face: 'female', eyes: 'closed', brows: 'arch', mouth: 'lips', hat: 'female', color: '#7d8f9e', fur: 1, front: ['pipe'], bg: ['snow'] },
   左慈: { fac: 'neutral', eyes: 'normal', oneEye: 1, brows: 'grey', beard: 'goatee', hair: 'grey', hat: 'daoist', hatColor: '#3f6b4a', color: '#7b8a78', back: ['fishing'], mouth: 'smirk' },
@@ -599,5 +599,66 @@ const TROOPS = {
   陷阵营: { fac: 'qun', eyes: 'fierce', brows: 'thick', beard: 'short', hat: 'helmet', hatColor: '#3a3a40', body: 'armor', armorColor: '#4a4a50', color: '#3a3a40', front: ['shield'], bg: ['squad'], mouth: 'frown' },
 };
 Object.keys(TROOPS).forEach((k, i) => TROOPS[k].seed = 300 + i * 7);
+
+// ===== 南蛮与新主公（v2.5）=====
+FAC_TINT.man = '#8a5a1e';
+FAC_BG.man = () => `<g opacity="0.5">` +
+  S('M-6,132 Q20,104 44,116 Q70,98 96,112 Q112,104 126,118 L126,132 Z', '#d9c08a', 1.2, '#7a5a2a') +
+  S('M10,132 L12,96', 'none', 2, '#6a5020') + S('M12,96 C2,92 -2,86 0,80 C6,86 10,88 12,96 C14,86 22,80 30,82 C24,88 18,92 12,96 C20,94 28,98 30,104 C22,102 16,100 12,96', '#a9b878', 1, '#5a6a30') +
+  S('M108,132 L106,90', 'none', 2, '#6a5020') + S('M106,90 C96,86 92,80 94,74 C100,80 104,82 106,90 C108,80 116,74 124,76 C118,82 112,86 106,90', '#a9b878', 1, '#5a6a30') + `</g>`;
+BG.jungle = () => `<g opacity="0.7">` + S('M8,140 C6,110 10,80 6,56', 'none', 2.4, '#6a5020') +
+  [[6, 58, -1], [8, 74, 1], [6, 90, -1]].map(([x, y, d]) => S(`M${x},${y} C${x + d * 14},${y - 10} ${x + d * 24},${y - 4} ${x + d * 26},${y + 6} C${x + d * 18},${y + 2} ${x + d * 10},${y + 2} ${x},${y}`, '#9fb070', 1, '#4a5a2a')).join('') +
+  S('M112,140 C114,112 110,90 114,66', 'none', 2.4, '#6a5020') + [[114, 68, -1], [112, 84, 1]].map(([x, y, d]) => S(`M${x},${y} C${x + d * 12},${y - 9} ${x + d * 20},${y - 3} ${x + d * 20},${y + 6} C${x + d * 14},${y + 2} ${x + d * 8},${y + 2} ${x},${y}`, '#9fb070', 1, '#4a5a2a')).join('') + `</g>`;
+BG.miasma = () => `<g opacity="0.55">` + [[18, 120, 26], [96, 112, 24], [60, 140, 30], [30, 60, 16], [94, 50, 18]].map(([x, y, r]) => S(`M${x - r},${y} C${x - r},${y - r * 0.6} ${x - r * 0.2},${y - r * 0.7} ${x},${y - r * 0.35} C${x + r * 0.3},${y - r * 0.8} ${x + r},${y - r * 0.5} ${x + r},${y} Z`, '#a8c890', 1, '#5f7a4a')).join('') + `</g>`;
+BG.spring = () => E(96, 138, 22, 7, '#7fa06a', 1.6, '#4a5a3a') + [[90, 132], [100, 130], [96, 126]].map(([x, y]) => E(x, y, 2.4, 2.4, '#cfe3b0', 0.8, '#4a5a3a')).join('') + S('M78,136 C72,126 76,118 70,110 M112,136 C118,124 114,116 120,108', 'none', 1.2, '#7a9a5a');
+BG.woodox = () => `<g opacity="0.85">` + S('M78,118 L112,118 L112,132 L78,132 Z', '#a07a4a', 1.6) + S('M112,120 L120,112 L120,126', '#a07a4a', 1.4) + WHEEL(84, 136, 6) + WHEEL(106, 136, 6) + S('M80,118 L76,110 M110,118 L114,110', 'none', 1.4) + `</g>`;
+BG.throne = () => `<g opacity="0.6">` + S('M86,40 L118,40 L118,120 L86,120 Z', '#c9a24a', 1.4, '#7a5a20') + S('M90,46 L114,46 L114,64 L90,64 Z', '#e8cf80', 1, '#7a5a20') + S('M96,52 C100,48 104,48 108,52 C104,58 100,58 96,52', 'none', 1.2, C.red) + `</g>`;
+BG.pavilion = () => `<g opacity="0.6">` + S('M80,58 L120,58 L114,50 L86,50 Z', '#8a6a4a', 1.4) + S('M84,58 L84,96 M116,58 L116,96 M80,96 L120,96', 'none', 1.8, '#6a4a30') + S('M76,50 Q100,36 124,50', 'none', 2, '#6a4a30') + `</g>`;
+FRONT.rattan = () => E(32, 140, 24, 24, '#b8964a', 2.4) + [0, 1, 2, 3].map(k => E(32, 140, 20 - k * 5, 20 - k * 5, 'none', 1, '#6a5020')).join('') + S('M10,140 L54,140 M32,118 L32,162', 'none', 0.8, '#6a5020');
+FRONT.whip = () => S('M74,162 L90,124', 'none', 3.2, '#5a3a20') + S('M90,124 C100,110 112,112 110,124 C108,136 94,134 98,146 C100,154 108,152 112,148', 'none', 1.6, '#3a2a1a');
+FRONT.bell = () => S('M80,124 C80,112 98,112 98,124 L102,138 L76,138 Z', '#c9a24a', 1.8) + E(89, 140, 3, 3, '#7a5a20', 1) + S('M89,112 L89,106', 'none', 2);
+FRONT.chain = () => [0, 1, 2, 3].map(k => E(74 + k * 9, 132 - k * 5, 5, 3.4, 'none', 2.2, '#8a8580')).join('') + S('M70,152 C82,146 96,146 106,150', 'none', 1.4, '#9a4050');
+FRONT.herb = () => S('M84,162 L88,122', 'none', 1.8, '#4a6a3a') + [[88, 126, 1], [87, 136, -1], [86, 146, 1]].map(([x, y, d]) => S(`M${x},${y} C${x + d * 8},${y - 6} ${x + d * 14},${y - 2} ${x + d * 14},${y + 4} C${x + d * 8},${y + 2} ${x + d * 4},${y + 2} ${x},${y}`, '#8ab070', 1, '#4a6a3a')).join('');
+SCENE.warelephant = () => GROUND + S('M12,140 C10,104 30,88 62,88 C90,88 104,104 104,128 L104,148 L92,148 L90,132 L76,134 L74,150 L60,150 L58,134 L40,134 L38,150 L24,150 L22,134 C16,134 12,140 12,140 Z', '#8a8580', 2.2) +
+  S('M100,104 C116,104 120,120 114,136 C110,146 116,152 120,150', 'none', 6, INK) + S('M100,104 C116,104 120,120 114,136 C110,146 116,152 120,150', 'none', 4, '#8a8580') + E(92, 100, 1.8, 1.8, INK, 0) +
+  S('M98,118 C104,124 110,124 112,118', 'none', 3, '#f4efe4') + S('M84,94 C76,86 80,76 90,80', '#9a948e', 1.6) +
+  S('M34,88 L34,60 L70,60 L70,88', '#a07a4a', 2) + S('M30,60 L74,60 L66,50 L38,50 Z', '#b8964a', 1.8) + S('M52,50 L52,30', 'none', 1.6) + S('M52,30 L66,34 L52,40 Z', C.red, 1),
+SCENE.beasts = () => GROUND + `<g opacity="0.95">` + S('M4,148 C2,118 16,104 40,106 C56,108 62,120 60,136 L60,150 L50,150 L48,138 L20,138 L18,150 L8,150 Z', '#8a8580', 2) + S('M56,112 C66,114 68,126 64,140', 'none', 4, '#8a8580') +
+  S('M66,150 C64,128 76,120 92,122 C108,124 116,132 116,150 Z', '#e0a040', 2) + E(100, 118, 12, 10, '#e0a040', 1.8) + S('M94,114 L98,116 M104,114 L108,116 M100,122 L100,126', 'none', 1.2) + [76, 86, 96, 106].map(x => S(`M${x},128 L${x + 2},144`, 'none', 1.6)).join('') + `</g>` +
+  S('M56,40 C56,26 72,26 72,40 L76,58 L52,58 Z', '#c9a24a', 2) + E(64, 61, 3.4, 3.4, '#7a5a20', 1) + S('M64,26 L64,18', 'none', 2) + [[44, 44], [84, 44], [40, 60], [88, 60]].map(([x, y]) => S(`M${x},${y} q${x < 64 ? -4 : 4},-4 0,-8`, 'none', 1.2, '#7a5a20')).join(''),
+SCENE.miasma = () => S('M-4,120 L18,84 L32,100 L54,64 L76,98 L94,78 L124,120 Z', '#c9d4a8', 1.6, '#6a7a4a') + S('M-4,120 L124,120 L124,170 L-4,170 Z', '#a8b888', 1.4, '#6a7a4a') +
+  [[20, 110, 22], [70, 96, 30], [104, 116, 20], [40, 140, 26], [92, 146, 24]].map(([x, y, r]) => S(`M${x - r},${y} C${x - r},${y - r * 0.7} ${x - r * 0.2},${y - r * 0.8} ${x},${y - r * 0.4} C${x + r * 0.3},${y - r * 0.9} ${x + r},${y - r * 0.6} ${x + r},${y} Z`, 'rgba(150,200,110,0.65)', 1, '#5f7a4a')).join('') +
+  S('M30,40 C36,30 48,30 52,38 C58,30 72,32 74,42', 'none', 1.4, '#6a8a4a') + E(84, 30, 9, 9, '#d8d0a0', 1, '#8a8a60');
+SCENE_OF['战象'] = ['warelephant', 'man']; SCENE_OF['木鹿驱兽'] = ['beasts', 'man']; SCENE_OF['南中瘴气'] = ['miasma', 'neutral'];
+Object.assign(PEOPLE, {
+  曹丕: { fac: 'wei', face: 'young', skin: 'pale', eyes: 'sly', brows: 'thin', beard: 'mustache', hat: 'mian', body: 'royal', color: '#3a4e7a', mouth: 'smirk', front: ['seal'], bg: ['throne'] },
+  曹植: { fac: 'wei', face: 'young', eyes: 'gentle', brows: 'thin', hat: 'scholar', color: '#8aa0c0', blush: 1, front: ['scroll', 'cup'], bg: ['pavilion', 'cloudmoon'] },
+  黄月英: { fac: 'shu', face: 'female', eyes: 'normal', brows: 'arch', mouth: 'lips', hat: 'female', color: '#c9a25a', trim: C.red, front: ['hammer'], bg: ['woodox'] },
+  姜维: { fac: 'shu', face: 'young', eyes: 'fierce', brows: 'sword', hat: 'helmet', body: 'armor', color: C.red, back: ['banner'], flag: '汉', flagColor: C.red, front: ['sword'], bg: ['peakflag'] },
+  孙策: { fac: 'wu', face: 'young', eyes: 'fierce', brows: 'sword', hat: 'headband', hatColor: C.green, body: 'armor', color: C.green, back: ['spear'], mouth: 'smirk', bg: ['cavalry'] },
+  孙坚: { fac: 'wu', eyes: 'fierce', brows: 'thick', beard: 'short', hat: 'headband', hatColor: C.red, body: 'armor', color: C.green, back: ['swordback'], front: ['seal'], bg: ['tiger'] },
+  王允: { fac: 'qun', eyes: 'sly', brows: 'grey', beard: 'long', hair: 'grey', hat: 'scholar', color: '#6a5a6a', wrinkles: 1, front: ['chain'], bg: ['cloudmoon'] },
+  袁绍: { fac: 'qun', eyes: 'normal', brows: 'thick', beard: 'long', hat: 'crown', body: 'royal', color: '#7a6a3a', back: ['banner'], flag: '袁', flagColor: C.gold },
+  朵思大王: { fac: 'man', skin: 'tan', eyes: 'sly', brows: 'bushy', beard: 'goatee', hat: 'nanman', body: 'barbarian', color: '#5a7a3a', necklace: 1, earrings: 1, mouth: 'smirk', bg: ['miasma', 'spring'] },
+  孟节: { fac: 'man', eyes: 'gentle', brows: 'white', beard: 'long', hair: 'white', hat: 'daoist', hatColor: '#6a7a4a', color: '#a0a878', wrinkles: 1, mouth: 'smile', front: ['herb'], bg: ['pine'] },
+  兀突骨: { fac: 'man', face: 'fat', skin: 'dark', eyes: 'round', brows: 'bushy', beard: 'bristle', hat: 'nanman', body: 'barbarian', color: '#8a6a2a', front: ['rattan'], mouth: 'roar', bg: ['jungle'] },
+  木鹿大王: { fac: 'man', skin: 'tan', eyes: 'fierce', brows: 'bushy', beard: 'long', hat: 'nanman', body: 'barbarian', color: '#9a5a2a', earrings: 1, necklace: 1, front: ['bell'], bg: ['elephant', 'tiger'] },
+  带来洞主: { fac: 'man', skin: 'tan', eyes: 'sly', brows: 'thick', beard: 'mustache', hat: 'nanman', body: 'barbarian', color: '#7a6a4a', mouth: 'smirk', earrings: 1, front: ['letter'] },
+  孟优: { fac: 'man', skin: 'tan', eyes: 'sly', brows: 'worried', beard: 'short', hat: 'nanman', body: 'barbarian', color: '#9a7a4a', sweat: 1, mouth: 'smirk', front: ['coins'] },
+  金环三结: { fac: 'man', skin: 'tan', eyes: 'fierce', brows: 'bushy', beard: 'short', hat: 'nanman', body: 'barbarian', color: '#b08a3a', earrings: 1, necklace: 1, back: ['bow'], bg: ['jungle'] },
+  董荼那: { fac: 'man', skin: 'dark', eyes: 'fierce', brows: 'thick', beard: 'bristle', hat: 'nanman', body: 'barbarian', color: '#6a5a3a', back: ['axe'], mouth: 'frown' },
+  阿会喃: { fac: 'man', skin: 'tan', eyes: 'normal', brows: 'thick', beard: 'mustache', hat: 'nanman', body: 'barbarian', color: '#7a5a3a', back: ['spear'], bg: ['jungle'] },
+});
+Object.assign(TROOPS, {
+  藤甲兵: { fac: 'man', skin: 'tan', eyes: 'fierce', brows: 'thick', hat: 'nanman', body: 'barbarian', color: '#a8884a', front: ['rattan'], bg: ['squad'] },
+  驯兽蛮兵: { fac: 'man', skin: 'tan', eyes: 'round', brows: 'bushy', hat: 'nanman', body: 'barbarian', color: '#8a6a3a', front: ['whip'], bg: ['tiger'] },
+  毒箭手: { fac: 'man', skin: 'tan', eyes: 'sly', brows: 'thick', hat: 'nanman', body: 'barbarian', color: '#5a7a3a', back: ['bow'], bg: ['miasma', 'squad'] },
+  南中巫医: { fac: 'man', skin: 'tan', eyes: 'closed', brows: 'grey', beard: 'goatee', hair: 'grey', hat: 'nanman', color: '#6a8a5a', wrinkles: 1, front: ['gourd'], back: ['staff'] },
+  山洞刀手: { fac: 'man', skin: 'tan', eyes: 'fierce', brows: 'bushy', beard: 'short', hat: 'headband', hatColor: '#8a5a1e', body: 'barbarian', color: '#7a5a3a', front: ['saber'], bg: ['squad'] },
+  象兵: { fac: 'man', skin: 'tan', eyes: 'fierce', brows: 'thick', beard: 'short', hat: 'nanman', body: 'barbarian', color: '#9a6a3a', back: ['spear'], bg: ['elephant'] },
+  藤甲军: { fac: 'man', skin: 'dark', eyes: 'fierce', brows: 'bushy', beard: 'bristle', hat: 'nanman', body: 'barbarian', color: '#a8884a', front: ['rattan'], mouth: 'roar', bg: ['squad', 'fire'] },
+});
+['曹丕', '曹植', '黄月英', '姜维', '孙策', '孙坚', '王允', '袁绍', '朵思大王', '孟节', '兀突骨', '木鹿大王', '带来洞主', '孟优', '金环三结', '董荼那', '阿会喃'].forEach((k, i) => PEOPLE[k].seed = 260 + i * 5);
+['藤甲兵', '驯兽蛮兵', '毒箭手', '南中巫医', '山洞刀手', '象兵', '藤甲军'].forEach((k, i) => TROOPS[k].seed = 500 + i * 7);
 
 if (typeof module !== 'undefined') module.exports = { PEOPLE, portraitSVG };

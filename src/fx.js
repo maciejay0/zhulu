@@ -114,8 +114,30 @@ const FXH = {
       later(1400, () => d.remove());
     });
     const c = CARD_BY_ID['sp_' + sp];
+    if (FX.lastW && FX.lastW.sp === sp && Date.now() - FX.lastW.t < 400) return;  // 瘴气一次压两排，只出一次标题
+    FX.lastW = { sp, t: Date.now() };
     sfx(sp, 120);
-    later(300, () => brushTitle(c.name, THEME.weather, sp === 'frost' ? '#d8ecff' : sp === 'fog' ? '#e8e4dc' : '#a8c8ec'));
+    later(300, () => brushTitle(c.name, THEME.weather, sp === 'frost' ? '#d8ecff' : sp === 'fog' ? '#e8e4dc' : sp === 'storm' ? '#b8d89a' : '#a8c8ec'));
+  },
+  beast({ i, row }) {
+    later(i === 1 ? 600 : 250, () => {
+      const el = document.querySelector(`.row[data-side="${i}"][data-row="${row}"]`); if (!el) return;
+      const r = rectOf(el), f = fxEl('', 'rowflash beastflash', r); later(900, () => f.remove());
+      stamp('兽', r.x + 26, r.y + r.h / 2, 40); sfx('beast');
+    });
+  },
+  transform({ side, card, from }) {
+    later(side === 1 ? 900 : 550, () => {
+      const el = document.querySelector(`.rcards .card[data-uid="${card.uid}"]`); if (!el) return;
+      const p = centerOf(rectOf(el)); splash(p.x, p.y, 70, '#8a5a1e'); stamp('象', p.x, p.y, 34, { ms: 1000 });
+    });
+    later(side === 1 ? 900 : 550, () => sfx('roar'));
+  },
+  avenge({ side, card }) {
+    later(700, () => {
+      const el = document.querySelector(`.rcards .card[data-uid="${card.uid}"]`); if (!el) return;
+      const p = centerOf(rectOf(el)); ring(p.x, p.y, 90, '#8a5a1e', 'wide'); stamp('仇', p.x, p.y, 36, { ms: 1200 }); sfx('revive');
+    });
   },
   clear() {
     const g = gameRect();
