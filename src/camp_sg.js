@@ -247,7 +247,8 @@ function campFix(st) {
   for (const n of st.gens) if (st.loy[n] == null) st.loy[n] = 70;
   for (const f in CAPITALS) if (f !== st.fac && st.rel[f] == null) st.rel[f] = 0;
   for (const c of CHAL) if (!(c.id in st.owner)) st.owner[c.id] = null;
-  st.core = st.core || {}; if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
+  st.core = st.core || {}; for (const id in st.core) if (st.core[id].v !== 2 && st.owner[id] === 'me') coreMigrate(st, id);
+  if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
   st.ch = st.ch || []; st.famed = st.famed || {}; if (!AMB[st.leader]) st.leader = campLeadId(st);
   if (st.gov) for (const id in st.gov) if (st.owner[id] !== 'me') delete st.gov[id];
   st.v = CAMP_VER; return st;
@@ -282,9 +283,9 @@ const QUESTS = [
   { id: 'q3', t: '编入军团', goal: '把一位名将编进军团（「军团」→ ＋编入）', feat: 'units', topic: 'units', reward: { grain: 5 },
     why: '名将要编进<b>军团</b>，加成才会带进这支军团的战斗。同一支军团里凑齐特定的人（比如关羽、张飞、赵云）还能触发<b>羁绊</b>。',
     ok: st => campMyUnits(st).some(u => u.gens.length > 0) },
-  { id: 'q4', t: '修建城池', goal: '在都城里修一座建筑（点都城，选建筑再点空地）', feat: 'ops', topic: 'build', reward: { gold: 4 },
-    why: '每回合有 2 道<b>政令</b>（每 8 座城再 +1）。都城是你的<b>重镇</b>：选一座建筑，空地上会直接写出修在哪里产得最多。地不够全修，得挑。',
-    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].p.some(c => c.b && c.b !== 'hall')) },
+  { id: 'q4', t: '修建城池', goal: '在都城里修一座建筑（点都城 → 建造）', feat: 'ops', topic: 'build', reward: { gold: 4 },
+    why: '都城是一座活的城：<b>民居</b>住人，人去<b>市集</b>、<b>农田</b>干活，城里才有产出。点「建造」，选建筑，会自动停在最好的一块地上。每回合有几队工匠，不花政令。',
+    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].b.length > 4) },
   { id: 'q5', t: '任命太守', goal: '任命一位太守（点自己的城 → 太守）', feat: null, topic: 'gov', reward: { gold: 4 },
     why: '没去打仗的名将可以当<b>太守</b>：政治高的多收金粮，智力高的涨名望，武力高的守城更稳。闲着的名将会掉忠诚，当太守反而会涨。',
     ok: st => Object.keys(st.gov).length >= 1 },

@@ -160,6 +160,6 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
 
 // ---------- 图标化：征战里所有弹窗和浮层的数字都换成图标 ----------
 const _modal4 = modal;
-modal = function (html) { const b = _modal4(html); if (document.querySelector('#chal.on') || UI.camp || FAM.B) iconize(b); return b; };
+modal = function (html) { const b = _modal4(html); if (document.querySelector('#chal.on, #city.on') || UI.camp || FAM.B) iconize(b); return b; };
 const _renderChal4 = renderChal;
 renderChal = function () { _renderChal4(); document.querySelectorAll('#chal .cvadv, #chal .cvnote, #chal .cvunit, #chal .cvbuff, #chal .cvquest').forEach(iconize); };

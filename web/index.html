@@ -1186,6 +1186,28 @@ body.dragging{cursor:grabbing}
 .escp{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0}.escp span{display:flex;flex-direction:column;align-items:center;opacity:.5}.escp span .ico{width:34px;height:34px}.escp .ok,.escp .now{opacity:1}.escp i{flex:0 0 34px;height:0;border-top:2px dashed #a07c45}.escg{text-align:center;font-size:18px}
 .note.q{border-color:#8fd16a;cursor:pointer}.note.q .ico{width:20px;height:20px}
 .icl.one{grid-template-columns:1fr;margin:8px 0}.icl.one span b{margin-right:6px;color:#ffe08a}
+
+/* ===== v4.3 大城 ===== */
+#city{background:#d8c698;overflow:hidden}#cyCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#cyTop{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top));background:linear-gradient(#1d120aee,#1d120ab0);color:#f3e6cc;flex-wrap:wrap}
+.cyn{display:flex;flex-direction:column;margin-right:auto}.cyn b{font-family:var(--kai,serif);font-size:21px;color:#ffe08a;line-height:1.15;letter-spacing:2px}.cyn small{font-size:11px;opacity:.85}
+.cystat,.cyhave{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:3px 9px;border-radius:14px;background:#120b06b8;border:1px solid #6a5434}.cystat>span{display:inline-flex;align-items:center;gap:3px}.cystat .ico{width:17px;height:17px}.cystat>i{width:1px;height:15px;background:#6a5434}.cystat .g,.cyls .g,.md.g b{color:#a6e68a}.cystat .b,.cyls .b,.md.b b{color:#ff9a86}
+#cySide{position:absolute;right:8px;top:98px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#cySide>button{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 7px;border-radius:20px;background:#1d140be6;border:1.500px solid #a07c45;color:#f3e6cc;font-size:13px;text-align:left;box-shadow:0 2px 8px #0006}#cySide>button .ico{width:24px;height:24px}#cySide span{display:flex;flex-direction:column;line-height:1.15}#cySide small{font-size:10.500px;opacity:.8}#cySide .on{background:#6a4a14;border-color:#ffd257}#cySide .hot{border-color:#ff8a66;background:#5a1f12;animation:cyglow 1.400s ease-in-out infinite}@keyframes cyglow{50%{box-shadow:0 0 14px #ff8a66}}
+.cyspd{display:flex;border-radius:16px;overflow:hidden;border:1.500px solid #a07c45;background:#1d140be6}.cyspd button{width:38px;height:30px;font-size:11px;color:#c8b48a}.cyspd .on{background:#a07c45;color:#1d120a}
+#cyComp{position:absolute;left:12px;top:104px;z-index:2;width:46px;height:46px;border-radius:50%;background:#1d140bb0;border:1.500px solid #a07c45;pointer-events:none}#cyComp i{position:absolute;left:21px;top:8px;width:4px;height:30px;background:linear-gradient(#e0523a 50%,#d8c698 50%);transform:rotate(63deg);border-radius:2px}#cyComp b{position:absolute;right:-6px;top:-3px;font-size:12px;color:#ffe08a;text-shadow:0 1px 3px #000}
+#cyPan{display:none;position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;padding:10px 12px;border-radius:12px;background:linear-gradient(#2c2014f5,#1c140cf5);border:1.500px solid #a07c45;color:#f3e6cc;box-shadow:0 6px 24px #000a;max-height:46%;overflow:auto}#cyPan.on{display:block}#cyPal.on~#cyPan,#city:has(#cyPal.on) #cyPan{bottom:calc(174px + env(safe-area-inset-bottom))}
+#cyPan p{margin:5px 0 0;font-size:12.500px;opacity:.9}.cx2{position:absolute;right:6px;top:6px;width:30px;height:30px;color:#c8b48a;font-size:15px;z-index:1}
+.cypl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.cypl>span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cypl b{font-size:16px;color:#ffe08a}.cypl em{font-style:normal;color:#ff9a86}.cypl>span>.ico{width:26px;height:26px}.cypl .btn{padding:8px 14px}
+.cyp{display:flex;gap:11px;align-items:flex-start;padding-right:26px}.cyp>img,.cyp>canvas,.cyp>.bs{width:64px;height:80px;border-radius:8px;object-fit:cover;object-position:50% 16%;background:#e0d0a8;border:1.500px solid #a07c45;flex:none}.cyp>.ico{width:44px;height:44px}.cyp .i{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cyp .i>b{font-size:19px;color:#ffe08a;font-family:var(--kai,serif)}.cyp small{font-size:12px;line-height:1.45;opacity:.92}.cyp small em{font-style:normal;color:#ff9a86}.cyp q{quotes:none;font-size:14px;color:#ffeebc;margin-top:2px}.cyp .md{display:flex;flex-direction:column;align-items:center;width:auto;font-size:26px;margin-top:20px}.cyp .md b{font-size:15px}
+.cynd{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:9px 0}.cynd span{display:flex;flex-direction:column;align-items:center;gap:3px}.cynd .ico{width:20px;height:20px}.cynd i,.cygr i{display:block;width:100%;height:7px;border-radius:4px;background:#120b06;border:1px solid #5a4a30;overflow:hidden}.cynd i b,.cygr i b{display:block;height:100%;background:#e9c46a}.cynd .g{background:#8fd16a}.cynd .b{background:#e0523a}.cynd small{font-size:11px;opacity:.85}
+.wish{display:flex;align-items:center;gap:6px;color:#ffe08a}.wish>.ico{width:20px;height:20px}.cyact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cyact .btn{display:inline-flex;align-items:center;gap:4px;padding:7px 11px}.cyact .btn .ico{width:17px;height:17px}.cyact .btn.pri>.ico{color:#3a2408!important}.cyact .btn.pri>.ico .k{fill:#e8b850}
+.cygr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.cygr span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}.cygr img{width:34px;height:42px;object-fit:cover;object-position:50% 16%;border-radius:5px}.cygr small{font-size:11px;opacity:.85}
+#cyPal{display:none;position:absolute;left:0;right:0;bottom:0;z-index:3;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#1d120ae8,#120b06f5);border-top:1.500px solid #a07c45}#cyPal.on{display:block}
+.cytab{display:flex;gap:5px;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}.cytab button{flex:none;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;border:1px solid #6a5434;color:#e0cfa8;font-size:13px;background:#2a1d10}.cytab .on{background:#a07c45;color:#1d120a;font-weight:700}.cytab .ico{width:15px;height:15px}.cytab button:disabled{opacity:.45}
+.cyrow{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}.cyrow .csp{flex:0 0 92px;touch-action:pan-x;cursor:pointer;height:102px}.cyrow .csp>svg:not(.ico){height:54px}.cyrow .csp>.ico{width:40px;height:54px;color:#7a5a24!important}.cyrow .csp small em{font-style:normal;font-weight:400;opacity:.7;margin-left:4px}
+.cyls{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}.cyls button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 3px;border-radius:8px;background:#1d1610;border:1px solid #5a4a30;color:#f3e6cc}.cyls img,.cyls canvas{width:50px;height:60px;object-fit:cover;object-position:50% 16%;border-radius:6px;background:#e0d0a8}.cyls b{font-size:13px}.cyls small{font-size:11px;opacity:.8}.cyls i{font-style:normal;font-size:12px}
+@media (min-width:760px){#cyTop{flex-wrap:nowrap;padding:8px 14px}.cyn b{font-size:25px}#cySide{top:74px;right:14px}#cyComp{top:80px;left:18px}#cyPan{left:18px;right:auto;width:440px;bottom:18px}#cyPal{padding-left:16px;padding-right:16px}}
+@media (max-width:759px){.cyn b{font-size:18px}.cystat,.cyhave{font-size:12.500px;gap:6px;padding:3px 7px}}
 </style>
 </head>
 <body>
@@ -2843,18 +2865,15 @@ function chalLine(st) {
 }
 
 // ===== 征战地图：城池坐标（400×520）、道路、四方都城 =====
-const CITY_XY = { c03: [300, 62], c01: [262, 112], c06: [300, 168], c07: [258, 212], c05: [212, 196], c02: [178, 222], c17: [140, 204],
-  c18: [42, 262], c11: [80, 312], c14: [92, 470], c15: [38, 492], c20: [238, 262], c04: [346, 232], c12: [318, 304],
-  c19: [190, 312], c08: [168, 352], c10: [140, 388], c16: [96, 368], c13: [176, 418], c09: [236, 396],
-  k01: [352, 36], k02: [352, 116], k03: [382, 180], k04: [28, 96], k05: [40, 158], k06: [116, 262], k07: [278, 318], k08: [298, 424], k09: [374, 432], k10: [226, 458], k11: [306, 498] };
-const CAPITALS = { wei: { id: 'h_wei', name: '邺城', xy: [232, 148] }, shu: { id: 'h_shu', name: '成都', xy: [44, 392] },
-  wu: { id: 'h_wu', name: '建业', xy: [366, 344] }, qun: { id: 'h_qun', name: '长安', xy: [66, 214] }, man: { id: 'h_man', name: '建宁', xy: [158, 486] } };
+const CITY_XY = { c01: [294, 106], c02: [252, 200], c03: [314, 132], c04: [373, 199], c05: [262, 169], c06: [302, 162], c07: [288, 192], c08: [220, 285], c09: [272, 329], c10: [247, 305], c11: [89, 238], c12: [358, 274], c13: [232, 334], c14: [34, 443], c15: [2, 425], c16: [203, 313], c17: [226, 179], c18: [121, 200], c19: [235, 256], c20: [278, 222], k01: [365, 39], k02: [344, 114], k03: [394, 132], k04: [5, 96], k05: [79, 192], k06: [125, 232], k07: [343, 244], k08: [326, 332], k09: [434, 323], k10: [254, 373], k11: [262, 518] };
+const CAPITALS = { wei: { id: 'h_wei', name: '邺城', xy: [276, 137] }, shu: { id: 'h_shu', name: '成都', xy: [40, 303] },
+  wu: { id: 'h_wu', name: '建业', xy: [396, 264] }, qun: { id: 'h_qun', name: '长安', xy: [161, 199] }, man: { id: 'h_man', name: '建宁', xy: [32, 478] } };
 const ROADS = [['c03', 'c01'], ['c01', 'h_wei'], ['c01', 'c06'], ['h_wei', 'c06'], ['h_wei', 'c07'], ['c06', 'c07'], ['c06', 'c04'],
-  ['c07', 'c20'], ['c07', 'c05'], ['c05', 'c02'], ['c02', 'c17'], ['c17', 'h_qun'], ['h_qun', 'c18'], ['c18', 'c11'], ['c11', 'h_shu'],
-  ['h_shu', 'c14'], ['c14', 'c15'], ['c14', 'c16'], ['h_shu', 'c16'], ['c16', 'c10'], ['c10', 'c08'], ['c08', 'c19'], ['c19', 'c20'],
-  ['c10', 'c13'], ['c13', 'c09'], ['c09', 'h_wu'], ['c12', 'h_wu'], ['c12', 'c04'], ['c12', 'c20'], ['c19', 'c11'], ['c09', 'c08'], ['c04', 'c20'], ['h_qun', 'c11'], ['c17', 'c05'], ['h_man', 'c14'], ['h_man', 'c13'], ['h_man', 'c15'], ['h_man', 'c09'], ['c13', 'c08'],
-  ['k01', 'c03'], ['k02', 'c03'], ['k02', 'k01'], ['k02', 'c06'], ['k02', 'k03'], ['k03', 'c04'], ['k04', 'k05'], ['k05', 'h_qun'], ['k05', 'c18'], ['k06', 'c18'], ['k06', 'c11'], ['k06', 'c17'],
-  ['k07', 'c20'], ['k07', 'c12'], ['k08', 'c09'], ['k08', 'h_wu'], ['k08', 'k09'], ['k09', 'h_wu'], ['k10', 'c09'], ['k10', 'c13'], ['k10', 'k11'], ['k11', 'k08']];
+  ['c07', 'c20'], ['c07', 'c05'], ['c05', 'c02'], ['c02', 'c17'], ['c17', 'h_qun'], ['h_qun', 'c18'], ['c11', 'h_shu'],
+  ['h_shu', 'c14'], ['c14', 'c15'], ['h_shu', 'c16'], ['c16', 'c10'], ['c10', 'c08'], ['c08', 'c19'], ['c19', 'c20'],
+  ['c10', 'c13'], ['c13', 'c09'], ['c12', 'h_wu'], ['c12', 'c04'], ['c09', 'c08'], ['c04', 'c20'], ['c17', 'c05'], ['h_man', 'c14'], ['h_man', 'c13'], ['h_man', 'c15'], ['c13', 'c08'],
+  ['k01', 'c03'], ['k02', 'c03'], ['k02', 'k01'], ['k02', 'c06'], ['k02', 'k03'], ['k03', 'c04'], ['k04', 'k05'], ['k05', 'h_qun'], ['k05', 'c18'], ['k06', 'c18'], ['k06', 'c11'], 
+  ['k06', 'h_qun'], ['k06', 'c19'], ['k05', 'k06'], ['c15', 'h_shu'], ['h_man', 'k11'], ['c17', 'c19'], ['k07', 'c20'], ['k07', 'c12'], ['k08', 'c09'], ['k08', 'h_wu'], ['k08', 'k09'], ['k09', 'h_wu'], ['k10', 'c09'], ['k10', 'c13'], ['k10', 'k11'], ['k11', 'k08']];
 const CAMP_TEXT = {
   wei: '挟天子以令诸侯。你坐镇邺城，北有袁绍旧部，南望中原，四面皆敌。',
   shu: '兴复汉室，还于旧都。你据守成都，北出汉中，东下荆襄，南抚南中。',
@@ -3128,7 +3147,8 @@ function campFix(st) {
   for (const n of st.gens) if (st.loy[n] == null) st.loy[n] = 70;
   for (const f in CAPITALS) if (f !== st.fac && st.rel[f] == null) st.rel[f] = 0;
   for (const c of CHAL) if (!(c.id in st.owner)) st.owner[c.id] = null;
-  st.core = st.core || {}; if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
+  st.core = st.core || {}; for (const id in st.core) if (st.core[id].v !== 2 && st.owner[id] === 'me') coreMigrate(st, id);
+  if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
   st.ch = st.ch || []; st.famed = st.famed || {}; if (!AMB[st.leader]) st.leader = campLeadId(st);
   if (st.gov) for (const id in st.gov) if (st.owner[id] !== 'me') delete st.gov[id];
   st.v = CAMP_VER; return st;
@@ -3163,9 +3183,9 @@ const QUESTS = [
   { id: 'q3', t: '编入军团', goal: '把一位名将编进军团（「军团」→ ＋编入）', feat: 'units', topic: 'units', reward: { grain: 5 },
     why: '名将要编进<b>军团</b>，加成才会带进这支军团的战斗。同一支军团里凑齐特定的人（比如关羽、张飞、赵云）还能触发<b>羁绊</b>。',
     ok: st => campMyUnits(st).some(u => u.gens.length > 0) },
-  { id: 'q4', t: '修建城池', goal: '在都城里修一座建筑（点都城，选建筑再点空地）', feat: 'ops', topic: 'build', reward: { gold: 4 },
-    why: '每回合有 2 道<b>政令</b>（每 8 座城再 +1）。都城是你的<b>重镇</b>：选一座建筑，空地上会直接写出修在哪里产得最多。地不够全修，得挑。',
-    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].p.some(c => c.b && c.b !== 'hall')) },
+  { id: 'q4', t: '修建城池', goal: '在都城里修一座建筑（点都城 → 建造）', feat: 'ops', topic: 'build', reward: { gold: 4 },
+    why: '都城是一座活的城：<b>民居</b>住人，人去<b>市集</b>、<b>农田</b>干活，城里才有产出。点「建造」，选建筑，会自动停在最好的一块地上。每回合有几队工匠，不花政令。',
+    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].b.length > 4) },
   { id: 'q5', t: '任命太守', goal: '任命一位太守（点自己的城 → 太守）', feat: null, topic: 'gov', reward: { gold: 4 },
     why: '没去打仗的名将可以当<b>太守</b>：政治高的多收金粮，智力高的涨名望，武力高的守城更稳。闲着的名将会掉忠诚，当太守反而会涨。',
     ok: st => Object.keys(st.gov).length >= 1 },
@@ -4489,18 +4509,23 @@ function histDeck(H) {
 }
 
 // ===== 逐鹿天下 v4.2：重镇与城内玩法 =====
-// 重镇：你指定的几座城（都城必是），3×3 坊格，中间是府衙。地形 + 相邻 决定产出。其余城由太守自动打理。
-// 纯逻辑，node 可测。st.core[id] = { p:[9]{f 地形, o 已开, b 建筑, l 等级}, q 委托 }；st.builds[id] 里保留一份镜像，老代码照常读。
-const FEAT = { river: { n: '河岸', i: 'water' }, hill: { n: '山地', i: 'pass' }, field: { n: '沃土', i: 'grain' }, wood: { n: '林地', i: 'jungle' }, road: { n: '大道', i: 'road' } };
+// 重镇：你指定的几座城（都城必是），24×24 的大城，方位按真实地理。建筑要有人干活，人要有地方住、日子过得舒心。其余城由太守自动打理。
+// 纯逻辑，node 可测。st.core[id] = { b 建筑, r 街道, d 花木, ppl 居民, lv 城墙圈, q 委托, w 心愿, log 城中事 }；st.builds[id] 里保留一份镜像，老代码照常读。
+const FEAT = { river: { n: '水边', i: 'water' }, hill: { n: '山边', i: 'pass' }, field: { n: '沃土', i: 'grain' }, wood: { n: '林边', i: 'jungle' } };
+// w,h 占地；jobs 每级岗位；on 挨着地形 +；adj 2 格内有某建筑 +（每种只算一次）；svc 满足居民的哪种需要
 const COREB = {
-  market: { n: '市集', cap: 2, i: 'market', cost: [6, 13, 22], res: 'gold', on: { river: 1, road: 1 }, adj: { tavern: 1, market: 0 }, d: '收金。靠河岸、大道 +1，挨着酒馆 +1' },
-  farm: { n: '农田', cap: 3, i: 'granary', cost: [5, 11, 18], res: 'grain', on: { field: 1, river: 1 }, adj: { farm: 1 }, d: '收粮。在沃土、河岸 +1，田挨着田各 +1' },
-  academy: { n: '书院', cap: 1, i: 'book', cost: [9, 20, 34], res: 'fame', on: {}, adj: { temple: 1 }, d: '涨名望。挨着祠庙 +1' },
-  barracks: { n: '兵营', cap: 1, i: 'army', cost: [10, 22], res: null, on: {}, adj: {}, d: '从这座城出击时近战 +1（2 级再加远程 +1），城中军团休整快一倍' },
-  workshop: { n: '工坊', cap: 1, i: 'hammer', cost: [9, 18, 28], res: 'gold', on: { hill: 1, wood: 1 }, adj: { barracks: 1 }, d: '收金。在山地、林地 +1，挨着兵营 +1。从这座城出击时攻城 +1' },
-  tavern: { n: '酒馆', cap: 1, i: 'cup', cost: [8, 17, 26], res: 'gold', on: { road: 1 }, adj: { market: 1 }, d: '收金。在大道、挨着市集 +1。来找你的人更多' },
-  temple: { n: '祠庙', cap: 1, i: 'tower', cost: [9, 20], res: null, on: {}, adj: {}, d: '全体名将每回合忠诚 +1（多座不叠加）。在山地、林地名望 +1' },
+  house: { n: '民居', i: 'city', tab: 0, cap: 10, cost: [4, 9, 16], w: 2, h: 2, jobs: 0, res: null, on: {}, adj: {}, d: '住 4 人（每级多 2 人）。没人就没人干活' },
+  farm: { n: '农田', i: 'granary', tab: 0, cap: 4, cost: [5, 11, 18], w: 3, h: 2, jobs: 2, res: 'grain', base: 1, on: { field: 1, river: 1 }, adj: { farm: 1 }, svc: 'food', d: '收粮、管饭。在沃土、水边 +1，田连田 +1' },
+  market: { n: '市集', i: 'market', tab: 0, cap: 3, cost: [6, 13, 22], w: 2, h: 2, jobs: 2, res: 'gold', on: { river: 1 }, adj: { tavern: 1, house: 1 }, svc: 'food', d: '收金、管饭。水边 +1，近酒馆 +1，近民居 +1' },
+  clinic: { n: '医馆', i: 'hurt', tab: 0, cap: 2, cost: [7, 14], w: 2, h: 2, jobs: 1, res: null, on: {}, adj: {}, svc: 'health', d: '百姓看病的地方，心情更好；伤将恢复快' },
+  academy: { n: '书院', i: 'book', tab: 1, cap: 2, cost: [9, 20, 34], w: 2, h: 2, jobs: 2, res: 'fame', on: {}, adj: { temple: 1 }, svc: 'fun', d: '涨名望。近祠庙 +1' },
+  temple: { n: '祠庙', i: 'tower', tab: 1, cap: 1, cost: [9, 20], w: 2, h: 2, jobs: 1, res: null, on: {}, adj: {}, svc: 'pray', d: '让人安心；全体名将每回合忠诚 +1。山边、林边名望 +1' },
+  tavern: { n: '酒馆', i: 'cup', tab: 1, cap: 2, cost: [8, 17, 26], w: 2, h: 2, jobs: 2, res: 'gold', on: {}, adj: { market: 1 }, svc: 'fun', d: '收金、解闷。近市集 +1。来找你的人更多' },
+  stage: { n: '戏台', i: 'horn', tab: 1, cap: 1, cost: [8, 16], w: 2, h: 2, jobs: 1, res: null, on: {}, adj: {}, svc: 'fun', d: '全城解闷的好去处，走很远也愿意来' },
+  barracks: { n: '兵营', i: 'army', tab: 2, cap: 1, cost: [10, 22], w: 3, h: 2, jobs: 2, res: null, on: {}, adj: {}, d: '从这座城出击时近战 +1（2 级再加远程 +1），城中军团休整快一倍。挨着的人家嫌吵' },
+  workshop: { n: '工坊', i: 'hammer', tab: 2, cap: 2, cost: [9, 18, 28], w: 2, h: 2, jobs: 2, res: 'gold', on: { hill: 1, wood: 1 }, adj: { barracks: 1 }, d: '收金，出击时攻城 +1，每回合多一队工匠。山边、林边 +1。挨着的人家嫌吵' },
 };
+const DECOR = { road: { n: '街道', i: 'road', c: 0, d: '百姓走路更快，画出来就行' }, tree: { n: '树', i: 'jungle', c: 1 }, flower: { n: '花圃', i: 'fame', c: 1 }, lamp: { n: '石灯', i: 'fire', c: 1 }, well: { n: '水井', i: 'water', c: 2 }, arch: { n: '牌坊', i: 'medal', c: 4 } };
 // 每座城一个独有建筑：只有定为重镇才能修
 const S_ = (n, i, d, e) => ({ n, i, d, e });
 const SPEC = {
@@ -4516,70 +4541,191 @@ const SPEC = {
   k05: S_('陇上麦田', 'granary', '每回合粮 +4', { grain: 4 }), k06: S_('义舍', 'loy', '每回合粮 +2，全体名将忠诚 +1', { grain: 2, loy: 1 }), k07: S_('芍陂水利', 'water', '每回合粮 +5', { grain: 5 }), k08: S_('水军都督府', 'bow', '从这座城出击，远程 +2', { atk: { me: { rowPlus: { ranged: 2 } } } }),
   k09: S_('会稽剑炉', 'gen', '从这座城出击，名将 +1', { atk: { me: { heroPlus: 1 } } }), k10: S_('长沙铜矿', 'gold', '每回合金 +3', { gold: 3 }), k11: S_('合浦珠池', 'gold', '每回合金 +4', { gold: 4 }),
 };
-const SPEC_COST = 18, OPEN_COST = [6, 8, 10, 13, 16], MOVE_COST = 2;
+const SPEC_COST = 18, SPEC_JOBS = 2, OPEN_COST = [8, 12, 18, 26], MOVE_COST = 2, CN = 24, BEDS = 4;
+// 真实地理：r 河 [名, 在哪一侧, 宽]，h 山在哪几侧，lake 湖。北 = y 小（屏幕右上），南门朝南
+const CGEO = {
+  h_wei: { r: ['漳水', 'N', 1], h: '' }, h_shu: { r: ['锦江', 'S', 1], h: '' }, h_wu: { r: ['长江', 'W', 3], h: 'E', hn: '钟山' }, h_qun: { r: ['渭水', 'N', 2], h: 'S', hn: '终南山' }, h_man: { r: ['南盘江', 'E', 1], h: 'NW' },
+  c01: { r: ['漳水', 'W', 1], h: '' }, c02: { r: ['汜水', 'W', 1], h: 'S', hn: '嵩山' }, c03: { r: ['清河', 'E', 1], h: '' }, c04: { r: ['泗水', 'W', 1], h: '' }, c05: { r: ['黄河', 'N', 3], h: 'S', hn: '嵩山' }, c06: { r: ['黄河', 'N', 3], h: '' }, c07: { r: ['官渡水', 'N', 1], h: '' },
+  c08: { r: ['沮水', 'E', 1], h: 'W', hn: '荆山' }, c09: { r: ['长江', 'N', 3], h: 'S' }, c10: { r: ['长江', 'S', 3], h: '' }, c11: { r: ['汉水', 'N', 1], h: 'SW', hn: '定军山' }, c12: { r: ['施水', 'E', 1], h: '' }, c13: { r: ['长江', 'N', 3], h: '' }, c14: { r: ['滇池', 'S', 3], h: 'NW' },
+  c15: { r: ['泸水', 'N', 2], h: 'ES' }, c16: { r: ['长江', 'S', 3], h: 'NW', hn: '西陵山' }, c17: { r: ['洛水', 'S', 2], h: 'N', hn: '邙山' }, c18: { r: ['渭水', 'N', 2], h: 'S', hn: '秦岭' }, c19: { r: ['汉水', 'N', 2], h: 'W', hn: '隆中山' }, c20: { r: ['颍水', 'W', 1], h: '' },
+  k01: { r: ['滦河', 'E', 1], h: 'N', hn: '燕山' }, k02: { r: ['黄河', 'S', 3], h: '' }, k03: { r: ['渤海', 'N', 3], h: 'S' }, k04: { r: ['谷水', 'E', 1], h: 'S', hn: '祁连山' }, k05: { r: ['渭水', 'N', 1], h: 'S' }, k06: { r: ['汉水', 'S', 2], h: 'N', hn: '秦岭' }, k07: { r: ['淮河', 'N', 2], h: '' },
+  k08: { r: ['长江', 'N', 3], h: 'S', hn: '庐山' }, k09: { r: ['浙江', 'N', 2], h: 'S', hn: '会稽山' }, k10: { r: ['湘江', 'W', 2], h: '' }, k11: { r: ['珠江', 'S', 2], h: 'N', hn: '白云山' },
+};
+// 都城和名城的布局：hall 宫城/府衙左上角，gate 四门，site 独有建筑原址。没写的按汉代郡县城：官署居北，十字大街，南门为正
+const CPLAN = {
+  h_wei: { hall: '魏宫', gate: { S: '中阳门', E: '建春门', W: '金明门' }, site: [14, 7] }, h_shu: { hall: '蜀宫', gate: { S: '江桥门', N: '咸阳门' }, site: [6, 13] }, h_wu: { hall: '太初宫', gate: { S: '宣阳门' }, site: [6, 7] },
+  h_qun: { hall: '未央宫', at: [7, 11], gate: { S: '安门', E: '宣平门', N: '横门' }, site: [12, 7] }, h_man: { hall: '大王府', gate: {}, site: [14, 12] }, c17: { hall: '北宫', gate: { S: '平城门', E: '上东门', W: '上西门' }, site: [14, 14] }, c20: { hall: '许宫', gate: {}, site: [6, 13] },
+};
+const SURN = '张王李赵刘陈杨黄周吴徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾萧田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈姚卢姜崔钟谭陆汪范金石廖贾夏韦付方白邹孟熊秦邱江尹薛', GIVN = [['大牛', '二虎', '阿福', '石头', '满仓', '有田', '铁柱', '长生', '守义', '子安', '伯言', '文远', '阿宝', '老实', '来福', '成'], ['秀娘', '阿翠', '巧儿', '春娘', '小玉', '兰英', '桂花', '三娘', '阿香', '杏儿', '采薇', '婉', '素素', '青儿', '红袖', '月娥']];
+const TRAIT = [['勤快', '干活不惜力'], ['好酒', '闻着酒香就走不动'], ['爱热闹', '哪儿人多往哪儿钻'], ['胆小', '听见号角就躲'], ['书呆', '走路都在背书'], ['仗义', '街坊有事他先到'], ['贪吃', '三句话不离吃'], ['嘴碎', '全城的事他都知道']];
 const coreMax = st => Math.min(5, 1 + Math.floor(campMine(st).length / 5));
 const coreOf = (st, id) => st.core && st.core[id] && st.owner[id] === 'me' ? st.core[id] : null;
 const coreIds = st => Object.keys(st.core || {}).filter(id => st.owner[id] === 'me');
-const coreAdj = k => [k % 3 ? k - 1 : -1, k % 3 < 2 ? k + 1 : -1, k - 3, k + 3].filter(x => x >= 0 && x < 9 && x !== 4);
-function coreLand(id) {  // 地形按城固定：同一座城每次都一样
-  let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 9973; const rnd = () => (h = (h * 137 + 71) % 9973) / 9973;
-  const t = CITY_TERRAIN[id], base = { water: ['river', 'river', 'river', 'field'], pass: ['hill', 'hill', 'road', 'wood'], jungle: ['wood', 'wood', 'river', 'hill'], plain: ['field', 'field', 'field', 'road'] }[t] || ['field', 'river', 'road', 'hill'];
-  const L = [...base, 'road', null, null, null], out = []; while (L.length) out.push(L.splice(Math.floor(rnd() * L.length), 1)[0]);
-  const p = []; for (let k = 0; k < 9; k++) p.push(k === 4 ? { f: null, o: 1, b: 'hall', l: 1 } : { f: out[k < 4 ? k : k - 1], o: 0, b: null, l: 0 });
-  return p;
+const crnd = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 99991; return () => (h = (h * 1373 + 7919) % 99991) / 99991; };
+// 城墙范围：只往没有山水挡着的方向扩
+function coreRect(id, lv) {
+  const g = CGEO[id] || { h: '' }, bl = d => (g.r && g.r[1] === d) || (g.h || '').includes(d); let x0 = 6, x1 = 17, y0 = 7, y1 = 16;
+  const ax = (a, b) => bl(a) && bl(b) ? [0, 0] : bl(a) ? [0, 2] : bl(b) ? [2, 0] : [1, 1], [w, e] = ax('W', 'E'), [n, s] = ax('N', 'S'), kx = n + s ? 1 : 2, ky = w + e ? 1 : 2;
+  x0 -= w * lv * kx; x1 += e * lv * kx; y0 -= n * lv * ky; y1 += s * lv * ky; return { x0: Math.max(1, x0), x1: Math.min(22, x1), y0: Math.max(1, y0), y1: Math.min(22, y1) };
 }
-function coreMake(st, id) {  // 定为重镇：原来的建筑搬进坊里
-  if (st.owner[id] !== 'me' || coreOf(st, id) || coreIds(st).length >= coreMax(st)) return false;
-  st.core = st.core || {}; const p = coreLand(id), C = st.core[id] = { p, q: null }, b = st.builds[id] || {}; let n = campIsCap(id) ? 5 : 4;
-  for (const k of [1, 3, 5, 7, 0, 2, 6, 8]) if (n-- > 0) p[k].o = 1;
-  const put = (key, lv) => { if (!lv) return; let best = null; for (let k = 0; k < 9; k++) if (p[k].o && !p[k].b) { const v = corePreview(st, id, key, k).v; if (!best || v > best.v) best = { k, v }; } if (best) { p[best.k].b = key; p[best.k].l = lv; } };
-  put('market', b.market); put('farm', b.granary); put('academy', b.academy ? 1 : 0); coreSync(st, id); return true;
+const LANDC = {};
+function coreLand(id) {  // 地形按城固定：0 平地 1 水 2 山 3 沃土 4 林
+  if (LANDC[id]) return LANDC[id]; const T = new Uint8Array(CN * CN), R = crnd(id), g = CGEO[id] || {}, set = (x, y, v) => { if (x >= 0 && y >= 0 && x < CN && y < CN) T[y * CN + x] = v; }, r0 = coreRect(id, 0);
+  const ph = R() * 6, band = (d, w, v, wob) => { for (let k = 0; k < CN; k++) { const W = w + (wob ? Math.round((Math.sin(k / 4 + ph) + 1) * 0.6) : 0); for (let i = 0; i < W; i++) { const p = d === 'N' ? r0.y0 - 1 - i : d === 'S' ? r0.y1 + 1 + i : d === 'W' ? r0.x0 - 1 - i : r0.x1 + 1 + i; if (d === 'N' || d === 'S') set(k, p, v); else set(p, k, v); } } };
+  for (const d of g.h || '') band(d, 5, 2, false);
+  if (g.r) { band(g.r[1], g.r[2] + 1, 1, true); }
+  const patch = (v, w, h) => { const x = r0.x0 + 1 + Math.floor(R() * (r0.x1 - r0.x0 - w)), y = r0.y0 + 4 + Math.floor(R() * Math.max(1, r0.y1 - r0.y0 - h - 3)); for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) if (!T[(y + b) * CN + x + a]) set(x + a, y + b, v); };
+  patch(3, 4, 3); patch(3, 3, 3); patch(4, 3, 2); if (CITY_TERRAIN[id] === 'plain') patch(3, 5, 3); if (CITY_TERRAIN[id] === 'jungle') patch(4, 4, 3);
+  for (let y = 0; y < CN; y++) for (let x = 0; x < CN; x++) if ((x < r0.x0 || x > r0.x1 || y < r0.y0 || y > r0.y1) && !T[y * CN + x]) { const q = R(); if (q < 0.16) T[y * CN + x] = 4; else if (q < 0.34) T[y * CN + x] = 3; }
+  return (LANDC[id] = T);
+}
+const coreHall = id => { const P = CPLAN[id] || {}, at = P.at || [10, 7]; return { x: at[0], y: at[1], w: 4, h: 3 }; };
+const bSize = k => k === 'hall' ? [4, 3] : k === 'special' ? [3, 3] : [COREB[k].w, COREB[k].h];
+function coreMake(st, id) {
+  if (st.owner[id] !== 'me' || coreIds(st).length >= coreMax(st) || coreOf(st, id)) return false;
+  st.core = st.core || {}; const b = st.builds[id] || {}, H = coreHall(id), C = st.core[id] = { v: 2, lv: 0, b: [{ i: 1, k: 'hall', x: H.x, y: H.y, l: 1 }], r: [], d: [], ppl: [], n: 2, u: 0, q: null, w: [], log: [] };
+  const R = coreRect(id, 4), ry = H.y + H.h; for (let x = R.x0; x <= R.x1; x++) C.r.push(ry * CN + x); for (let y = ry + 1; y <= R.y1; y++) C.r.push(y * CN + H.x + 1, y * CN + H.x + 2);
+  const T = coreLand(id); C.r = C.r.filter(k => T[k] !== 2 && T[k] !== 1);
+  const put = (k, l) => { if (!l) return; const s = coreBest(st, id, k); if (s) C.b.push({ i: C.n++, k, x: s.x, y: s.y, l }); };
+  const seedN = campIsCap(id) ? 3 : 2; for (let q = 0; q < seedN; q++) put('house', 1); put('market', b.market); put('farm', b.granary); put('academy', b.academy ? 1 : 0);
+  for (let q = 0; q < seedN * 3; q++) corePerson(st, id, q % 2); coreJobs(C); coreSync(st, id); return true;
 }
 function coreUnmake(st, id) { if (!coreOf(st, id) || campIsCap(id)) return false; const b = st.builds[id] || {}; delete st.core[id]; st.builds[id] = { wall: b.wall || 0, market: Math.min(2, b.market || 0), granary: Math.min(2, b.granary || 0), academy: Math.min(1, b.academy || 0) }; return true; }
-function coreSync(st, id) {  // 镜像到 st.builds：军师建议、志向、事件、地图上的小图标都读它
-  const C = coreOf(st, id); if (!C) return; const s = k => C.p.filter(c => c.b === k).reduce((t, c) => t + c.l, 0), o = st.builds[id] = st.builds[id] || {};
-  o.market = s('market'); o.granary = s('farm'); o.academy = s('academy');
+function coreMigrate(st, id) {  // v4.2 的九宫格 → 大城：建筑按等级退回成金和现成建筑
+  const o = st.core[id]; if (o.v === 2) return; const old = (o.p || []).filter(c => c.b && c.b !== 'hall'), wall = (st.builds[id] || {}).wall || 0; delete st.core[id]; st.builds[id] = { wall }; const keep = st.core; st.core = {}; const ok = coreMake(st, id); Object.assign(st.core, keep, ok ? { [id]: st.core[id] } : {});
+  if (!ok) return; const C = st.core[id]; for (const c of old) { const s = coreBest(st, id, c.b); if (s) C.b.push({ i: C.n++, k: c.b, x: s.x, y: s.y, l: Math.min(c.l, c.b === 'special' ? 1 : COREB[c.b].cost.length) }); }
+  for (let q = 0; q < 4; q++) corePerson(st, id, q % 2); const h = coreBest(st, id, 'house'); if (h) C.b.push({ i: C.n++, k: 'house', x: h.x, y: h.y, l: 1 }); coreJobs(C); coreSync(st, id);
 }
-function corePlot(p, k, id) {  // 一格的产出
-  const c = p[k], B = COREB[c.b]; if (!c.b || c.b === 'hall') return { v: 0 };
-  if (c.b === 'special') return { v: 0 }; let v = B.res ? c.l : 0; const why = [], near = {};
-  if (B.res && B.on[c.f]) { v += B.on[c.f]; why.push(FEAT[c.f].n); }
-  for (const a of coreAdj(k)) { const x = p[a].b; if (x && B.adj[x] && (c.b === 'farm' || !near[x])) { near[x] = 1; v += B.adj[x]; why.push('挨着' + COREB[x].n); } }
-  let res = B.res; if (c.b === 'temple') { v = c.f === 'hill' || c.f === 'wood' ? 1 : 0; res = 'fame'; if (c.l > 1) v++; }
+const coreN = (st, id, key) => { const C = coreOf(st, id); return C ? C.b.filter(c => c.k === key).length : 0; };
+const coreHas = (st, id, key) => coreN(st, id, key) > 0;
+function coreSync(st, id) { const C = coreOf(st, id); if (!C) return; const s = k => C.b.filter(c => c.k === k).reduce((t, c) => t + c.l, 0), o = st.builds[id] = st.builds[id] || {}; o.market = s('market'); o.granary = s('farm'); o.academy = s('academy'); }
+const coreOcc = (C, skip) => { const m = new Map(); for (const b of C.b) { if (b.i === skip) continue; const [w, h] = bSize(b.k); for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) m.set((b.y + c) * CN + b.x + a, b); } return m; };
+function coreCan(st, id, k, x, y, skip, occ) {  // 能不能放
+  const C = st.core[id], R = coreRect(id, C.lv), T = coreLand(id), [w, h] = bSize(k), rd = coreCan.rd && coreCan.rdC === C.r ? coreCan.rd : (coreCan.rdC = C.r, coreCan.rd = new Set(C.r)); occ = occ || coreOcc(C, skip);
+  if (rd.size !== C.r.length) { coreCan.rd = new Set(C.r); return coreCan(st, id, k, x, y, skip, occ); }
+  if (x < R.x0 || y < R.y0 || x + w - 1 > R.x1 || y + h - 1 > R.y1) return false;
+  for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) { const q = (y + c) * CN + x + a; if (occ.has(q) || rd.has(q) || T[q] === 1 || T[q] === 2) return false; } return true;
+}
+function bAround(id, k, x, y) {  // 占地外扩一格碰到的地形（沃土看脚下）
+  const T = coreLand(id), [w, h] = bSize(k), o = {}; for (let a = -1; a <= w; a++) for (let c = -1; c <= h; c++) { const X = x + a, Y = y + c; if (X < 0 || Y < 0 || X >= CN || Y >= CN) continue; const t = T[Y * CN + X], inn = a >= 0 && c >= 0 && a < w && c < h; if (t === 1) o.river = 1; if (t === 2) o.hill = 1; if (t === 4) o.wood = 1; if (t === 3 && inn) o.field = 1; } return o;
+}
+const bGap = (a, b) => { const [w, h] = bSize(a.k), [v, u] = bSize(b.k); return Math.max(0, Math.max(b.x - a.x - w, a.x - b.x - v) + 1, Math.max(b.y - a.y - h, a.y - b.y - u) + 1); };  // 0 重叠，1 紧挨
+function corePlot(C, b, id) {  // 一座建筑满员时的产出
+  if (b.k === 'hall' || b.k === 'house') return { v: 0, why: [] }; if (b.k === 'special') return { v: 0, why: [] };
+  const B = COREB[b.k], A = bAround(id, b.k, b.x, b.y), why = []; let v = B.res ? b.l + (B.base || 0) : 0, res = B.res;
+  if (B.res) { for (const f in B.on) if (A[f]) { v += B.on[f]; why.push(FEAT[f].n); } const seen = {}; for (const o of C.b) if (o !== b && o.i !== b.i && B.adj[o.k] && !seen[o.k] && bGap(b, o) <= 2) { seen[o.k] = 1; v += B.adj[o.k]; why.push('近' + COREB[o.k].n); } }
+  if (b.k === 'temple') { res = 'fame'; v = (A.hill || A.wood ? 1 : 0) + (b.l > 1 ? 1 : 0); if (A.hill || A.wood) why.push(A.hill ? '山边' : '林边'); }
   return { v, res, why };
 }
-function coreCalc(st, id, p) {
-  const C = p ? { p } : coreOf(st, id), r = { gold: 0, grain: 0, fame: 0, loy: 0, heal: 0, atk: [], special: false }; if (!C) return r;
-  C.p.forEach((c, k) => { if (!c.b || c.b === 'hall') return; const x = corePlot(C.p, k, id); if (x.v && x.res) r[x.res] += x.v;
-    if (c.b === 'temple') r.loy = 1; if (c.b === 'barracks') { r.heal = 1; r.atk.push({ rowPlus: c.l > 1 ? { melee: 1, ranged: 1 } : { melee: 1 } }); } if (c.b === 'workshop') r.atk.push({ rowPlus: { siege: 1 } });
-    if (c.b === 'special') { r.special = true; const e = SPEC[id].e; r.gold += e.gold || 0; r.grain += e.grain || 0; r.fame += e.fame || 0; r.loy = Math.max(r.loy, e.loy || 0); } });
-  // 同类兵营 / 工坊的出击加成不叠加
-  const m = {}; for (const a of r.atk) for (const row in a.rowPlus) m[row] = Math.max(m[row] || 0, a.rowPlus[row]); r.atkRows = m; return r;
+const siteOf = id => (CPLAN[id] || {}).site || null;
+const onSite = (id, b) => { const s = siteOf(id); return !!s && b.k === 'special' && Math.abs(b.x - s[0]) <= 1 && Math.abs(b.y - s[1]) <= 1; };
+const bJobs = b => b.k === 'special' ? SPEC_JOBS : b.k === 'hall' ? 0 : COREB[b.k].jobs ? COREB[b.k].jobs + b.l - 1 : 0;
+const bBeds = b => b.k === 'house' ? BEDS + (b.l - 1) * 2 : 0;
+const coreBeds = C => C.b.reduce((t, b) => t + bBeds(b), 0);
+const adults = C => C.ppl.filter(p => p.a);
+function coreJobs(C) {  // 分派活计：先把每处至少补一个人，再补满
+  const J = C.b.filter(b => bJobs(b)), has = new Map(J.map(b => [b.i, 0])); for (const p of C.ppl) if (p.j) { if (p.a && has.has(p.j) && has.get(p.j) < bJobs(C.b.find(b => b.i === p.j))) has.set(p.j, has.get(p.j) + 1); else p.j = 0; }
+  const homes = C.b.filter(b => b.k === 'house'), cnt = new Map(homes.map(h => [h.i, 0])); for (const p of C.ppl) if (cnt.has(p.h) && cnt.get(p.h) < bBeds(homes.find(h => h.i === p.h))) cnt.set(p.h, cnt.get(p.h) + 1); else p.h = 0;
+  for (const p of C.ppl) if (!p.h) { const h = homes.find(q => cnt.get(q.i) < bBeds(q)); if (h) { p.h = h.i; cnt.set(h.i, cnt.get(h.i) + 1); } }
+  for (const full of [0, 1]) for (const b of J) while (has.get(b.i) < (full ? bJobs(b) : 1)) { const p = C.ppl.find(q => q.a && !q.j); if (!p) return; p.j = b.i; has.set(b.i, has.get(b.i) + 1); }
 }
-function corePreview(st, id, key, k) {  // 把 key 放到第 k 格，这座城的产出变化
-  const C = st.core[id], a = coreCalc(st, id, C.p), q = C.p.map(c => ({ ...c })); q[k] = { ...q[k], b: key, l: 1 }; const b = coreCalc(st, id, q);
-  const d = { gold: b.gold - a.gold, grain: b.grain - a.grain, fame: b.fame - a.fame }; return { d, v: d.gold + d.grain * 0.8 + d.fame * 1.6 };
+const bStaff = (C, b) => C.ppl.filter(p => p.j === b.i).length;
+function corePerson(st, id, s, o) {
+  const C = st.core[id], R = Math.random, used = new Set(C.ppl.map(p => p.n)); let n; for (let g = 0; g < 20; g++) { n = (o && o.sn || SURN[Math.floor(R() * SURN.length)]) + GIVN[s][Math.floor(R() * 16)]; if (!used.has(n)) break; }
+  const p = { i: C.n++, n, s, a: 1, t: Math.floor(R() * TRAIT.length), h: 0, j: 0, m: 0, f: 0, fv: 0, w: 0 }; if (o) { p.a = 0; p.b = st.turn; } C.ppl.push(p); return p;
 }
-const coreN = (st, id, key) => { const C = coreOf(st, id); return C ? C.p.filter(c => c.b === key).length : 0; };
-const coreHas = (st, id, key) => { const C = coreOf(st, id); return !!C && C.p.some(c => c.b === key); };
-const specOn = (st, id) => coreHas(st, id, 'special') ? SPEC[id].e : null;
+const bMid = b => { const [w, h] = bSize(b.k); return [b.x + w / 2, b.y + h / 2]; };
+const NEED = { food: ['吃饭', 'grain'], fun: ['解闷', 'horn'], pray: ['安心', 'tower'], health: ['身体', 'hurt'], env: ['环境', 'jungle'] };
+function needsOf(st, id, p) {  // 每个人的需要：看家离各处多远
+  const C = st.core[id], h = C.b.find(b => b.i === p.h), o = { food: 15, fun: 15, pray: 15, health: 15, env: 20 }; if (!h) return { food: 20, fun: 10, pray: 10, health: 10, env: 5 }; const [hx, hy] = bMid(h);
+  for (const b of C.b) { const S = COREB[b.k] && COREB[b.k].svc; const [x, y] = bMid(b), d = Math.max(Math.abs(x - hx), Math.abs(y - hy)); if (S) { const v = Math.max(20, Math.min(100, 100 + b.l * 5 - Math.max(0, d - (b.k === 'stage' ? 9 : 4)) * 9)); o[S] = Math.max(o[S], v); }
+    if ((b.k === 'barracks' || b.k === 'workshop') && bGap(h, b) <= 2) o.env -= 25; }
+  for (const q of C.d) if (Math.max(Math.abs(q.x + 0.5 - hx), Math.abs(q.y + 0.5 - hy)) <= 4) o.env += q.k === 'arch' ? 18 : q.k === 'well' ? 14 : 9; o.env = Math.max(0, Math.min(100, o.env + ((st.builds[id] || {}).wall || 0) * 8)); return o;
+}
+const moodOf = (st, id, p) => { const n = needsOf(st, id, p), a = (n.food * 1.4 + n.fun + n.pray * 0.8 + n.health * 0.8 + n.env) / 5; return Math.max(0, Math.min(100, Math.round(30 + a * 0.52 + (p.j || !p.a ? 8 : 0) + (p.w ? 5 : 0) + (p.m || 0)))); };
+const coreMood = (st, id) => { const L = st.core[id].ppl; return L.length ? Math.round(L.reduce((t, p) => t + moodOf(st, id, p), 0) / L.length) : 50; };
+function coreCalc(st, id, B, full) {  // full：按人手充足算（摆放预览用）
+  const C0 = st.core[id], r = { gold: 0, grain: 0, fame: 0, loy: 0, heal: 0, special: false, atkRows: {}, mood: 50, pop: 0 }; if (!C0) return r; const C = B ? Object.assign({}, C0, { b: B }) : C0;
+  for (const b of C.b) { const j = bJobs(b), n = full ? j : bStaff(C0, b), k = j ? n / j : 0, x = corePlot(C, b, id); if (x.v && x.res) r[x.res] += x.v * k; if (!n) continue;
+    if (b.k === 'temple') r.loy = 1; if (b.k === 'barracks') { r.heal = 1; r.atkRows.melee = 1; if (b.l > 1) r.atkRows.ranged = 1; } if (b.k === 'workshop') r.atkRows.siege = 1; if (b.k === 'clinic') r.cure = 1;
+    if (b.k === 'special') { r.special = true; const e = SPEC[id].e; r.gold += e.gold || 0; r.grain += e.grain || 0; r.fame += (e.fame || 0) + (onSite(id, b) ? 1 : 0); r.loy = Math.max(r.loy, e.loy || 0); } }
+  if (!full) { r.mood = coreMood(st, id); const f = 0.75 + r.mood / 200; r.gold *= f; r.grain *= f; r.fame *= f; } r.pop = C0.ppl.length;
+  for (const k of ['gold', 'grain', 'fame']) r[k] = full ? r[k] : Math.round(r[k]); return r;
+}
+function corePreview(st, id, k, x, y, mv) {  // 放在 (x,y) 这座城会多产多少（人手充足时）；mv：搬动哪一座
+  const C = st.core[id], a = coreCalc(st, id, C.b, true), nb = mv ? Object.assign({}, mv, { x, y }) : { i: -1, k, x, y, l: 1 }, L = C.b.filter(b => !mv || b.i !== mv.i).concat(nb), b = coreCalc(st, id, L, true), d = { gold: b.gold - a.gold, grain: b.grain - a.grain, fame: b.fame - a.fame };
+  return { d, v: d.gold + d.grain * 0.8 + d.fame * 1.6, why: corePlot({ b: L }, nb, id).why.concat(onSite(id, nb) ? ['原址'] : []) };
+}
+function coreBest(st, id, k, mv) {  // 找最好的一块地：产出 → 民居离服务近、离噪音远 → 紧凑
+  const C = st.core[id], R = coreRect(id, C.lv), occ = coreOcc(C, mv && mv.i), H = C.b[0], hx = H.x + 2, hy = H.y + 4; let best = null;
+  for (let y = R.y0; y <= R.y1; y++) for (let x = R.x0; x <= R.x1; x++) { if (!coreCan(st, id, k, x, y, mv && mv.i, occ)) continue; const nb = { i: -1, k, x, y, l: 1 }; let v = 0; const [mx, my] = bMid(nb);
+    if (k === 'house') { for (const b of C.b) { const g = bGap(nb, b); if (COREB[b.k] && COREB[b.k].svc) v += Math.max(0, 6 - g) * 0.25; if ((b.k === 'barracks' || b.k === 'workshop') && g <= 2) v -= 3; if (b.k === 'house' && g <= 2) v += 0.3; } }
+    else { const p = corePlot({ b: C.b.filter(b => !mv || b.i !== mv.i).concat(nb) }, nb, id); v = p.v * 3 + (onSite(id, nb) ? 4 : 0); for (const b of C.b) if (b.k === 'house') { const g = bGap(nb, b); if (COREB[k] && COREB[k].svc) v += Math.max(0, 6 - g) * 0.15; if ((k === 'barracks' || k === 'workshop') && g <= 2) v -= 1.5; } }
+    if (k !== 'farm' && bAround(id, k, x, y).field) v -= 0.8; v -= (Math.abs(mx - hx) + Math.abs(my - hy)) * 0.04; if (!best || v > best.v) best = { x, y, v }; }
+  return best;
+}
+const specOn = (st, id) => { const C = coreOf(st, id), b = C && C.b.find(q => q.k === 'special'); return b && bStaff(C, b) ? SPEC[id].e : null; };
 const specSum = (st, key) => coreIds(st).reduce((t, id) => { const e = specOn(st, id); return t + (e && e[key] || 0); }, 0);
 function coreCost(st, id, key, lv) { const L = key === 'special' ? [SPEC_COST] : COREB[key].cost; return lv >= L.length ? null : Math.max(1, L[lv] - (campTr(st).build || 0)); }
-function coreBuild(st, id, k, key) {  // 空地新修，或同格升级（key 省略）
-  const C = coreOf(st, id); if (!C || k === 4 || st.acts.orders <= 0) return false; const c = C.p[k]; if (!c.o) return false;
-  if (key ? c.b : !c.b) return false; if (key === 'special' && coreHas(st, id, 'special')) return false;
-  if (key && key !== 'special' && coreN(st, id, key) >= COREB[key].cap) return false;
-  const kk = key || c.b, cost = coreCost(st, id, kk, c.l); if (cost == null || st.gold < cost) return false;
-  st.gold -= cost; st.acts.orders--; c.b = kk; c.l++; coreSync(st, id);
-  campLog(st, `${campCityName(id)}${key ? '修起' : '扩建'}${kk === 'special' ? SPEC[id].n : COREB[kk].n}${c.l > 1 ? `（${c.l} 级）` : ''}。`); return true;
+const coreCrew = (st, id) => 2 + (campIsCap(id) ? 1 : 0) + (coreHas(st, id, 'workshop') ? 1 : 0);  // 每回合能动工几处
+const coreLeft = (st, id) => Math.max(0, coreCrew(st, id) - (st.core[id].u || 0));
+function coreBuild(st, id, key, x, y) {
+  const C = coreOf(st, id); if (!C || coreLeft(st, id) <= 0 || (key !== 'special' && !COREB[key]) || coreN(st, id, key) >= (key === 'special' ? 1 : COREB[key].cap)) return false; const c = coreCost(st, id, key, 0); if (st.gold < c || !coreCan(st, id, key, x, y)) return false;
+  st.gold -= c; C.u = (C.u || 0) + 1; const b = { i: C.n++, k: key, x, y, l: 1 }; C.b.push(b); C.d = C.d.filter(q => { const [w, h] = bSize(key); return !(q.x >= x && q.y >= y && q.x < x + w && q.y < y + h); }); coreJobs(C); coreSync(st, id); campLog(st, `${campCityName(id)}修起${key === 'special' ? SPEC[id].n : COREB[key].n}。`); b.wish = wishDone(st, id, key); return b;
 }
-const coreOpenCost = C => { const n = C.p.filter(c => !c.o).length; return n ? OPEN_COST[Math.min(OPEN_COST.length - 1, 4 - n + (n > 4 ? n - 4 : 0))] : null; };
-function coreOpen(st, id, k) { const C = coreOf(st, id); if (!C || C.p[k].o) return false; const c = coreOpenCost(C); if (st.grain < c) return false; st.grain -= c; C.p[k].o = 1; campLog(st, `${campCityName(id)}扩出一片新坊（粮 −${c}）。`); return true; }
-function coreMove(st, id, a, b) {  // 迁坊：两格建筑对调，不花政令
-  const C = coreOf(st, id); if (!C || a === b || a === 4 || b === 4 || !C.p[a].b || !C.p[b].o || st.gold < MOVE_COST) return false;
-  st.gold -= MOVE_COST; const x = C.p[a], y = C.p[b];[x.b, y.b] = [y.b, x.b]; [x.l, y.l] = [y.l, x.l]; coreSync(st, id); return true;
+function coreUp(st, id, bi) { const C = coreOf(st, id), b = C && C.b.find(q => q.i === bi); if (!b || b.k === 'hall' || b.k === 'special' || coreLeft(st, id) <= 0) return false; const c = coreCost(st, id, b.k, b.l); if (c == null || st.gold < c) return false; st.gold -= c; C.u = (C.u || 0) + 1; b.l++; coreJobs(C); coreSync(st, id); campLog(st, `${campCityName(id)}扩建${COREB[b.k].n}（${b.l} 级）。`); return true; }
+function coreMove(st, id, bi, x, y) { const C = coreOf(st, id), b = C && C.b.find(q => q.i === bi); if (!b || b.k === 'hall' || st.gold < MOVE_COST || !coreCan(st, id, b.k, x, y, bi)) return false; st.gold -= MOVE_COST; b.x = x; b.y = y; return true; }
+function coreRaze(st, id, bi) { const C = coreOf(st, id), b = C && C.b.find(q => q.i === bi); if (!b || b.k === 'hall') return false; C.b = C.b.filter(q => q !== b); coreJobs(C); coreSync(st, id); return true; }
+const coreOpenCost = C => C.lv < OPEN_COST.length ? OPEN_COST[C.lv] : null;
+function coreOpen(st, id) { const C = coreOf(st, id), c = C && coreOpenCost(C); if (c == null || st.grain < c) return false; st.grain -= c; C.lv++; campLog(st, `${campCityName(id)}城墙外扩（粮 −${c}）。`); return true; }
+function coreDecor(st, id, k, x, y) {  // 街道、花木：同一格再点一次就拆
+  const C = coreOf(st, id), R = coreRect(id, C.lv), q = y * CN + x, T = coreLand(id); if (x < R.x0 || y < R.y0 || x > R.x1 || y > R.y1 || T[q] === 1 || T[q] === 2 || coreOcc(C).has(q)) return false;
+  if (k === 'road') { if (C.r.includes(q)) C.r = C.r.filter(v => v !== q); else { C.r = C.r.concat(q); C.d = C.d.filter(v => v.x !== x || v.y !== y); } return true; }
+  const o = C.d.find(v => v.x === x && v.y === y); if (o) { C.d = C.d.filter(v => v !== o); return true; } if (st.gold < DECOR[k].c || C.r.includes(q) || C.d.length >= 80) return false; st.gold -= DECOR[k].c; C.d.push({ k, x, y }); wishDone(st, id, k); return true;
 }
-function coreRaze(st, id, k) { const C = coreOf(st, id); if (!C || k === 4 || !C.p[k].b) return false; C.p[k].b = null; C.p[k].l = 0; coreSync(st, id); return true; }
+function coreAuto(st, id, keep) {  // 「交给太守安排」：缺什么补什么
+  const C = coreOf(st, id); if (!C || coreLeft(st, id) <= 0) return null; const jobs = C.b.reduce((t, b) => t + bJobs(b), 0), beds = coreBeds(C), n = k => coreN(st, id, k), ok = k => n(k) < (k === 'special' ? 1 : COREB[k].cap) && st.gold - coreCost(st, id, k, 0) >= keep;
+  const want = []; if (beds <= jobs + 1) want.push('house'); if (n('farm') < 1) want.push('farm'); if (n('market') < 1) want.push('market'); if (C.ppl.length > 6 && !n('special')) want.push('special'); if (!n('tavern') && !n('stage')) want.push('tavern'); if (!n('temple')) want.push('temple'); if (n('farm') < 2) want.push('farm'); if (!n('barracks')) want.push('barracks'); want.push('market', 'academy', 'clinic', 'workshop', 'farm', 'house', 'stage');
+  for (const k of want) if (ok(k)) { const s = coreBest(st, id, k); if (s) { const b = coreBuild(st, id, k, s.x, s.y); if (b) return b; } }
+  const u = C.b.filter(b => COREB[b.k] && coreCost(st, id, b.k, b.l) != null && st.gold - coreCost(st, id, b.k, b.l) >= keep && (b.k !== 'house' || beds <= jobs + 2)).sort((a, b) => coreCost(st, id, a.k, a.l) - coreCost(st, id, b.k, b.l))[0]; return u && coreUp(st, id, u.i) ? u : null;
+}
+// ---------- 百姓：心愿、成家、生子、搬进搬出 ----------
+const WISH = { tavern: '城里连个喝酒的地方都没有', stage: '想听一出戏', clinic: '孩子咳了半个月，没处看大夫', temple: '想给先人上炷香', academy: '想让孩子认几个字', market: '买根针都要走十里地', well: '家门口要是有口井就好了', flower: '街上光秃秃的，种点花吧', lamp: '夜里走路黑漆漆的', tree: '夏天没处乘凉', arch: '我们这条街也该有个牌坊' };
+function wishDone(st, id, k) { const C = st.core[id], L = (C.w || []).filter(w => w.k === k); if (!L.length) return null; C.w = C.w.filter(w => w.k !== k); st.fame += 1; st.gold += 3; const p = C.ppl.find(q => q.i === L[0].p); if (p) p.m = Math.min(40, (p.m || 0) + 30); for (const q of C.ppl) q.m = Math.min(40, (q.m || 0) + 4); const t = `${p ? p.n : '街坊'}的心愿成了：名望 +1、金 +3`; C.log.unshift({ t: st.turn, x: t }); return t; }
+const clog = (st, C, x) => { C.log.unshift({ t: st.turn, x }); C.log.length = Math.min(C.log.length, 24); };
+function coreLife(st, id, rng, notes) {
+  const C = st.core[id], beds = coreBeds(C), mood = coreMood(st, id); C.u = 0; const by = i => C.ppl.find(p => p.i === i);
+  for (const p of C.ppl) { p.m = Math.round((p.m || 0) * 0.7); if (!p.a && st.turn - p.b >= 10) { p.a = 1; clog(st, C, `${p.n}长大成人了`); } }
+  for (const p of C.ppl) { if (!p.f || !by(p.f)) { const L = C.ppl.filter(q => q !== p && q.a === p.a && (q.h === p.h || q.j && q.j === p.j)); if (L.length) { p.f = L[Math.floor(rng() * L.length)].i; p.fv = 10; } } else p.fv = Math.min(100, p.fv + 8 + Math.floor(rng() * 10)); if (p.w && !by(p.w)) p.w = 0; }
+  const cp = C.ppl.find(p => p.a && !p.w && p.f && p.fv >= 60 && by(p.f) && by(p.f).a && !by(p.f).w && by(p.f).s !== p.s && by(p.f).n[0] !== p.n[0]); if (cp && rng() < 0.22) { const o = by(cp.f); cp.w = o.i; o.w = cp.i; o.h = 0; cp.m += 25; o.m += 25; clog(st, C, `💮 ${cp.n}和${o.n}成亲了`); C.wed = st.turn; if (rng() < 0.35) notes.push(`${campCityName(id)}有喜事：${cp.n}和${o.n}成亲`); }
+  const mom = C.ppl.find(p => p.w && p.s === 1 && by(p.w) && !(p.kid > st.turn - 8)); if (mom && C.ppl.length < beds && C.ppl.length < 44 && rng() < 0.15) { const d = by(mom.w), k = corePerson(st, id, rng() < 0.5 ? 0 : 1, { sn: d.n[0] }); k.pa = d.i; mom.kid = st.turn; clog(st, C, `👶 ${d.n}家添了${k.s ? '女儿' : '儿子'}${k.n}`); }
+  if (C.ppl.length < beds && C.ppl.length < 44 && mood >= 40) { const n = Math.min(beds - C.ppl.length, mood >= 65 ? 2 : 1); for (let k = 0; k < n; k++) { const p = corePerson(st, id, rng() < 0.5 ? 0 : 1); clog(st, C, `${p.n}搬进城来`); } }
+  const sad = C.ppl.filter(p => p.a && moodOf(st, id, p) < 25); if (sad.length && rng() < 0.4) { C.ppl = C.ppl.filter(p => p !== sad[0]); clog(st, C, `${sad[0].n}过不下去，走了`); notes.push(`${campCityName(id)}有人搬走了：日子不好过`); }
+  coreJobs(C); C.w = (C.w || []).filter(w => w.till > st.turn && by(w.p)); if (C.w.length < 2 && C.ppl.length > 3 && rng() < 0.35) { const L = Object.keys(WISH).filter(k => !C.w.some(w => w.k === k) && (DECOR[k] ? C.d.filter(q => q.k === k).length < 2 : !coreHas(st, id, k))); if (L.length) { const p = adults(C)[Math.floor(rng() * adults(C).length)]; C.w.push({ p: p.i, k: L[Math.floor(rng() * L.length)], till: st.turn + 8 }); } }
+}
+// ---------- 名将在城里：交情 ----------
+const grKey = (a, b) => [a, b].sort().join('|'), grOf = (st, a, b) => (st.gr || {})[grKey(a, b)] || 0, grAdd = (st, a, b, v) => { st.gr = st.gr || {}; const k = grKey(a, b); st.gr[k] = Math.max(0, Math.min(100, (st.gr[k] || 0) + v)); return st.gr[k]; };
+const grText = v => v >= 100 ? '知己' : v >= 60 ? '好友' : v >= 25 ? '相识' : '生疏';
+const cityGens = (st, id) => { const u = campUnitAt(st, id, 'me'), L = new Set(u ? u.gens : []); if (st.gov[id]) L.add(st.gov[id]); if (campIsCap(id)) for (const n of st.gens) if (campIdle(st, n)) L.add(n); return [...L]; };
+const grPairs = (st, gens) => { const o = []; for (let i = 0; i < gens.length; i++) for (let j = i + 1; j < gens.length; j++) if (grOf(st, gens[i], gens[j]) >= 100) o.push([gens[i], gens[j]]); return o; };
+const HR_MAX = 5, hrLeft = st => Math.max(0, HR_MAX - (st.hr && st.hr.t === st.turn ? st.hr.n : 0)), hrUse = st => { st.hr = { t: st.turn, n: HR_MAX - hrLeft(st) + 1 }; };
+const VISIT = {  // 主公在城里能做的事：每回合 5 个时辰
+  chat: { n: '闲聊', i: 'talk', who: 'ppl', d: '听听他想什么，心情 +12' }, help: { n: '接济', i: 'gold', who: 'ppl', g: 2, d: '金 −2，心情 +30' },
+  drink: { n: '对饮', i: 'cup', who: 'gen', g: 1, d: '金 −1，忠诚 +5' }, spar: { n: '切磋', i: 'sword', who: 'gen', d: '忠诚 +3；武力 80 以上还会 +2' }, talk: { n: '论道', i: 'brain', who: 'gen', d: '忠诚 +3；智力 80 以上名望 +1（每回合一次）' }, pair: { n: '撮合', i: 'rel', who: 'gen', d: '让他和另一位名将走近，交情 +20' },
+};
+function visitDo(st, id, k, tgt, other) {
+  const V = VISIT[k]; if (!V || hrLeft(st) <= 0 || st.gold < (V.g || 0)) return null; const loy = v => { if (!st.sworn.includes(tgt)) st.loy[tgt] = Math.min(100, (st.loy[tgt] || 60) + v); };
+  if (V.who === 'ppl') { const p = st.core[id].ppl.find(q => q.i === tgt); if (!p) return null; st.gold -= V.g || 0; hrUse(st); p.m = Math.min(40, (p.m || 0) + (k === 'chat' ? 12 : 30)); return k === 'chat' ? pplSay(st, id, p) : `「主公大恩……」${p.n}攥着钱，说不出话。`; }
+  if (!campHas(st, tgt)) return null; if (k === 'pair' && (!other || other === tgt)) return null; st.gold -= V.g || 0; hrUse(st); const [w, z] = campStat(tgt);
+  if (k === 'drink') { loy(5); return `三碗下肚，${tgt}话多了起来，忠诚 +5。`; } if (k === 'spar') { const v = w >= 80 ? 5 : 3; loy(v); return `${tgt}收了招：「${w >= 80 ? '主公好胆色！' : '末将献丑了。'}」忠诚 +${v}。`; }
+  if (k === 'talk') { loy(3); if (z >= 80 && st.flags.talkT !== st.turn) { st.flags.talkT = st.turn; st.fame += 1; return `${tgt}一席话传了出去，忠诚 +3，名望 +1。`; } return `与${tgt}谈到灯油燃尽，忠诚 +3。`; }
+  const v = grAdd(st, tgt, other, 20); return `${tgt}和${other}聊得投机，交情到了「${grText(v)}」（${v}）。`;
+}
+function pplSay(st, id, p) {  // 说的话都有用：最缺什么就抱怨什么
+  const C = st.core[id], w = (C.w || []).find(q => q.p === p.i); if (w) return `「${WISH[w.k]}。」`; if (!p.a) return ['「我长大了要当将军！」', '「先生今天又打瞌睡啦！」', '「你头上那个东西好重吧？」'][p.i % 3]; if (!p.h) return '「我还睡在城隍庙檐下，能不能盖间屋子？」'; if (!p.j) return '「有手有脚，就是找不着活干。」';
+  const n = needsOf(st, id, p), k = Object.keys(n).sort((a, b) => n[a] - n[b])[0]; if (n[k] < 45) return { food: '「买米要走半个城，腿都细了。」', fun: '「天天就是干活睡觉，闷得慌。」', pray: '「夜里总睡不踏实，想找个地方拜拜。」', health: '「老毛病又犯了，附近没个大夫。」', env: '「门口又吵又脏，连棵树都没有。」' }[k];
+  return { 0: '「今天的活干完了，再找点事做！」', 1: '「新开的那坛酒，主公尝了没有？」', 2: '「晚上有热闹看，您也来啊！」', 3: '「听说……北边又要打仗了？」', 4: '「学而时习之……哎哟，撞着主公了！」', 5: '「谁家有难处，跟我说一声就行。」', 6: '「街角那家饼，刚出炉的最香。」', 7: '「我跟您说个事，您可别说是我说的……」' }[p.t];
+}
 
 // ---------- 攻守城布置 ----------
 const SIEGE_ACT = {
@@ -4616,6 +4762,7 @@ function city5Mods(st, kind, cityId, U, me, opp, rules) {  // campBattle 挂钩
     if (Object.keys(r.atkRows).length) { me.push({ rowPlus: r.atkRows }); rules.push(`${nm}出兵：你的${Object.keys(r.atkRows).map(x => ({ melee: '近战', ranged: '远程', siege: '攻城' }[x])).join('、')} +1`); }
     if (e && e.atk) { if (e.atk.me) me.push(e.atk.me); if (e.atk.opp) opp.push(e.atk.opp); rules.push(`${SPEC[U.at].n}：${SPEC[U.at].d.replace('从这座城出击，', '')}`); }
   }
+  if (U && kind !== 'duel') { const P = grPairs(st, U.gens).slice(0, 2); if (P.length) { me.push({ heroPlus: P.length }); rules.push(`知己同阵：${P.map(p => p.join('与')).join('、')}，你的名将 +${P.length}`); } }
   if (kind === 'defense' && cityId) {
     const e = specOn(st, cityId); if (e && e.def) { if (e.def.me) me.push(e.def.me); if (e.def.opp) opp.push(e.def.opp); rules.push(`${SPEC[cityId].n}：${SPEC[cityId].d.replace('守这座城时，', '')}`); }
     for (const k of defList(st, cityId)) { const P = DEFP[k]; if (P.me) me.push(P.me); if (P.opp) opp.push(P.opp); rules.push(`${P.n}：${P.d.replace(/（.*）/, '')}`); }
@@ -4633,7 +4780,7 @@ const QS = [
   { id: 'beast', k: 'send', n: '猎户', t: '猛虎伤人', x: '林子里来了头吊睛白额虎，伤了七个人。', s: 0, win: { fame: 3 }, lose: { hurt: 1 } },
   { id: 'spy', k: 'send', n: '更夫', t: '夜半灯影', x: '更夫说，城南客栈有个客人，夜夜对着城墙画图。', s: 1, win: { fame: 1, gold: 5 }, lose: { fame: -1 } },
   { id: 'smith', k: 'pick', n: '老铁匠', t: '祖传手艺', x: '老铁匠没有儿子，愿把手艺传给官府，只求养老。', o: [{ l: '厚礼供养', c: { gold: -6 }, r: { up: 1 }, d: '金 −6，随机一座建筑升 1 级' }, { l: '请他打一批兵器', c: { gold: -3 }, r: { arms: 2 }, d: '金 −3，接下来 2 战三排 +1' }] },
-  { id: 'squat', k: 'pick', n: '流民头人', t: '城外流民', x: '两百户流民聚在城外，想找个落脚的地方。', o: [{ l: '拨地安置', c: { grain: -6 }, r: { open: 1, fame: 1 }, d: '粮 −6，名望 +1，多开一片坊' }, { l: '编入屯田', c: {}, r: { grain: 6 }, d: '粮 +6' }] },
+  { id: 'squat', k: 'pick', n: '流民头人', t: '城外流民', x: '两百户流民聚在城外，想找个落脚的地方。', o: [{ l: '拨地安置', c: { grain: -6 }, r: { open: 1, fame: 1 }, d: '粮 −6，名望 +1，城墙外扩一圈' }, { l: '编入屯田', c: {}, r: { grain: 6 }, d: '粮 +6' }] },
   { id: 'horse', k: 'pick', n: '胡商', t: '西域胡商', x: '胡商赶着一群好马和两车香料进城。', o: [{ l: '买马', c: { gold: -6 }, r: { mv: 1 }, d: '金 −6，城中和邻城的军团本回合多走 1 步' }, { l: '抽他的税', c: {}, r: { gold: 5, fame: -1 }, d: '金 +5，名望 −1' }] },
   { id: 'doctor', k: 'pick', n: '游方郎中', t: '义诊', x: '郎中在街口支了个摊，分文不取，只是缺药。', o: [{ l: '出钱买药', c: { gold: -4 }, r: { heal: 1, fame: 1 }, d: '金 −4，名望 +1，所有军团补满兵力' }, { l: '请他随军', c: { gold: -2 }, r: { loy: 4 }, d: '金 −2，忠诚 +4' }] },
   { id: 'case', k: 'case', n: '衙役', t: '公堂断案' },
@@ -4657,8 +4804,8 @@ function giveR(st, id, r, who, rng) {  // 发放结果，返回一句「金 +7�
   if (r.gold) { st.gold = Math.max(0, st.gold + r.gold); a.push('金 ' + s(r.gold)); } if (r.grain) { st.grain = Math.max(0, st.grain + r.grain); a.push('粮 ' + s(r.grain)); }
   if (r.fame) { st.fame = Math.max(0, st.fame + r.fame); a.push('名望 ' + s(r.fame)); } if (r.loy && st.gens.length) { for (const n of st.gens) if (!st.sworn.includes(n)) st.loy[n] = Math.max(0, Math.min(100, st.loy[n] + r.loy)); a.push('全体名将忠诚 ' + s(r.loy)); }
   if (r.hurt && who && campHas(st, who)) { st.injured[who] = st.turn + 2; for (const u of campMyUnits(st)) u.gens = u.gens.filter(n => n !== who); a.push(`${who}负伤，休养 2 回合`); }
-  if (r.open && C) { const k = C.p.findIndex(c => !c.o); if (k >= 0) { C.p[k].o = 1; a.push('多开一片坊'); } else { st.gold += 4; a.push('金 +4'); } }
-  if (r.up && C) { const L = C.p.filter(c => c.b && COREB[c.b] && c.l < COREB[c.b].cost.length); if (L.length) { const c = L[Math.floor(rng() * L.length)]; c.l++; coreSync(st, id); a.push(`${COREB[c.b].n}升到 ${c.l} 级`); } else { st.gold += 8; a.push('没有能升级的建筑，金 +8'); } }
+  if (r.open && C) { if (C.lv < OPEN_COST.length) { C.lv++; a.push('城墙外扩一圈'); } else { st.gold += 4; a.push('金 +4'); } }
+  if (r.up && C) { const L = C.b.filter(c => COREB[c.k] && c.l < COREB[c.k].cost.length); if (L.length) { const c = L[Math.floor(rng() * L.length)]; c.l++; coreJobs(C); coreSync(st, id); a.push(`${COREB[c.k].n}升到 ${c.l} 级`); } else { st.gold += 8; a.push('没有能升级的建筑，金 +8'); } }
   if (r.arms) { st.flags.arms = (st.flags.arms || 0) + r.arms; a.push(`接下来 ${st.flags.arms} 战三排 +1`); }
   if (r.heal) { for (const u of campMyUnits(st)) u.hp = UNIT_HP; a.push('所有军团兵力补满'); }
   if (r.mv) { const near = new Set([id, ...campNeighbors(id)]); let k = 0; for (const u of campMyUnits(st)) if (near.has(u.at)) { u.mv++; k++; } a.push(`${k} 支军团多走 1 步`); }
@@ -4690,6 +4837,8 @@ const escP = (st, w, k) => Math.max(0.03, ESC[k].p - (campStat(w)[0] - 60) / 400
 function city5Turn(st, rng, notes) {
   for (const id in st.core) if (st.owner[id] !== 'me') delete st.core[id];
   for (const id in st.prep || {}) if (!st.pending.some(p => p.city === id)) delete st.prep[id];
+  for (const id of coreIds(st)) { coreLife(st, id, rng, notes); const L = cityGens(st, id); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) grAdd(st, L[i], L[j], 3); }
+  for (const u of campMyUnits(st)) for (let i = 0; i < u.gens.length; i++) for (let j = i + 1; j < u.gens.length; j++) grAdd(st, u.gens[i], u.gens[j], 3);
   for (const id of coreIds(st)) { const r = coreCalc(st, id), u = campUnitAt(st, id, 'me'); if (r.heal && u && u.hp < UNIT_HP) u.hp++; const e = specOn(st, id); if (e && e.mv && u) u.mv += e.mv; }
   if (coreIds(st).some(id => coreCalc(st, id).loy)) for (const n of st.gens) st.loy[n] = Math.min(100, st.loy[n] + 1);
   coreSpawn(st, rng);
@@ -6141,7 +6290,7 @@ function campMenuModal(st) {
   m.querySelector('#cmRule').onclick = () => { const r = modal(`<h3>玩法说明</h3><ul class="crule">
     <li><b>回合</b>：每回合一个季节，四季为一年。回合开始时收金、粮、名望（看城池、建筑和太守）；出战名将每人吃 1 粮；城池超过 6 座要付官吏俸禄。</li>
     <li><b>军团</b>：你的军团是地图上的棋子。点选后绿圈可移动、红圈可进攻；每回合走 1 步（军中有快马名将 2 步）、进攻一次，耗粮 3。打赢入城占城，打输兵力 −1，兵力耗尽全军覆没。在己方城里休整每回合恢复 1 点兵力。在城里「募兵」组新军团，上限 2 支起、每 6 城 +1。</li>
-    <li><b>重镇</b>：都城和你指定的几座城（每 5 座城多 1 座，最多 5 座）有城景，可以摆建筑、修独有建筑、接委托。其余城有太守就自动打理。</li>
+    <li><b>重镇</b>：都城和你指定的几座城（每 5 座城多 1 座，最多 5 座）可以进城：修房铺路、跟百姓和名将来往、接委托。其余城有太守就自动打理。</li>
     <li><b>战术</b>：围城（断粮、撞门、策反内应三选一）、劝降（无主城，看名望与魅力）、夜袭（需要谋士）、军师代打（推演胜率后掷骰）。</li>
     <li><b>地形</b>：水战（远程 +1、近战 −1，东吴不减）、关隘（进攻方攻城 −1）、瘴地（非南蛮远程 −1）、平原（近战 +1）。</li>
     <li><b>剧本</b>：群雄讨董（190）、官渡之战（200）、赤壁之战（208）、三分天下（219），开局领地、名将、宿怨各不相同；每局 30 年为限。诸侯会世代更替（曹操→曹丕→司马懿……）。</li>
@@ -6446,7 +6595,7 @@ const WIKI = {
   tactic: { t: '战术与地形', b: '<b>围城</b>：本回合不打，选一样慢慢磨：<b>断粮</b>（每回合对手少抽 1 张，最多 2）、<b>撞门</b>（每回合对手名将 −1，最多 2）、<b>策反内应</b>（看智力，成了对手主公技失效）。守军偶尔会出城劫营。<br><b>守城</b>：迎战前可以布置滚木、弓楼、火油、伏兵，城墙每级多布置一样。<br><b>劝降</b>：无主的城才行，看名望和魅力；成功不战而下。<br><b>夜袭</b>：军中有智力 85 以上的谋士：你每局先手、对手不能调度。<br><b>军师代打</b>：军师推演出胜率，直接掷骰出结果。<br>地形（城名旁的小字）：<b>水</b>战远程 +1 近战 −1（东吴不减）；<b>关</b>隘进攻方攻城 −1；<b>瘴</b>地非南蛮远程 −1；平<b>原</b>近战 +1。' },
   gens: { t: '名将', b: '每位名将有<b>武、智、政、魅</b>四项和一个战斗加成。来源：攻城后招降、事件、拜访名士。<br><b>忠诚</b>：闲着每回合 −1，当太守 +1，打赢 +3 打输 −3；低于 25 可能出走。可以<b>赏赐</b>（金 4）或<b>大宴群臣</b>。<br><b>结义</b>：忠诚 85 以上，最多 3 人，永不背叛、出战时名将 +1。<br><b>羁绊</b>：同一支军团里凑齐特定组合（五虎上将、卧龙凤雏……）额外加成。' },
   gov: { t: '太守', b: '点自己的城可以任命太守。政治 ≥80 金 +1，政治 ≥65 粮 +1，智力 ≥92 名望 +1，武力 ≥85 守城时近战 +1。太守每回合忠诚 +1。地图上城里会显示太守头像。' },
-  build: { t: '重镇与建筑', b: `<b>重镇</b>：都城一定是，另外每 5 座城可以再定 1 座（最多 5）。重镇有 8 块地，先开 4、5 块，花粮「开坊」扩地。<div class="icl one">${Object.values(COREB).map(B => `<div>${ico(B.i)}<span><b>${B.n}</b>${B.d}。每城最多 ${B.cap} 座</span></div>`).join('')}</div><b>独有建筑</b>：36 座城各有一个，比如西凉马场、赤壁船坞、洛阳太学，只有定为重镇才能修。选哪几座当重镇，就看你要什么。<br><b>搬</b>：点建筑或拖动，花 2 金对调位置。<b>委托</b>：重镇里会有人找你，派人、断案、比酒、押镖、斗牌，不花政令。<br><b>小城</b>：市集、粮仓、城墙、书院；派了太守就自动修。城丢了建筑全毁。` },
+  build: { t: '重镇与城里的日子', b: `<b>重镇</b>：都城一定是，另外每 5 座城可以再定 1 座（最多 5），点进去就是一座活的城。<br><b>人</b>：民居住人，人去各处干活，建筑才有产出。百姓看五样：吃饭、解闷、安心、看病、环境，离家越近越好。民心 50 时产出不变，100 时 +25%，0 时 −25%。民心高会有人搬来，太低会走人。他们会交朋友、成亲、生孩子。<br><b>你</b>：戴冠的小人，每回合 5 个时辰，可以跟百姓闲聊、接济，跟名将对饮、切磋、论道、撮合。<br><b>名将交情</b>：同城、同军团每回合 +3，满 100 成知己，同阵时名将 +1。<div class="icl one">${Object.values(COREB).map(B => `<div>${ico(B.i)}<span><b>${B.n}</b>${B.d}。每城最多 ${B.cap} 座</span></div>`).join('')}</div><b>工匠</b>：每回合能动工几处（都城 3，有工坊 +1），不花政令。<b>外扩城墙</b>花粮，只能往没有山水挡着的方向扩。<br><b>独有建筑</b>：36 座城各有一个，都城和洛阳、许昌标了史上原址，修在原址名望 +1。<br><b>小城</b>：市集、粮仓、城墙、书院；派了太守就自动修。城丢了建筑全毁。` },
   tech: { t: '军略', b: '全局加成，以后每一场仗都有效：<b>练兵/强弩/器械</b>近战/远程/攻城排 +1/级；<b>屯田</b>粮 +2/级；<b>斥候</b>对手不能调度、再升级少抽 1 张；<b>兵法</b>多抽 1 张、主公技用两次；<b>将台</b>每支军团多带名将。' },
   ops: { t: '调度', b: '花金换一次性好处（各 1 道政令）：<b>犒赏三军</b>下一战名将 +1、多抽 1 张；<b>急行军</b>本回合所有军团多走一步；<b>购粮</b>金 5 换粮 6。<br><b>大兴土木</b>（6 城起）：一道政令，所有城同时修一级，钱够修几座修几座。<br><b>大手笔</b>：铜雀台（名望、忠诚每回合 +1）、求贤令（随机一位在野名将）、百炼军械（5 场战斗三排 +1）、重金献城（买下一座没有军团驻守的敌城）。<br><b>一键安排</b>：闲着的名将自动编进军团或任太守，不花政令。' },
   amb: { t: '主公志向', b: '开局选的主公有一条<b>秉性</b>（整场有效，比如曹操招降少花名望、刘备忠诚涨得快但不肯斩俘）和一个<b>志向</b>（比如占据洛阳与许昌）。志向达成：每回合政令 +1、名望 +5。点左上角主公头像看进度。' },
@@ -6527,7 +6676,7 @@ function campQuestIntro(st) {
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
   m.querySelector('#qGo').onclick = () => { closeModal(); renderChal(); (QACT[Q.id] || (() => {}))(st); };
 }
-const QTIP = { q1: 'battle', q2: 'fate', q3: 'fate', q4: 'core', q5: 'core', q6: 'units', q7: 'tech', q8: 'dip', q9: 'sch', q10: 'defense' };
+const QTIP = { q1: 'battle', q2: 'fate', q3: 'fate', q4: 'city', q5: 'city', q6: 'units', q7: 'tech', q8: 'dip', q9: 'sch', q10: 'defense' };
 function campQuestDone(st, list) {
   const rw = r => [r.gold ? `金 +${r.gold}` : '', r.grain ? `粮 +${r.grain}` : '', r.fame ? `名望 +${r.fame}` : ''].filter(Boolean).join('　');
   sfx('leader');
@@ -6574,7 +6723,6 @@ const TIPS = {
   battle: { t: '第一次攻城', b: '上面是守将和他的特殊规则；「我军加成」是这支军团带来的好处。<br><b>单挑</b>、<b>献计</b>是可选的加成，有把握（百分比高）再用。<b>围城</b>、<b>劝降</b>、<b>夜袭</b>是进阶战术，先不用管。<br>👉 新手直接点<b>亲自出战</b>（打一局昆特牌），不想打就点<b>军师代打</b>（按胜率直接出结果）。', rec: () => '#chGo' },
   defense: { t: '第一次守城', b: '敌军打到城下了。<b>迎战</b>就是打一局守城战：城里有你的军团会带上它的全部加成，城墙、太守也有加成。打输会丢城，城里的军团退到旁边的城。<br><b>弃城</b>直接丢掉这座城和里面的建筑。都城丢了就输掉整个征战。<br>👉 一般都应该<b>迎战</b>；不想打可以点<b>军师代打</b>。', rec: () => '#chGo' },
   city: { t: '自己的城', b: '这里能做三件事（都花政令）：<br><b>建筑</b>：市集多收金、粮仓多收粮，先修这两个最划算；城墙守城用，修在边境城。<br><b>太守</b>：派一位没出战的名将管城，政治高的增产，还能涨忠诚。<br><b>募兵</b>：在这座城组一支新军团。', rec: () => '[data-build="market"]:not([disabled])' },
-  core: { t: '重镇', b: '都城是你的第一座<b>重镇</b>：地有限，修不下所有建筑，得挑。<br>1. 点下面的建筑，空地上会直接写<b>修在这里能多产多少</b>，最亮的那块最好；也可以直接拖过去。<br>2. 河岸、山地、沃土和<b>挨着什么</b>都有加成，比如农田连成片、市集挨酒馆。<br>3. 金色的是这座城<b>独有的建筑</b>。右上有人来找你，就点他。', rec: () => '[data-pal="farm"]' },
   units: { t: '军团编组', b: '每支军团可以带几位名将，<b>加成只对这支军团的战斗有效</b>。把武将、谋士搭配着放；同一军团凑齐「羁绊」组合还有额外加成。<br>点 ＋ 编入、点头像调出。下方可以<b>募兵</b>组新军团（多一支军团就能多打一仗）。' },
   army: { t: '名将', b: '这里看名将的四维、加成和<b>忠诚</b>。闲着的名将每回合掉忠诚，忠诚低于 25 可能离开：把他编进军团或派去当太守，或者花金<b>赏赐</b>。忠诚 85 以上可以<b>结义</b>，永不背叛。' },
   dip: { t: '外交', b: '头像外圈颜色：绿友好、黄中立、红敌视。<br>👉 先挑一个邻居<b>送礼</b>，关系到「友善」他就很少来打你；到 60 可以<b>结盟</b>。别同时得罪所有人。' },
@@ -6591,7 +6739,6 @@ function tipMark(st, key) { const s = tipStore(), c = st.cid || st.fac + st.scen
 function tipKeyOf(b) {
   if (b.querySelector('#fR')) return 'fate';
   if (b.querySelector('#chGo')) return b.querySelector('.tacs') ? 'battle' : b.querySelector('#tAuto2') ? 'defense' : null;
-  if (b.querySelector('.cscene')) return 'core';
   if (b.querySelector('[data-build]')) return 'city';
   if (b.querySelector('.units')) return 'units';
   if (b.querySelector('.gcards')) return 'army';
@@ -6785,14 +6932,12 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
 
 // ---------- 图标化：征战里所有弹窗和浮层的数字都换成图标 ----------
 const _modal4 = modal;
-modal = function (html) { const b = _modal4(html); if (document.querySelector('#chal.on') || UI.camp || FAM.B) iconize(b); return b; };
+modal = function (html) { const b = _modal4(html); if (document.querySelector('#chal.on, #city.on') || UI.camp || FAM.B) iconize(b); return b; };
 const _renderChal4 = renderChal;
 renderChal = function () { _renderChal4(); document.querySelectorAll('#chal .cvadv, #chal .cvnote, #chal .cvunit, #chal .cvbuff, #chal .cvquest').forEach(iconize); };
 
 // ===== 逐鹿天下 v4.2 界面：重镇城景 / 委托小玩法 / 攻守城布置 =====
-// ---------- 城景：等距 3×3，全部 SVG 手绘 ----------
-const CS = { sel: null, mv: null, foc: null };
-const csXY = k => [180 + ((k % 3) - Math.floor(k / 3)) * 56, 92 + ((k % 3) + Math.floor(k / 3)) * 30];
+// ---------- 建筑与小物件：SVG 手绘 ----------
 const INK = '#20160e';
 const rf = (x, y, w, h, c) => `<path d="M${x - w / 2 - 6} ${y} Q${x - w / 2 + 5} ${y - 2} ${x - w / 3.4} ${y - h} H${x + w / 3.4} Q${x + w / 2 - 5} ${y - 2} ${x + w / 2 + 6} ${y} Q${x} ${y - 3.5} ${x - w / 2 - 6} ${y}Z" fill="${c}" stroke="${INK}" stroke-width="1"/><path d="M${x - w / 3.4 - 1} ${y - h} H${x + w / 3.4 + 1}" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>${[-0.22, -0.08, 0.08, 0.22].map(t => `<path d="M${x + w * t} ${y - h + 1} L${x + w * t * 1.5} ${y - 3}" stroke="${INK}" stroke-width=".5" opacity=".55"/>`).join('')}`;
 const wl = (x, y, w, h, c = '#e9dcc0') => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="${c}" stroke="${INK}" stroke-width=".9"/>`;
@@ -6802,7 +6947,17 @@ const flagS = (x, y, h, c, t) => `<path d="M${x} ${y}V${y - h}" stroke="${INK}" 
 function csBuild(key, l, id) {  // 底边中点在 (0,0)
   const R = '#4e5f6b', G = '#5d7a5a', Y = '#c8912e', B = '#7a5236';
   switch (key) {
-    case 'hall': return `${wl(0, 0, 54, 15)}${pil(0, 0, 15, [-24, -12, 12, 24])}${door(0, 0, 11, 11)}${rf(0, -15, 60, 11, '#3e4c58')}${wl(0, -26, 30, 9)}${pil(0, -26, 9, [-13, 13])}${rf(0, -35, 36, 11, '#3e4c58')}`;
+    case 'house': { const v = (id || 0) % 3, c = ['#5b6b74', '#7a5a44', '#6a6458'][v]; return `${l > 1 ? `${wl(14, -4, 26, 11, '#dcc8a0')}${rf(14, -15, 30, 9, c)}` : ''}${wl(-4, 0, 34, 12, ['#ece0c4', '#dcc49a', '#e4d4b0'][v])}${door(-10, 0, 7, 9)}<rect class="win" x="2" y="-9" width="7" height="5" fill="#8a6a42" stroke="${INK}" stroke-width=".6"/>${rf(-4, -12, 40, 11, c)}${l > 2 ? `${wl(-4, -23, 20, 8, '#ece0c4')}${rf(-4, -31, 25, 9, c)}` : ''}<path d="M20 2h16M22 2v-6M27 2v-6M32 2v-6" stroke="#8a6a42" stroke-width="1.300"/>`; }
+    case 'clinic': return `${wl(0, 0, 40, 13, '#eef0e0')}${door(0, 0, 9, 10)}${rf(0, -13, 45, 11, '#6a8a72')}${l > 1 ? `${wl(0, -24, 22, 8, '#eef0e0')}${rf(0, -32, 27, 9, '#6a8a72')}` : ''}${[-30, 28].map(x => `<circle cx="${x}" cy="-3" r="4" fill="#6a9a5a" stroke="${INK}" stroke-width=".5"/><circle cx="${x + 5}" cy="-1" r="3" fill="#8ab06a" stroke="${INK}" stroke-width=".5"/>`).join('')}${flagS(22, 0, 34, '#3f7a5a', '医')}`;
+    case 'stage': return `<path d="M-32 0h64v-8h-64z" fill="#8a5a3a" stroke="${INK}"/><rect x="-26" y="-28" width="52" height="20" fill="#a83a2c" stroke="${INK}" stroke-width=".8"/><path d="M-26 -28q6 10 0 20M26 -28q-6 10 0 20" fill="#d8a03a" stroke="${INK}" stroke-width=".7"/>${pil(0, -8, 22, [-27, 27])}${rf(0, -30, 60, 13, '#5d7a5a')}<circle cx="-8" cy="-15" r="3" fill="#f0d0b0"/><path d="M-12 -8l4-6 4 6z" fill="#3a6aa0"/><circle cx="8" cy="-15" r="3" fill="#f0d0b0"/><path d="M4 -8l4-6 4 6z" fill="#e8c84a"/>${l > 1 ? [-36, 36].map(x => `<ellipse cx="${x}" cy="-20" rx="3.600" ry="4.600" fill="#e0402a" stroke="${INK}" stroke-width=".6"/>`).join('') : ''}`;
+    case 'tree': { const c = ['#5d7a4a', '#4d6e42', '#6f8a4e'][(id || 0) % 3]; return `<path d="M0 0v-13" stroke="#5a3a20" stroke-width="3"/><circle cx="0" cy="-21" r="11" fill="${c}" stroke="${INK}" stroke-width=".8"/><circle cx="-6" cy="-16" r="6" fill="${c}"/><circle cx="7" cy="-17" r="6" fill="${c}"/><circle cx="-3" cy="-25" r="3.500" fill="#fff" opacity=".18"/>`; }
+    case 'pine': return `<path d="M0 0v-8" stroke="#4a3018" stroke-width="2.600"/><path d="M-9 -6L0 -20L9 -6zM-7 -14L0 -27L7 -14zM-5 -21L0 -33L5 -21z" fill="#46663e" stroke="${INK}" stroke-width=".7"/>`;
+    case 'flower': return `<ellipse cx="0" cy="-2" rx="16" ry="7" fill="#7a9a52" stroke="${INK}" stroke-width=".6"/>${[[-9, -4, '#e86a7a'], [-3, -7, '#f0c84a'], [4, -5, '#e8e0f0'], [9, -3, '#e86a7a'], [0, -2, '#d85a9a'], [-6, 0, '#f0c84a'], [6, 0, '#f08a4a']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.600" fill="${c}"/>`).join('')}`;
+    case 'lamp': return `<path d="M-5 0h10l-2-4h-6zM-2 -4h4v-12h-4z" fill="#a8a294" stroke="${INK}" stroke-width=".7"/><rect x="-5" y="-24" width="10" height="8" fill="#ffe08a" stroke="${INK}" stroke-width=".8"/><path d="M-9 -24L0 -31L9 -24z" fill="#8a8478" stroke="${INK}" stroke-width=".8"/>`;
+    case 'well': return `<ellipse cx="0" cy="-3" rx="11" ry="6" fill="#a8a294" stroke="${INK}"/><ellipse cx="0" cy="-5" rx="7" ry="3.500" fill="#3a5a68"/><path d="M-10 -4v-18M10 -4v-18" stroke="#6a4a2c" stroke-width="2"/>${rf(0, -21, 24, 7, '#7a5a44')}<path d="M0 -21v12" stroke="${INK}" stroke-width=".7"/>`;
+    case 'arch': return `${pil(0, 0, 34, [-20, -8, 8, 20], '#8a3a2a')}<rect x="-23" y="-31" width="46" height="5" fill="#c8a060" stroke="${INK}" stroke-width=".7"/>${rf(0, -34, 26, 8, '#4e5f6b')}${rf(-17, -31, 14, 5, '#4e5f6b')}${rf(17, -31, 14, 5, '#4e5f6b')}`;
+    case 'boat': return `<path d="M-22 -4h44l-7 8h-30z" fill="#7a5236" stroke="${INK}"/><path d="M0 -4v-26" stroke="${INK}" stroke-width="1.600"/><path d="M2 -29q16 6 14 22H2z" fill="#e8d8b0" stroke="${INK}" stroke-width=".8"/><path d="M-12 -4v-7h10v7z" fill="#a88a5a" stroke="${INK}" stroke-width=".7"/>`;
+    case 'hall': return `${[-46, 46].map(x => `${wl(x, 2, 26, 11)}${pil(x, 2, 11, [-10, 10])}${rf(x, -9, 31, 9, '#3e4c58')}`).join('')}<path d="M-34 6h68v-7h-68z" fill="#cfc0a0" stroke="${INK}" stroke-width=".9"/><path d="M-7 6h14v-7h-14z" fill="#e8dcc0"/>${wl(0, -1, 58, 16)}${pil(0, -1, 16, [-26, -15, -6, 6, 15, 26])}${door(0, -1, 9, 12)}${rf(0, -17, 68, 13, '#3e4c58')}${wl(0, -30, 36, 10)}${pil(0, -30, 10, [-16, -6, 6, 16])}${rf(0, -40, 44, 13, '#3e4c58')}<circle cx="0" cy="-55" r="2.400" fill="#ffd257"/>`;
     case 'market': return `${[[-17, 0, '#b8472e'], [14, 2, '#c8912e']].concat(l > 1 ? [[-2, -9, '#4d7a8a']] : []).reverse().map(([x, y, c]) => `<rect x="${x - 11}" y="${y - 10}" width="22" height="10" fill="#caa874" stroke="${INK}" stroke-width=".8"/><path d="M${x - 14} ${y - 10}l4-8h20l4 8z" fill="${c}" stroke="${INK}" stroke-width=".9"/><path d="M${x - 7} ${y - 10}l2-8M${x} ${y - 10}v-8M${x + 7} ${y - 10}l-2-8" stroke="#fff" stroke-width="1.600" opacity=".5"/><circle cx="${x - 5}" cy="${y - 3}" r="2" fill="#d8582e"/><circle cx="${x}" cy="${y - 3}" r="2" fill="#e8b84a"/><circle cx="${x + 5}" cy="${y - 3}" r="2" fill="#7a9a4a"/>`).join('')}${l > 2 ? flagS(28, 0, 30, '#b8472e', '市') : ''}`;
     case 'farm': return `<g>${[-18, -9, 0, 9, 18].map((d, i) => `<path d="M${-30 + i * 9} ${-1 + i * 3 - 6}l26-13" stroke="${l > 1 ? '#c8a83a' : '#7a9a3e'}" stroke-width="4" stroke-linecap="round"/><path d="M${-30 + i * 9} ${-1 + i * 3 - 8}l26-13" stroke="#e6cf6a" stroke-width="1" stroke-dasharray="1.500 2"/>`).join('')}</g>${wl(20, -3, 17, 9, '#cfae7c')}${door(20, -3, 5, 7)}${rf(20, -12, 19, 9, '#b08a4a')}${l > 2 ? `${wl(-2, -17, 12, 8, '#cfae7c')}${rf(-2, -25, 14, 8, '#b08a4a')}` : ''}`;
     case 'academy': return `${wl(0, 0, 44, 14, '#f3ead6')}${door(0, 0, 9, 10)}<rect x="-18" y="-10" width="8" height="6" fill="#8ab0c0" stroke="${INK}" stroke-width=".6"/><rect x="10" y="-10" width="8" height="6" fill="#8ab0c0" stroke="${INK}" stroke-width=".6"/>${rf(0, -14, 48, 12, R)}${l > 1 ? `${wl(0, -26, 24, 9, '#f3ead6')}${rf(0, -35, 28, 10, R)}` : ''}<path d="M29 0v-14" stroke="#5a3a20" stroke-width="2.400"/><circle cx="29" cy="-20" r="8.500" fill="#5d7a4a" stroke="${INK}" stroke-width=".7"/>`;
@@ -6814,111 +6969,281 @@ function csBuild(key, l, id) {  // 底边中点在 (0,0)
   }
   return '';
 }
-function csTile(k, c) {  // 地面
-  const [x, y] = csXY(k), dm = (g = 0) => `M${x} ${y - 29 + g}L${x + 54 - g * 1.8} ${y}L${x} ${y + 29 - g}L${x - 54 + g * 1.8} ${y}Z`;
-  const col = c.b === 'hall' ? '#c9b48c' : { river: '#b9b083', hill: '#a89a78', field: '#b3b063', wood: '#93a068', road: '#c4ac7e' }[c.f] || '#b8a67c';
-  let deco = '';
-  if (c.f === 'river') deco = `<path d="M${x - 40} ${y + 7}Q${x - 14} ${y + 6} ${x - 6} ${y + 25}L${x} ${y + 28}L${x + 5} ${y + 25}Q${x - 2} ${y + 4} ${x - 46} ${y + 3}Z" fill="#5f9db0"/><path d="M${x - 32} ${y + 7}q14 2 24 12" stroke="#cfe8ee" stroke-width="1" fill="none"/>`;
-  if (c.f === 'hill') deco = `<path d="M${x + 14} ${y - 6}l8-15 6 7 5-6 9 14z" fill="#7d7666" stroke="${INK}" stroke-width=".8"/><path d="M${x + 22} ${y - 21}l-2 9M${x + 33} ${y - 20}l2 8" stroke="${INK}" stroke-width=".6"/>`;
-  if (c.f === 'field') deco = [0, 1, 2, 3].map(i => `<path d="M${x - 38 + i * 11} ${y + 1 + i * 6}l24-12" stroke="#7f8a3c" stroke-width="1.200" opacity=".75"/>`).join('');
-  if (c.f === 'wood') deco = [[30, -6], [22, -11], [38, -1], [-34, 3]].map(([a, b]) => `<path d="M${x + a} ${y + b}v-5" stroke="#4a3018" stroke-width="1.800"/><path d="M${x + a - 6} ${y + b - 4}l6-14 6 14z" fill="#4d6e42" stroke="${INK}" stroke-width=".6"/>`).join('');
-  if (c.f === 'road') deco = `<path d="M${x - 27} ${y - 14}L${x + 27} ${y + 14}" stroke="#e2d0a4" stroke-width="9"/><path d="M${x - 27} ${y - 14}L${x + 27} ${y + 14}" stroke="#9a8258" stroke-width=".8" stroke-dasharray="3 3"/>`;
-  return `<path d="${dm()}" fill="${col}" stroke="#6d5a3a" stroke-width="1"/>${deco}`;
+// ===== 大城：全屏实时城景 =====
+// 等距：x 向东（屏幕右下），y 向南（屏幕左下），所以北在右上。只画表现，规则都在 city5_sg.js
+const TW = 32, TH = 16, CY = { on: false, id: null, st: null, ents: [], cam: { x: 0, y: 380, z: 1 }, hour: 8, spd: 1, mode: 'live', sel: null, tool: null, gh: null, spr: {}, img: {}, day: 0, tab: 0 };
+const iso = (x, y) => [(x - y) * TW, (x + y) * TH], unIso = (wx, wy) => [(wx / TW + wy / TH) / 2, (wy / TH - wx / TW) / 2];
+const cyStyle = '<style>.ico{fill:currentColor}.ico .k{fill:#1d140b}.ico .s{fill:none;stroke:#1d140b;stroke-width:1}</style>';
+function cySvg(key, body, x0, y0, w, h, sc = 3) {  // SVG 串 → 位图（缓存）
+  if (CY.spr[key]) return CY.spr[key]; const im = new Image(), o = CY.spr[key] = { im, x0, y0, w, h, ok: false }; im.onload = () => { const c = document.createElement('canvas'); c.width = w * sc; c.height = h * sc; const g = c.getContext('2d'); if (key.startsWith('i_')) g.filter = 'saturate(1.5) brightness(.62)'; g.drawImage(im, 0, 0, c.width, c.height); o.im = c; o.ok = true; };
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${w} ${h}" width="${w * sc}" height="${h * sc}">${cyStyle}${body}</svg>`); return o;
 }
-function csScene(st, id) {
-  const C = st.core[id], F = FACTIONS[st.fac], w = (st.builds[id] || {}).wall || 0, water = CITY_TERRAIN[id] === 'water', gv = st.gov[id], u = campUnitAt(st, id, 'me');
-  const spr = (k, x, y, W, o = 1) => typeof MAP_SPR !== 'undefined' && MAP_SPR[k] ? `<image href="${MAP_SPR[k]}" x="${x}" y="${y}" width="${W}" opacity="${o}"/>` : '';
-  const cost = coreOpenCost(C), lab = [], tiles = [], blds = [], tops = [];
-  // 预览：选中建筑或正在迁移时，每块地上直接写产出变化
-  const pv = {}; let best = null;
-  if (CS.sel || CS.mv != null) for (let k = 0; k < 9; k++) { const c = C.p[k]; if (k === 4 || !c.o || (CS.sel ? c.b : k === CS.mv)) continue;
-    if (CS.sel) pv[k] = corePreview(st, id, CS.sel, k); else { const a = coreCalc(st, id), q = C.p.map(x => ({ ...x })), s = q[CS.mv], t = q[k];[s.b, t.b] = [t.b, s.b]; [s.l, t.l] = [t.l, s.l]; const b = coreCalc(st, id, q), d = { gold: b.gold - a.gold, grain: b.grain - a.grain, fame: b.fame - a.fame }; pv[k] = { d, v: d.gold + d.grain * 0.8 + d.fame * 1.6 }; }
-    if (!best || pv[k].v > pv[best].v) best = k; }
-  if (best != null && Object.values(pv).every(x => x.v === pv[best].v)) best = null;
-  for (const k of [0, 1, 3, 2, 4, 6, 5, 7, 8]) {
-    const c = C.p[k], [x, y] = csXY(k), P = pv[k], hot = CS.foc === k || CS.mv === k;
-    tiles.push(`<g class="cst ${c.o ? '' : 'lock'} ${P ? 'can' : ''} ${best === k ? 'best' : ''} ${hot ? 'foc' : ''}" data-plot="${k}">${csTile(k, c)}<path class="csh" d="M${x} ${y - 29}L${x + 54} ${y}L${x} ${y + 29}L${x - 54} ${y}Z"/></g>`);
-    if (c.b) blds.push(`<g class="csb ${CS.mv === k ? 'ghost' : ''}" data-plot="${k}" transform="translate(${x} ${y + 14}) scale(${c.b === 'farm' ? 1.2 : 1.12})">${csBuild(c.b, c.l, id)}</g>`);
-    if (c.b && c.b !== 'hall') { const r = corePlot(C.p, k, id), e = c.b === 'special' ? SPEC[id].e : null, I = e ? (e.gold ? ['gold', e.gold] : e.grain ? ['grain', e.grain] : e.fame ? ['fame', e.fame] : null) : r.v ? [r.res, r.v] : null; if (!CS.sel && CS.mv == null && (I || c.l > 1)) lab.push(csLab(x, y + 25, I ? I[0] : c.b === 'special' ? SPEC[id].i : COREB[c.b].i, I ? '+' + I[1] : c.l > 1 ? c.l + '级' : '')); }
-    if (!c.o) lab.push(`<g class="csopen" data-plot="${k}">${csLab(x, y + 3, 'grain', cost, st.grain >= cost ? '' : 'no')}<text x="${x}" y="${y - 10}" class="cstx">开坊</text></g>`);
-    if (P) { const a = ['gold', 'grain', 'fame'].filter(q => P.d[q]); lab.push(a.length ? a.map((q, i) => csLab(x, y + 4 + (i - (a.length - 1) / 2) * 17, q, (P.d[q] > 0 ? '+' : '−') + Math.abs(P.d[q]), best === k ? 'top' : P.d[q] < 0 ? 'no' : '')).join('') : csLab(x, y + 4, CS.sel ? (CS.sel === 'special' ? SPEC[id].i : COREB[CS.sel].i) : 'move', '±0')); }
-  }
-  const ring = (dy, col, sw) => `<path d="M180 ${56 + dy}L10 ${152 + dy}L180 ${248 + dy}L350 ${152 + dy}Z" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-  const hallT = `<g data-act2="gov" class="cshall">${gv && ART[gv] ? `<clipPath id="csgv"><circle cx="40" cy="50" r="19"/></clipPath><circle cx="40" cy="50" r="20.500" fill="#2a1a0e" stroke="#ffd257" stroke-width="1.600"/><image href="${ART[gv]}" x="17" y="27" width="46" height="64" clip-path="url(#csgv)" preserveAspectRatio="xMidYMin slice"/>` : `<circle cx="40" cy="50" r="19" fill="#2a1a0ecc" stroke="#ffd257" stroke-width="1.400" stroke-dasharray="4 3"/><text x="40" y="57" class="cstx" style="font-size:20px">＋</text>`}<text x="40" y="83" class="cstx big">${gv ? '太守 ' + gv : '派太守'}</text></g>`;
-  const q = C.q ? qById(C.q.id) : null;
-  const npc = q ? `<g class="csq" data-act2="quest"><circle cx="312" cy="66" r="19" fill="#f7ead0" stroke="${INK}" stroke-width="1.400"/><path d="M300 82l-9 13 17-8z" fill="#f7ead0" stroke="${INK}" stroke-width="1.200"/><circle cx="312" cy="60" r="6.500" fill="#e8c49a" stroke="${INK}"/><path d="M299 80q2-13 13-13t13 13z" fill="#5a7a8a" stroke="${INK}"/><path d="M306 55q6-7 12 0z" fill="#3a2a1e"/><circle cx="327" cy="50" r="8.500" fill="#e0402a" stroke="#fff" stroke-width="1.200"/><text x="327" y="54.500" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">!</text><text x="312" y="113" class="cstx big">${q.t}</text></g>` : '';
-  const army = u ? `<g data-act2="unit" class="csu"><path d="M30 218l14 4.500v10c0 8-6 14-14 17-8-3-14-9-14-17v-10z" fill="${F.color[0]}" stroke="#ffd257" stroke-width="1.500"/>${ART[u.gens[0] || campLead(st).name] ? `<clipPath id="csun"><circle cx="30" cy="233" r="9"/></clipPath><image href="${ART[u.gens[0] || campLead(st).name]}" x="19" y="222" width="22" height="30" clip-path="url(#csun)" preserveAspectRatio="xMidYMin slice"/>` : ''}<text x="30" y="262" class="cstx">军团</text></g>` : '';
-  return `<svg class="cscene" viewBox="0 0 360 272"><defs><linearGradient id="csbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d8b4"/><stop offset=".45" stop-color="#d8c698"/><stop offset="1" stop-color="#b9a372"/></linearGradient></defs>
-    <rect width="360" height="272" fill="url(#csbg)"/>${spr('t2', -20, 2, 170, 0.5)}${spr('t1', 210, -4, 180, 0.45)}${water ? '<path d="M0 226Q90 206 180 262T360 232V272H0Z" fill="#6fa6b4" opacity=".75"/>' : spr('t5', 2, 188, 34, 0.7) + spr('t6', 322, 200, 34, 0.7)}
-    <path d="M180 60L16 152L180 246L344 152Z" fill="#a8946a" opacity=".55"/>${tiles.join('')}
-    ${ring(0, '#4a3a28', w ? 9 + w * 2 : 3)}${w ? ring(-1.5 - w, w > 1 ? '#a89c86' : '#b09a74', 6 + w * 2) + ring(-3 - w * 2, '#efe2c4', 1.4).replace('/>', ' stroke-dasharray="4 4"/>') : ring(-1, '#8a6a42', 1.6).replace('/>', ' stroke-dasharray="2 3"/>')}
-    <g transform="translate(180 ${250 - w * 2})">${wl(0, 4, 26, 13 + w * 2, '#a89878')}<path d="M-6 4v-7a6 6 0 0112 0v7z" fill="#3a2414"/>${rf(0, -9 - w * 2, 32, 8, '#4e5f6b')}</g>
-    <g class="csbs">${blds.join('')}</g>${lab.join('')}${hallT}${npc}${army}</svg>`;
-}
-const csLab = (x, y, k, v, cls = '') => { const W = 17 + String(v).length * 7.4; return `<g class="cslab ${cls}"><rect x="${x - W / 2}" y="${y - 8}" width="${W}" height="16" rx="8"/>${ico(k).replace('<svg ', `<svg x="${x - W / 2 + 2.5}" y="${y - 6}" width="12" height="12" `)}<text x="${x + 6.500}" y="${y + 4}">${v}</text></g>`; };
+const cyB = (k, l, id, v) => cySvg(`b_${k}_${l}_${k === 'special' ? id : v || 0}`, csBuild(k, l, k === 'special' ? id : v), -66, -82, 132, 96);
+const cyI = k => cySvg('i_' + k, ico(k).replace('<svg ', '<svg width="24" height="24" '), 0, 0, 24, 24, 2);
+const cyArt = n => { if (CY.img[n]) return CY.img[n]; if (!ART[n]) return null; const im = new Image(), o = CY.img[n] = { ok: false }; im.onload = () => { const c = document.createElement('canvas'), w = im.width * 0.62; c.width = c.height = 64; c.getContext('2d').drawImage(im, (im.width - w) / 2, im.height * 0.1, w, w, 0, 0, 64, 64); o.im = c; o.ok = true; }; im.src = ART[n]; return o; };
+const cySpr = k => { if (CY.img['m_' + k]) return CY.img['m_' + k]; if (typeof MAP_SPR === 'undefined' || !MAP_SPR[k]) return null; const im = new Image(); im.src = MAP_SPR[k]; return (CY.img['m_' + k] = im); };
+const SEASC = [{ g: '#a9b56c', g2: '#97a65c', crop: '#8ab04a', tr: '#7a9a52' }, { g: '#a2ae62', g2: '#8f9d52', crop: '#6f9a3e', tr: '#5d7a4a' }, { g: '#c0ab66', g2: '#ae9856', crop: '#d8b03e', tr: '#c07a3a' }, { g: '#d9d8cc', g2: '#cbcabd', crop: '#c8c2ae', tr: '#a8a89c' }];
+const cySea = () => CY.st.turn % 4;
+const hsh = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return v - Math.floor(v); };
+const cyT = (x, y) => { const T = coreLand(CY.id), X = Math.max(0, Math.min(CN - 1, x)), Y = Math.max(0, Math.min(CN - 1, y)), t = T[Y * CN + X]; if (X === x && Y === y) return t; return t === 1 || t === 2 ? t : hsh(x, y) < 0.2 ? 4 : hsh(y, x) < 0.25 ? 3 : 0; };
 
-function campCoreModal(st, id) {
-  const C = coreOf(st, id); if (!C) return campCityModal(st, id);
-  if (CS.id !== id) Object.assign(CS, { id, sel: null, mv: null, foc: null });
-  const r = coreCalc(st, id), e = campIsCap(id) ? CAP_ECON : (CITY_ECON[id] || [1, 1]), w = (st.builds[id] || {}).wall || 0, wc = campBuildCost(st, id, 'wall'), od = st.acts.orders, S = SPEC[id];
-  const item = key => { const sp = key === 'special', D = sp ? S : COREB[key], n = coreN(st, id, key), cap = sp ? 1 : D.cap, c = coreCost(st, id, key, 0), full = n >= cap, can = !full && od > 0 && st.gold >= c;
-    return `<button class="csp ${CS.sel === key ? 'on' : ''} ${sp ? 'sp' : ''} ${full ? 'full' : can ? '' : 'poor'}" data-pal="${key}" ${full ? 'disabled' : ''}><svg viewBox="-40 -${sp ? 72 : 62} 80 ${sp ? 78 : 68}">${csBuild(key, 1, id)}</svg><b>${D.n}</b><small>${full ? '已修' : `${ico('gold')}${c}`}</small></button>`; };
-  let info;
-  if (CS.mv != null) { const c = C.p[CS.mv]; info = `<b>${c.b === 'special' ? S.n : COREB[c.b].n}</b> 搬到哪里？点一块地，两处对调（金 ${MOVE_COST}）<button class="btn sm" data-csx>取消</button>`; }
-  else if (CS.sel) { const sp = CS.sel === 'special', D = sp ? S : COREB[CS.sel]; info = `${ico(D.i)}<span><b>${D.n}</b>${D.d}。<i>点发亮的空地</i></span><button class="btn sm" data-csx>取消</button>`; }
-  else if (CS.foc != null && C.p[CS.foc].b && CS.foc !== 4) { const c = C.p[CS.foc], sp = c.b === 'special', D = sp ? S : COREB[c.b], pr = corePlot(C.p, CS.foc, id), up = coreCost(st, id, c.b, c.l);
-    info = `${ico(D.i)}<span><b>${D.n}${sp ? '' : ` ${c.l} 级`}</b>${sp ? D.d : pr.why && pr.why.length ? `${D.d.split('。')[0]}：${c.l} ＋ ${pr.why.join(' ＋ ')}` : D.d}</span><span class="csbt">${up != null ? `<button class="btn sm pri" data-csup ${od > 0 && st.gold >= up ? '' : 'disabled'}>${ico('up')}金 ${up}</button>` : ''}<button class="btn sm" data-csmv>${ico('move')}搬</button><button class="btn sm" data-csrz>拆</button></span>`; }
-  else { const free = C.p.filter(c => c.o && !c.b).length; info = `<span>${free ? `还有 <b>${free}</b> 块空地。选下面的建筑，再点空地；也可以直接拖过去。` : C.p.some(c => !c.o) ? '地用完了：花粮「开坊」，或搬动、拆掉旧的。' : '坊都开满了。拖动建筑可以换位置，挨着什么很要紧。'}</span>`; }
-  const u = campUnitAt(st, id, 'me'), gv = st.gov[id], atk = Object.keys(r.atkRows);
-  const m = modal(`<div class="cshd"><h3>${campCityName(id)}<small>${ico('crown')}重镇 ${coreIds(st).length}/${coreMax(st)}</small></h3><div class="csy">${chip('gold', sg(e[0] + r.gold))}${chip('grain', sg(e[1] + r.grain))}${chip('fame', sg(r.fame))}${chip('order', String(od))}</div></div>
-    <div class="csw">${csScene(st, id)}<div class="csres">${chip('gold', String(st.gold))}${chip('grain', String(st.grain))}</div></div>
-    <div class="csinfo">${info}</div>
-    <div class="cspal">${Object.keys(COREB).map(item).join('')}${item('special')}</div>
-    <div class="csft"><button data-act2="gov">${gv ? pimg(gv) : ico('join')}<span>太守<small>${gv || '未任命'}</small></span></button><button data-act2="unit">${u ? pimg(u.gens[0] || campLead(st).name) : ico('army')}<span>军团<small>${u ? campUnitName(st, u) : '募兵'}</small></span></button>
-      <button data-cswall ${wc != null && od > 0 && st.gold >= wc ? '' : 'disabled'}>${ico('wall')}<span>城墙 ${w}/${BUILDS.wall.max}<small>${wc == null ? '已满' : `${ico('gold')}${wc}`}</small></span></button>
-      <button data-act2="quest" ${C.q ? 'class="hot"' : 'disabled'}>${ico('talk')}<span>委托<small>${C.q ? qById(C.q.id).t : '暂无'}</small></span></button></div>
-    ${atk.length || r.heal || r.loy ? `<p class="csef">${atk.length ? `<span>${ico('war')}从这里出击 ${atk.map(x => chip({ melee: 'sword', ranged: 'bow', siege: 'siege' }[x], '+' + r.atkRows[x])).join('')}</span>` : ''}${r.loy ? `<span>每回合 ${chip('loy', '+1')}</span>` : ''}${r.heal ? `<span>${ico('hurt')}军团恢复快一倍</span>` : ''}</p>` : ''}
-    <div class="btns"><button class="btn" id="mX">关闭</button></div>`);
-  m.classList.add('corebox');
-  const re = () => campCoreModal(st, id), did = (snd, t) => { sfx(snd); campPut(st); re(); if (t) toast(t); };
-  m.querySelector('#mX').onclick = () => { CS.id = null; closeModal(); renderChal(); };
-  const plot = k => {
-    const c = C.p[k];
-    if (!c.o) { const cost = coreOpenCost(C); if (coreOpen(st, id, k)) return did('start', `开出一片新坊：${c.f ? FEAT[c.f].n : '平地'}`); return toast(`开坊要粮 ${cost}，现在只有 ${st.grain}`); }
-    if (CS.mv != null) { const a = CS.mv; CS.mv = null; if (a === k) return re(); if (k === 4) return re(); if (coreMove(st, id, a, k)) { CS.foc = null; return did('melee'); } toast(`搬动要金 ${MOVE_COST}`); return re(); }
-    if (CS.sel) { if (c.b) return toast('这里已经有建筑了'); const key = CS.sel; if (coreBuild(st, id, k, key)) { CS.sel = null; CS.foc = k; return did('leader', `${key === 'special' ? S.n : COREB[key].n}落成`); } toast(od > 0 ? `金不够：要 ${coreCost(st, id, key, 0)}` : '本回合政令用完了'); return; }
-    if (k === 4) return act('gov'); CS.foc = CS.foc === k ? null : k; sfx('pick'); re();
-  };
-  const act = a => { if (a === 'gov') return campCityModal(st, id, true); if (a === 'quest') { if (C.q) questModal(st, id); return; } if (a === 'unit') { if (u) { UI.campSel = u.id; CS.id = null; closeModal(); renderChal(); } else campCityModal(st, id, true); } };
-  m.querySelectorAll('[data-act2]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); act(b.dataset.act2); }));
-  if (m.querySelector('[data-csx]')) m.querySelector('[data-csx]').onclick = () => { CS.sel = null; CS.mv = null; re(); };
-  if (m.querySelector('[data-csup]')) m.querySelector('[data-csup]').onclick = () => { if (coreBuild(st, id, CS.foc)) did('leader', '扩建完成'); };
-  if (m.querySelector('[data-csmv]')) m.querySelector('[data-csmv]').onclick = () => { CS.mv = CS.foc; CS.foc = null; re(); };
-  if (m.querySelector('[data-csrz]')) m.querySelector('[data-csrz]').onclick = b => { if (b.target.dataset.sure) { coreRaze(st, id, CS.foc); CS.foc = null; return did('scorch', '拆掉了，地空出来了'); } b.target.dataset.sure = 1; b.target.textContent = '确定拆？'; };
-  m.querySelector('[data-cswall]').onclick = () => { if (campBuild(st, id, 'wall')) did('siege', '城墙加高了'); };
-  // 点选 + 拖放（手机、鼠标同一套）
-  const box = m; let D = null; const at = (x, y) => { const el = document.elementFromPoint(x, y), g = el && el.closest('[data-plot]'); return g ? +g.dataset.plot : null; };
-  const svg = m.querySelector('.cscene');
-  svg.addEventListener('pointerdown', ev => { const g = ev.target.closest('[data-plot]'); if (!g || ev.target.closest('[data-act2]')) return; const k = +g.dataset.plot; D = { k, x: ev.clientX, y: ev.clientY, from: CS.sel == null && C.p[k].b && k !== 4 ? 'plot' : 'tap' }; });
-  m.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('pointerdown', ev => { if (b.disabled) return; ev.preventDefault(); D = { key: b.dataset.pal, x: ev.clientX, y: ev.clientY, from: 'pal' }; }));
-  const mvh = ev => { if (!box.isConnected || !m.querySelector('.cscene')) return; if (!D) return; if (!D.on) { if (Math.hypot(ev.clientX - D.x, ev.clientY - D.y) < 9 || D.from === 'tap') return; D.on = true;
-      const g = D.gh = document.createElement('div'); g.className = 'csghost'; g.innerHTML = `<svg viewBox="-40 -72 80 78">${csBuild(D.key || C.p[D.k].b, 1, id)}</svg>`; document.body.appendChild(g);
-      if (D.key) { CS.sel = D.key; CS.mv = null; } else { CS.mv = D.k; CS.sel = null; } m.querySelector('.csw').firstElementChild.outerHTML = csScene(st, id); }
-    D.gh.style.transform = `translate(${ev.clientX - 34}px,${ev.clientY - 58}px)`; const k = at(ev.clientX, ev.clientY); m.querySelectorAll('.cst').forEach(t => t.classList.toggle('over', +t.dataset.plot === k)); };
-  const uph = ev => { const d = D; D = null; if (!d || !m.querySelector('.cscene')) return; if (d.gh) d.gh.remove();
-    if (d.on) { const k = at(ev.clientX, ev.clientY); if (k == null || (CS.sel && (C.p[k].b || !C.p[k].o)) || (CS.mv != null && !C.p[k].o)) { CS.sel = null; CS.mv = null; return re(); } return plot(k); }
-    if (d.from === 'pal') { CS.mv = null; CS.foc = null; CS.sel = CS.sel === d.key ? null : d.key; sfx('pick'); return re(); } plot(d.k); };
-  if (UI.csOff) UI.csOff(); addEventListener('pointermove', mvh); addEventListener('pointerup', uph); addEventListener('pointercancel', uph);
-  UI.csOff = () => { removeEventListener('pointermove', mvh); removeEventListener('pointerup', uph); removeEventListener('pointercancel', uph); document.querySelectorAll('.csghost').forEach(x => x.remove()); };
+// ---------- 地面（整张先画好，变了才重画） ----------
+const GX = 11;  // 城外多画几格
+function cyGround() {
+  const st = CY.st, id = CY.id, C = st.core[id], S = SEASC[cySea()], R = coreRect(id, C.lv), sc = 1.5, cv = CY.gc || (CY.gc = document.createElement('canvas')), a = iso(-GX, CN + GX), b = iso(CN + GX, -GX), t = iso(-GX, -GX), d = iso(CN + GX, CN + GX);
+  CY.gb = { x: a[0], y: t[1] - 40, w: b[0] - a[0], h: d[1] - t[1] + 80, sc }; cv.width = CY.gb.w * sc; cv.height = CY.gb.h * sc; const g = cv.getContext('2d'); g.scale(sc, sc); g.translate(-CY.gb.x, -CY.gb.y);
+  const dia = (x, y, w = 1, h = 1, p = 0) => { const q = [iso(x, y), iso(x + w, y), iso(x + w, y + h), iso(x, y + h)]; g.beginPath(); g.moveTo(q[0][0], q[0][1] - p); g.lineTo(q[1][0] + p, q[1][1]); g.lineTo(q[2][0], q[2][1] + p); g.lineTo(q[3][0] - p, q[3][1]); g.closePath(); };
+  const road = new Set(C.r), T = cyT, ins = (x, y) => x >= R.x0 && x <= R.x1 && y >= R.y0 && y <= R.y1, H = C.b[0];
+  for (let s = -2 * GX; s < 2 * (CN + GX); s++) for (let x = -GX; x < CN + GX; x++) { const y = s - x; if (y < -GX || y >= CN + GX) continue; const k = T(x, y), r = hsh(x, y);
+    const ed = Math.min(x + GX, y + GX, CN + GX - 1 - x, CN + GX - 1 - y); g.globalAlpha = Math.min(1, (ed + 0.5) / 5); dia(x, y, 1, 1, ed < 5 ? 0 : 0.6); g.fillStyle = k === 1 ? '#6aa3b4' : k === 2 ? (cySea() === 3 ? '#c6c3b5' : '#a89c7c') : ins(x, y) ? (r < 0.5 ? '#cbb688' : '#c8b385') : S.g; g.fill(); if (!k || k > 2) { const n = Math.sin(x * 0.45 + y * 0.2) + Math.sin(y * 0.5 - x * 0.17); if (n > 0.3) { g.globalAlpha = Math.min(0.55, (n - 0.3) * 0.4); g.fillStyle = ins(x, y) ? '#b9a372' : S.g2; if (ed > 4) g.fill(); g.globalAlpha = 1; } if (!ins(x, y) && r < 0.5) { const p = iso(x + r, y + hsh(y, x)); g.strokeStyle = S.tr; g.lineWidth = 1; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] - 2, p[1] - 4); g.moveTo(p[0], p[1]); g.lineTo(p[0] + 2, p[1] - 4); g.stroke(); } }
+    g.globalAlpha = 1; if (ed < 4) continue;
+    if (k === 3) { g.strokeStyle = cySea() === 3 ? '#b8b29c' : cySea() === 2 ? '#c89a34' : '#7f9440'; g.lineWidth = 1.6; g.globalAlpha = ins(x, y) ? 0.45 : 0.75; for (let i = 0; i < 3; i++) { const p = iso(x + 0.1, y + 0.2 + i * 0.3), q = iso(x + 0.9, y + 0.2 + i * 0.3); g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } g.globalAlpha = 1; }
+    if (k === 1) { for (const [dx, dy, p, q] of [[-1, 0, [0, 0], [0, 1]], [1, 0, [1, 0], [1, 1]], [0, -1, [0, 0], [1, 0]], [0, 1, [0, 1], [1, 1]]]) if (T(x + dx, y + dy) !== 1) { g.strokeStyle = '#8f7d52'; g.lineWidth = 3; g.beginPath(); g.moveTo(...iso(x + p[0], y + p[1])); g.lineTo(...iso(x + q[0], y + q[1])); g.stroke(); g.strokeStyle = '#d5e8ea'; g.lineWidth = 1; g.stroke(); } } }
+  // 城外官道：从城门一直伸出去
+  const rows = H.y + H.h0 || H.y + 3, ax = H.x + 1; const isR = (x, y) => road.has(y * CN + x) && x >= 0 && y >= 0 && x < CN && y < CN;
+  const path = (x, y, br) => { dia(x, y, 1, 1, 0.8); g.fillStyle = br ? '#8a6a44' : '#ddcba0'; g.fill(); const r = hsh(x * 3, y * 7); g.fillStyle = '#b9a272'; g.globalAlpha = 0.6; for (let i = 0; i < 3; i++) { const p = iso(x + 0.2 + hsh(x + i, y) * 0.6, y + 0.2 + hsh(x, y + i) * 0.6); g.fillRect(p[0], p[1], 3, 1.4); } g.globalAlpha = 1; if (br) { g.strokeStyle = '#5a4028'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(...iso(x + i / 4, y)); g.lineTo(...iso(x + i / 4, y + 1)); g.stroke(); } } };
+  for (let y = R.y1 + 1; y < CN + GX - 5; y++) for (const x of [ax, ax + 1]) if (T(x, y) !== 2) path(x, y, T(x, y) === 1); for (let x = -GX + 5; x < CN + GX - 5; x++) if ((x < R.x0 || x > R.x1) && T(x, rows) !== 2) path(x, rows, T(x, rows) === 1);
+  for (let y = R.y0; y <= R.y1; y++) for (let x = R.x0; x <= R.x1; x++) if (isR(x, y)) path(x, y, false);
+  // 地基
+  for (const b of C.b) { const [w, h] = bSize(b.k); dia(b.x + 0.06, b.y + 0.06, w - 0.12, h - 0.12); g.fillStyle = b.k === 'farm' ? '#a58a55' : b.k === 'hall' ? '#d8c9a4' : b.k === 'special' ? '#e0cc94' : '#bda679'; g.fill(); g.strokeStyle = '#7d6a45'; g.lineWidth = 1; g.stroke();
+    if (b.k === 'farm') for (let i = 0; i < 7; i++) { const yy = b.y + 0.2 + i * (h - 0.4) / 6, p = iso(b.x + 0.15, yy), q = iso(b.x + w - 0.15, yy); g.strokeStyle = S.crop; g.lineWidth = 4.5; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); g.strokeStyle = '#f0dc8a'; g.globalAlpha = cySea() === 2 ? 0.9 : 0.35; g.lineWidth = 1.2; g.setLineDash([2, 3]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } }
+  // 独有建筑原址
+  const s = siteOf(id); if (s && !coreHas(st, id, 'special') && ins(s[0], s[1]) && ins(s[0] + 2, s[1] + 2)) { dia(s[0], s[1], 3, 3); g.strokeStyle = '#b8472e'; g.lineWidth = 2; g.setLineDash([6, 5]); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(184,71,46,.12)'; g.fill(); const p = iso(s[0] + 1.5, s[1] + 1.5); g.fillStyle = '#8a3020'; g.font = 'bold 12px serif'; g.textAlign = 'center'; g.fillText(SPEC[id].n + ' 原址', p[0], p[1] + 4); }
+  /* 四周渐隐：靠边的格子已经画淡 */
+  CY.rd = road; CY.R = R; cyStatic();
 }
+function cyStatic() {  // 不会动的东西：树、山、建筑、花木
+  const st = CY.st, id = CY.id, C = st.core[id], R = CY.R, L = [], occ = coreOcc(C), sea = cySea();
+  const S = (k, im, x, y, w, h, ox, oy, key, extra) => L.push(Object.assign({ k, im, x, y, w, h, ox, oy, key }, extra));
+  for (let y = -GX + 4; y < CN + GX - 4; y++) for (let x = -GX + 4; x < CN + GX - 4; x++) { const t = cyT(x, y), r = hsh(x * 1.7, y * 2.3), inside = x >= R.x0 && x <= R.x1 && y >= R.y0 && y <= R.y1;
+    if (t === 4 && !occ.has(y * CN + x) && !CY.rd.has(y * CN + x)) { const p = iso(x + 0.3 + r * 0.4, y + 0.3 + hsh(y, x) * 0.4); L.push({ k: 'tree', v: r < 0.45 ? 'pine' : 'tree', n: Math.floor(r * 30), wx: p[0], wy: p[1], d: x + y + 1 }); }
+    if (t === 2 && r < 0.2 && (x + y) % 2 === 0 && (cyT(x, y - 4) === 2 || cyT(x - 4, y) === 2)) { const p = iso(x + 0.5, y + 0.5), kk = ['t0', 't1', 't1', 't2'][Math.floor(hsh(y, x) * 4)]; const n = Math.max(x - R.x1, y - R.y1), cap = n > 0 && x >= R.x0 - 2 && y >= R.y0 - 2 ? n * (iso(1, 1)[1] - iso(0, 0)[1]) * 1.15 : 999, sz = Math.min(150 + r * 500, cap); if (sz > 56) L.push({ k: 'mtn', v: kk, wx: p[0], wy: p[1] + 14, s: sz, d: x + y + 2 }); } }  // 城南的山压低，别挡住城墙
+  for (const b of C.b) { const [w, h] = bSize(b.k), p = iso(b.x + w / 2, b.y + h / 2); L.push({ k: 'bld', b, wx: p[0], wy: p[1] + (b.k === 'farm' ? 2 : (w + h) * 3.6), d: b.x + b.y + (w + h) / 2 + 0.2 }); }
+  for (const q of C.d) { const p = iso(q.x + 0.5, q.y + 0.5); L.push({ k: 'dec', q, wx: p[0], wy: p[1] + 5, d: q.x + q.y + 1 }); }
+  CY.stat = L; CY.nav = null;
+}
+// ---------- 寻路：街道快、野地慢，房子和水过不去 ----------
+function cyNav() {
+  if (CY.nav) return CY.nav; const C = CY.st.core[CY.id], R = CY.R, occ = coreOcc(C), W = new Float32Array(CN * CN).fill(-1), H = C.b[0], ax = H.x + 1, ry = H.y + 3;
+  for (let y = 0; y < CN; y++) for (let x = 0; x < CN; x++) { const k = y * CN + x, inn = x >= R.x0 && x <= R.x1 && y >= R.y0 && y <= R.y1, rd = CY.rd.has(k) || (!inn && (y > R.y1 && (x === ax || x === ax + 1) || y === ry)), t = cyT(x, y); if (occ.has(k) && occ.get(k).k !== 'farm') continue; if (t === 2 || (t === 1 && !rd)) continue; if (!inn && !rd) continue; W[k] = rd ? 1 : occ.has(k) ? 3 : 2.1; }
+  return (CY.nav = W);
+}
+function cyPath(x0, y0, goals) {  // goals：Set(格子号)
+  const W = cyNav(), D = new Float32Array(CN * CN).fill(1e9), P = new Int16Array(CN * CN).fill(-1), s = Math.floor(y0) * CN + Math.floor(x0), Q = [[0, s]]; D[s] = 0; let hit = -1;
+  while (Q.length) { let bi = 0; for (let i = 1; i < Q.length; i++) if (Q[i][0] < Q[bi][0]) bi = i; const [d, k] = Q[bi]; Q[bi] = Q[Q.length - 1]; Q.pop(); if (d > D[k]) continue; if (goals.has(k)) { hit = k; break; } const x = k % CN, y = (k - x) / CN;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= CN || Y >= CN) continue; const q = Y * CN + X; if (W[q] < 0) continue; const nd = d + W[q]; if (nd < D[q]) { D[q] = nd; P[q] = k; Q.push([nd, q]); } } }
+  if (hit < 0) return null; const o = []; let k = hit; while (k !== s && k >= 0) { const x = k % CN; o.unshift([x + 0.3 + hsh(k, x0) * 0.4, (k - x) / CN + 0.3 + hsh(x0, k) * 0.4]); k = P[k]; } return o;
+}
+const cyDoor = b => { const [w, h] = bSize(b.k), s = new Set(), W = cyNav(); for (let a = -1; a <= w; a++) for (let c = -1; c <= h; c++) if ((a === -1 || a === w) !== (c === -1 || c === h)) { const X = b.x + a, Y = b.y + c, k = Y * CN + X; if (X >= 0 && Y >= 0 && X < CN && Y < CN && W[k] >= 0) s.add(k); } return s; };
+// ---------- 人 ----------
+const cyBy = i => CY.st.core[CY.id].b.find(b => b.i === i), cyOf = k => CY.st.core[CY.id].b.filter(b => b.k === k), pick = a => a[Math.floor(Math.random() * a.length)];
+const ROBE = ['#6a7f9a', '#8a5a44', '#5d7a5a', '#9a7a3a', '#7a5a7a', '#a05a4a', '#4e6a6a', '#8a8264'], ROBF = ['#c06a6a', '#c88a4a', '#7a9a6a', '#8a7aa8', '#5a8a9a', '#d0a0a0'];
+function cyPeople() {  // 把居民、名将、主公、过路客放进城
+  const st = CY.st, id = CY.id, C = st.core[id], old = new Map(CY.ents.map(e => [e.key, e])), L = [], W = cyNav(), free = []; for (let k = 0; k < W.length; k++) if (W[k] === 1 && (k % CN) >= CY.R.x0 && (k % CN) <= CY.R.x1) free.push(k); if (!free.length) for (let k = 0; k < W.length; k++) if (W[k] > 0) free.push(k);
+  const at = () => { const k = pick(free); return [k % CN + 0.5, Math.floor(k / CN) + 0.5]; }, add = (key, o) => { const e = old.get(key); if (e) { Object.assign(e, o); const k = Math.floor(e.y) * CN + Math.floor(e.x); if (W[k] < 0) [e.x, e.y] = at(), e.path = null; L.push(e); return e; } const [x, y] = at(), n = Object.assign({ key, x, y, path: null, wait: Math.random() * 4, act: null, bub: null, f: 1, ph: Math.random() * 6 }, o); L.push(n); return n; };
+  for (const p of C.ppl) add('p' + p.i, { t: 'ppl', p, col: (p.s ? ROBF : ROBE)[p.i % (p.s ? 6 : 8)], sz: p.a ? 1 : 0.68 });
+  for (const n of cityGens(st, id)) add('g' + n, { t: 'gen', n, sz: 1.35, col: FACTIONS[st.fac].color[0] });
+  const lord = campLead(st).name; add('lord', { t: 'lord', n: lord, sz: 1.5, col: FACTIONS[st.fac].color[0] });
+  const na = Math.min(9, 3 + Math.floor(C.ppl.length / 5)); for (let i = 0; i < na; i++) add('a' + i, { t: 'amb', job: ['客商', '挑夫', '巡丁', '货郎', '脚夫'][i % 5], col: ['#a8783a', '#7a6a54', '#8a3a30', '#5a7a8a', '#6a6a4a'][i % 5], sz: 0.95 });
+  CY.ents = L; if (CY.sel && CY.sel.e && !L.includes(CY.sel.e)) cySel(null);
+}
+function cyGo(e, goals, act) { const p = goals && goals.size ? cyPath(e.x, e.y, goals) : null; e.path = p && p.length ? p : null; e.act = act; e.in = null; if (!e.path) { e.wait = p ? 0.1 : 2 + Math.random() * 3; if (!p) e.act = null; } }
+const ACTI = { work: 'hammer', farm: 'grain', market: 'gold', tavern: 'cup', stage: 'horn', temple: 'tower', academy: 'book', clinic: 'hurt', barracks: 'sword', workshop: 'hammer', house: 'moon', special: 'crown', well: 'water', walk: 'road', chat: 'talk', hall: 'order' };
+function cyThink(e) {  // 接下来干什么
+  const st = CY.st, C = st.core[CY.id], h = CY.hour, night = h >= 21 || h < 5.5; e.in = null; e.bub = null;
+  const toB = (b, k) => b && cyGo(e, cyDoor(b), { k: k || b.k, b: b.i }), any = k => { const L = cyOf(k); return L.length ? pick(L) : null; };
+  if (e.t === 'amb') { const g = pick(['market', 'tavern', 'special', 'hall', 'gate', 'gate', 'workshop']); if (g === 'gate') { const R = CY.R, H = C.b[0], s = pick([[H.x + 1, Math.min(CN - 1, R.y1 + 3)], [Math.max(0, R.x0 - 3), H.y + 3], [Math.min(CN - 1, R.x1 + 3), H.y + 3]]); return cyGo(e, new Set([s[1] * CN + s[0]]), { k: 'walk' }); } const b = any(g); return b ? toB(b) : (e.wait = 2); }
+  if (e.t === 'lord') { e.wait = 3 + Math.random() * 5; return; }
+  if (e.t === 'gen') { const [w, z] = campStat(e.n), o = CY.ents.filter(q => q.t === 'gen' && q !== e && !q.in); if (o.length && Math.random() < 0.4) { const q = pick(o); return cyGo(e, new Set([Math.floor(q.y) * CN + Math.floor(q.x)]), { k: 'chat', w: q.key }); }
+    const L = night ? ['tavern', 'hall'] : w >= 85 && w > z ? ['barracks', 'barracks', 'tavern', 'workshop', 'hall'] : z >= 85 ? ['academy', 'academy', 'temple', 'hall', 'tavern'] : ['hall', 'market', 'tavern', 'temple']; for (let i = 0; i < 5; i++) { const b = any(pick(L)); if (b) return toB(b); } return toB(C.b[0]); }
+  const p = e.p, home = cyBy(p.h), r = Math.random(); if (night && home && r < 0.85) return toB(home, 'house');
+  if (p.a && p.j && h > 6.5 && h < 17.5 && r < 0.5) return toB(cyBy(p.j), 'work');
+  if (r < 0.62) { const f = p.f && CY.ents.find(q => q.p && q.p.i === (p.w && Math.random() < 0.5 ? p.w : p.f) && !q.in); if (f) return cyGo(e, new Set([Math.floor(f.y) * CN + Math.floor(f.x)]), { k: 'chat', w: f.key }); }
+  const T = { 1: ['tavern', 'tavern'], 2: ['stage', 'market'], 4: ['academy'], 6: ['market', 'market'] }[p.t] || [], L = ['market', 'farm', 'tavern', 'stage', 'temple', 'academy', 'clinic', 'house', ...T, ...T]; for (let i = 0; i < 6; i++) { const b = any(pick(p.a ? L : ['academy', 'stage', 'market', 'house'])); if (b) return toB(b); } const d = C.d.length && pick(C.d); if (d) return cyGo(e, new Set([d.y * CN + d.x, d.y * CN + d.x + 1, d.y * CN + d.x - 1]), { k: d.k === 'well' ? 'well' : 'walk' }); e.wait = 2 + Math.random() * 3;
+}
+function cyArrive(e) {
+  const a = e.act; e.path = null; if (!a) return void (e.wait = 1); if (a.go) { const f = a.go; e.act = null; e.wait = 5; return f(); }
+  if (a.k === 'chat') { const o = CY.ents.find(q => q.key === a.w); if (o && !o.in && Math.hypot(o.x - e.x, o.y - e.y) < 2.6 && o.t !== 'lord') { const n = 4 + Math.random() * 4, love = e.p && o.p && e.p.w === o.p.i; o.path = null; o.act = { k: 'chat' }; e.wait = o.wait = n; e.f = iso(o.x, o.y)[0] > iso(e.x, e.y)[0] ? 1 : -1; o.f = -e.f; const I = love ? ['loy', 'loy', 'talk'] : e.t === 'gen' ? ['sword', 'brain', 'cup', 'talk', 'war'] : ['talk', 'grain', 'cup', 'gold', 'horn', 'loy']; e.bub = { i: pick(I), t: n / 2 }; o.next = { i: pick(I), t: n / 2, at: n / 2 }; return; } e.wait = 0.5; return; }
+  const inn = (a.k === 'house' && Math.random() < 0.9) || (a.k === 'work' && Math.random() < 0.35) || (a.k === 'tavern' && Math.random() < 0.4); e.wait = a.k === 'house' ? 14 + Math.random() * 14 : 5 + Math.random() * 9; if (inn) { e.in = a.b; e.bub = null; return; }
+  const b = a.b && cyBy(a.b); e.bub = { i: ACTI[a.k === 'work' && b ? b.k : a.k] || 'talk', t: 2.6 }; if (b) { const m = bMid(b); e.f = iso(...m)[0] > iso(e.x, e.y)[0] ? 1 : -1; } e.busy = a.k === 'work';
+}
+function cyStep(dt) {
+  CY.hour += dt * 24 / 150; if (CY.hour >= 24) CY.hour -= 24; let thinks = 0;
+  for (const e of CY.ents) {
+    if (e.bub) { e.bub.t -= dt; if (e.bub.t <= 0) e.bub = null; } if (e.next) { e.next.at -= dt; if (e.next.at <= 0) { e.bub = { i: e.next.i, t: e.next.t }; e.next = null; } }
+    if (e.path && e.path.length) { const [tx, ty] = e.path[0], dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy), v = (e.t === 'lord' ? 3 : e.t === 'amb' ? 1.3 : e.p && !e.p.a ? 1.9 : 1.45) * dt; e.busy = false; const sx = dx - dy; if (Math.abs(sx) > 0.05) e.f = sx > 0 ? 1 : -1; e.ph += dt * 9; if (d <= v) { e.x = tx; e.y = ty; e.path.shift(); if (!e.path.length) cyArrive(e); } else { e.x += dx / d * v; e.y += dy / d * v; } continue; }
+    e.wait -= dt; if (e.busy) e.ph += dt * 5; if (e.wait <= 0 && thinks < 3) { thinks++; cyThink(e); if (!e.path && e.wait <= 0) e.wait = 1 + Math.random() * 2; }
+  }
+}
+// ---------- 画 ----------
+function cyFig(g, e, wx, wy, hot) {  // 小人：大头、长袍、摆手迈步；名将用立绘的脸
+  const s = e.sz, walk = !!(e.path && e.path.length), bob = walk ? Math.abs(Math.sin(e.ph)) * 1.6 : e.busy ? Math.abs(Math.sin(e.ph)) * 1.2 : 0, sw = walk ? Math.sin(e.ph) * 3 : e.busy ? Math.sin(e.ph) * 4 : 0;
+  g.save(); g.translate(wx, wy); if (hot) { g.strokeStyle = '#ffd257'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, 11 * s, 5.5 * s, 0, 0, 7); g.stroke(); } g.fillStyle = 'rgba(30,20,10,.28)'; g.beginPath(); g.ellipse(0, 0, 6.5 * s, 3 * s, 0, 0, 7); g.fill(); g.scale(s * e.f, s); g.translate(0, -bob); g.lineWidth = 0.9; g.strokeStyle = '#20160e';
+  g.strokeStyle = '#3a2a1c'; g.lineWidth = 2; g.beginPath(); g.moveTo(-1.6, -4); g.lineTo(-1.6 - sw * 0.5, 0.4); g.moveTo(1.6, -4); g.lineTo(1.6 + sw * 0.5, 0.4); g.stroke(); g.lineWidth = 0.9; g.strokeStyle = '#20160e';
+  if (e.t === 'gen' || e.t === 'lord') { g.fillStyle = e.t === 'lord' ? '#b03024' : '#8a2a22'; g.beginPath(); g.moveTo(-3, -14); g.lineTo(-9, -1 + sw * 0.3); g.lineTo(-2, -3); g.closePath(); g.fill(); }
+  g.fillStyle = e.col; g.beginPath(); g.moveTo(-3.4, -14); g.lineTo(3.4, -14); g.lineTo(5.6, -2.5); g.quadraticCurveTo(0, -0.6, -5.6, -2.5); g.closePath(); g.fill(); g.stroke(); g.fillStyle = e.t === 'gen' || e.t === 'lord' ? '#ffd257' : 'rgba(255,245,220,.75)'; g.fillRect(-4.2, -9, 8.4, 1.7);
+  g.strokeStyle = e.col; g.lineWidth = 2.6; g.beginPath(); g.moveTo(3, -12.5); g.lineTo(5.4 + sw * 0.6, -7 - (e.busy ? Math.abs(sw) : 0)); g.moveTo(-3, -12.5); g.lineTo(-5.4 + sw * 0.6, -7); g.stroke(); g.strokeStyle = '#20160e'; g.lineWidth = 0.9;
+  if (e.t === 'gen' || e.t === 'lord') { const im = cyArt(e.n); g.save(); g.beginPath(); g.arc(0, -20.500, 7.4, 0, 7); g.fillStyle = '#e8d8b8'; g.fill(); if (im && im.ok) { g.save(); g.clip(); if (e.f < 0) g.scale(-1, 1); g.drawImage(im.im, -8, -28.500, 16, 16); g.restore(); } g.strokeStyle = e.t === 'lord' ? '#ffd257' : '#20160e'; g.lineWidth = e.t === 'lord' ? 1.6 : 1; g.stroke(); g.restore(); if (e.t === 'lord') { g.fillStyle = '#ffd257'; g.beginPath(); g.moveTo(-5, -28); g.lineTo(-5, -33); g.lineTo(-2.2, -30.500); g.lineTo(0, -34.500); g.lineTo(2.2, -30.500); g.lineTo(5, -33); g.lineTo(5, -28); g.closePath(); g.fill(); g.lineWidth = 0.7; g.strokeStyle = '#6a4a10'; g.stroke(); } }
+  else { g.fillStyle = '#f0cfa4'; g.beginPath(); g.arc(0, -18.500, 4.9, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#2a1c14'; const p = e.p; if (p && p.s) { g.beginPath(); g.arc(0, -20, 5, Math.PI, 0); g.quadraticCurveTo(5.500, -16, 4.2, -14.500); g.lineTo(3.6, -19); g.lineTo(-3.6, -19); g.lineTo(-4.2, -14.500); g.quadraticCurveTo(-5.500, -16, -5, -20); g.fill(); g.beginPath(); g.arc(-1, -24.600, 2.500, 0, 7); g.fill(); g.fillStyle = '#e0506a'; g.fillRect(0.800, -25.500, 2.4, 1.600); } else { g.beginPath(); g.arc(0, -20, 4.900, Math.PI, 0); g.fill(); if (e.job === '客商' || e.job === '货郎') { g.fillStyle = '#c8a860'; g.beginPath(); g.moveTo(-8, -20.500); g.lineTo(0, -27); g.lineTo(8, -20.500); g.closePath(); g.fill(); g.stroke(); } else if (e.job === '巡丁') { g.fillStyle = '#7a3028'; g.beginPath(); g.arc(0, -20.500, 5.200, Math.PI, 0); g.fill(); g.strokeStyle = '#6a4a2c'; g.lineWidth = 1.300; g.beginPath(); g.moveTo(6.500, 0); g.lineTo(6.500, -28); g.stroke(); g.fillStyle = '#c8ccd0'; g.beginPath(); g.moveTo(6.500, -33); g.lineTo(8.300, -28); g.lineTo(4.700, -28); g.fill(); } else { g.beginPath(); g.arc(0, -25, 1.900, 0, 7); g.fill(); } } g.fillStyle = '#20160e'; g.fillRect(1, -19.200, 1, 1.500); g.fillRect(3, -19.200, 1, 1.500); if (e.job === '挑夫' || e.job === '脚夫') { g.strokeStyle = '#6a4a2c'; g.lineWidth = 1.400; g.beginPath(); g.moveTo(-10, -13); g.lineTo(10, -13); g.stroke(); g.fillStyle = '#b08a4a'; g.fillRect(-13, -9, 6, 5); g.fillRect(7, -9, 6, 5); } }
+  g.restore();
+}
+const cyLab = (g, t, x, y, o = {}) => { g.font = `${o.b ? 'bold ' : ''}${o.s || 11}px "Noto Serif SC","Songti SC",serif`; g.textAlign = 'center'; const w = g.measureText(t).width + 10; g.fillStyle = o.bg || 'rgba(29,20,11,.82)'; g.beginPath(); g.roundRect(x - w / 2, y - 8, w, 16, 5); g.fill(); g.fillStyle = o.c || '#f7ead0'; g.fillText(t, x, y + 4); };
+function cyWall(g, side) {  // 城墙：北、西先画（在后面），南、东后画（挡在前面）
+  const C = CY.st.core[CY.id], R = CY.R, lv = (CY.st.builds[CY.id] || {}).wall || 0, h = 9 + lv * 7, H = C.b[0], P = CPLAN[CY.id] || { gate: {} }, G = P.gate || {}, col = ['#9a7a4e', '#b59a6c', '#9c9488'][lv], top = ['#7a5c38', '#d2ba8a', '#c4bcae'][lv], gr = H.y + 3, gx = H.x + 2;
+  const E = { N: [[R.x0, R.y0], [R.x1 + 1, R.y0]], W: [[R.x0, R.y0], [R.x0, R.y1 + 1]], S: [[R.x0, R.y1 + 1], [R.x1 + 1, R.y1 + 1]], E: [[R.x1 + 1, R.y0], [R.x1 + 1, R.y1 + 1]] };
+  for (const s of side) { const [a, b] = E[s], n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])), front = s === 'S' || s === 'E'; g.globalAlpha = front ? 0.93 : 1;
+    const p = iso(...a), q = iso(...b); g.fillStyle = col; g.strokeStyle = '#3a2c1c'; g.lineWidth = 1; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.lineTo(q[0], q[1] - h); g.lineTo(p[0], p[1] - h); g.closePath(); g.fill(); g.stroke(); g.fillStyle = top; const o = s === 'N' || s === 'S' ? [-5, 2.5] : [5, 2.5]; g.beginPath(); g.moveTo(p[0], p[1] - h); g.lineTo(q[0], q[1] - h); g.lineTo(q[0] - o[0], q[1] - h - o[1]); g.lineTo(p[0] - o[0], p[1] - h - o[1]); g.closePath(); g.fill(); g.stroke();
+    if (lv) for (let i = 0; i < n * 2; i += 1) { const t = (i + 0.5) / (n * 2), x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t - h; g.fillStyle = top; g.fillRect(x - 3, y - 5, 6, 5); g.strokeRect(x - 3, y - 5, 6, 5); } else for (let i = 0; i <= n * 3; i++) { const t = i / (n * 3), x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h - 3); g.stroke(); }
+    const gate = s === 'S' ? [gx, R.y1 + 1] : s === 'W' ? [R.x0, gr + 0.5] : s === 'E' ? [R.x1 + 1, gr + 0.5] : G.N ? [gx, R.y0] : null; if (gate && cyT(Math.floor(gate[0]) - (s === 'W' ? 1 : 0), Math.floor(gate[1]) - (s === 'N' ? 1 : 0)) !== 2) { const c = iso(...gate), im = cySvg('gate' + lv, `${wl(0, 4, 44, 16 + lv * 6, ['#b08a58', '#c4aa7a', '#aaa294'][lv])}<path d="M-9 4v-9a9 9 0 0118 0v9z" fill="#2a1a10"/>${wl(0, -12 - lv * 6, 34, 9)}${pil(0, -12 - lv * 6, 9, [-14, -5, 5, 14])}${rf(0, -21 - lv * 6, 42, 11, '#4e5f6b')}`, -30, -52, 60, 60); if (im.ok) g.drawImage(im.im, c[0] - 34, c[1] - 58, 68, 68); if (CY.cam.z > 0.62) cyLab(g, G[s] || { N: '北门', S: '南门', E: '东门', W: '西门' }[s], c[0], c[1] - 58 - lv * 5, { s: 10 }); }
+    g.globalAlpha = 1; }
+}
+function cyDraw() {
+  const cv = CY.cv, g = CY.g, st = CY.st, C = st.core[CY.id], W = CY.W, H = CY.H, z = CY.cam.z, sea = cySea(), dpr = CY.dpr, h = CY.hour, night = h >= 19.5 || h < 5 ? 1 : h > 18 ? (h - 18) / 1.5 : h < 6.5 ? (6.5 - h) / 1.5 : 0;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#d8c698'; g.fillRect(0, 0, W, H); g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-CY.cam.x, -CY.cam.y);
+  const vx0 = CY.cam.x - W / 2 / z - 90, vx1 = CY.cam.x + W / 2 / z + 90, vy0 = CY.cam.y - H / 2 / z - 100, vy1 = CY.cam.y + H / 2 / z + 160, B = CY.gb; g.drawImage(CY.gc, B.x, B.y, B.w, B.h);
+  // 水波、船
+  const T = CY.time; g.strokeStyle = 'rgba(235,248,250,.7)'; g.lineWidth = 1.3; const r = CGEO[CY.id] && CGEO[CY.id].r; if (r) { for (let i = 0; i < 40; i++) { const a = hsh(i, 3) * (CN + 16) - 8, o = hsh(i, 9) * r[2] * 0.9 + 0.3, R0 = coreRect(CY.id, 0), t = (a + T * 0.35 + i) % (CN + 16) - 8, [x, y] = r[1] === 'N' ? [t, R0.y0 - o] : r[1] === 'S' ? [t, R0.y1 + 1 + o] : r[1] === 'W' ? [R0.x0 - o, t] : [R0.x1 + 1 + o, t]; if (cyT(Math.floor(x), Math.floor(y)) !== 1) continue; const p = iso(x, y); g.beginPath(); g.moveTo(p[0] - 6, p[1]); g.quadraticCurveTo(p[0], p[1] - 3, p[0] + 6, p[1]); g.stroke(); } }
+  if (CY.mode === 'build') { const R = CY.R; g.strokeStyle = 'rgba(60,40,20,.22)'; g.lineWidth = 1; for (let x = R.x0; x <= R.x1 + 1; x++) { g.beginPath(); g.moveTo(...iso(x, R.y0)); g.lineTo(...iso(x, R.y1 + 1)); g.stroke(); } for (let y = R.y0; y <= R.y1 + 1; y++) { g.beginPath(); g.moveTo(...iso(R.x0, y)); g.lineTo(...iso(R.x1 + 1, y)); g.stroke(); } }
+  cyWall(g, ['N', 'W']);
+  const L = []; for (const s of CY.stat) if (s.wx > vx0 - 60 && s.wx < vx1 + 60 && s.wy > vy0 && s.wy < vy1) L.push(s); for (const e of CY.ents) { if (e.in) continue; const p = iso(e.x, e.y); if (p[0] > vx0 && p[0] < vx1 && p[1] > vy0 && p[1] < vy1) L.push({ k: 'e', e, wx: p[0], wy: p[1], d: e.x + e.y }); }
+  if (r && r[2] >= 2) for (let i = 0; i < 2; i++) { const R0 = coreRect(CY.id, 0), t = ((T * 0.28 * (i ? -1 : 1) + i * 17) % 42 + 42) % 42 - 9, o = 1.1 + i * 0.9, [x, y] = r[1] === 'N' ? [t, R0.y0 - o] : r[1] === 'S' ? [t, R0.y1 + 1 + o] : r[1] === 'W' ? [R0.x0 - o, t] : [R0.x1 + 1 + o, t], p = iso(x, y); L.push({ k: 'boat', wx: p[0], wy: p[1], d: x + y, f: i ? -1 : 1 }); }
+  if (CY.gh) { const G = CY.gh, [w, hh] = bSize(G.k), p = iso(G.x + w / 2, G.y + hh / 2); L.push({ k: 'gh', wx: p[0], wy: p[1] + (w + hh) * 3.6, d: G.x + G.y + (w + hh) / 2 + 0.3 }); }
+  L.sort((a, b) => a.d - b.d); const lights = [], dr = (o, x, y, w, a) => { if (!o.ok) return; const hh = w * o.h / o.w, k = w / o.w; if (a != null) g.globalAlpha = a; g.drawImage(o.im, x + o.x0 * k, y + o.y0 * k, w, hh); g.globalAlpha = 1; }, bub = [];
+  for (const s of L) {
+    if (s.k === 'e') { const e = s.e; cyFig(g, e, s.wx, s.wy, CY.sel && CY.sel.e === e); if (e.bub) bub.push([s.wx, s.wy - 32 * e.sz, e.bub.i]); const w = e.p && (C.w || []).find(q => q.p === e.p.i); if (w && !e.bub) bub.push([s.wx, s.wy - 32 * e.sz, WISH_I[w.k] || 'talk', 1]); if ((e.t === 'gen' || e.t === 'lord') && z > 0.55 || CY.sel && CY.sel.e === e || z > 1.7 && e.p) s.lab = e.n || e.p.n; continue; }
+    if (s.k === 'tree') { const b = cySvg(`t_${s.v}_${sea}_${s.n % 3}`, csBuild(s.v, 1, s.n).replace(/#5d7a4a|#4d6e42|#6f8a4e/g, SEASC[sea].tr).replace(/#46663e/g, sea === 3 ? '#8a9a8c' : '#46663e'), -20, -40, 40, 44); dr(b, s.wx, s.wy, 34 + s.n % 7); continue; }
+    if (s.k === 'mtn') { const im = cySpr(s.v); if (im && im.complete && im.width) { const w = s.s, hh = w * im.height / im.width; g.globalAlpha = 0.95; g.drawImage(im, s.wx - w / 2, s.wy - hh, w, hh); g.globalAlpha = 1; } continue; }
+    if (s.k === 'boat') { g.save(); g.translate(s.wx, s.wy + Math.sin(T * 1.5) * 1.2); g.scale(s.f, 1); dr(cySvg('boat', csBuild('boat', 1), -26, -34, 52, 42), 0, 0, 58); g.restore(); continue; }
+    if (s.k === 'dec') { dr(cySvg(`d_${s.q.k}_${sea}`, csBuild(s.q.k, 1, s.q.x).replace(/#5d7a4a|#4d6e42|#6f8a4e/g, SEASC[sea].tr), -26, -46, 52, 52), s.wx, s.wy, s.q.k === 'arch' ? 74 : 50); if (s.q.k === 'lamp') lights.push([s.wx, s.wy - 18, 46]); continue; }
+    if (s.k === 'gh') { const G = CY.gh, [w, hh] = bSize(G.k), q = [iso(G.x, G.y), iso(G.x + w, G.y), iso(G.x + w, G.y + hh), iso(G.x, G.y + hh)]; g.fillStyle = G.ok ? 'rgba(130,220,90,.5)' : 'rgba(230,70,50,.5)'; g.strokeStyle = G.ok ? '#eaffd0' : '#ffd0c0'; g.lineWidth = 2; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); g.stroke(); dr(cyB(G.k, G.mv ? G.mv.l : 1, CY.id, 0), s.wx, s.wy, G.k === 'hall' ? 200 : BW[G.k] || 118, 0.8); continue; }
+    const b = s.b, moving = CY.gh && CY.gh.mv && CY.gh.mv.i === b.i, w = BW[b.k] || 118; if (b.k === 'farm') { const hut = cySvg('hut', `${wl(0, 0, 20, 10, '#cfae7c')}${door(0, 0, 6, 8)}${rf(0, -10, 24, 10, '#b08a4a')}`, -20, -28, 40, 32), p = iso(b.x + 2.4, b.y + 0.5); dr(hut, p[0], p[1] + 8, 58 + b.l * 5); } else dr(cyB(b.k, b.l, CY.id, b.i % 3), s.wx, s.wy, w, moving ? 0.35 : null);
+    if (CY.sel && CY.sel.b === b.i) { const [ww, hh] = bSize(b.k), q = [iso(b.x, b.y), iso(b.x + ww, b.y), iso(b.x + ww, b.y + hh), iso(b.x, b.y + hh)]; g.strokeStyle = '#ffd257'; g.lineWidth = 2.5; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.stroke(); }
+    if (['house', 'tavern', 'hall', 'special', 'stage', 'market', 'temple'].includes(b.k)) lights.push([s.wx, s.wy - 14, b.k === 'house' ? 48 : b.k === 'hall' ? 120 : 78]);
+    if (b.k === 'workshop' || (b.k === 'house' && (h > 16.5 && h < 19 || h > 5.5 && h < 7.5)) || b.k === 'tavern') for (let i = 0; i < 3; i++) { const t = (T * 0.35 + i / 3 + b.i * 0.37) % 1; g.fillStyle = `rgba(235,230,220,${0.4 * (1 - t)})`; g.beginPath(); g.arc(s.wx + 12 + t * 14, s.wy - 48 - t * 30, 3 + t * 7, 0, 7); g.fill(); }
+  }
+  cyWall(g, ['E', 'S']);
+  if (r && z > 0.5) { const R0 = coreRect(CY.id, 0), m = 12, o = r[2] / 2 + 0.5, [x, y] = r[1] === 'N' ? [18, R0.y0 - o] : r[1] === 'S' ? [5, R0.y1 + 1 + o] : r[1] === 'W' ? [R0.x0 - o, 18] : [R0.x1 + 1 + o, 5], p = iso(x, y); g.font = 'italic 18px "Noto Serif SC","Songti SC",serif'; g.textAlign = 'center'; g.fillStyle = '#e8f4f4'; g.strokeStyle = '#34606c'; g.lineWidth = 3; g.strokeText(r[0], ...p); g.fillText(r[0], ...p); }
+  const hn = CGEO[CY.id] && CGEO[CY.id].hn; if (hn && z > 0.45) { const R0 = coreRect(CY.id, 0), d = CGEO[CY.id].h[0], [x, y] = d === 'N' ? [12, R0.y0 - 4] : d === 'S' ? [12, R0.y1 + 5] : d === 'W' ? [R0.x0 - 4, 12] : [R0.x1 + 5, 12], p = iso(x, y); g.font = '19px "Noto Serif SC","Songti SC",serif'; g.textAlign = 'center'; g.fillStyle = '#3a2c1c'; g.strokeStyle = 'rgba(240,228,196,.9)'; g.lineWidth = 4; g.strokeText(hn, ...p); g.fillText(hn, ...p); }
+  // 夜色与灯火
+  if (night > 0) { g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${255 - 150 * night},${255 - 143 * night},${255 - 105 * night})`; g.fillRect(0, 0, W, H); g.restore(); g.save(); g.globalCompositeOperation = 'lighter'; for (const [x, y, q] of lights) { const gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, `rgba(255,190,90,${0.5 * night})`); gr.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = gr; g.fillRect(x - q, y - q, q * 2, q * 2); } g.restore(); }
+  else if (h > 16.5) { g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(255,205,150,${(h - 16.5) / 3})`; g.fillRect(0, 0, W, H); g.restore(); }
+  for (const s of L) if (s.lab) cyLab(g, s.lab, s.wx, s.wy + 11, { s: 10, c: s.e.t === 'lord' ? '#ffd257' : '#f7ead0' });
+  if (z > 0.5) for (const b of C.b) if (b.k === 'hall' || b.k === 'special' || CY.mode === 'build' && z > 0.75) { const p = iso(...bMid(b)); cyLab(g, b.k === 'hall' ? (CPLAN[CY.id] || {}).hall || '府衙' : b.k === 'special' ? SPEC[CY.id].n : COREB[b.k].n + (b.l > 1 ? b.l : ''), p[0], p[1] + (b.k === 'hall' ? 34 : 24), { s: b.k === 'hall' ? 13 : 11, b: 1, c: '#ffe08a' }); }
+  for (const [x, y, i, w] of bub) { const o = cyI(i), y1 = y - 12 + Math.sin(T * 3 + x) * 1.2; g.fillStyle = w ? '#fff4d0' : '#fffdf4'; g.strokeStyle = w ? '#c8912e' : '#3a2c1c'; g.lineWidth = 1.2; g.beginPath(); g.roundRect(x - 11, y1 - 11, 22, 20, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x - 3, y1 + 9); g.lineTo(x, y1 + 14); g.lineTo(x + 3, y1 + 9); g.fill(); if (o.ok) g.drawImage(o.im, x - 8, y1 - 9, 16, 16); }
+  if (C.q) { const b = C.b[0], p = iso(b.x + 4.6, b.y + 2.6), y = p[1] - 34 + Math.sin(T * 3) * 3; g.fillStyle = '#e0402a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(p[0], y, 13, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillText('!', p[0], y + 6.5); CY.qp = [p[0], y]; } else CY.qp = null;
+  if (CY.gh && CY.gh.ln) { g.strokeStyle = '#ffe08a'; g.lineWidth = 2.5; g.setLineDash([5, 5]); for (const [a, b] of CY.gh.ln) { g.beginPath(); g.moveTo(...iso(...a)); g.lineTo(...iso(...b)); g.stroke(); } g.setLineDash([]); }
+  if (sea === 3 || sea === 0) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = sea === 3 ? 'rgba(255,255,255,.85)' : 'rgba(240,160,180,.8)'; const n = sea === 3 ? 70 : 16; for (let i = 0; i < n; i++) { const x = (hsh(i, 1) * W + T * (8 + hsh(i, 2) * 14) + Math.sin(T + i) * 12) % W, y = (hsh(i, 5) * H + T * (22 + hsh(i, 7) * 26)) % H; g.beginPath(); g.arc(x, y, sea === 3 ? 1 + hsh(i, 8) * 1.6 : 1.8, 0, 7); g.fill(); } }
+}
+const BW = { house: 150, market: 158, clinic: 146, academy: 156, temple: 134, tavern: 146, stage: 150, barracks: 186, workshop: 156, special: 206, hall: 250 };
+const WISH_I = { tavern: 'cup', stage: 'horn', clinic: 'hurt', temple: 'tower', academy: 'book', market: 'gold', well: 'water', flower: 'fame', lamp: 'fire', tree: 'jungle', arch: 'medal' };
+function cyLoop(t) {
+  if (!CY.on) return; if (!document.querySelector('#city.on')) { CY.on = false; return; } CY.raf = requestAnimationFrame(cyLoop); const dt = Math.min(0.05, (t - (CY.last || t)) / 1000); CY.last = t; if (CY.W !== CY.cv.clientWidth || CY.H !== CY.cv.clientHeight) cySize(); if (!CY.W) return;
+  const sp = CY.mode === 'build' ? 0 : CY.spd; CY.time += dt * (sp ? 1 : 0.25); if (sp) for (let i = 0; i < sp; i++) cyStep(dt); if (CY.follow && CY.sel && CY.sel.e) { const p = iso(CY.sel.e.x, CY.sel.e.y); CY.cam.x += (p[0] - CY.cam.x) * 0.08; CY.cam.y += (p[1] + (CY.W < 760 ? 70 : 0) - CY.cam.y) * 0.08; } if (CY.to) { const d = CY.to; CY.cam.x += (d[0] - CY.cam.x) * 0.14; CY.cam.y += (d[1] - CY.cam.y) * 0.14; if (Math.hypot(d[0] - CY.cam.x, d[1] - CY.cam.y) < 1) CY.to = null; }
+  cyDraw(); if (Math.floor(CY.hour * 2) !== CY.hh) { CY.hh = Math.floor(CY.hour * 2); const e = document.querySelector('#cyHr'); if (e) e.textContent = cyHour(); }
+}
+const cyHour = () => '子丑寅卯辰巳午未申酉戌亥'[Math.floor(((CY.hour + 1) % 24) / 2)] + '时';
+function cySize() { const cv = CY.cv; CY.dpr = Math.min(2, devicePixelRatio || 1); CY.W = cv.clientWidth; CY.H = cv.clientHeight; cv.width = CY.W * CY.dpr; cv.height = CY.H * CY.dpr; }
+// ---------- 打开 / 界面 ----------
+function campCoreModal(st, id) {
+  if (!coreOf(st, id)) return campCityModal(st, id); closeModal(); let el = document.querySelector('#city');
+  if (!el) { el = document.createElement('section'); el.id = 'city'; el.className = 'screen'; el.innerHTML = '<canvas id="cyCv"></canvas><div id="cyTop"></div><div id="cySide"></div><div id="cyComp"><b>北</b><i></i></div><div id="cyPan"></div><div id="cyPal"></div>'; document.querySelector('#app').insertBefore(el, document.querySelector('#modal')); CY.cv = el.querySelector('canvas'); CY.g = CY.cv.getContext('2d'); cyInput(); }
+  const same = CY.id === id; CY.st = st; CY.id = id; if (!same) { const H = coreHall(id), p = iso(H.x + 2, H.y + 5); Object.assign(CY, { ents: [], sel: null, gh: null, tool: null, mode: 'live', follow: false, to: null, stat: null }); CY.cam = { x: p[0], y: p[1], z: innerWidth < 760 ? 0.82 : 1.15 }; CY.hour = 7.5 + Math.random() * 3; CY.time = CY.time || 0; }
+  show('city'); CY.last = 0; cySize(); cyRe(); if (!CY.on) { CY.on = true; CY.raf = requestAnimationFrame(cyLoop); }
+  if (!tipSeen(st, 'bigcity')) { later(500, () => { if (CY.on && !modalOpen()) { tipMark(st, 'bigcity'); cyHelp(); } }); }
+}
+function cyRe() { cyGround(); cyPeople(); cyUI(); }
+function cyExit() { CY.on = false; closeModal(); renderChal(); show('chal'); }
+const cyFace = e => e.n ? pimg(e.n) : `<canvas class="cyfc" data-fc="${e.key}" width="96" height="120"></canvas>`;
+function cyFaces() { document.querySelectorAll('[data-fc]').forEach(c => { const e = CY.ents.find(q => q.key === c.dataset.fc); if (!e) return; const g = c.getContext('2d'); g.clearRect(0, 0, 96, 120); g.save(); g.translate(48, 112); g.scale(3.7, 3.7); cyFig(g, Object.assign({}, e, { path: null, busy: false, f: 1, sz: 1 }), 0, 0); g.restore(); }); }
+function cyUI() {
+  const st = CY.st, id = CY.id, C = st.core[id], r = coreCalc(st, id), e = campIsCap(id) ? CAP_ECON : (CITY_ECON[id] || [1, 1]), B = CY.mode === 'build', hr = hrLeft(st), md = r.mood;
+  document.querySelector('#cyTop').innerHTML = `<button class="cvback" id="cyX">‹<span>地图</span></button><div class="cyn"><b>${campCityName(id)}</b><small>${campDate(st)}　<span id="cyHr">${cyHour()}</span></small></div>
+    <div class="cystat"><span title="居民 / 床位">${ico('staff')}${C.ppl.length}/${coreBeds(C)}</span><span class="${md >= 65 ? 'g' : md < 45 ? 'b' : ''}" title="民心：影响全城产出">${md >= 65 ? '😊' : md >= 45 ? '😐' : '😟'}${md}</span><i></i>${chip('gold', sg(e[0] + r.gold))}${chip('grain', sg(e[1] + r.grain))}${chip('fame', sg(r.fame))}</div><div class="cyhave">${chip('gold', String(st.gold))}${chip('grain', String(st.grain))}</div>`;
+  document.querySelector('#cySide').innerHTML = `<button data-cy="build" class="${B ? 'on' : ''}">${ico('hammer')}<span>${B ? '完成' : '建造'}<small>工匠 ${coreLeft(st, id)}/${coreCrew(st, id)}</small></span></button><button data-cy="ppl">${ico('faces')}<span>居民<small>${C.ppl.length} 人</small></span></button>${C.q ? `<button data-cy="quest" class="hot">${ico('talk')}<span>委托<small>${qById(C.q.id).t}</small></span></button>` : ''}<button data-cy="log">${ico('roll')}<span>城中事</span></button><button data-cy="gov">${ico('order')}<span>府衙</span></button><button data-cy="lord">${ico('crown')}<span>主公<small>时辰 ${hr}/${HR_MAX}</small></span></button>
+    <div class="cyspd">${[[0, '❚❚'], [1, '▶'], [3, '▶▶']].map(([v, t]) => `<button data-spd="${v}" class="${CY.spd === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const pal = document.querySelector('#cyPal'); pal.className = B ? 'on' : '';
+  if (B) { const tabs = ['民生', '文教', '军工', '景物'], T = CY.tab, it = k => { const sp = k === 'special', D = sp ? SPEC[id] : COREB[k], cap = sp ? 1 : D.cap, n = coreN(st, id, k), c = coreCost(st, id, k, 0), full = n >= cap, can = !full && st.gold >= c && coreLeft(st, id) > 0; return `<button class="csp ${CY.gh && CY.gh.k === k && !CY.gh.mv ? 'on' : ''} ${sp ? 'sp' : ''} ${full ? 'full' : can ? '' : 'poor'}" data-pal="${k}" ${full ? 'disabled' : ''}><svg viewBox="${k === 'stage' ? '-42 -52 84 56' : sp ? '-40 -72 80 76' : '-42 -62 84 66'}">${csBuild(k, 1, sp ? id : 0)}</svg><b>${D.n}</b><small>${full ? '已满' : `${ico('gold')}${c}`}<em>${n}/${cap}</em></small></button>`; };
+    pal.innerHTML = `<div class="cytab">${tabs.map((t, i) => `<button data-tab="${i}" class="${T === i ? 'on' : ''}">${t}</button>`).join('')}<button data-cy="auto">${ico('staff')}让太守安排</button><button data-cy="open" ${coreOpenCost(C) == null ? 'disabled' : ''}>${ico('wall')}外扩城墙${coreOpenCost(C) == null ? '' : ` ${ico('grain')}${coreOpenCost(C)}`}</button></div><div class="cyrow">${T === 3 ? Object.keys(DECOR).map(k => `<button class="csp ${CY.tool === k ? 'on' : ''}" data-dec="${k}">${k === 'road' ? ico('road') : `<svg viewBox="-26 -40 52 46">${csBuild(k, 1, 0)}</svg>`}<b>${DECOR[k].n}</b><small>${DECOR[k].c ? ico('gold') + DECOR[k].c : '免费'}</small></button>`).join('') : Object.keys(COREB).filter(k => COREB[k].tab === T).map(it).join('') + (T === 2 ? it('special') : '')}</div>`; }
+  else pal.innerHTML = '';
+  cyPanel();
+}
+function cySel(s, follow) { CY.sel = s; CY.follow = !!follow; cyPanel(); }
+function cyPanel() {
+  const P = document.querySelector('#cyPan'), st = CY.st, id = CY.id, C = st.core[id], s = CY.sel; let h = '';
+  if (CY.gh) { const G = CY.gh, D = G.k === 'special' ? SPEC[id] : COREB[G.k], pv = G.ok ? corePreview(st, id, G.k, G.x, G.y, G.mv) : null, ch = pv ? ['gold', 'grain', 'fame'].filter(k => pv.d[k]).map(k => chip(k, sg(pv.d[k]))).join('') : '';
+    h = `<div class="cypl"><span>${ico(D.i)}<b>${D.n}</b>${G.ok ? `${ch || (G.k === 'house' ? '住 4 人' : '')}${pv.why.length ? `<small>${pv.why.join(' · ')}</small>` : ''}` : '<em>这里放不下</em>'}</span><span class="b"><button class="btn pri" data-cy="ok" ${G.ok ? '' : 'disabled'}>${G.mv ? `搬到这 金 ${MOVE_COST}` : '修在这里'}</button><button class="btn" data-cy="no">取消</button></span></div><p>${D.d}</p>`; }
+  else if (CY.tool) h = `<div class="cypl"><span>${ico(DECOR[CY.tool].i)}<b>${DECOR[CY.tool].n}</b><small>点格子放下，再点一次拆掉${CY.tool === 'road' ? '；按住拖动可以连着画' : '；离住家近，邻居心情更好'}</small></span><span class="b"><button class="btn" data-cy="no">画完了</button></span></div>`;
+  else if (s && s.e && s.e.p) { const p = s.e.p, n = needsOf(st, id, p), m = moodOf(st, id, p), by = i => C.ppl.find(q => q.i === i), j = cyBy(p.j), ho = cyBy(p.h), w = (C.w || []).find(q => q.p === p.i), kids = C.ppl.filter(q => q.pa === p.i || p.w && q.pa === p.w);
+    h = `<div class="cyp">${cyFace(s.e)}<div class="i"><b>${p.n}</b><small>${p.a ? (p.s ? '妇人' : '汉子') : '孩子'} · ${TRAIT[p.t][0]}（${TRAIT[p.t][1]}）</small><small>${p.a ? j ? `在${j.k === 'special' ? SPEC[id].n : COREB[j.k].n}干活` : '没有活干' : '还小'} · ${ho ? '有家' : '没地方住'}${p.w && by(p.w) ? ` · ${p.s ? '丈夫' : '妻子'} ${by(p.w).n}` : p.f && by(p.f) ? ` · 要好 ${by(p.f).n}` : ''}${kids.length ? ` · 孩子 ${kids.map(q => q.n).join('、')}` : ''}</small><q>${s.say || (w ? `「${WISH[w.k]}。」` : cyDoing(s.e))}</q></div><div class="md ${m >= 65 ? 'g' : m < 45 ? 'b' : ''}">${m >= 65 ? '😊' : m >= 45 ? '😐' : '😟'}<b>${m}</b></div></div>
+      <div class="cynd">${Object.keys(NEED).map(k => `<span title="${NEED[k][0]}">${ico(NEED[k][1])}<i><b style="width:${n[k]}%" class="${n[k] < 40 ? 'b' : n[k] > 70 ? 'g' : ''}"></b></i><small>${NEED[k][0]}</small></span>`).join('')}</div>${w ? `<p class="wish">${ico(WISH_I[w.k])}心愿：想要${(COREB[w.k] || DECOR[w.k]).n}。修好得 ${chip('fame', '+1')}${chip('gold', '+3')}</p>` : ''}<div class="cyact">${cyActs('ppl')}</div>`; }
+  else if (s && s.e && s.e.t === 'gen') { const n = s.e.n, L = st.gens.filter(o => o !== n && grOf(st, n, o) > 0).sort((a, b) => grOf(st, n, b) - grOf(st, n, a)).slice(0, 4);
+    h = `<div class="cyp">${pimg(n)}<div class="i"><b>${n}</b><small>${EPITHET[n] || ''} · ${campRole(n)} · ${campGovOf(st, n) ? '太守' : campUnitOf(st, n) ? '军中' : '待命'}</small>${loyBar(st.loy[n], st.sworn.includes(n))}<q>${s.say || cyDoing(s.e)}</q></div></div>${L.length ? `<div class="cygr">${L.map(o => { const v = grOf(st, n, o); return `<span>${pimg(o)}<b>${o}</b><i><b style="width:${v}%"></b></i><small>${grText(v)}</small></span>`; }).join('')}</div>` : '<p><small>还没有走得近的人。同城、同军团会慢慢熟起来，满 100 成知己，同阵时名将 +1。</small></p>'}<div class="cyact">${cyActs('gen')}</div>`; }
+  else if (s && s.e && s.e.t === 'lord') h = `<div class="cyp">${pimg(s.e.n)}<div class="i"><b>${s.e.n}</b><small>这就是你。点地面走过去，点人说话</small><q>本季还剩 ${hrLeft(st)} 个时辰可以跟人来往</q></div></div>`;
+  else if (s && s.e) h = `<div class="cyp">${cyFace(s.e)}<div class="i"><b>${s.e.job}</b><small>过路的</small><q>${{ 客商: '「都说这城里买卖好做。」', 挑夫: '「借过，借过！」', 巡丁: '「太平无事——」', 货郎: '「针头线脑，胭脂水粉——」', 脚夫: '「这趟活完了喝一碗去。」' }[s.e.job]}</q></div></div>`;
+  else if (s && s.b) { const b = cyBy(s.b); if (!b) { CY.sel = null; P.className = ''; return; } if (b.k === 'hall') h = `<div class="cyp">${ico('order')}<div class="i"><b>${(CPLAN[id] || {}).hall || '府衙'}</b><small>太守 ${st.gov[id] || '未任命'} · 城墙 ${(st.builds[id] || {}).wall || 0}/${BUILDS.wall.max}</small></div></div><div class="cyact"><button class="btn sm pri" data-cy="gov">太守与军团</button><button class="btn sm" data-cy="wall">加高城墙${campBuildCost(st, id, 'wall') == null ? '（已满）' : ` 金 ${campBuildCost(st, id, 'wall')}`}</button></div>`;
+    else { const sp = b.k === 'special', D = sp ? SPEC[id] : COREB[b.k], j = bJobs(b), W = C.ppl.filter(p => p.j === b.i), x = corePlot(C, b, id), up = sp ? null : coreCost(st, id, b.k, b.l), res = b.k === 'house' ? C.ppl.filter(p => p.h === b.i) : null;
+      h = `<div class="cyp"><svg class="bs" viewBox="-48 -72 96 78">${csBuild(b.k, b.l, sp ? id : b.i % 3)}</svg><div class="i"><b>${D.n}${sp ? '' : ` ${b.l} 级`}</b><small>${D.d}</small><small>${res ? `住着 ${res.length}/${bBeds(b)} 人：${res.map(p => p.n).join('、') || '空着'}` : j ? `人手 ${W.length}/${j}：${W.map(p => p.n).join('、') || '<em>没人干活，多盖民居</em>'}` : ''}</small>${x.v ? `<small>满员 ${chip(x.res, '+' + x.v)}${x.why.length ? ' ' + x.why.join(' · ') : ''}</small>` : ''}${onSite(id, b) ? '<small>修在史上原址：名望 +1</small>' : ''}</div></div><div class="cyact">${up != null ? `<button class="btn sm pri" data-cy="up" ${st.gold >= up && coreLeft(st, id) ? '' : 'disabled'}>${ico('up')}升级 金 ${up}</button>` : ''}<button class="btn sm" data-cy="mv">${ico('move')}搬</button><button class="btn sm" data-cy="rz">拆</button></div>`; } }
+  P.className = h ? 'on' : ''; P.innerHTML = h ? `${CY.gh || CY.tool ? '' : '<button class="cx2" data-cy="cl">✕</button>'}${h}` : ''; iconize(P); cyFaces();
+}
+const cyDoing = e => { const a = e.act, b = a && a.b && cyBy(a.b), nm = b ? (b.k === 'hall' ? '府衙' : b.k === 'special' ? SPEC[CY.id].n : COREB[b.k].n) : ''; if (!a) return e.path ? '正走着' : '站着想事'; const go = e.path && e.path.length; if (a.k === 'chat') { const o = CY.ents.find(q => q.key === a.w); return go ? `去找${o ? o.n || o.p.n : '人'}` : '正聊得起劲'; } if (a.k === 'house') return go ? '往家走' : '在家歇着'; if (a.k === 'work') return go ? `去${nm}上工` : `在${nm}干活`; return go ? `去${nm || '街上转转'}` : `在${nm || '街上'}待着`; };
+const cyActs = who => Object.keys(VISIT).filter(k => VISIT[k].who === who).map(k => { const V = VISIT[k], ok = hrLeft(CY.st) > 0 && CY.st.gold >= (V.g || 0); return `<button class="btn sm ${ok ? 'pri' : ''}" data-vis="${k}" ${ok ? '' : 'disabled'} title="${V.d}">${ico(V.i)}${V.n}${V.g ? ` 金 ${V.g}` : ''}</button>`; }).join('') + `<button class="btn sm ${CY.follow ? 'on' : ''}" data-cy="fol">${ico('eye')}${CY.follow ? '别跟了' : '跟着看'}</button>`;
+function cyVisit(k, other) {  // 主公走过去，再说话
+  const st = CY.st, id = CY.id, e = CY.sel && CY.sel.e, L = CY.ents.find(q => q.t === 'lord'); if (!e || !L) return; if (k === 'pair' && !other) { const G = st.gens.filter(n => n !== e.n); if (!G.length) return toast('帐下没有别的名将'); const m = modal(`<h3>让${e.n}去和谁走近？</h3><div class="govpick wrap">${G.map(n => `<button class="gp" data-o="${n}">${pimg(n)}<b>${n}</b><small>${grText(grOf(st, e.n, n))} ${grOf(st, e.n, n)}</small></button>`).join('')}</div><div class="btns"><button class="btn" id="mX">算了</button></div>`); m.querySelector('#mX').onclick = closeModal; m.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { closeModal(); cyVisit('pair', b.dataset.o); }); return; }
+  const r = visitDo(st, id, k, e.p ? e.p.i : e.n, other); if (!r) return; campPut(st); sfx('pick'); e.path = null; e.in = null; e.act = { k: 'chat' }; e.wait = 9; const I = { chat: 'talk', help: 'gold', drink: 'cup', spar: 'war', talk: 'brain', pair: 'rel' }[k];
+  const say = () => { L.wait = 6; e.wait = 6; L.f = iso(e.x, e.y)[0] > iso(L.x, L.y)[0] ? 1 : -1; e.f = -L.f; L.bub = { i: I, t: 2 }; e.next = { i: k === 'chat' || k === 'talk' ? 'talk' : 'loy', t: 2.5, at: 1.6 }; if (k === 'spar') { L.busy = e.busy = true; later(4000, () => { L.busy = e.busy = false; }); sfx('melee'); } if (CY.sel && CY.sel.e === e) CY.sel.say = r; cyUI(); };
+  const near = new Set(), W = cyNav(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) { const q = (Math.floor(e.y) + b) * CN + Math.floor(e.x) + a; if (W[q] >= 0) near.add(q); } const p = near.size ? cyPath(L.x, L.y, near) : null; L.path = p && p.length ? p : null; if (L.path) L.act = { k: 'walk', go: say }; else say(); cyUI();
+}
+function cyHelp() { const m = modal(`<h3>你的城</h3><div class="irules"><div>${ico('crown')}<span>戴冠的小人就是<b>你</b>。点地面走路，点人说话、喝酒、切磋</span></div><div>${ico('staff')}<span>百姓有名有姓，自己上工、串门、成家。点一个看他缺什么</span></div><div>${ico('hammer')}<span>「建造」里修房子：<b>民居</b>住人，人去干活，建筑才有产出</span></div><div>${ico('loy')}<span>吃饭、解闷、安心、看病、环境好，民心就高，全城产出更多</span></div><div>${ico('talk')}<span>头上冒黄泡泡的人有<b>心愿</b>，满足他有奖</span></div><div>${ico('rel')}<span>名将同城会慢慢熟起来，成了<b>知己</b>，同阵时更强</span></div><div>${ico('road')}<span>拖动看城，双指或滚轮缩放。河、山、城门按史上方位摆，北在右上</span></div></div><div class="btns"><button class="btn pri" id="mX">进城看看</button></div>`); m.querySelector('#mX').onclick = closeModal; }
+function cyList() { const st = CY.st, id = CY.id, C = st.core[id], L = CY.ents.filter(e => e.t === 'gen').concat(CY.ents.filter(e => e.p).sort((a, b) => moodOf(st, id, a.p) - moodOf(st, id, b.p))); const m = modal(`<h3>城里的人 · ${C.ppl.length}</h3><p><small>百姓按心情从低到高排，最上面的最需要你。</small></p><div class="cyls">${L.map(e => { const v = e.p ? moodOf(st, id, e.p) : st.loy[e.n], j = e.p && cyBy(e.p.j); return `<button data-k="${e.key}">${cyFace(e)}<b>${e.n || e.p.n}</b><small>${e.p ? e.p.a ? j ? (j.k === 'special' ? SPEC[id].n : COREB[j.k].n) : '没活干' : '孩子' : '名将'}</small><i class="${v >= 65 ? 'g' : v < 45 ? 'b' : ''}">${e.p ? (v >= 65 ? '😊' : v >= 45 ? '😐' : '😟') : '❤'}${v}</i></button>`; }).join('')}</div><div class="btns"><button class="btn" id="mX">关闭</button></div>`); cyFaces(); m.querySelector('#mX').onclick = closeModal; m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { closeModal(); const e = CY.ents.find(q => q.key === b.dataset.k); if (e) { e.in = null; cySel({ e }, true); } }); }
+function cyLog() { const C = CY.st.core[CY.id], m = modal(`<h3>城中事</h3>${C.log.length ? `<ul class="clog">${C.log.map(l => `<li><i>${campDate(Object.assign({}, CY.st, { turn: l.t }))}</i>${l.x}</li>`).join('')}</ul>` : '<p>还没有什么事。过一季再来看看。</p>'}<div class="btns"><button class="btn" id="mX">关闭</button></div>`); m.querySelector('#mX').onclick = closeModal; }
+// ---------- 摆放 ----------
+function cyGhost(k, x, y, mv) { const st = CY.st, id = CY.id, C = st.core[id], G = CY.gh = { k, x, y, mv: mv || null }; G.ok = coreCan(st, id, k, x, y, mv && mv.i); const nb = { i: mv ? mv.i : -1, k, x, y, l: 1 }; G.ln = []; if (G.ok && COREB[k]) for (const o of C.b) if (o.i !== nb.i && COREB[k].adj[o.k] && bGap(nb, o) <= 2) G.ln.push([bMid(nb), bMid(o)]); cyPanel(); }
+function cyPlace() { const st = CY.st, id = CY.id, G = CY.gh; if (!G || !G.ok) return; if (G.mv) { if (coreMove(st, id, G.mv.i, G.x, G.y)) { sfx('melee'); CY.gh = null; campPut(st); cyRe(); } else toast(`搬动要金 ${MOVE_COST}`); return; }
+  const b = coreBuild(st, id, G.k, G.x, G.y); if (!b) return toast(coreLeft(st, id) <= 0 ? '本季工匠都派出去了，下回合再修' : st.gold < coreCost(st, id, G.k, 0) ? `金不够：要 ${coreCost(st, id, G.k, 0)}` : '这里放不下'); sfx('leader'); campPut(st); CY.gh = null; toast(b.wish || `${G.k === 'special' ? SPEC[id].n : COREB[G.k].n}落成`); if (b.k !== 'house' && !bStaff(st.core[id], b) && bJobs(b)) later(900, () => toast('没人手了：多盖民居，下回合会有人搬来')); cyRe(); }
+const cyTile = (sx, sy) => { const w = [(sx - CY.W / 2) / CY.cam.z + CY.cam.x, (sy - CY.H / 2) / CY.cam.z + CY.cam.y]; return { w, t: unIso(...w) }; };
+function cyTap(sx, sy) {
+  const { w, t } = cyTile(sx, sy), x = Math.floor(t[0]), y = Math.floor(t[1]), st = CY.st, id = CY.id, C = st.core[id];
+  if (CY.qp && Math.hypot(w[0] - CY.qp[0], w[1] - CY.qp[1]) < 18) return questModal(st, id);
+  if (CY.gh) { const [a, b] = bSize(CY.gh.k), G = CY.gh; if (x >= G.x && y >= G.y && x < G.x + a && y < G.y + b && G.ok && G.seen) return cyPlace(); cyGhost(G.k, x - Math.floor((a - 1) / 2), y - Math.floor((b - 1) / 2), G.mv); CY.gh.seen = 1; return; }
+  if (CY.tool) { if (coreDecor(st, id, CY.tool, x, y)) { sfx('pick'); campPut(st); cyRe(); } else toast(CY.tool !== 'road' && st.gold < DECOR[CY.tool].c ? '金不够' : '这里放不了'); return; }
+  let best = null; for (const e of CY.ents) { if (e.in) continue; const p = iso(e.x, e.y), d = Math.hypot(w[0] - p[0], (w[1] - p[1] + 14 * e.sz) * 0.8); if (d < 16 * e.sz + 4 / CY.cam.z && (!best || d < best.d)) best = { d, e }; } if (best && CY.mode === 'live') { sfx('pick'); best.e.wait = Math.max(best.e.wait, 3); return cySel({ e: best.e }); }
+  const occ = coreOcc(C); let b = occ.get(y * CN + x); if (!b) for (const [dx, dy] of [[1, 1], [2, 2]]) { const q = occ.get((y + dy) * CN + x + dx); if (q && q.k !== 'farm') { b = q; break; } } if (b) { sfx('pick'); return cySel({ b: b.i }); }
+  const L = CY.ents.find(q => q.t === 'lord'), k = y * CN + x; if (CY.mode === 'live' && L && x >= 0 && y >= 0 && x < CN && y < CN && cyNav()[k] >= 0) { L.path = cyPath(L.x, L.y, new Set([k])); L.act = { k: 'walk' }; L.wait = 20; if (CY.sel && CY.sel.e !== L) cySel(null); return; } cySel(null);
+}
+function cyInput() {
+  const cv = CY.cv, P = new Map(); let S = null, pin = null; const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const clamp = () => { const c = CY.cam; c.z = Math.max(0.5, Math.min(2.6, c.z)); c.x = Math.max(-820, Math.min(820, c.x)); c.y = Math.max(-60, Math.min(860, c.y)); };
+  const paint = p => { const { t } = cyTile(...p), x = Math.floor(t[0]), y = Math.floor(t[1]), q = y * CN + x, C = CY.st.core[CY.id]; if (S.seen.has(q)) return; S.seen.add(q); if (S.add == null) S.add = !C.r.includes(q); if (C.r.includes(q) !== S.add && coreDecor(CY.st, CY.id, 'road', x, y)) { CY.rd = new Set(C.r); S.ch = 1; cyGround(); } };
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (er) {} P.set(e.pointerId, at(e)); if (P.size === 1) S = { p: at(e), c: { ...CY.cam }, mv: false, seen: new Set(), add: null, road: CY.tool === 'road' }; if (P.size === 2) { const [a, b] = [...P.values()]; pin = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: CY.cam.z, w: cyTile((a[0] + b[0]) / 2, (a[1] + b[1]) / 2).w }; if (S) S.mv = true; } });
+  cv.addEventListener('pointermove', e => { const p = at(e); if (!P.has(e.pointerId)) { if (e.pointerType === 'mouse' && CY.gh) { const { t } = cyTile(...p), [a, b] = bSize(CY.gh.k), x = Math.floor(t[0]) - Math.floor((a - 1) / 2), y = Math.floor(t[1]) - Math.floor((b - 1) / 2); if (x !== CY.gh.x || y !== CY.gh.y) { cyGhost(CY.gh.k, x, y, CY.gh.mv); } CY.gh.seen = 1; } return; } P.set(e.pointerId, p);
+    if (P.size === 2 && pin) { const [a, b] = [...P.values()]; CY.cam.z = Math.max(0.5, Math.min(2.6, pin.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pin.d)); CY.cam.x = pin.w[0] - ((a[0] + b[0]) / 2 - CY.W / 2) / CY.cam.z; CY.cam.y = pin.w[1] - ((a[1] + b[1]) / 2 - CY.H / 2) / CY.cam.z; clamp(); return; }
+    if (!S || P.size !== 1) return; if (!S.mv && Math.hypot(p[0] - S.p[0], p[1] - S.p[1]) > 7) { S.mv = true; if (S.road) paint(S.p); } if (!S.mv) return; if (S.road) return paint(p); CY.follow = false; CY.to = null; CY.cam.x = S.c.x - (p[0] - S.p[0]) / CY.cam.z; CY.cam.y = S.c.y - (p[1] - S.p[1]) / CY.cam.z; clamp(); });
+  const up = e => { if (!P.has(e.pointerId)) return; const p = at(e); P.delete(e.pointerId); if (P.size) { if (P.size === 1) { pin = null; S = { p: [...P.values()][0], c: { ...CY.cam }, mv: true, seen: new Set() }; } return; } const s = S; S = null; pin = null; if (s && s.road && s.ch) { campPut(CY.st); return cyRe(); } if (s && !s.mv && e.type === 'pointerup') cyTap(...p); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); const p = at(e), w = cyTile(...p).w; CY.cam.z *= Math.exp(-e.deltaY * 0.0014); clamp(); CY.cam.x = w[0] - (p[0] - CY.W / 2) / CY.cam.z; CY.cam.y = w[1] - (p[1] - CY.H / 2) / CY.cam.z; clamp(); CY.follow = false; }, { passive: false });
+  document.querySelector('#city').addEventListener('click', e => { const q = s => e.target.closest(s), st = CY.st, id = CY.id; let b;
+    if (q('#cyX')) return cyExit(); if (b = q('[data-spd]')) { CY.spd = +b.dataset.spd; return cyUI(); } if (b = q('[data-tab]')) { CY.tab = +b.dataset.tab; CY.gh = null; CY.tool = null; return cyUI(); } if (b = q('[data-vis]')) return cyVisit(b.dataset.vis);
+    if (b = q('[data-pal]')) { const k = b.dataset.pal; if (CY.gh && CY.gh.k === k) { CY.gh = null; return cyUI(); } const s = coreBest(st, id, k); if (!s) return toast('没有地方了：外扩城墙，或搬动别的建筑'); CY.tool = null; CY.sel = null; cyGhost(k, s.x, s.y); const [w, h] = bSize(k), p = iso(s.x + w / 2, s.y + h / 2); CY.to = [p[0], p[1] + (CY.W < 760 ? 110 / CY.cam.z : 40)]; sfx('pick'); return cyUI(); }
+    if (b = q('[data-dec]')) { CY.gh = null; CY.sel = null; CY.tool = CY.tool === b.dataset.dec ? null : b.dataset.dec; return cyUI(); }
+    if (!(b = q('[data-cy]'))) return; const k = b.dataset.cy, bi = CY.sel && CY.sel.b;
+    if (k === 'build') { CY.mode = CY.mode === 'build' ? 'live' : 'build'; CY.gh = null; CY.tool = null; CY.sel = null; sfx('pick'); return cyUI(); } if (k === 'ok') return cyPlace(); if (k === 'no') { CY.gh = null; CY.tool = null; return cyUI(); } if (k === 'cl') return cySel(null); if (k === 'fol') { CY.follow = !CY.follow; return cyPanel(); }
+    if (k === 'ppl') return cyList(); if (k === 'log') return cyLog(); if (k === 'quest') return questModal(st, id); if (k === 'gov') return campCityModal(st, id, true); if (k === 'lord') { const L = CY.ents.find(x => x.t === 'lord'); return cySel({ e: L }, true); }
+    if (k === 'auto') { const r = coreAuto(st, id, 0); if (!r) return toast(coreLeft(st, id) <= 0 ? '本季工匠都派出去了' : '金不够，或没什么可修的'); sfx('leader'); campPut(st); cyRe(); CY.sel = { b: r.i }; const p = iso(...bMid(r)); CY.to = [p[0], p[1] + 60]; cyPanel(); return toast(`太守修了${r.k === 'special' ? SPEC[id].n : COREB[r.k].n}${r.l > 1 ? ` ${r.l} 级` : ''}`); }
+    if (k === 'open') { if (coreOpen(st, id)) { sfx('siege'); campPut(st); cyRe(); return toast('城墙往外扩了一圈'); } return toast(`外扩要粮 ${coreOpenCost(st.core[id])}`); }
+    if (k === 'wall') { if (campBuild(st, id, 'wall')) { sfx('siege'); campPut(st); cyRe(); return toast('城墙加高了'); } return toast('要 1 道政令和足够的金'); }
+    if (k === 'up') { if (coreUp(st, id, bi)) { sfx('leader'); campPut(st); cyRe(); toast('扩建完成'); } return; } if (k === 'mv') { const o = cyBy(bi); CY.mode = 'build'; CY.sel = null; const s = coreBest(st, id, o.k, o) || o; cyGhost(o.k, s.x, s.y, o); return cyUI(); }
+    if (k === 'rz') { if (b.dataset.sure) { coreRaze(st, id, bi); CY.sel = null; sfx('scorch'); campPut(st); return cyRe(); } b.dataset.sure = 1; b.textContent = '确定拆？'; } });
+}
+const _goBack5 = goBack;
+goBack = function () { if (!modalOpen() && document.querySelector('#city.on')) { if (CY.gh || CY.tool) { CY.gh = null; CY.tool = null; cyUI(); } else if (CY.sel) cySel(null); else if (CY.mode === 'build') { CY.mode = 'live'; cyUI(); } else cyExit(); return true; } return _goBack5(); };
 const _city5 = campCityModal;
 campCityModal = function (st, id, plain) {
   if (st.owner[id] === 'me' && !plain && coreOf(st, id)) return campCoreModal(st, id);
   _city5(st, id); if (st.owner[id] !== 'me') return;
   const m = document.querySelector('#modal .mbox'), core = coreOf(st, id), h = m.querySelector('h3'); if (!h) return;
-  if (core) { const x = m.querySelector('#mX'); x.textContent = '回到城景'; x.onclick = () => campCoreModal(st, id); return; }
+  if (core) { const x = m.querySelector('#mX'), u = m.querySelector('#uSel'); x.textContent = '回到城里'; x.onclick = () => campCoreModal(st, id); if (u) { const f = u.onclick; u.onclick = () => { CY.on = false; show('chal'); f(); }; } return; }
   const n = coreIds(st).length, mx = coreMax(st), S = SPEC[id], b = document.createElement('div'); b.className = 'coreoff';
-  b.innerHTML = `<div>${ico(S.i)}<span><b>独有建筑「${S.n}」</b><small>${S.d}（定为重镇后可修）</small></span></div>${n < mx ? `<button class="btn pri" id="mkCore">定为重镇（${n}/${mx}）</button>` : `<small>重镇已满 ${n}/${mx}（每 5 座城多 1 座）。${coreIds(st).filter(c => !campIsCap(c)).map(c => `<button class="btn sm" data-uncore="${c}">改掉${campCityName(c)}</button>`).join('')}</small>`}
+  b.innerHTML = `<div>${ico(S.i)}<span><b>独有建筑「${S.n}」</b><small>${S.d}（定为重镇后可修，还能进城经营）</small></span></div>${n < mx ? `<button class="btn pri" id="mkCore">定为重镇（${n}/${mx}）</button>` : `<small>重镇已满 ${n}/${mx}（每 5 座城多 1 座）。${coreIds(st).filter(c => !campIsCap(c)).map(c => `<button class="btn sm" data-uncore="${c}">改掉${campCityName(c)}</button>`).join('')}</small>`}
     <label class="cauto"><input type="checkbox" ${st.auto === false ? '' : 'checked'}> 小城交给太守打理（有太守的城自动修建筑，国库留 20 金）</label>`;
   h.after(b); iconize(b);
   const k = b.querySelector('#mkCore'); if (k) k.onclick = () => { if (coreMake(st, id)) { sfx('leader'); campPut(st); campCoreModal(st, id); later(100, () => brushTitle(campCityName(id), '立为重镇')); } };
@@ -6933,7 +7258,7 @@ function questModal(st, id) {
   const fin = (r, who, win, note) => { const t = qEnd(st, id, r, who, null, note); campPut(st); sfx(win ? 'win' : 'lose'); const m = modal(`<div class="big-result" style="color:${win ? '#ffd257' : '#ff9a7a'}">${win ? '办成了' : '没办成'}</div>${who ? `<div class="endcast">${pimg(who)}</div>` : ''}${note ? `<p class="evtx" style="text-align:center">${note}</p>` : ''}<p class="qrw">${t.split('，').map(x => `<span>${x}</span>`).join('')}</p><div class="btns"><button class="btn pri" id="mX">好</button></div>`); m.querySelector('#mX').onclick = back; };
   const X = '<div class="btns"><button class="btn" id="mX">先放着</button></div>', bind = m => { m.querySelector('#mX').onclick = back; return m; };
   const people = (s, f, title) => { const L = qSenders(st).slice().sort((a, b) => campStat(b)[s] - campStat(a)[s]).slice(0, 8); return `<div class="sub">${title}</div><div class="pbrow">${L.map(n => `<button class="pb" data-who="${n}">${pimg(n)}<b>${n}</b><small>${f(n)}</small></button>`).join('')}</div>`; };
-  const rwTxt = r => Object.entries(r).map(([k, v]) => ({ gold: `金 ${sg(v)}`, grain: `粮 ${sg(v)}`, fame: `名望 ${sg(v)}`, loy: `忠诚 ${sg(v)}`, hurt: '此人负伤', open: '多开一片坊' }[k])).filter(Boolean).join('　');
+  const rwTxt = r => Object.entries(r).map(([k, v]) => ({ gold: `金 ${sg(v)}`, grain: `粮 ${sg(v)}`, fame: `名望 ${sg(v)}`, loy: `忠诚 ${sg(v)}`, hurt: '此人负伤', open: '城墙外扩一圈' }[k])).filter(Boolean).join('　');
   if (q.k === 'send') {
     const m = bind(modal(`${head('', q.x)}<div class="qwl"><div class="w">${ico('medal')}成　${rwTxt(q.win)}</div><div class="l">${ico('hurt')}败　${rwTxt(q.lose)}</div></div>${people(q.s, n => `${ico(STI[q.s])}${campStat(n)[q.s]} · ${Math.round(sendP(st, n, q.s) * 100)}%`, `派谁去？看${STN[q.s]}`)}${X}`));
     m.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { const n = b.dataset.who, win = Math.random() < sendP(st, n, q.s); fin(win ? q.win : q.lose, n, win); });
@@ -6996,7 +7321,7 @@ renderChal = function () { _renderChal5(); const st = campGet(); if (!st) return
 if ($('#chal')) $('#chal').addEventListener('click', e => { const q = e.target.closest('[data-qcity]'); if (!q) return; e.stopPropagation(); const st = campGet(); questModal(st, q.dataset.qcity); }, true);
 const _adv5 = campAdvice;
 campAdvice = function (st) {
-  if (!st.over && !st.pending.length && st.acts.orders > 0) { const id = coreIds(st).find(x => st.core[x].p.some(c => c.o && !c.b) && st.gold >= (coreHas(st, x, 'market') ? 9 : 6)); if (id && (st.turn < 3 || st.gold >= 14)) return { t: `${campCityName(id)}还有空地：点进城，选建筑、摆位置，挨着什么会影响产出。`, act: () => campCoreModal(st, id) };
+  if (!st.over && !st.pending.length) { const id = coreIds(st).find(x => coreLeft(st, x) > 0 && st.gold >= (st.turn < 3 ? 6 : 16) && coreBest(st, x, 'house')); if (id && !(st.flags.cadv === st.turn)) return { t: `${campCityName(id)}有 ${coreLeft(st, id)} 队工匠闲着：进城修点什么，看看百姓缺什么。`, act: () => { st.flags.cadv = st.turn; campCoreModal(st, id); } };
     if (coreIds(st).length < coreMax(st) && st.turn > 1) return { t: `可以再立一座重镇（${coreIds(st).length}/${coreMax(st)}）：点自己的城看它的独有建筑，再「定为重镇」。` }; }
   return _adv5(st);
 };
@@ -7014,37 +7339,47 @@ const PROV = { k01: '幽州', c01: '冀州', c03: '冀州', h_wei: '冀州', k02
   c17: '司隶', c02: '司隶', c05: '司隶', h_qun: '司隶', k04: '凉州', k05: '凉州', c18: '雍州', h_shu: '益州', c11: '益州', k06: '益州', c16: '荆州',
   c08: '荆州', c09: '荆州', c10: '荆州', c13: '荆州', c19: '荆州', k10: '荆州', h_wu: '扬州', c12: '扬州', k08: '扬州', k09: '扬州', k11: '交州',
   h_man: '南中', c14: '南中', c15: '南中' };
-const COAST = [[392, -140], [384, -40], [378, 0], [371, 20], [386, 46], [372, 74], [366, 98], [382, 104], [397, 132], [404, 152], [424, 164], [428, 182],
-  [404, 194], [380, 206], [372, 236], [388, 276], [398, 318], [404, 340], [396, 366], [400, 400], [394, 430], [398, 448], [382, 470], [362, 492], [346, 514],
-  [322, 534], [272, 548], [200, 580], [80, 620], [-320, 660]];
+const COAST = [[556.8, -141.6], [549.6, -7.2], [525.6, 37.1], [484.8, 52.9], [453.6, 70], [460.8, 44.3], [475.2, 18.6], [448.8, 11.4], [415.2, 37.1], [398.4, 58.6], [376.8, 60], [367.4, 72.8], [372.5, 86.9], [393.7, 92.9], [400.8, 107.2], [412.8, 117.2], [429.6, 104.4], [448.8, 102.9], [482.4, 110.1], [477.6, 124.4], [444, 135.8], [427.2, 150.1], [408, 170.1], [403.2, 184.4], [424.8, 198.7], [434.4, 221.6], [441.7, 244.5], [460.8, 264.5], [456, 278.8], [465.6, 294.5], [441.6, 307.4], [436.8, 312.6], [458.4, 318.9], [470.4, 330.3], [460.8, 356], [451.2, 376.1], [434.4, 401.8], [417.6, 424.7], [410.4, 450.4], [391.2, 473.3], [372, 487.6], [345.6, 513.3], [316.8, 527.6], [285.6, 536.2], [268.8, 533.4], [261.6, 547.7], [228, 559.1], [196.8, 573.4], [189.6, 597.7], [180, 593.4], [175.2, 567.7], [144, 562], [115.2, 579.1], [96, 607.7], [81.6, 642], [100.8, 679.2], [-320, 660]];
 const RIVERS = [
-  { n: '黄河', w: 4.2, lab: [318, 126], d: 'M-120 118 C-60 104 -10 140 28 128 C60 116 72 150 100 176 S170 188 206 178 S262 182 292 166 S350 140 404 128' },
-  { n: '长江', w: 4.8, lab: [302, 344], d: 'M-160 452 C-80 432 -20 430 12 420 C50 400 80 392 120 392 S170 380 205 378 S270 360 300 352 S360 330 404 324' },
-  { n: '汉水', w: 2.6, lab: [150, 318], d: 'M70 292 C110 300 150 318 190 330 S220 360 228 378' },
-  { n: '淮河', w: 2.4, lab: [254, 302], d: 'M200 296 C235 300 262 296 290 292 S330 278 360 272 S385 262 402 262' },
-  { n: '渭水', w: 2, lab: [84, 196], d: 'M-20 168 C10 172 30 160 44 168 C62 188 92 196 118 182' },
-  { n: '湘江', w: 2, lab: [238, 482], d: 'M244 512 C236 492 228 474 222 458 S210 442 204 436' },
-  { n: '赣江', w: 1.8, d: 'M312 480 C308 456 314 434 322 416' },
-  { n: '岷江', w: 1.8, d: 'M16 300 C24 330 36 360 42 380 S46 400 44 408' },
-  { n: '西江', w: 2.2, d: 'M90 520 C150 512 210 520 260 530 S320 536 346 520' },
+  { n: '黄河', w: 4.2, lab: [340, 138.5], d: 'M-201.6 193.0 C-187.6 191.6 -142.4 183.0 -117.6 184.4 C-92.8 185.8 -69.2 206.4 -52.8 201.6 C-36.4 196.8 -33.6 164.9 -19.2 155.8 C-4.8 146.8 19.6 155.4 33.6 147.3 C47.6 139.2 54.4 119.1 64.8 107.2 C75.2 95.3 88.4 88.2 96.0 75.8 C103.6 63.4 97.6 42.4 110.4 32.9 C123.2 23.4 156.4 19.1 172.8 18.6 C189.2 18.1 203.6 20.5 208.8 30.0 C214.0 39.5 206.6 58.6 204.0 75.8 C201.4 93.0 195.4 114.7 193.2 133.0 C191.0 151.3 188.2 177.7 190.9 185.7 C193.6 193.7 201.2 182.2 209.4 181.0 C217.6 179.8 229.9 178.8 239.9 178.4 C249.9 178.0 260.6 179.8 269.6 178.7 C278.7 177.5 287.8 176.3 294.2 171.5 C300.6 166.7 301.4 156.9 307.9 150.0 C314.4 143.1 324.4 136.9 333.1 130.3 C341.9 123.7 351.9 114.8 360.4 110.2 C368.9 105.6 377.6 104.4 384.3 102.7 C391.0 101.0 398.1 100.5 400.8 100.1' },
+  { n: '长江', w: 4.8, lab: [139.2, 320.3], d: 'M-249.6 221.6 C-235.6 225.9 -188.0 234.5 -165.6 247.4 C-143.2 260.3 -129.2 279.7 -115.2 298.8 C-101.2 317.9 -91.2 343.5 -81.6 361.8 C-72.0 380.1 -68.4 398.7 -57.6 408.9 C-46.8 419.1 -28.8 425.3 -16.8 423.2 C-4.8 421.1 6.4 405.8 14.4 396.0 C22.4 386.2 24.6 371.1 31.2 364.6 C37.8 358.1 44.8 359.5 54.0 356.9 C63.2 354.3 78.6 352.6 86.4 348.9 C94.2 345.2 94.0 338.9 100.8 334.6 C107.6 330.3 119.6 329.1 127.2 323.2 C134.8 317.2 139.0 303.8 146.4 298.9 C153.8 294.0 163.7 294.1 171.5 293.6 C179.3 293.1 186.8 293.8 193.5 295.8 C200.2 297.8 205.0 301.8 211.6 305.4 C218.2 308.9 226.8 312.6 233.0 317.1 C239.2 321.7 244.7 328.9 249.0 332.7 C253.3 336.5 255.2 341.2 259.0 339.9 C262.8 338.6 266.9 330.7 271.8 325.1 C276.7 319.5 282.4 307.6 288.4 306.4 C294.4 305.2 301.3 314.4 307.7 317.9 C314.1 321.4 319.8 328.7 326.5 327.5 C333.2 326.3 341.2 316.2 348.0 310.8 C354.8 305.4 361.5 300.1 367.5 295.0 C373.5 289.9 379.6 285.9 384.0 280.1 C388.4 274.3 388.9 264.1 393.9 260.4 C398.9 256.7 407.2 257.1 414.0 258.0 C420.8 258.9 427.3 263.6 434.7 265.9 C442.1 268.2 454.4 270.7 458.4 271.7' },
+  { n: '汉水', w: 2.6, lab: [187.2, 254], d: 'M88.5 238.3 C93.1 238.0 106.6 236.2 116.2 236.3 C125.8 236.4 138.3 237.2 146.2 238.7 C154.1 240.1 155.2 244.6 163.7 245.0 C172.2 245.4 187.4 241.2 197.3 241.1 C207.2 240.9 216.7 242.0 223.1 244.1 C229.5 246.2 231.8 247.1 235.5 253.7 C239.2 260.3 241.6 274.5 245.1 283.5 C248.6 292.5 251.7 303.2 256.6 307.7 C261.5 312.2 269.2 310.9 274.3 310.7 C279.4 310.5 285.1 307.1 287.3 306.4' },
+  { n: '淮河', w: 2.4, lab: [313.9, 242.4], d: 'M262.8 251.6 C267.8 252.4 283.6 256.5 292.9 256.3 C302.1 256.1 309.9 252.6 318.3 250.4 C326.7 248.2 335.8 245.8 343.0 243.3 C350.2 240.8 354.2 237.2 361.5 235.2 C368.8 233.2 380.1 234.2 386.7 231.4 C393.3 228.7 393.8 223.4 400.9 218.7 C408.0 214.0 424.8 205.6 429.6 203.0' },
+  { n: '渭水', w: 2, lab: [99.7, 185.4], d: 'M40.8 178.7 C44.4 179.9 55.6 184.4 62.3 185.9 C69.0 187.4 73.4 186.2 81.2 187.8 C89.0 189.5 101.8 194.2 109.3 195.8 C116.8 197.4 118.4 197.4 126.5 197.3 C134.6 197.2 147.3 196.5 157.9 195.0 C168.5 193.5 184.6 189.6 189.9 188.5' },
+  { n: '洛水', w: 1.4, d: 'M192.3 204.3 C195.3 203.1 202.9 199.6 210.3 197.1 C217.7 194.6 229.7 192.2 236.9 189.6 C244.1 187.0 250.6 183.0 253.3 181.7' },
+  { n: '漳水', w: 1.4, d: 'M255.5 130.7 C260.0 131.7 274.8 137.0 282.4 136.7 C290.0 136.4 295.2 134.4 301.3 128.8 C307.4 123.2 311.4 110.9 319.0 102.9 C326.6 94.9 338.9 85.7 347.0 80.7 C355.1 75.7 364.0 74.1 367.4 72.8' },
+  { n: '泗水', w: 1.4, d: 'M357.8 172.9 C360.6 178.1 368.0 196.4 374.4 203.8 C380.8 211.2 392.5 215.1 396.1 217.3' },
+  { n: '嘉陵江', w: 1.8, lab: [66.6, 267.5], d: 'M87.5 210.4 C86.1 216.7 79.3 235.9 79.1 248.3 C78.9 260.7 84.1 274.3 86.1 284.6 C88.1 294.9 88.8 302.1 91.2 310.3 C93.6 318.5 98.8 329.8 100.3 333.7' },
+  { n: '岷江', w: 1.8, d: 'M26.4 238.8 C27.0 245.0 29.0 265.5 30.0 276.0 C31.0 286.5 31.8 292.2 32.4 301.7 C33.0 311.2 30.2 324.1 33.6 333.2 C37.0 342.2 49.6 352.2 52.8 356.0' },
+  { n: '湘江', w: 2, lab: [230.4, 398.9], d: 'M201.6 450.4 C204.8 446.1 213.6 430.9 220.8 424.7 C228.0 418.5 239.2 419.4 244.8 413.2 C250.4 407.0 253.4 394.7 254.4 387.6 C255.4 380.6 251.2 376.2 251.0 370.9 C250.8 365.5 252.6 358.1 252.9 355.5' },
+  { n: '赣江', w: 1.8, lab: [309.6, 390.4], d: 'M300.0 447.6 C300.2 441.9 298.4 424.6 301.2 413.2 C304.0 401.8 312.6 388.4 316.8 378.9 C321.0 369.4 324.8 359.9 326.4 356.1' },
+  { n: '浙江', w: 1.8, d: 'M376.8 333.2 C382.0 332.7 400.0 332.7 408.0 330.3 C416.0 327.9 418.8 322.0 424.8 318.9 C430.8 315.8 440.8 312.9 444.0 311.7' },
+  { n: '西江', w: 2.2, lab: [163.2, 521.9], d: 'M35.8 488.2 C42.2 485.8 62.0 477.5 74.4 473.6 C86.8 469.7 97.2 461.4 110.4 464.7 C123.6 468.0 140.8 486.1 153.6 493.3 C166.4 500.5 176.8 505.0 187.2 507.6 C197.6 510.2 206.4 507.0 216.0 509.1 C225.6 511.2 236.4 516.9 244.8 520.5 C253.2 524.1 262.8 528.8 266.4 530.5' },
 ];
-const LAKES = [{ n: '洞庭', x: 204, y: 436, rx: 13, ry: 8 }, { n: '鄱阳', x: 322, y: 410, rx: 8, ry: 12 }, { n: '巢湖', x: 333, y: 318, rx: 6, ry: 4 }, { n: '滇池', x: 132, y: 506, rx: 5, ry: 7 }];
+const LAKES = [{ n: '洞庭', x: 249.6, y: 350.6, rx: 13, ry: 8 }, { n: '彭蠡', x: 332.4, y: 346, rx: 8, ry: 12 }, { n: '巢湖', x: 362.5, y: 279.8, rx: 6, ry: 4 }, { n: '震泽', x: 426.3, y: 287.3, rx: 8, ry: 7 }, { n: '滇池', x: 8.3, y: 471.8, rx: 4, ry: 7 }, { n: '青海', x: -52.8, y: 124.4, rx: 11, ry: 7 }];
 const RANGES = [
-  { n: '祁连山', pts: [[-90, 70], [-40, 62], [0, 70], [44, 66], [70, 74]], h: 15 },
-  { n: '太行山', pts: [[206, 92], [212, 118], [207, 142], [200, 168]], h: 12 },
-  { n: '秦岭', pts: [[72, 240], [100, 244], [134, 238], [166, 246], [196, 238]], h: 13 },
-  { n: '大巴山', pts: [[56, 334], [90, 340], [126, 332]], h: 11 },
-  { n: '巫山', pts: [[114, 360], [126, 372]], h: 9 },
-  { n: '南岭', pts: [[186, 494], [218, 486], [252, 492], [280, 484]], h: 11 },
-  { n: '武夷山', pts: [[340, 452], [350, 474]], h: 10 },
-  { n: '泰山', pts: [[330, 144], [342, 150]], h: 9 },
-  { n: '大别山', pts: [[262, 344], [290, 348]], h: 9 },
-  { n: '横断山', pts: [[0, 420], [6, 450], [12, 482], [16, 512]], h: 14 },
-  { n: '', pts: [[-260, 300], [-200, 286], [-140, 300], [-90, 290], [-40, 310]], h: 18 },
-  { n: '', pts: [[-250, 380], [-190, 372], [-130, 390], [-70, 380], [-30, 396]], h: 18 },
-  { n: '', pts: [[-240, 200], [-170, 190], [-110, 206], [-60, 196]], h: 14 },
+  { n: '祁连山', pts: [[-141.6, 55.7], [-93.6, 70], [-48, 90.1], [-14.4, 111.5], [14.4, 127.2]], h: 15 },
+  { n: '太行山', pts: [[288, 55.7], [273, 83.5], [264.9, 112.9], [257.9, 141.6], [248.9, 163.2]], h: 12 },
+  { n: '秦岭', pts: [[84.8, 213.4], [115.5, 214.2], [145.4, 213.9], [174.8, 210.1], [200.6, 205.4]], h: 13 },
+  { n: '大巴山', pts: [[104.4, 255.3], [135.4, 261.8], [163.1, 270.3], [186.6, 279.7]], h: 11 },
+  { n: '巫山', pts: [[177.3, 306.6], [187.2, 326.9]], h: 9 },
+  { n: '五岭', pts: [[201.6, 464.7], [235.2, 466.2], [268.8, 467.6], [302.4, 473.3]], h: 11 },
+  { n: '武夷山', pts: [[381.6, 378.9], [357.6, 401.8], [340.8, 433.3]], h: 10 },
+  { n: '泰山', pts: [[353.2, 144.6], [365.7, 149.7]], h: 9 },
+  { n: '大别山', pts: [[288.2, 275.9], [312, 287.5], [331.1, 296.6]], h: 9 },
+  { n: '横断山', pts: [[-43.2, 281.7], [-57.6, 327.4], [-48, 367.5], [-76.8, 413.2], [-74.4, 459]], h: 14 },
+  { n: '燕山', pts: [[316.8, 15.7], [350.4, 14.3], [384, 18.6]], h: 10 },
+  { n: '吕梁山', pts: [[220.8, 67.2], [218.4, 104.4], [213.3, 138.6]], h: 10 },
+  { n: '陇山', pts: [[93.5, 153], [95.5, 175.6]], h: 9 },
+  { n: '罗霄山', pts: [[280.8, 387.5], [278.4, 421.8]], h: 9 },
+  { n: '雪峰山', pts: [[194.4, 367.6], [189.6, 404.7]], h: 9 },
+  { n: '邛崃山', pts: [[4.8, 273.1], [2.4, 310.3], [7.2, 344.6]], h: 12 },
+  { n: '乌蒙山', pts: [[60, 396], [50.5, 420.4]], h: 10 },
+  { n: '', pts: [[-297.6, 253.1], [-237.6, 276], [-177.6, 264.5], [-129.6, 276]], h: 18 },
+  { n: '', pts: [[-309.6, 338.9], [-249.6, 353.2], [-189.6, 336], [-134.4, 350.3]], h: 18 },
+  { n: '昆仑山', pts: [[-297.6, 155.8], [-237.6, 161.6], [-165.6, 161.6], [-93.6, 161.6]], h: 14 },
 ];
-const WALL = [[-150, 70], [-80, 58], [-20, 50], [30, 44], [80, 30], [140, 24], [200, 14], [260, 8], [320, 6], [366, 14]];
+const WALL = [[-201.6, 24.3], [-141.6, 24.3], [-91.2, 32.9], [-43.2, 55.7], [4.8, 70], [52.8, 67.2], [91.2, 18.6], [139.2, 1.4], [192, 1.4], [244.8, 10], [292.8, 7.1], [336, 4.3], [388.8, 4.3], [436.8, -7.2], [504, -18.6]];
 // 简易伪随机（地图每次都一样）
 function mrand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const ptsStr = a => a.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
@@ -7088,10 +7423,10 @@ function mapBase() {
       }
     }
     // 丘陵（中原、江淮）、松林（北方山地）、竹林（江南、南中）、芦苇（湖边）
-    const HILLS = [[150, 200], [250, 230], [300, 300], [196, 300], [330, 400], [150, 430], [280, 120], [100, 140]];
+    const HILLS = [[150, 130], [205, 262], [262, 330], [338, 356], [150, 372], [300, 420], [118, 150], [60, 380], [170, 440]];
     for (const [x, y] of HILLS) items.push([y, sprUse('t4', x + (R() - 0.5) * 10, y, 26 + R() * 8, 'mspr')]);
-    for (let k = 0; k < 14; k++) { const x = -40 + R() * 300, y = 80 + R() * 120; items.push([y, sprUse('t5', x, y, 13 + R() * 5, 'mspr')]); }
-    for (let k = 0; k < 18; k++) { const x = -30 + R() * 400, y = 410 + R() * 120; if (y > 528 - (x > 300 ? (x - 300) * 0.8 : 0)) continue; items.push([y, sprUse('t6', x, y, 12 + R() * 5, 'mspr')]); }
+    for (let k = 0; k < 14; k++) { const x = 90 + R() * 260, y = 20 + R() * 130; items.push([y, sprUse('t5', x, y, 13 + R() * 5, 'mspr')]); }
+    for (let k = 0; k < 18; k++) { const x = -10 + R() * 400, y = 370 + R() * 160; if (y > 525 - (x > 300 ? (x - 300) * 1.1 : 0)) continue; items.push([y, sprUse('t6', x, y, 12 + R() * 5, 'mspr')]); }
     for (const l of LAKES) items.push([l.y + l.ry + 2, sprUse('t7', l.x - l.rx - 2, l.y + l.ry + 2, 16, 'mspr')], [l.y + 4, sprUse('t7', l.x + l.rx + 3, l.y + 4, 13, 'mspr')]);
     items.sort((p, q) => p[0] - q[0]); mtn = items.map(p => p[1]).join('');
   }
@@ -7099,19 +7434,19 @@ function mapBase() {
   // 森林（南方）、沙漠（西北）、草原（北方）的点缀
   let flora = '';
   if (!MAP_SPR_ON) for (let k = 0; k < 220; k++) { const x = -60 + R() * 420, y = 400 + R() * 140; if (y > 528 - (x > 300 ? (x - 300) * 0.8 : 0)) continue; flora += `<path class="tree" d="M${x.toFixed(1)} ${y.toFixed(1)} l-2.2 4.4 h4.4z"/>`; }
-  for (let k = 0; k < 90; k++) { const x = -200 + R() * 270, y = 60 + R() * 110; flora += `<circle class="sand" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + R()).toFixed(1)}"/>`; }
-  for (let k = 0; k < 70; k++) { const x = -40 + R() * 380, y = -40 + R() * 60; flora += `<path class="grass" d="M${x.toFixed(1)} ${y.toFixed(1)} q1 -3 2 0 q1 -3 2 0"/>`; }
+  for (let k = 0; k < 90; k++) { const x = -240 + R() * 250, y = 0 + R() * 90; flora += `<circle class="sand" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + R()).toFixed(1)}"/>`; }
+  for (let k = 0; k < 70; k++) { const x = 60 + R() * 420, y = -60 + R() * 70; flora += `<path class="grass" d="M${x.toFixed(1)} ${y.toFixed(1)} q1 -3 2 0 q1 -3 2 0"/>`; }
   // 海浪
   let waves = '';
-  for (let k = 0; k < 120; k++) { const x = 380 + R() * 340, y = -120 + R() * 760; waves += `<path class="wave" d="M${x.toFixed(1)} ${y.toFixed(1)} q3 -3 6 0 q3 -3 6 0"/>`; }
+  for (let k = 0; k < 120; k++) { const x = 420 + R() * 300, y = -120 + R() * 760; waves += `<path class="wave" d="M${x.toFixed(1)} ${y.toFixed(1)} q3 -3 6 0 q3 -3 6 0"/>`; }
   const rivers = RIVERS.map(r => `<path class="rv0" d="${r.d}" stroke-width="${r.w + 2.4}"/><path class="rv1" d="${r.d}" stroke-width="${r.w}"/>`).join('');
   const rlab = RIVERS.filter(r => r.lab).map(r => `<text class="rlab" x="${r.lab[0]}" y="${r.lab[1]}">${r.n}</text>`).join('');
   const lakes = LAKES.map(l => `<ellipse class="lake" cx="${l.x}" cy="${l.y}" rx="${l.rx}" ry="${l.ry}"/>`).join('');
-  const wall = `<path class="wall0" d="M${ptsStr(WALL)}"/><path class="wall1" d="M${ptsStr(WALL)}"/>` + WALL.slice(1, -1).map(([x, y]) => `<rect class="tower" x="${x - 2}" y="${y - 3}" width="4" height="4"/>`).join('') + `<text class="mlab" x="236" y="6">长城</text>`;
+  const wall = `<path class="wall0" d="M${ptsStr(WALL)}"/><path class="wall1" d="M${ptsStr(WALL)}"/>` + WALL.slice(1, -1).map(([x, y]) => `<rect class="tower" x="${x - 2}" y="${y - 3}" width="4" height="4"/>`).join('') + `<text class="mlab" x="${WALL[9][0]}" y="${WALL[9][1] - 6}">长城</text>`;
   // 罗盘、题签
-  const deco = `<g class="compass" transform="translate(470 470)"><circle r="22"/><circle r="15"/><path d="M0 -26 L5 0 L0 26 L-5 0Z"/><path d="M-26 0 L0 -5 L26 0 L0 5Z" class="c2"/><text y="-30">北</text></g>
-    <g class="cartouche" transform="translate(-150 -40)"><rect x="-54" y="-20" width="108" height="40" rx="4"/><rect x="-50" y="-16" width="100" height="32" rx="3" class="in"/><text y="-1">汉末天下舆图</text><text y="11" class="sm">十三州 · 三十六城</text></g>
-    <text class="sealab" x="470" y="250">东 海</text><text class="sealab" x="440" y="560">南 海</text><text class="sealab" x="-180" y="460">高 原</text><text class="sealab" x="-160" y="120">西 域</text>`;
+  const deco = `<g class="compass" transform="translate(540 520)"><circle r="22"/><circle r="15"/><path d="M0 -26 L5 0 L0 26 L-5 0Z"/><path d="M-26 0 L0 -5 L26 0 L0 5Z" class="c2"/><text y="-30">北</text></g>
+    <g class="cartouche" transform="translate(-170 -60)"><rect x="-54" y="-20" width="108" height="40" rx="4"/><rect x="-50" y="-16" width="100" height="32" rx="3" class="in"/><text y="-1">汉末天下舆图</text><text y="11" class="sm">十三州 · 三十六城</text></g>
+    <text class="sealab" x="505" y="330">东 海</text><text class="sealab" x="330" y="620">南 海</text><text class="sealab" x="-170" y="250">高 原</text><text class="sealab" x="-190" y="60">西 域</text>`;
   MAP_BASE = `<defs>
       <linearGradient id="landg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a30"/><stop offset=".45" stop-color="#4c432c"/><stop offset=".75" stop-color="#3c4630"/><stop offset="1" stop-color="#2f3e2c"/></linearGradient>
       <linearGradient id="westg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2e24"/><stop offset="1" stop-color="#3a2e24" stop-opacity="0"/></linearGradient>
@@ -7312,10 +7647,10 @@ function mapBaseEl() {
 }
 UI.mapView = UI.mapView || null;
 function mapFit(box) {
-  const W = box.clientWidth || 400, H = box.clientHeight || 520, s = Math.min(W / 400, H / 520);
-  return { cx: 200, cy: 262, k: 1, base: s, W, H };
+  const W = box.clientWidth || 400, H = box.clientHeight || 520, s = Math.min(W / 450, H / 540);
+  return { cx: 214, cy: 268, k: 1, base: s, W, H };
 }
-function mapClamp(v) { v.k = Math.max(0.8, Math.min(4, v.k)); v.cx = Math.max(-80, Math.min(480, v.cx)); v.cy = Math.max(-60, Math.min(580, v.cy)); }
+function mapClamp(v) { v.k = Math.max(0.8, Math.min(4, v.k)); v.cx = Math.max(-80, Math.min(520, v.cx)); v.cy = Math.max(-60, Math.min(600, v.cy)); }
 function mapApply(_svg, box) {
   const v = UI.mapView; if (!v || !box) return;
   mapClamp(v);
