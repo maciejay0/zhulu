@@ -77,7 +77,7 @@ async def main():
                 if await pg.locator('#modal:not(.hidden) #pY').count(): await pg.click('#pY'); await pg.wait_for_timeout(200)
         await shot(pg,'map4')
         st=await pg.evaluate("campGet()"); print('turn', st['turn'], 'year', await pg.evaluate("campYear(campGet())"), 'lords', await pg.evaluate("Object.keys(campGet().rivals).map(f=>campLord(campGet(),f).name)"), 'rival units', len([u for u in st['units'] if u['side']!='me']))
-        await pg.click('#cMore'); await pg.click('#mLog'); await pg.wait_for_timeout(200); await shot(pg,'log'); await ok(pg)
+        await pg.click('#cLog'); await pg.wait_for_timeout(200); await shot(pg,'log'); await ok(pg)
         await pg.click('#cvBack'); await pg.wait_for_timeout(200)
         print('menu label', await pg.evaluate('document.querySelector(".chalbtn").innerText'), errs)
         await b.close()

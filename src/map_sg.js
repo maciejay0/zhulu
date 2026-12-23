@@ -74,8 +74,6 @@ function mapBase() {
     <g class="cartouche" transform="translate(-150 -40)"><rect x="-54" y="-20" width="108" height="40" rx="4"/><rect x="-50" y="-16" width="100" height="32" rx="3" class="in"/><text y="-1">汉末天下舆图</text><text y="11" class="sm">十三州 · 三十六城</text></g>
     <text class="sealab" x="470" y="250">东 海</text><text class="sealab" x="440" y="560">南 海</text><text class="sealab" x="-180" y="460">高 原</text><text class="sealab" x="-160" y="120">西 域</text>`;
   MAP_BASE = `<defs>
-      <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.10"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter>
-      <filter id="inkb"><feTurbulence baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
       <linearGradient id="landg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a30"/><stop offset=".45" stop-color="#4c432c"/><stop offset=".75" stop-color="#3c4630"/><stop offset="1" stop-color="#2f3e2c"/></linearGradient>
       <linearGradient id="westg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2e24"/><stop offset="1" stop-color="#3a2e24" stop-opacity="0"/></linearGradient>
       <radialGradient id="seag" cx=".85" cy=".5" r=".9"><stop offset="0" stop-color="#173038"/><stop offset="1" stop-color="#1f3a40"/></radialGradient>
@@ -87,7 +85,6 @@ function mapBase() {
     <path d="${land}" fill="url(#landg)" class="land"/>
     <rect x="${MAPB.x0}" y="${MAPB.y0}" width="420" height="${MAPB.y1 - MAPB.y0}" fill="url(#westg)" clip-path="url(#landclip)"/>
     <path d="${land}" class="coast"/>
-    <rect x="${MAPB.x0}" y="${MAPB.y0}" width="${MAPB.x1 - MAPB.x0}" height="${MAPB.y1 - MAPB.y0}" filter="url(#paper)" fill="#fff"/>
     <g clip-path="url(#landclip)" class="flora">${flora}</g>
     <g class="rivers">${rivers}</g>${lakes}
     <g class="mtn2">${mtn}</g>${wall}${rlab}${mlab}${deco}`;
@@ -221,43 +218,87 @@ function campMapSvg(st) {
       <path d="M${x - 7} ${y + 14} h14" class="hpbg"/><path d="M${x - 7} ${y + 14} h${14 * u.hp / UNIT_HP}" class="hp hp${u.hp}"/>
       ${me && idle ? `<circle cx="${x + 8}" cy="${y - 9}" r="2.6" class="rdy"/>` : ''}</g>`;
   }
-  return `<svg class="cmap2" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${mapBase()}${mapTerritory(st)}<g class="roads2">${roads}</g>${arrows}${nodes}${labels}${tokens}</svg>`;
+  return `<div class="mapin"><svg class="cmapbase" id="cmapbaseSlot"></svg><svg class="cmap2" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${mapTerritory(st)}<g class="roads2">${roads}</g>${arrows}${nodes}${labels}${tokens}</svg>`;
 }
-// ---------- 缩放与拖动（改 viewBox，不重画）----------
+// ---------- 缩放与拖动 ----------
+// 拖动、捏合时只给整张图加 CSS transform（交给 GPU 合成，不重画 SVG），松手后再一次性改 viewBox。
+// 图层比屏幕大 60%，拖动时边缘也有内容。
+const MAP_OVER = 1.6;
+let MAP_BASE_EL = null;
+function mapBaseEl() {
+  if (MAP_BASE_EL) return MAP_BASE_EL;
+  const t = document.createElement('div');
+  t.innerHTML = `<svg class="cmapbase" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${mapBase()}</svg>`;
+  return (MAP_BASE_EL = t.firstChild);
+}
 UI.mapView = UI.mapView || null;
 function mapFit(box) {
   const W = box.clientWidth || 400, H = box.clientHeight || 520, s = Math.min(W / 400, H / 520);
   return { cx: 200, cy: 262, k: 1, base: s, W, H };
 }
-function mapApply(svg, box) {
-  const v = UI.mapView; if (!v) return;
-  const W = box.clientWidth || v.W, H = box.clientHeight || v.H, s = v.base * v.k, w = W / s, h = H / s;
-  v.cx = Math.max(-80, Math.min(480, v.cx)); v.cy = Math.max(-60, Math.min(580, v.cy));
-  svg.setAttribute('viewBox', `${(v.cx - w / 2).toFixed(2)} ${(v.cy - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
-  svg.classList.toggle('zin', v.k >= 1.6);
+function mapClamp(v) { v.k = Math.max(0.8, Math.min(4, v.k)); v.cx = Math.max(-80, Math.min(480, v.cx)); v.cy = Math.max(-60, Math.min(580, v.cy)); }
+function mapApply(_svg, box) {
+  const v = UI.mapView; if (!v || !box) return;
+  mapClamp(v);
+  const W = box.clientWidth || v.W, H = box.clientHeight || v.H, s = v.base * v.k, w = W * MAP_OVER / s, h = H * MAP_OVER / s;
+  const vb = `${(v.cx - w / 2).toFixed(2)} ${(v.cy - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`;
+  for (const sv of box.querySelectorAll('svg')) sv.setAttribute('viewBox', vb);
+  const inn = box.querySelector('.mapin'); if (inn) inn.style.transform = '';
+  box.classList.toggle('zin', v.k >= 1.6);
+  v.c0 = { cx: v.cx, cy: v.cy, k: v.k };  // 已画出的视图
+}
+// 临时视图 → 相对已画视图的 CSS 变换
+let mapRAF = 0;
+function mapPreview(box) {
+  if (mapRAF) return;
+  mapRAF = requestAnimationFrame(() => {
+    mapRAF = 0; const v = UI.mapView, inn = box.querySelector('.mapin'); if (!v || !inn || !v.c0) return;
+    mapClamp(v);
+    const s0 = v.base * v.c0.k, f = v.k / v.c0.k, tx = (v.c0.cx - v.cx) * s0 * f, ty = (v.c0.cy - v.cy) * s0 * f;
+    inn.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${f.toFixed(4)})`;
+  });
+}
+let mapCommitT = 0;
+function mapCommit(box, delay) {
+  clearTimeout(mapCommitT);
+  mapCommitT = setTimeout(() => { if (mapRAF) { cancelAnimationFrame(mapRAF); mapRAF = 0; } mapApply(null, box); box.classList.remove('dragging'); }, delay || 0);
 }
 function mapAttach() {
-  const box = document.querySelector('#chList .mapwrap'), svg = box && box.querySelector('svg'); if (!svg) return;
+  const box = document.querySelector('#chList .mapwrap'); if (!box) return;
+  const slot = box.querySelector('#cmapbaseSlot'); if (slot) slot.replaceWith(mapBaseEl());
   const fit = mapFit(box);
   if (!UI.mapView || Math.abs(UI.mapView.W - fit.W) > 40 || Math.abs(UI.mapView.H - fit.H) > 40) UI.mapView = Object.assign(fit, UI.mapView ? { cx: UI.mapView.cx, cy: UI.mapView.cy, k: UI.mapView.k } : {});
-  mapApply(svg, box);
+  mapApply(null, box);
   const P = new Map(); let start = null, pinch = null;
-  const toMap = (cx, cy) => { const v = UI.mapView, r = box.getBoundingClientRect(), s = v.base * v.k; return [v.cx + (cx - r.left - r.width / 2) / s, v.cy + (cy - r.top - r.height / 2) / s]; };
-  box.onpointerdown = e => { P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) start = { x: e.clientX, y: e.clientY, cx: UI.mapView.cx, cy: UI.mapView.cy, moved: false }; else if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: UI.mapView.k }; } };
+  const toMap = (x, y) => { const v = UI.mapView, r = box.getBoundingClientRect(), s = v.base * v.k; return [v.cx + (x - r.left - r.width / 2) / s, v.cy + (y - r.top - r.height / 2) / s]; };
+  box.onpointerdown = e => {
+    P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 1) start = { x: e.clientX, y: e.clientY, cx: UI.mapView.cx, cy: UI.mapView.cy, moved: false };
+    else if (P.size === 2) { const [a, b] = [...P.values()], m = toMap((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: UI.mapView.k, m, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; if (start) start.moved = true; box.classList.add('dragging'); }
+  };
   box.onpointermove = e => {
     if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
-    const v = UI.mapView, s = v.base * v.k;
-    if (P.size === 2 && pinch) { const [a, b] = [...P.values()]; v.k = Math.max(0.8, Math.min(4, pinch.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)); start && (start.moved = true); mapApply(svg, box); return; }
-    if (!start) return;
+    const v = UI.mapView;
+    if (P.size === 2 && pinch) {  // 捏合：手指中点下的那块地图保持不动
+      const [a, b] = [...P.values()], r = box.getBoundingClientRect();
+      v.k = Math.max(0.8, Math.min(4, pinch.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d));
+      const s = v.base * v.k, mx = (a[0] + b[0]) / 2 - r.left - r.width / 2, my = (a[1] + b[1]) / 2 - r.top - r.height / 2;
+      v.cx = pinch.m[0] - mx / s; v.cy = pinch.m[1] - my / s; mapPreview(box); return;
+    }
+    if (!start || P.size !== 1) return;
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
-    if (!start.moved && Math.hypot(dx, dy) > 7) { start.moved = true; try { box.setPointerCapture(e.pointerId); } catch (er) {} }
-    if (start.moved) { v.cx = start.cx - dx / s; v.cy = start.cy - dy / s; mapApply(svg, box); }
+    if (!start.moved && Math.hypot(dx, dy) > 7) { start.moved = true; box.classList.add('dragging'); try { box.setPointerCapture(e.pointerId); } catch (er) {} }
+    if (start.moved) { const s = v.base * v.k; v.cx = start.cx - dx / s; v.cy = start.cy - dy / s; mapPreview(box); }
   };
-  const up = e => { P.delete(e.pointerId); if (P.size < 2) pinch = null; if (!P.size && start) { if (start.moved) UI.mapDragged = Date.now(); start = null; } };
+  const up = e => {
+    P.delete(e.pointerId);
+    if (P.size === 1 && pinch) { pinch = null; const [a] = [...P.values()]; start = { x: a[0], y: a[1], cx: UI.mapView.cx, cy: UI.mapView.cy, moved: true }; return; }
+    if (!P.size) { if (start && start.moved) { UI.mapDragged = Date.now(); mapCommit(box); } pinch = null; start = null; }
+  };
   box.onpointerup = up; box.onpointercancel = up;
-  box.onwheel = e => { e.preventDefault(); const v = UI.mapView, [mx, my] = toMap(e.clientX, e.clientY), k0 = v.k; v.k = Math.max(0.8, Math.min(4, v.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); const f = k0 / v.k; v.cx = mx - (mx - v.cx) * f; v.cy = my - (my - v.cy) * f; mapApply(svg, box); };
+  box.onwheel = e => { e.preventDefault(); const v = UI.mapView, [mx, my] = toMap(e.clientX, e.clientY), k0 = v.k; v.k = Math.max(0.8, Math.min(4, v.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); const f = k0 / v.k; v.cx = mx - (mx - v.cx) * f; v.cy = my - (my - v.cy) * f; box.classList.add('dragging'); mapPreview(box); mapCommit(box, 160); };
 }
-function mapZoom(d) { const box = document.querySelector('#chList .mapwrap'), svg = box && box.querySelector('svg'); if (!svg || !UI.mapView) return; if (d === 0) { UI.mapView.k = 1; UI.mapView.cx = 200; UI.mapView.cy = 262; } else UI.mapView.k = Math.max(0.8, Math.min(4, UI.mapView.k * (d > 0 ? 1.3 : 1 / 1.3))); mapApply(svg, box); }
-function mapCenterOn(id) { const xy = CITY_XY[id] || (Object.values(CAPITALS).find(c => c.id === id) || {}).xy; if (!xy || !UI.mapView) return; UI.mapView.cx = xy[0]; UI.mapView.cy = xy[1]; const box = document.querySelector('#chList .mapwrap'); if (box) mapApply(box.querySelector('svg'), box); }
+function mapZoom(d) { const box = document.querySelector('#chList .mapwrap'); if (!box || !UI.mapView) return; if (d === 0) { UI.mapView.k = 1; UI.mapView.cx = 200; UI.mapView.cy = 262; } else UI.mapView.k = Math.max(0.8, Math.min(4, UI.mapView.k * (d > 0 ? 1.3 : 1 / 1.3))); mapApply(null, box); }
+function mapCenterOn(id) { const xy = CITY_XY[id] || (Object.values(CAPITALS).find(c => c.id === id) || {}).xy; if (!xy || !UI.mapView) return; UI.mapView.cx = xy[0]; UI.mapView.cy = xy[1]; const box = document.querySelector('#chList .mapwrap'); if (box) mapApply(null, box); }
 // 拖动地图后松手不算点击
 document.addEventListener('click', e => { if (UI.mapDragged && Date.now() - UI.mapDragged < 300 && e.target.closest('#chList .mapwrap')) { e.stopPropagation(); e.preventDefault(); UI.mapDragged = 0; } }, true);
