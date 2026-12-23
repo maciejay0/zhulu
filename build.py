@@ -1,7 +1,7 @@
 import os
 import pathlib
 s=pathlib.Path('src')
-for data,art,out,les in [('data_sg.js','art_sg.js','index.html',['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js', 'famed_sg.js', 'camp4_sg.js']),('data_rift.js','art_none.js','rift-duel.html',[])]:
+for data,art,out,les in [('data_sg.js','art_sg.js','index.html',['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js', 'famed_sg.js', 'camp4_sg.js', 'hist_sg.js', 'icons_sg.js']),('data_rift.js','art_none.js','rift-duel.html',[])]:
     html=(s/'index.html').read_text()
     parts=[(s/f).read_text() for f in [art,data,'engine.js']+les+['ui.js']+(['ui_camp.js','ui_camp4.js','map_sg.js'] if 'camp_sg.js' in les else [])+['fx.js','voice.js','sfx.js']]
     if art=='art_sg.js': parts[0]=parts[0].replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+pathlib.Path('art/portraits.json').read_text()+' /*ART_END*/')

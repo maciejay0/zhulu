@@ -489,7 +489,7 @@ function startGame() {
     d1 = oppOpts[Math.floor(Math.random() * oppOpts.length)];
     const ls = LEADERS.filter(l => l.faction === opp); if (d1.leader === defaultDeck(opp).leader) d1.leader = ls[Math.floor(Math.random() * ls.length)].id;
   }
-  const st = Game.create(mine.deck, d1);
+  const st = Game.create(CB && CB.meDeck ? JSON.parse(JSON.stringify(CB.meDeck)) : mine.deck, d1);
   st.aiLevel = CB ? CB.level : (UI.setup.level || SAVE.level || 'normal'); st.assumed = [null, null];
   if (CB) { st.mods = JSON.parse(JSON.stringify(CB.mods)); st.persona = [null, CB.persona || {}]; }
   UI.chal = CB;

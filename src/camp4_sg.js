@@ -188,14 +188,14 @@ function revengeArmy(st, c) {
 }
 const smart = st => st.gens.slice().sort((a, b) => campStat(b)[1] - campStat(a)[1])[0];
 const CHAINS = [
-  { id: 'hz_warn', t: '山雨欲来', who: st => smart(st), text: st => `探马来报：${(st.hz && st.hz.f || []).map(f => FACTIONS[f].full).join('、')}使者往来不绝，欲效六国合纵，共抗于你。${HZ.warn} 回合之后，联军就会成形。`, valid: st => st.hz && st.hz.p === 'warn', opts: [
-    { l: '遣使四方', d: '金 −8，联军各国关系 +12（关系到 0 以上就能在「外交」里拆盟）', ok: st => st.gold >= 8, go: st => { st.gold -= 8; for (const f of st.hz.f) addRel(st, f, 12); return '使者带着金帛分头出发。各国关系 +12。'; } },
+  { id: 'hz_warn', t: '山雨欲来', who: st => smart(st), text: st => `你占了近半天下，${(st.hz && st.hz.f || []).map(f => FACTIONS[f].full).join('、')}要联手打你。`, valid: st => st.hz && st.hz.p === 'warn', opts: [
+    { l: '遣使四方', i: 'letter', d: '金 −8，联军各国关系 +12（关系 0 以上可在外交里拆盟）', ok: st => st.gold >= 8, go: st => { st.gold -= 8; for (const f of st.hz.f) addRel(st, f, 12); return '使者带着金帛分头出发。各国关系 +12。'; } },
     { l: '厉兵秣马', d: '所有军团兵力全满，下一战名将 +1', go: st => { for (const u of campMyUnits(st)) u.hp = UNIT_HP; st.buff = { t: '厉兵秣马：名将 +1', me: { heroPlus: 1 } }; return '三军补足兵员，磨刀霍霍。'; } },
     { l: '昭告天下', d: '名望 +4，但联军士气 +1', go: st => { st.fame += 4; st.hz.m++; return '「吾何惧哉！」檄文传遍州郡。名望 +4，联军士气 +1。'; } }] },
-  { id: 'hz_on', t: '诸侯合纵', who: st => st.hz && st.hz.f ? campLord(st, st.hz.f[0]).name : smart(st), text: st => `${(st.hz && st.hz.f || []).map(f => campLord(st, f).name).join('、')}筑坛会盟，歃血为誓。从此他们不再互相攻打，会轮番来犯。守住城池、攻下联军的城，都会打掉联军士气；士气归零、攻破任一家都城，或拖过 ${HZ.max} 回合，联军自散。`, valid: st => hzOn(st), opts: [
+  { id: 'hz_on', t: '诸侯合纵', who: st => st.hz && st.hz.f ? campLord(st, st.hz.f[0]).name : smart(st), text: st => `${(st.hz && st.hz.f || []).map(f => campLord(st, f).name).join('、')}歃血为盟，轮番来攻。打掉他们的士气，联军就散。`, valid: st => hzOn(st), opts: [
     { l: '来得正好', d: '名望 +2', go: st => { st.fame += 2; return '「聚而歼之，省得我一家家去寻。」'; } },
     { l: '据险固守', d: '边境没有城墙的城，免费修 1 级城墙（最多 4 座）', go: st => { let k = 0; for (const id of campMine(st)) { if (k >= 4) break; if (!campNeighbors(id).some(n => st.owner[n] && st.owner[n] !== 'me')) continue; const b = st.builds[id] = st.builds[id] || {}; if (!b.wall) { b.wall = 1; k++; } } return `军民连夜筑城，${k} 座边城修起了城墙。`; } }] },
-  { id: 'hz_end', t: '合纵瓦解', who: st => smart(st), text: st => `${ch_(st).why || '联军散了。'}天下大势已经分明：往后每回合都会有无主之城来投；无人驻守的敌城，可以在「调度」里传檄而定。只剩几座都城，还要你亲自去攻。`, opts: [
+  { id: 'hz_end', t: '合纵瓦解', who: st => smart(st), text: st => `${ch_(st).why || '联军散了。'}往后无主之城会陆续来投，敌方空城可以「传檄」。只剩都城要亲自去攻。`, opts: [
     { l: '乘胜进军', d: '下一战名将 +1、多抽 1 张', go: st => { st.buff = { t: '乘胜：名将 +1，开局多抽 1 张', me: { heroPlus: 1, draw: 1 } }; return '「天下归一，就在今朝。」'; } },
     { l: '与民休息', d: '粮 +12，全体忠诚 +5', go: st => { st.grain += 12; for (const n of st.gens) st.loy[n] = Math.min(100, st.loy[n] + 5); return '罢兵一季，百姓归田。粮 +12，忠诚 +5。'; } }] },
   { id: 'gr_mourn', t: '灵前痛哭', who: st => ch_(st).n, valid: (st, c) => campHas(st, c.n), text: st => `你斩了${ch_(st).d}。${ch_(st).n}在帐中设灵痛哭，三日不出。左右劝你早作打算。`, opts: [

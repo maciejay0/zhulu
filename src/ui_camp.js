@@ -23,7 +23,7 @@ function achCheck(st) {
   metaPut('sg_ach', have);
 }
 // ---------- 小部件 ----------
-const campRes = (k, v, d) => `<span class="cres r-${k}"><i>${{ gold: '金', grain: '粮', fame: '望' }[k]}</i><b>${v}</b>${d != null ? `<small>${d >= 0 ? '+' : ''}${d}</small>` : ''}</span>`;
+const campRes = (k, v, d) => `<span class="cres r-${k}">${ico(k)}<b>${v}</b>${d != null ? `<small>${d >= 0 ? '+' : ''}${d}</small>` : ''}</span>`;
 const pimg = (n, cls = '') => ART[n] ? `<img class="${cls}" src="${ART[n]}" alt="">` : `<span class="noimg ${cls}">${n ? n[0] : '?'}</span>`;
 function statBars(n) {
   const v = campStat(n), L = ['武', '智', '政', '魅'];
@@ -45,7 +45,7 @@ function battleCard(B, st) {
   const line = chalLine({ boss: B.boss }).t, perks = st ? campPerkLines(st, B.gens || []) : [];
   const T = B.terrain ? TERRAIN[B.terrain] : null;
   return `<div class="boss" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
-    <div class="bimg">${ART[B.boss] ? `<img src="${ART[B.boss]}" alt="">` : ''}${T ? `<span class="tbadge t-${B.terrain}">${T.icon}</span>` : ''}</div>
+    <div class="bimg">${ART[B.boss] ? `<img src="${ART[B.boss]}" alt="">` : ''}${T ? `<span title="${T.n}" class="tbadge t-${B.terrain}">${ico(B.terrain)}</span>` : ''}</div>
     <div class="binfo"><div class="bt"><b>${B.boss}</b><span>${EPITHET[B.boss] ? EPITHET[B.boss] + ' · ' : ''}${F.full} · 主公 ${L ? L.name : ''} · 难度 ${LV_CN[B.level]}</span></div>
       <div class="bq">「${line}」</div><div class="bs">${B.style || ''}</div>
       <ul>${B.rules.map(r => `<li>${r.replace(/^([^：]+)：/, '<b>$1</b>：')}</li>`).join('')}</ul></div></div>
@@ -75,7 +75,7 @@ function renderChal() {
   const selU = UI.campSel ? campUnitById(st, UI.campSel) : null;
   const ubar = selU ? (() => { const mv = campMoves(st, selU), sg = Object.keys(st.siege).find(c => st.siege[c].uid === selU.id), lead = selU.gens[0] || L.name;
     return `<div class="ubar">${pimg(lead, 'uface')}<div class="uinfo"><b>${campUnitName(st, selU)}</b>
-      <small>驻${campCityName(selU.at)} · 兵力 <i class="hpp">${'●'.repeat(selU.hp)}${'○'.repeat(UNIT_HP - selU.hp)}</i> · ${selU.acted ? '已行动' : `可走 ${selU.mv} 步`}${sg ? ` · 围${campCityName(sg)} ${st.siege[sg].n} 回合` : ''}</small>
+      <small>驻${campCityName(selU.at)} · ${ico('army')} <i class="hpp">${'●'.repeat(selU.hp)}${'○'.repeat(UNIT_HP - selU.hp)}</i> · ${selU.acted ? '已行动' : `可走 ${selU.mv} 步`}${sg ? ` · 围${campCityName(sg)} ${st.siege[sg].n} 回合` : ''}</small>
       <div class="ugens">${selU.gens.slice(1).map(g => pimg(g)).join('')}</div>
       <small class="uhint">${mv.move.length || mv.attack.length ? `<b style="color:#8fd16a">绿圈</b>可移动${mv.attack.length ? '，<b style="color:#ff7a5a">红圈</b>可进攻' : ''}` : selU.acted ? '本回合已行动，结束回合后恢复' : '附近无处可去'}</small></div>
       <div class="ubtn"><button class="btn sm" id="uEdit">编组</button><button class="btn sm" id="uX">✕</button></div></div>`; })()
@@ -87,13 +87,13 @@ function renderChal() {
       <button class="cvback" id="cvBack" title="返回主菜单（Esc）">‹<span>主菜单</span></button>
       <div class="cvlead" title="主公的秉性与志向">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · ${L.name} · ${campTitle(st)}</b><small>${campDate(st)} · ${(SCENARIOS.find(x => x.id === st.scen) || SCENARIOS[0]).name} · ${DIFFS[st.diff].name} · ${n} 城${st.amb ? ' · 志已遂' : ''}</small></div></div>
       <div class="chud">${campRes('gold', st.gold, y.gold)}${campRes('grain', st.grain, y.grain)}${campRes('fame', st.fame, y.fame)}
-        <span class="cacts"><i class="${ready.length ? 'on' : ''}">军团 ${ready.length}/${mine.length}</i><i class="${st.acts.orders ? 'on' : ''}">政令 ${st.acts.orders}</i></span></div>
-      <div class="cvmenu"><button class="mi" id="cLog" title="年表">年</button><button class="mi" id="cCodex" title="人物志">志</button><button class="mi" id="cAch" title="成就">勋</button><button class="mi" id="campMenu" title="菜单">…</button></div>
+        <span class="cacts"><i class="${ready.length ? 'on' : ''}" title="能行动的军团">${ico('army')}${ready.length}/${mine.length}</i><i class="${st.acts.orders ? 'on' : ''}" title="政令">${ico('order')}${st.acts.orders}</i></span></div>
+      <div class="cvmenu"><button class="mi" id="cLog" title="年表">${ico('roll')}</button><button class="mi" id="cCodex" title="人物志">${ico('faces')}</button><button class="mi" id="cAch" title="成就">${ico('medal')}</button><button class="mi" id="campMenu" title="菜单">…</button></div>
     </div>
     <div class="rivals cvrib">${rivals}</div>
     <div class="cvadv">${campAdviceBar(st)}</div>
     <div class="cvnote">${hzNote(st)}${pend}${marching}${warn.length ? `<button class="note warn" id="cArmy2">⚠<span>${warn.join('、')} 忠诚偏低</span></button>` : ''}</div>
-    <div class="cvleft">${md('cUnits', '军', '军团', `${mine.length}/${campUnitCap(st)}`)}${md('cArmy', '将', '名将', st.gens.length)}${md('cDip', '交', '外交')}${md('cSch', '贤', '名士')}${md('cTech', '略', '军略')}${md('cFeast', '令', '调度')}</div>
+    <div class="cvleft">${md('cUnits', ico('army'), '军团', `${mine.length}/${campUnitCap(st)}`)}${md('cArmy', ico('gen'), '名将', st.gens.length)}${md('cDip', ico('rel'), '外交')}${md('cSch', ico('hermit'), '名士')}${md('cTech', ico('brain'), '军略')}${md('cFeast', ico('order'), '调度')}</div>
     <div class="cvunit">${ubar}</div>
     <div class="cvend">${ready.length ? `<button class="nextu" id="cNextU">${ready.length} 支军团待命 ›</button>` : ''}<button class="endbtn" id="cEnd"><b>结束<br>回合</b><small>${campDate(st)}</small></button></div>
     <div class="cvzoom"><button data-z="1">＋</button><button data-z="-1">－</button><button data-z="0">⟲</button></div>
@@ -121,7 +121,7 @@ function campCityModal(st, id) {
   if (o === 'me') {
     const e = campIsCap(id) ? CAP_ECON : CITY_ECON[id], b = st.builds[id] || {}, gv = st.gov[id];
     const rows = Object.keys(BUILDS).map(k => { const B = BUILDS[k], lv = b[k] || 0, c = campBuildCost(st, id, k), can = c != null && st.gold >= c && st.acts.orders > 0;
-      return `<div class="bld"><span class="bi">${B.icon}</span><span class="bt2"><b>${B.name} ${'●'.repeat(lv)}${'○'.repeat(B.max - lv)}</b><small>${lv ? B.desc(lv) : B.desc(1) + '（未建）'}</small></span>${c == null ? '<i>已满</i>' : `<button class="btn sm ${can ? 'pri' : ''}" data-build="${k}" ${can ? '' : 'disabled'}>金 ${c}</button>`}</div>`; }).join('');
+      return `<div class="bld"><span class="bi">${ico(BLD_ICO[k])}</span><span class="bt2"><b>${B.name} ${'●'.repeat(lv)}${'○'.repeat(B.max - lv)}</b><small>${lv ? B.desc(lv) : B.desc(1) + '（未建）'}</small></span>${c == null ? '<i>已满</i>' : `<button class="btn sm ${can ? 'pri' : ''}" data-build="${k}" ${can ? '' : 'disabled'}>金 ${c}</button>`}</div>`; }).join('');
     const ch = CHAL.find(c => c.id === id), boss = ch ? st.boss[ch.boss] : null;
     const govEff = n => { const [w, z, p] = campStat(n); const a = []; if (p >= 80) a.push('金 +1'); if (p >= 65) a.push('粮 +1'); if (z >= 92) a.push('名望 +1'); if (w >= 85) a.push('守城近战 +1'); return a.join('、') || '无加成'; };
     const m = modal(`<h3>${name}${campIsCap(id) ? '（都城）' : ''}</h3><p><small>每回合产出 金 ${e[0]} · 粮 ${e[1]}${ch ? ` · 原守将${ch.boss}${boss === 'joined' ? '已归降' : boss === 'slain' ? '已被斩' : boss === 'freed' ? '已获释' : boss === 'left' ? '已离去' : ''}` : ''}</small></p>
@@ -159,21 +159,21 @@ function campBattleModal(st, B) {
   const advisers = st.gens.filter(n => campStat(n)[1] >= 70 && !((st.injured[n] || 0) > st.turn)).sort((a, b) => campStat(b)[1] - campStat(a)[1]).slice(0, 6);
   const pre = B.kind === 'duel' ? '' : `<div class="prebat">
       <div class="sub">阵前单挑 <small>（本军名将比武力；赢了敌军少抽 1 张、名将 −1，输了我军少抽 1 张、此将负伤）</small></div>
-      <div class="pbrow">${B.duelDone ? '<small>已单挑过</small>' : duelers.length ? duelers.map(n => `<button class="pb" data-duel="${n}">${pimg(n)}<b>${n}</b><small>武${campStat(n)[0]} · ${Math.round(campDuelChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>这支军团里没有能单挑的武将</small>'}</div>
+      <div class="pbrow">${B.duelDone ? '<small>已单挑过</small>' : duelers.length ? duelers.map(n => `<button class="pb" data-duel="${n}">${pimg(n)}<b>${n}</b><small>${ico('sword')}${campStat(n)[0]} · ${Math.round(campDuelChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>这支军团里没有能单挑的武将</small>'}</div>
       <div class="sub">献计 <small>（帐下谋士比智力，成功随机得一条计策）</small></div>
-      <div class="pbrow">${B.schemeDone ? '<small>已献过计</small>' : advisers.length ? advisers.map(n => `<button class="pb" data-scheme="${n}">${pimg(n)}<b>${n}</b><small>智${campStat(n)[1]} · ${Math.round(campSchemeChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>帐下没有谋士</small>'}</div></div>`;
+      <div class="pbrow">${B.schemeDone ? '<small>已献过计</small>' : advisers.length ? advisers.map(n => `<button class="pb" data-scheme="${n}">${pimg(n)}<b>${n}</b><small>${ico('brain')}${campStat(n)[1]} · ${Math.round(campSchemeChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>帐下没有谋士</small>'}</div></div>`;
   let tac = ''; const FS = can ? campFamed(st, B) : null;
   if (B.kind === 'attack' && U) {
     const neu = st.owner[B.cityId] === null && !campIsCap(B.cityId), pc = neu ? campPersuadeChance(st, U, B.cityId) : 0, sn = campSiegeN(st, B.cityId, U.id);
     tac = `<div class="sub">战术</div><div class="tacs">
-      <button class="tac" id="tSiege" ${U.acted ? 'disabled' : ''}><b>围城</b><small>${sn ? `已围 ${sn} 回合。` : ''}本回合不打，军团停在城外。每围 1 回合守军少抽 1 张，2 回合起名将再 −1；劝降也更容易</small></button>
-      <button class="tac" id="tPers" ${neu && !U.acted && st.acts.orders > 0 ? '' : 'disabled'}><b>劝降 ${neu ? Math.round(pc * 100) + '%' : ''}</b><small>${neu ? '1 道政令。看名望、魅力、围城回合；成功则不战而下、守将归顺；失败守军戒备 4 回合' : '只能劝降无主的城'}</small></button>
-      <button class="tac ${B.night ? 'on' : ''}" id="tNight" ${campCanNight(st, B) ? '' : 'disabled'}><b>夜袭${B.night ? ' ✓' : ''}</b><small>${B.night ? '已定计' : '需要军中有智力 85 以上的谋士，1 道政令：你每局先手，对手不能调度'}</small></button>
-      <button class="tac" id="tAuto" ${can ? '' : 'disabled'}><b>军师代打</b><small>不亲自打这一仗：军师推演几局估算胜率，再掷骰定胜负（没有全胜奖励）</small></button></div>`;
+      <button class="tac" id="tSiege" ${U.acted ? 'disabled' : ''}><b>${ico('tent')}围城</b><small>${sn ? `已围 ${sn} 回合。` : ''}本回合不打，军团停在城外。每围 1 回合守军少抽 1 张，2 回合起名将再 −1；劝降也更容易</small></button>
+      <button class="tac" id="tPers" ${neu && !U.acted && st.acts.orders > 0 ? '' : 'disabled'}><b>${ico('talk')}劝降 ${neu ? Math.round(pc * 100) + '%' : ''}</b><small>${neu ? '1 道政令。看名望、魅力、围城回合；成功则不战而下、守将归顺；失败守军戒备 4 回合' : '只能劝降无主的城'}</small></button>
+      <button class="tac ${B.night ? 'on' : ''}" id="tNight" ${campCanNight(st, B) ? '' : 'disabled'}><b>${ico('moon')}夜袭${B.night ? ' ✓' : ''}</b><small>${B.night ? '已定计' : '需要军中有智力 85 以上的谋士，1 道政令：你每局先手，对手不能调度'}</small></button>
+      <button class="tac" id="tAuto" ${can ? '' : 'disabled'}><b>${ico('dice')}军师代打</b><small>不亲自打这一仗：军师推演几局估算胜率，再掷骰定胜负（没有全胜奖励）</small></button></div>`;
   }
   const cost = B.kind === 'attack' ? `<p><small>进攻耗粮 ${3 - (campTr(st).march || 0)}。打赢军团入城、占城${campIsCap(B.cityId) ? '，并吞并该国全部城池' : ''}；打输名望 −1、军团兵力 −1（兵力耗尽全军覆没）。${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
-  const m = modal(`<h3 style="text-align:center">${B.kind === 'attack' ? '进攻 ' : ''}${B.title}</h3>${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面</small><b>${FS.title}</b><small>${FS.goal}。固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}${battleCard(B, st)}${pre}${tac}${cost}
-    <div class="btns"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${B.kind === 'duel' ? '比试' : B.kind === 'attack' ? '亲自出战' : '迎战'}</button>${B.kind !== 'attack' && B.kind !== 'duel' ? '<button class="btn" id="tAuto2">军师代打</button>' : ''}<button class="btn" id="chX">暂缓</button></div>`);
+  const m = modal(`<h3 style="text-align:center">${B.kind === 'attack' ? '进攻 ' : ''}${B.title}</h3>${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面</small><b>${FS.title}</b><small>${FS.goal}。固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}${B.hist ? histHead(B) : ''}${battleCard(B, st)}${pre}${tac}${cost}
+    <div class="btns"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${B.kind === 'duel' ? '比试' : B.kind === 'attack' ? (B.hist ? '用史实牌组出战' : '亲自出战') : '迎战'}</button>${B.kind !== 'attack' && B.kind !== 'duel' ? '<button class="btn" id="tAuto2">军师代打</button>' : ''}<button class="btn" id="chX">暂缓</button></div>`);
   m.querySelector('#chX').onclick = () => { closeModal(); renderChal(); };
   m.querySelector('#chGo').onclick = () => { closeModal(); campGo(B); };
   m.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const n = b.dataset.duel, r = campDuel(st, B, n); campPut(st); campClash(n, B.boss, r.win, '单挑', () => campBattleModal(st, B)); });
@@ -193,7 +193,7 @@ async function campAutoBattle(st, B) {
   let w = 0; const N = 8, t0 = Date.now();
   for (let k = 0; k < N; k++) {
     try {
-      const S = Game.create(JSON.parse(JSON.stringify(SAVE.decks[st.fac])), JSON.parse(JSON.stringify(B.deck)));
+      const S = Game.create(JSON.parse(JSON.stringify(B.meDeck || SAVE.decks[st.fac])), JSON.parse(JSON.stringify(B.deck)));
       S.aiLevel = 'easy'; S.mods = JSON.parse(JSON.stringify(B.mods)); S.persona = [null, B.persona || {}]; S.assumed = [null, null];
       const g = new Game(S, [AI, AI], {}); await g.start(); if (S.winner === 0) w++;
     } catch (e) { console.error(e); }
@@ -216,7 +216,7 @@ function campClash(a, b, win, what, after, msg) {
   later(350, () => { sfx(win ? 'leader' : 'close'); });
   m.querySelector('#mX').onclick = () => { closeModal(); after && after(); };
 }
-function campGo(B) { UI.camp = B; UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
+function campGo(B) { UI.camp = B; if (B.meDeck) { UI.setup.chal = B.cityId; UI.setup.me = campGet().fac; UI.setup.deck = 'custom'; startGame(); later(200, () => brushTitle(HIST[B.hist].name, HIST[B.hist].side)); return; } UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
 // ---------- 名将 ----------
 function campArmyModal(st) {
   const order = st.gens.slice().sort((a, b) => (!!campUnitOf(st, b) - !!campUnitOf(st, a)) || (campStat(b)[0] + campStat(b)[1]) - (campStat(a)[0] + campStat(a)[1]));
@@ -273,12 +273,12 @@ function campDipModal(st, focus) {
     codexMeet(R.name);
     const fd = st.feud[f] && st.feud[f].until > st.turn ? `与${FACTIONS[st.feud[f].with].full}交战中` : '';
     const acts = alive ? Object.keys(DIPLO).filter(k => k !== 'war' || st.ally[f]).filter(k => k !== 'loan' || st.ally[f]).filter(k => k !== 'ally' || !st.ally[f]).filter(k => k !== 'split' || hzIn(st, f)).map(k => { const D = DIPLO[k], ok = D.ok(st, f) && st.acts.orders > 0;
-      return `<button class="btn sm ${ok ? '' : 'dis'}" data-dk="${k}" data-df="${f}" ${ok ? '' : 'disabled'} title="${D.desc}"><b>${D.name}</b><small>${k === 'sow' && campTr(st).sow ? '金 ' + campTr(st).sow : D.cost}</small></button>`; }).join('') : '';
+      return `<button class="btn sm ${ok ? '' : 'dis'}" data-dk="${k}" data-df="${f}" ${ok ? '' : 'disabled'} title="${D.desc}">${ico(DIP_ICO[k])}<b>${D.name}</b><small>${k === 'sow' && campTr(st).sow ? '金 ' + campTr(st).sow : D.cost}</small></button>`; }).join('') : '';
     return `<div class="dip ${alive ? '' : 'dead'} ${focus === f ? 'focus' : ''}" style="--c1:${FF.color[0]};--c2:${FF.color[1]};--ac:${FF.accent}">
       <div class="dh">${pimg(R.name)}<div><b>${R.name}</b><small>${FF.full} · ${alive ? campCount(st, f) + ' 城' : '已灭亡'}${st.wed[f] ? ' · 姻亲' : ''}${st.ally[f] ? ' · 同盟' : ''}${(st.truce[f] || 0) > st.turn ? ' · 停战' : ''}</small><small>${R.mood}${fd ? ' · ' + fd : ''}${hzIn(st, f) ? ' · <b style="color:#ff9a7a">合纵</b>' : ''}</small>${alive ? relBar(st, f) : ''}</div></div>
       ${alive ? `<div class="da">${acts}</div>` : ''}</div>`; }).join('');
-  const m = modal(`<h3>外交</h3><p><small>每项花 1 道政令（剩 ${st.acts.orders}）。关系越好越少来犯，<b>同盟</b>不会打你、还会替你攻打别国、可以借兵；联姻后对方不会背盟。打对方的城会让关系 −15。关系每回合向中立回落 1。</small></p>
-    <div class="dips">${html}</div><p class="dtip"><small>${Object.values(DIPLO).map(D => `<b>${D.name}</b>：${D.desc}`).join('<br>')}</small></p><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
+  const m = modal(`<h3>外交</h3><p><small>每项花 1 道政令，剩 ${st.acts.orders} 道政令。关系越好，越少来犯。</small></p>
+    <div class="dips">${html}</div><details class="dtip"><summary>每个按钮是什么意思</summary>${Object.keys(DIPLO).map(k => `<div>${ico(DIP_ICO[k])}<span><b>${DIPLO[k].name}</b>${DIPLO[k].desc}</span></div>`).join('')}</details><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
   m.querySelectorAll('[data-dk]').forEach(b => b.onclick = () => { const f = b.dataset.df, r = campDiplo(st, f, b.dataset.dk); if (r == null) return; campPut(st); sfx(b.dataset.dk === 'war' ? 'scorch' : 'leader');
     const rm = modal(`<div class="cev">${pimg(campLord(st, f).name, 'evimg')}<div class="cevt">${DIPLO[b.dataset.dk].name}</div><p>${r}</p></div><div class="btns"><button class="btn pri" id="mX">好</button></div>`);
@@ -309,7 +309,7 @@ function campSchModal(st) {
 // ---------- 军略 / 调度 / 年表 ----------
 function campTechModal(st) {
   const rows = Object.keys(TECHS).map(k => { const T = TECHS[k], lv = st.tech[k] || 0, c = campTechCost(st, k), can = c != null && st.gold >= c && st.acts.orders > 0;
-    return `<div class="bld"><span class="bi">${T.name[0]}</span><span class="bt2"><b>${T.name} ${'●'.repeat(lv)}${'○'.repeat(T.max - lv)}</b><small>${lv ? '现：' + T.desc(lv) : ''}${c != null ? `${lv ? '<br>' : ''}下一级：${T.desc(lv + 1)}` : ''}</small></span>${c == null ? '<i>已满</i>' : `<button class="btn sm ${can ? 'pri' : ''}" data-tech="${k}" ${can ? '' : 'disabled'}>金 ${c}</button>`}</div>`; }).join('');
+    return `<div class="bld"><span class="bi">${ico(TECH_ICO[k])}</span><span class="bt2"><b>${T.name} ${'●'.repeat(lv)}${'○'.repeat(T.max - lv)}</b><small>${lv ? '现：' + T.desc(lv) : ''}${c != null ? `${lv ? '<br>' : ''}下一级：${T.desc(lv + 1)}` : ''}</small></span>${c == null ? '<i>已满</i>' : `<button class="btn sm ${can ? 'pri' : ''}" data-tech="${k}" ${can ? '' : 'disabled'}>金 ${c}</button>`}</div>`; }).join('');
   const m = modal(`<h3>军略</h3><p><small>全局生效，每场战斗都算。推行一级花 1 道政令（剩 ${st.acts.orders}），现有金 ${st.gold}。</small></p><div class="blds">${rows}</div><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
   m.querySelectorAll('[data-tech]').forEach(b => b.onclick = () => { if (campResearch(st, b.dataset.tech)) { sfx('leader'); campPut(st); campTechModal(st); } });
@@ -319,7 +319,7 @@ function campOpsModal(st) {
     ['levy', '征发民夫', `金 ${LEVY_COST}`, '本回合多出征一次（每回合限一次）', !st.acts.levied && st.gold >= LEVY_COST, st.acts.levied ? '本回合已征发' : ''],
     ['grain', '向豪商购粮', `金 ${BUYGRAIN_COST}`, '粮 +6', st.gold >= BUYGRAIN_COST, '']];
   const m = modal(`<h3>调度</h3><p><small>除「人事」外，每项花 1 道政令（剩 ${st.acts.orders}），现有金 ${st.gold}。</small></p>
-    <div class="blds">${ops.map(([k, n, c, d, ok, why]) => { ok = ok && st.acts.orders > 0; return `<div class="bld"><span class="bi">${n[0]}</span><span class="bt2"><b>${n}</b><small>${d}${why ? '<br>' + why : ''}</small></span><button class="btn sm ${ok ? 'pri' : ''}" data-op="${k}" ${ok ? '' : 'disabled'}>${c}</button></div>`; }).join('')}</div>${camp4Ops(st)}
+    <div class="blds">${ops.map(([k, n, c, d, ok, why]) => { ok = ok && st.acts.orders > 0; return `<div class="bld"><span class="bi">${ico(OPS_ICO[k])}</span><span class="bt2"><b>${n}</b><small>${d}${why ? '<br>' + why : ''}</small></span><button class="btn sm ${ok ? 'pri' : ''}" data-op="${k}" ${ok ? '' : 'disabled'}>${c}</button></div>`; }).join('')}</div>${camp4Ops(st)}
     <div class="btns"><button class="btn" id="mX">关闭</button></div>`);
   camp4OpsBind(st, m);
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
@@ -370,6 +370,7 @@ function campMenuModal(st) {
     <li><b>阵前单挑 / 献计</b>：出战前可派出战名将与守将单挑（比武力），或请谋士献计（比智力），各一次。</li>
     <li><b>政令</b>：每回合 2 道起，每 8 座城 +1（最多 +3），志向达成再 +1。用于建筑、军略、调度、外交、寻访、设宴、结义。6 座城起可以在「调度」里<b>大兴土木</b>，一道政令让所有城一起修。</li>
     <li><b>主公志向</b>：开局选主公，每位有一条秉性和一个志向（点左上角头像看进度）。</li>
+    <li><b>史实大战</b>：汜水关、虎牢关、官渡、赤壁、夷陵等 14 座大城，第一次攻打只能用固定的史实牌组（地图上带交叉刀剑）。</li>
     <li><b>名场面</b>：温酒斩华雄、火烧乌巢、赤壁……打到对应的城，可以改打固定手牌的残局，打赢直接占城。</li>
     <li><b>恩怨</b>：你斩、放、招降过的人会记得你。未了的恩怨在「年表」里能看到。</li>
     <li><b>合纵</b>：你占到 ${HZ.at} 座城时，剩下的诸侯会结盟打你（提前 ${HZ.warn} 回合预告）。守城、攻城、拆盟都能瓦解它；之后无主之城会成片归附，敌方空城可以传檄而定。${ROAD_AT} 城起驿道畅通，军团每回合多走 1 步。</li>
@@ -385,8 +386,8 @@ function campAdvisor(st) { const g = st.gens.slice().sort((a, b) => campStat(b)[
 function campEventModal(st, e, after) {
   sfx('pick');
   const who = campEventWho(st, e) || campAdvisor(st); codexMeet(who);
-  const m = modal(`<div class="cev">${pimg(who, 'evimg')}<div class="cevt">${e.t}</div><p>${e.text(st)}</p>
-    <div class="cevo">${e.opts.map((o, k) => { const ok = !o.ok || o.ok(st); return `<button class="btn ${ok ? '' : 'dis'}" data-opt="${k}" ${ok ? '' : 'disabled'}><b>${campOptLabel(st, o)}</b><small>${o.d}</small></button>`; }).join('')}</div></div>`);
+  const m = modal(`<div class="cev">${e.pic ? e.pic(st) : pimg(who, 'evimg')}<div class="cevt">${e.t}</div><p class="evtx">${e.text(st)}</p>
+    <div class="cevo">${e.opts.map((o, k) => { const ok = !o.ok || o.ok(st); return optBtn(o.i || optIco(o.d), campOptLabel(st, o), o.d, `data-opt="${k}" ${ok ? '' : 'disabled'}`, ok ? '' : 'dis'); }).join('')}</div></div>`);
   m.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => {
     const r = campChoose(st, e, +b.dataset.opt); if (r == null) return;
     st.evPending = null; campPut(st);
@@ -400,11 +401,11 @@ function campEndTurnFlow(st) {
   if (r.ev) st.evPending = r.ev.id;
   campPut(st); renderChal(); sfx('start');
   const yy = r.income, adv = campAdvisor(st);
-  const news = r.notes.length ? r.notes.map(t => `<li>${t}</li>`).join('') : '<li>四方暂无大事</li>';
+  const news = r.notes.length ? r.notes.map(t => `<li>${ico(noteIco(t))}<span>${t.replace(/^[⚔⚠🏳🏆]\s*/u, '')}</span></li>`).join('') : '<li>四方暂无大事</li>';
   const low = st.gens.filter(n => !st.sworn.includes(n) && st.loy[n] < 40);
   const m = modal(`<div class="cturn"><div class="cdate">${campDate(st)}</div>
-    <p>收入：金 +${yy.gold}　粮 ${yy.grain >= 0 ? '+' : ''}${yy.grain}　名望 +${yy.fame}${yy.upkeep || yy.admin || yy.gov ? `<br><small>（${[yy.gov ? `太守增产 金 ${yy.gov}` : '', yy.upkeep ? `军饷 ${yy.upkeep} 粮` : '', yy.admin ? `官吏俸禄 ${yy.admin} 金` : ''].filter(Boolean).join(' · ')}）</small>` : ''}</p>
-    <div class="advisor">${pimg(adv)}<div><b>${adv}</b>进言：<ul>${news}</ul>${low.length ? `<small>⚠ ${low.join('、')} 似有怨言。</small>` : ''}</div></div></div>
+    <div class="inc">${chip('gold', sg(yy.gold))}${chip('grain', sg(yy.grain))}${chip('fame', sg(yy.fame))}${chip('order', String(st.acts.orders))}</div>${yy.upkeep || yy.admin || yy.gov ? `<p><small>${[yy.gov ? `太守 金 +${yy.gov}` : '', yy.upkeep ? `军饷 粮 −${yy.upkeep}` : '', yy.admin ? `俸禄 金 −${yy.admin}` : ''].filter(Boolean).join('　')}</small></p>` : ''}
+    <div class="advisor">${pimg(adv)}<div><ul class="news">${news}</ul>${low.length ? `<small>⚠ ${low.join('、')} 似有怨言。</small>` : ''}</div></div></div>
     <div class="btns"><button class="btn pri" id="mX">${r.ev ? '继续' : '好'}</button></div>`);
   m.querySelector('#mX').onclick = () => { closeModal(); if (st.over) return campEnd(st); if (r.ev) campEventModal(st, r.ev); };
   if (campTitle(st) !== before) later(200, () => brushTitle(campTitle(st), '名号更进一步'));
@@ -412,8 +413,9 @@ function campEndTurnFlow(st) {
 function campFateModal(st, B, after) {
   const T = campTr(st), cost = campFateCost(st, B.boss), P = GEN_PERK[B.boss], canR = st.fame >= cost && !!P;
   const m = modal(`<div class="fate">${pimg(B.boss)}<div><h3>${B.boss}被擒</h3><small>${EPITHET[B.boss] || ''} · ${campRole(B.boss)}</small>${statBars(B.boss)}${P ? `<p><small>若归降：${P.t}</small></p>` : ''}</div></div>
-    <div class="cevo"><button class="btn ${canR ? 'pri' : 'dis'}" id="fR" ${canR ? '' : 'disabled'}><b>招降</b><small>名望 −${cost}${P ? '，收为名将（初始忠诚 55）' : '（此人不肯归降）'}</small></button>
-      <button class="btn ${T.noSlay ? 'dis' : ''}" id="fS" ${T.noSlay ? 'disabled' : ''}><b>斩首</b><small>${T.noSlay ? `${campLead(st).name}不肯斩杀俘虏` : `金 +${4 + (T.slay || 0)}，霸道；帐下忠诚 −${3 + (T.slayLoy || 0)}，刘备、孟获不喜${(AVENGE[B.boss] || []).length ? '；他的旧交可能来寻仇' : ''}`}</small></button><button class="btn" id="fF"><b>释放</b><small>名望 +${2 + (T.free || 0)}，仁义；帐下忠诚 +2，刘备、孟获赞许；他日或来报恩</small></button></div>`);
+    <div class="cevo">${optBtn('join', '招降', `名望 −${cost}${P ? '，忠诚 55，收为名将' : '，此人不肯归降'}`, `id="fR" ${canR ? '' : 'disabled'}`, canR ? 'pri' : 'dis')}
+      ${optBtn('slay', '斩首', T.noSlay ? `${campLead(st).name}不肯斩杀俘虏` : `金 +${4 + (T.slay || 0)}，帐下忠诚 −${3 + (T.slayLoy || 0)}${(AVENGE[B.boss] || []).length ? '，旧交可能寻仇' : ''}`, `id="fS" ${T.noSlay ? 'disabled' : ''}`, T.noSlay ? 'dis' : '')}
+      ${optBtn('free', '释放', `名望 +${2 + (T.free || 0)}，帐下忠诚 +2，他日或来报恩`, 'id="fF"')}</div>`);
   const go = how => { campFate(st, B.boss, how, B.owner && B.owner !== 'me' ? B.owner : B.byFac); campPut(st); closeModal(); sfx(how === 'slay' ? 'scorch' : 'leader'); if (how === 'recruit' && typeof VO_LEADER !== 'undefined' && VO_LEADER[B.boss]) voLeader(B.boss, 'win', 1, 0); toast(how === 'recruit' ? `${B.boss}归降` : how === 'slay' ? `斩${B.boss}` : `释放${B.boss}`); if (after) after(); };
   m.querySelector('#fR').onclick = () => go('recruit'); m.querySelector('#fS').onclick = () => go('slay'); m.querySelector('#fF').onclick = () => go('free');
 }
@@ -657,6 +659,8 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
 }, true);
 // ===== 新手目标 + 玩法百科（v3.1）=====
 const WIKI = {
+  icons: { t: '图标说明', b: `<div class="icl">${['gold', 'grain', 'fame', 'order', 'loy', 'rel', 'army', 'gen', 'card', 'sword', 'bow', 'siege', 'time', 'flag', 'war', 'city', 'join', 'leave', 'peace', 'water', 'pass', 'jungle', 'plain', 'dice'].map(k => `<div>${ico(k)}${ICO[k][2]}</div>`).join('')}</div><p>数字绿色是增加，红色是减少。${ico('card')} −1 是开局少抽 1 张牌，${ico('gen')} +1 是名将每张加 1 点。</p>` },
+  hist: { t: '史实大战', b: '地图上带<b>交叉刀剑</b>的城是历史上的大战：20 座大城里有 14 座，第一次攻打时<b>只能用这一战固定的史实牌组</b>，不用你自己的。比如打虎牢关，你带的是刘关张；打赤壁，你就是曹操。<br>战前面板会把整套牌摆出来。军团里的名将、军略、围城这些加成照常有效。<br>拿下之后，再来打这座城就用你自己的牌组。部分城还有「名场面」残局，一局定胜负。' },
   goal: { t: '目标与胜利', b: '攻破其余四国的<b>都城</b>（地图上的城垛方块）。打下一国都城，这个国家就灭亡，它的城全部归你。每局 30 年为限，到期没统一就以割据告终。斩杀多还是释放多，决定结局称号（乱世霸王 / 仁德之君）。' },
   turn: { t: '回合与资源', b: '每回合是一个季节，四季一年。<br><b>金</b>：修建筑、募兵、赏赐、外交。<b>粮</b>：每次进攻耗 3，军中名将每人每回合吃 1。<b>名望</b>：招降名将、结盟、结义。<br>每回合有 2 道<b>政令</b>（每 8 座城 +1，最多 +3；志向达成再 +1），修建筑、推行军略、外交、拜访名士都要花一道。资源条旁边的小字是每回合收入。点「结束回合」才会收钱粮，敌国也在这时行动。' },
   units: { t: '军团', b: '军团是地图上的<b>盾牌</b>。点它选中，<b style="color:#8fd16a">绿圈</b>可移动、<b style="color:#ff7a5a">红圈</b>可进攻。每回合走 1 步（军中有赵云、马超、张辽、吕布等快马名将走 2 步），只能进攻一次。<br>打赢就入城；打输兵力 −1，兵力耗尽全军覆没。在自己城里休整一回合恢复 1 点兵力。<br>在「军团」里给每支军团编入名将：加成只对这支军团有效。募兵组新军团（2 支起，每 6 城 +1）。<br>占到 16 座城后驿道畅通，所有军团每回合多走 1 步。' },

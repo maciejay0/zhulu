@@ -476,7 +476,7 @@ function campBattle(st, kind, cityId, byFac, uid) {
   const buff = st.buff || {}, C4 = camp4Mods(st, kind, CITY_TERRAIN[cityId]);
   let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '';
   const lvl = l => { const order = ['easy', 'normal', 'hard'], k = Math.max(0, Math.min(2, order.indexOf(l) + D.lvShift)); return order[k]; };
-  const ch = CHAL.find(c => c.id === cityId);
+  const ch = CHAL.find(c => c.id === cityId), H = kind === 'attack' ? histOf(st, cityId) : null, meFac = H ? LEADER_BY_ID[H.leader].faction : st.fac;
   if (kind === 'duel') {
     boss = byFac; const pc = CARDS.find(c => c.name === boss && c.copies > 0); faction = pc ? pc.faction : 'shu';
     const pr = PRESETS.find(p => p.faction === faction); deck = pr ? presetDeck(pr) : defaultDeck(faction);
@@ -494,7 +494,7 @@ function campBattle(st, kind, cityId, byFac, uid) {
   } else {
     const o = st.owner[cityId];
     boss = ch.boss; level = lvl(campLevel(st.fac, cityId));
-    if (!o || o === 'me') {  // 中立城：原守将、原牌组和特殊规则
+    if (!o || o === 'me' || H) {  // 中立城、史实大战：原守将、原牌组和特殊规则
       faction = ch.faction; deck = chalDeck(ch); oppMods = JSON.parse(JSON.stringify(ch.mods[1] || {})); persona = ch.persona || {};
       rules = ch.rules.slice(); style = ch.style; title = `${ch.place} · ${ch.title}`;
     } else {  // 被敌国占了：守将不变，但换成那个国家的兵
@@ -520,7 +520,7 @@ function campBattle(st, kind, cityId, byFac, uid) {
   if (kind === 'attack' && rus.length) { extraOpp.push({ heroPlus: rus.length }); rules.push(`城中驻有${rus.map(r => campUnitName(st, r)).join('、')}：守军名将 +${rus.length}${rus.some(r => r.cmd && GEN_PERK[r.cmd]) ? '，并带统帅加成' : ''}`); }
   if (kind === 'defense' && rus[0] && rus[0].cmd && GEN_PERK[rus[0].cmd]) rules.push(`敌军统帅${rus[0].cmd}：${GEN_PERK[rus[0].cmd].t}`);
   // 地形
-  const oppFacT = faction, TR = cityId ? campTerrain(cityId, st.fac, oppFacT, kind !== 'attack') : null;
+  const oppFacT = faction, TR = cityId ? campTerrain(cityId, meFac, oppFacT, kind !== 'attack') : null;
   if (TR) { extraMe.push(TR.me); extraOpp.push(TR.opp); rules.push(TR.txt); }
   // 围城 / 戒备
   const sn = kind === 'attack' ? campSiegeN(st, cityId, uid) : 0;
@@ -537,12 +537,13 @@ function campBattle(st, kind, cityId, byFac, uid) {
   const gv = (kind === 'defense' || kind === 'rebel') && st.gov && st.gov[cityId], gvB = gv && campStat(gv)[0] >= 85;
   if (gv) rules.push(gvB ? `太守${gv}亲自守城：你的近战排非名将 +1` : `太守${gv}协守`);
   rules.push(...C4.rules); extraMe.push(...C4.me); extraOpp.push(...C4.opp);
+  if (H && H.me) { extraMe.push(H.me); rules.push(histAdv(H)); }
   if (rus[0] && rus[0].rev) rules.push(`复仇军：${rus[0].cmd}要为${rus[0].rev}讨还血债`);
   const meMods = mergeMods(tm.me, am.me, buff.me, wall ? { rowPlus: { melee: wall, ranged: wall } } : null, st.flags.chitu ? { heroPlus: 1 } : null,
     gvB ? { rowPlus: { melee: 1 } } : null, st.loan ? st.loan.me : null, ...extraMe);
   const opp = mergeMods(oppMods, tm.opp, am.opp, buff.opp, ...extraOpp);
   return { kind, cityId, byFac, boss, faction, deck, mods: [meMods, opp], persona, level, title, rules, style, owner: cityId ? st.owner[cityId] : null,
-    uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
+    uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), hist: H ? cityId : null, meDeck: H ? histDeck(H) : null, rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
 }
 // 夜袭：军中有智力 85 以上的谋士，花 1 道政令：你先手、对手不能调度
 function campCanNight(st, B) { return B.kind === 'attack' && !B.night && st.acts.orders > 0 && B.gens.some(n => campStat(n)[1] >= 85); }
@@ -737,6 +738,7 @@ function campResolve(st, B, res, rng) {
         out.msg = `${name}插上了你的旗号`;
         out.fate = !st.gens.includes(B.boss) && !(st.boss[B.boss] === 'slain');
       }
+      if (HIST[B.cityId]) (st.hist = st.hist || {})[B.cityId] = 1;
       out.captured = true; st.stats.captured++;
       for (const f in st.rivals) if (st.rivals[f].alive && RIVAL_LORD[f].like === 'strong') addRel(st, f, 2);
       if (Object.values(st.rivals).every(r => !r.alive)) { st.over = 'win'; campLog(st, '四方诸侯尽灭，天下归一！'); }

@@ -1,4 +1,27 @@
-// ===== 逐鹿天下 v4.0 界面：名场面 / 志向 / 合纵 / 大手笔 =====
+// ===== 逐鹿天下 v4.x 界面：图标 / 史实大战 / 名场面 / 志向 / 合纵 / 大手笔 =====
+const BLD_ICO = { market: 'market', granary: 'granary', wall: 'wall', academy: 'book' }, TECH_ICO = { drill: 'sword', bow: 'bow', engine: 'siege', farm: 'grain', scout: 'eye', art: 'card', stage: 'gen' };
+const OPS_ICO = { feast: 'cup', levy: 'army', grain: 'grain' }, BIG_ICO = { tower: 'tower', recruit: 'join', arms: 'hammer', bribe: 'city' };
+const DIP_ICO = { gift: 'letter', wed: 'ring', ally: 'rel', loan: 'army', sow: 'split', tribute: 'gold', war: 'war', split: 'split' };
+const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v);
+const noteIco = t => /志向|达成/.test(t) ? 'medal' : /归附|献/.test(t) ? 'city' : /合纵|盟/.test(t) ? 'flag' : /直指|城下|来犯|共讨/.test(t) ? 'war' : /继位/.test(t) ? 'crown' : /离你而去|出走/.test(t) ? 'leave' : /攻占|夺下|攻下/.test(t) ? 'city' : 'roll';
+// 谁 → 谁：比一段话好懂
+const picRow = (a, mid, b, tag) => `<div class="picrow"><span class="pg">${a.map(n => pimg(n)).join('')}</span><span class="pm">${ico(mid)}${tag ? `<em data-noico>${tag}</em>` : ''}</span><span class="pg">${b.map(n => pimg(n)).join('')}</span></div>`;
+{ const me = st => campLead(st).name, set = (id, f) => { const e = EVENTS.find(x => x.id === id); if (e) e.pic = f; };
+  const hz = st => (st.hz && st.hz.f || []).map(f => campLord(st, f).name);
+  set('hz_warn', st => picRow(hz(st), 'time', [me(st)], `${HZ.warn} 回合`)); set('hz_on', st => picRow(hz(st), 'war', [me(st)]));
+  set('gr_revenge', st => picRow([ch_(st).n], 'war', [me(st)], `为${ch_(st).d}报仇`)); set('gr_mourn', st => picRow([ch_(st).n], 'loy', [ch_(st).d], '悼念'));
+  set('gr_letter', st => picRow([campLord(st, ch_(st).f).name], 'letter', [ch_(st).n])); set('gr_repay', st => picRow([ch_(st).n], 'free', [me(st)], '报恩')); set('gr_debt', st => picRow([ch_(st).n], 'rel', [me(st)], '旧情'));
+  set('jz1', st => picRow([jzWho(st) ? campLord(st, jzWho(st)).name : '鲁肃'], 'city', [me(st)], '借江陵')); set('jz2', st => picRow([me(st)], 'city', [campLord(st, ch_(st).f).name], '讨江陵')); set('bm', st => picRow([campLord(st, ch_(st).f).name], 'letter', [me(st)], '檄文'));
+  set('lh1', () => picRow(['董卓'], 'split', ['吕布'], '貂蝉')); set('lh2', () => picRow(['董卓'], 'war', ['吕布'])); }
+// 战前：史实大战
+function histHead(B) {
+  const H = HIST[B.hist], d = B.meDeck, cs = Object.keys(d.cards).filter(k => d.cards[k]).map(k => CARD_BY_ID[k]).sort((a, b) => (a.type === 'special') - (b.type === 'special') || has(b, 'hero') - has(a, 'hero') || b.str - a.str);
+  return `<div class="hist"><div class="hh"><small>${H.year} 年 · 史实大战</small><b>${H.name}</b></div>${picRow(H.cast, 'war', [B.boss])}
+    <div class="hside"><span>你扮演 <b>${H.side}</b></span><span>主公 ${LEADER_BY_ID[H.leader].name}</span></div>
+    <div class="htip">${ico('brain')}<span>${H.tip}</span></div>
+    <div class="hdeck">${cs.map(c => `<span title="${c.name}">${ART[c.name] ? `<img src="${ART[c.name]}" alt="${c.name}">` : `<i>${c.icon}</i>`}${c.type === 'unit' ? `<b>${c.str}</b>` : ''}${d.cards[c.id] > 1 ? `<em>×${d.cards[c.id]}</em>` : ''}</span>`).join('')}</div>
+    <small class="hn">这一战只能用史实牌组，军团名将和军略的加成照常。拿下之后再来，就用你自己的牌组。</small></div>`;
+}
 // ---------- 名场面 ----------
 const FAM = { on: false, S: null, B: null, fails: {} };
 const FamHuman = Object.assign({}, Human, { async mulligan() {} });
@@ -94,7 +117,10 @@ function campHzModal(st) {
   const m = modal(`<h3>合纵</h3><p>${w ? `你已占了近半天下，剩下的诸侯正在串联，<b>${Math.max(1, st.hz.at - st.turn)} 回合后</b>会盟。` : `联军已成，还会维持最多 ${left} 回合。`}</p>
     ${w ? '' : `<div class="hzm"><span>联军士气</span>${'<i class="on"></i>'.repeat(st.hz.m)}${'<i></i>'.repeat(Math.max(0, 9 - st.hz.m))}<b>${st.hz.m}</b></div>`}
     <div class="dips">${st.hz.f.map(f => { const L = campLord(st, f), r = st.rel[f] || 0; return `<div class="dip" style="--c1:${FACTIONS[f].color[0]};--c2:${FACTIONS[f].color[1]};--ac:${FACTIONS[f].accent}"><div class="dh">${pimg(L.name)}<div><b>${L.name}</b><small>${FACTIONS[f].full} · ${campCount(st, f)} 城 · 关系 ${r}</small>${relBar(st, f)}<small>${r >= 0 ? `可以拆盟（金 ${HZ.split}、1 道政令）` : '关系到 0 以上才能拆盟：先送礼'}</small></div></div></div>`; }).join('')}</div>
-    <ul class="crule"><li>${w ? '会盟之后，' : ''}联军之间停战，来犯更频繁，可能两路同时来。</li><li>打掉士气：守城成功 −1，攻下联军的城 −1，攻破任一家都城直接瓦解；丢一座城 +1。</li><li>在「外交」里<b>拆盟</b>、结盟、停战都能让一家退出；只剩一家时合纵瓦解。</li><li>瓦解后：名望 +5、金 +10，邻近无主之城陆续来投，「调度」里可以<b>传檄</b>。</li></ul>
+    <div class="irules"><div>${ico('war')}<span>${w ? '会盟后，' : ''}可能两路同时来犯</span></div>
+      <div>${ico('wall')}<span>守城成功　士气 −1</span></div><div>${ico('city')}<span>攻下联军的城　士气 −1</span></div><div>${ico('crown')}<span>攻破任一家都城，立刻瓦解</span></div><div>${ico('leave')}<span>你丢一座城　士气 +1</span></div>
+      <div>${ico('split')}<span>拆盟、结盟、停战，让他们退出；只剩一家就散</span></div><div>${ico('medal')}<span>瓦解后　名望 +5　金 +10，无主之城陆续来投</span></div></div>
+
     <div class="btns"><button class="btn pri" id="hzD">去外交</button><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = closeModal; m.querySelector('#hzD').onclick = () => campDipModal(st, st.hz.f[0]);
 }
@@ -106,10 +132,10 @@ function camp4Ops(st) {
   const cx = cxList(st);
   if (st.hz && st.hz.p === 'done') h += `<div class="sub">传檄 <small>（名望 ${CX_FAME}：无人驻守的相邻敌城直接归顺；都城不行）</small></div><div class="cxs">${cx.length ? cx.map(id => `<button class="btn sm ${od && st.fame >= CX_FAME ? 'pri' : ''}" data-cx="${id}" ${od && st.fame >= CX_FAME ? '' : 'disabled'}>${campCityName(id)}</button>`).join('') : '<small>眼下没有能传檄的城</small>'}</div>`;
   h += `<div class="sub">大兴土木 <small>${n >= BATCH_MIN ? '（所有城同时修一级，只花 1 道政令）' : `（${BATCH_MIN} 座城起可用）`}</small></div>`;
-  if (n >= BATCH_MIN) h += `<div class="blds">${Object.keys(BUILDS).map(k => { const r = campBatchList(st, k), ok = od && r.ids.length > 0; return row(BUILDS[k].icon, BUILDS[k].name, r.all ? `${r.all} 座城还能修${r.ids.length < r.all ? `，现有的金够修 ${r.ids.length} 座` : ''}` : '全部修满了', r.all ? `<button class="btn sm ${ok ? 'pri' : ''}" data-batch="${k}" ${ok ? '' : 'disabled'}>金 ${r.cost}</button>` : '<i>已满</i>'); }).join('')}</div>`;
-  h += `<div class="sub">大手笔</div><div class="blds">${Object.keys(BIGS).map(k => { const B = BIGS[k], c = B.cost(st), ok = od && B.ok(st) && st.gold >= c, w = B.why(st); return row(B.name[0], B.name, B.desc + (w ? `<br>${w}` : ''), k === 'tower' && st.flags.tower ? '<i>已建成</i>' : `<button class="btn sm ${ok ? 'pri' : ''}" data-big="${k}" ${ok ? '' : 'disabled'}>金 ${c}</button>`); }).join('')}</div>`;
+  if (n >= BATCH_MIN) h += `<div class="blds">${Object.keys(BUILDS).map(k => { const r = campBatchList(st, k), ok = od && r.ids.length > 0; return row(ico(BLD_ICO[k]), BUILDS[k].name, r.all ? `${r.all} 座城还能修${r.ids.length < r.all ? `，现有的金够修 ${r.ids.length} 座` : ''}` : '全部修满了', r.all ? `<button class="btn sm ${ok ? 'pri' : ''}" data-batch="${k}" ${ok ? '' : 'disabled'}>金 ${r.cost}</button>` : '<i>已满</i>'); }).join('')}</div>`;
+  h += `<div class="sub">大手笔</div><div class="blds">${Object.keys(BIGS).map(k => { const B = BIGS[k], c = B.cost(st), ok = od && B.ok(st) && st.gold >= c, w = B.why(st); return row(ico(BIG_ICO[k]), B.name, B.desc + (w ? `<br>${w}` : ''), k === 'tower' && st.flags.tower ? '<i>已建成</i>' : `<button class="btn sm ${ok ? 'pri' : ''}" data-big="${k}" ${ok ? '' : 'disabled'}>金 ${c}</button>`); }).join('')}</div>`;
   const idle = st.gens.filter(x => campIdle(st, x) && !((st.injured[x] || 0) > st.turn)).length;
-  h += `<div class="sub">人事 <small>（不花政令）</small></div><div class="blds">${row('排', '一键安排', idle ? `${idle} 位名将闲着：能打的编进军团，会治理的派作太守` : '没有闲着的名将', `<button class="btn sm ${idle ? 'pri' : ''}" id="opStaff" ${idle ? '' : 'disabled'}>安排</button>`)}</div>`;
+  h += `<div class="sub">人事 <small>（不花政令）</small></div><div class="blds">${row(ico('staff'), '一键安排', idle ? `${idle} 位名将闲着：能打的编进军团，会治理的派作太守` : '没有闲着的名将', `<button class="btn sm ${idle ? 'pri' : ''}" id="opStaff" ${idle ? '' : 'disabled'}>安排</button>`)}</div>`;
   return h;
 }
 function camp4OpsBind(st, m) {
@@ -130,3 +156,9 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
   if (e.target.closest('#cHz')) { e.stopPropagation(); return campHzModal(st); }
   if (e.target.closest('.cvlead')) { e.stopPropagation(); return campAmbModal(st); }
 }, true);
+
+// ---------- 图标化：征战里所有弹窗和浮层的数字都换成图标 ----------
+const _modal4 = modal;
+modal = function (html) { const b = _modal4(html); if (document.querySelector('#chal.on') || UI.camp || FAM.B) iconize(b); return b; };
+const _renderChal4 = renderChal;
+renderChal = function () { _renderChal4(); document.querySelectorAll('#chal .cvadv, #chal .cvnote, #chal .cvunit, #chal .cvbuff, #chal .cvquest').forEach(iconize); };

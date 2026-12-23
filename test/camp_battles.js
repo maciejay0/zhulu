@@ -1,7 +1,7 @@
 // 征战每种战斗都真打一局（AI 对 AI），检查牌组与加成参数不出错
 const fs=require('fs'),path=require('path');
 const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
-fs.writeFileSync('/tmp/campb_run.js', rd('data_sg.js')+'\n'+rd('engine.js').replace("if (typeof module !== 'undefined') module.exports = { Game, AI };","")+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+`
+fs.writeFileSync('/tmp/campb_run.js', rd('data_sg.js')+'\n'+rd('engine.js').replace("if (typeof module !== 'undefined') module.exports = { Game, AI };","")+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+`
 ;(async()=>{
  let n=0, err=0, w=0;
  for(const fac of PLAYABLE_FACTIONS) for(const SC of SCENARIOS){

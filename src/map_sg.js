@@ -237,8 +237,8 @@ function campMapSvg(st) {
         ${sprUse(k, x, by, w, 'cspr')}
         ${o ? flag(x + w * 0.3, y - h * 0.3, o) : ''}
         ${o === 'me' && pips ? `<text x="${x}" y="${y - h * 0.62}" class="pips">${pips}</text>` : ''}
-        ${scholarAt[id] ? `<text x="${x - w / 2}" y="${y - h * 0.3}" class="sch">贤</text>` : ''}${famAt(st, id) ? `<text x="${x + w / 2}" y="${y - h * 0.3}" class="sch fam">名</text>` : ''}
-        ${c.cap && o && o !== 'me' && st.ally[o] ? `<text x="${x - w / 2}" y="${y - h * 0.3}" class="allyk">盟</text>` : ''}</g>`;
+        ${scholarAt[id] ? `${mico('hermit', x - w / 2, y - h * 0.36)}` : ''}${famAt(st, id) ? mico('war', x + w / 2, y - h * 0.36) : ''}
+        ${c.cap && o && o !== 'me' && st.ally[o] ? `${mico('peace', x - w / 2, y - h * 0.36)}` : ''}</g>`;
       labels += `<g data-city="${id}">${plate(x, by + 1, c.name, o, lv, c.cap)}</g>`;
     }
   } else {
@@ -313,7 +313,7 @@ function mapApply(_svg, box) {
   mapClamp(v);
   const W = box.clientWidth || v.W, H = box.clientHeight || v.H, s = v.base * v.k, w = W * MAP_OVER / s, h = H * MAP_OVER / s;
   const vb = `${(v.cx - w / 2).toFixed(2)} ${(v.cy - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`;
-  for (const sv of box.querySelectorAll('svg')) sv.setAttribute('viewBox', vb);
+  for (const sv of box.querySelectorAll('svg:not(.ico)')) sv.setAttribute('viewBox', vb);
   const inn = box.querySelector('.mapin'); if (inn) inn.style.transform = '';
   box.classList.toggle('zin', v.k >= 1.6);
   v.c0 = { cx: v.cx, cy: v.cy, k: v.k };  // 已画出的视图
@@ -374,4 +374,5 @@ function mapCenterOn(id) { const xy = CITY_XY[id] || (Object.values(CAPITALS).fi
 // 拖动地图后松手不算点击
 document.addEventListener('click', e => { if (UI.mapDragged && Date.now() - UI.mapDragged < 300 && e.target.closest('#chList .mapwrap')) { e.stopPropagation(); e.preventDefault(); UI.mapDragged = 0; } }, true);
 
-function famAt(st, id) { const S = famByCity(id); return S && st.owner[id] !== 'me' && !(st.famed || {})[S.id]; }
+function famAt(st, id) { const S = famByCity(id); return st.owner[id] !== 'me' && (!!histOf(st, id) || !!(S && !(st.famed || {})[S.id])); }
+function mico(k, x, y, r = 6.5) { return `<g class="mico"><circle cx="${x}" cy="${y}" r="${r}"/>${ico(k).replace('<svg ', `<svg x="${x - r * 0.68}" y="${y - r * 0.68}" width="${r * 1.36}" height="${r * 1.36}" `)}</g>`; }
