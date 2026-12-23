@@ -433,10 +433,11 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
   if (cf) {
     const f = cf.dataset.cf, F = FACTIONS[f];
     const m = modal(`<h3>以${F.full}起兵？</h3><p>${CAMP_TEXT[f]}</p><div class="sub">难度</div>
-      <div class="cdiff">${Object.keys(DIFFS).map(k => `<button class="dl" data-cd="${k}"><b>${DIFFS[k].name}</b><small>${k === 'easy' ? '起手钱粮多，敌国扩张慢、少来犯，守军弱一档' : k === 'normal' ? '标准体验' : '钱粮紧，敌国扩张快、常来犯，守军强一档'}</small></button>`).join('')}</div>
+      <label class="gtog"><input type="checkbox" id="cfGuide" ${UI.campGuide === false ? '' : 'checked'}> <span><b>新手指引</b><small>跟着「目标」一步步解锁、讲解各个玩法，完成有奖励（老玩家可以关掉）</small></span></label>
+      <div class="cdiff">${Object.keys(DIFFS).map(k => `<button class="dl ${k === 'intro' ? 'rec' : ''}" data-cd="${k}"><b>${DIFFS[k].name}${k === 'intro' ? ' <i class="rec">第一次玩选这个</i>' : ''}</b><small>${DIFFS[k].desc}</small></button>`).join('')}</div>
       <p><small>整场征战都用${F.full}的牌组（出战前可换套路和主公）。</small></p><div class="btns"><button class="btn" id="cfN">再想想</button></div>`);
     m.querySelector('#cfN').onclick = closeModal;
-    m.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { closeModal(); const st = campNew(f, b.dataset.cd, UI.campScen || 's190'); UI.campSel = campMyUnits(st)[0].id; UI.campMoves = []; campPut(st); sfx('start'); renderChal(); later(150, () => brushTitle(`${F.full}起兵`, `${campDate(st)} · ${CAPITALS[f].name}`)); });
+    m.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { const gd = m.querySelector('#cfGuide').checked; UI.campGuide = gd; closeModal(); const st = campNew(f, b.dataset.cd, UI.campScen || 's190'); st.guided = gd; st.q = 0; UI.campSel = campMyUnits(st)[0].id; UI.campMoves = []; campPut(st); sfx('start'); renderChal(); later(150, () => brushTitle(`${F.full}起兵`, `${campDate(st)} · ${CAPITALS[f].name}`)); });
     return;
   }
   const st = campGet(); if (!st) return;
@@ -586,7 +587,7 @@ function campTutStart(force) {
   const st = campGet(); UI.tutTurn0 = st ? st.turn : 0; UI.ctut = 0; campTutShow();
 }
 function campTutEnd(done) {
-  UI.ctut = null; const o = $('#ctut'); if (o) o.remove(); clearInterval(UI.ctutTimer);
+  UI.ctut = null; { const st = campGet(); if (st && st.guided && (st.q || 0) === 0) later(800, () => { if (!modalOpen()) campQuestIntro(st); }); } const o = $('#ctut'); if (o) o.remove(); clearInterval(UI.ctutTimer);
   try { localStorage.setItem(CTUT_KEY, '1'); } catch (e) {}
   if (done) { toast('引导完成！有不懂的就看上方的军师提示'); sfx('leader'); }
 }
@@ -638,4 +639,130 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
   const ab = e.target.closest('#advBar'); if (!ab) return;
   const st = campGet(); if (!st) return; const a = campAdvice(st);
   if (a.act) a.act(); else if (a.end) { const b = $('#cEnd'); if (b) { b.classList.add('flash'); later(1200, () => b.classList.remove('flash')); } }
+}, true);
+// ===== 新手目标 + 玩法百科（v3.1）=====
+const WIKI = {
+  goal: { t: '目标与胜利', b: '攻破其余四国的<b>都城</b>（地图上的城垛方块）。打下一国都城，这个国家就灭亡，它的城全部归你。每局 30 年为限，到期没统一就以割据告终。斩杀多还是释放多，决定结局称号（乱世霸王 / 仁德之君）。' },
+  turn: { t: '回合与资源', b: '每回合是一个季节，四季一年。<br><b>金</b>：修建筑、募兵、赏赐、外交。<b>粮</b>：每次进攻耗 3，军中名将每人每回合吃 1。<b>名望</b>：招降名将、结盟、结义。<br>每回合有 2 道<b>政令</b>，修建筑、推行军略、外交、拜访名士都要花一道。资源条旁边的小字是每回合收入。点「结束回合」才会收钱粮，敌国也在这时行动。' },
+  units: { t: '军团', b: '军团是地图上的<b>盾牌</b>。点它选中，<b style="color:#8fd16a">绿圈</b>可移动、<b style="color:#ff7a5a">红圈</b>可进攻。每回合走 1 步（军中有赵云、马超、张辽、吕布等快马名将走 2 步），只能进攻一次。<br>打赢就入城；打输兵力 −1，兵力耗尽全军覆没。在自己城里休整一回合恢复 1 点兵力。<br>在「军团」里给每支军团编入名将：加成只对这支军团有效。募兵组新军团（2 支起，每 6 城 +1）。' },
+  battle: { t: '攻城与战斗', b: '每一仗都是一局昆特牌，三局两胜。战前面板会告诉你：守将是谁、他的特殊规则、地形、你这支军团带来的加成。<br><b>阵前单挑</b>：派军中武将和守将比武力，赢了敌人少抽牌。<b>献计</b>：谋士比智力，成功得一条计策。<br>打赢可以<b>招降</b>守将（花名望）、斩首（得金）或释放（得名望）。打输名望 −1。' },
+  tactic: { t: '战术与地形', b: '<b>围城</b>：本回合不打，军团停在城外；每围 1 回合守军少抽 1 张，2 回合起名将再 −1。<br><b>劝降</b>：无主的城才行，看名望和魅力；成功不战而下。<br><b>夜袭</b>：军中有智力 85 以上的谋士：你每局先手、对手不能调度。<br><b>军师代打</b>：军师推演出胜率，直接掷骰出结果。<br>地形（城名旁的小字）：<b>水</b>战远程 +1 近战 −1（东吴不减）；<b>关</b>隘进攻方攻城 −1；<b>瘴</b>地非南蛮远程 −1；平<b>原</b>近战 +1。' },
+  gens: { t: '名将', b: '每位名将有<b>武、智、政、魅</b>四项和一个战斗加成。来源：攻城后招降、事件、拜访名士。<br><b>忠诚</b>：闲着每回合 −1，当太守 +1，打赢 +3 打输 −3；低于 25 可能出走。可以<b>赏赐</b>（金 4）或<b>大宴群臣</b>。<br><b>结义</b>：忠诚 85 以上，最多 3 人，永不背叛、出战时名将 +1。<br><b>羁绊</b>：同一支军团里凑齐特定组合（五虎上将、卧龙凤雏……）额外加成。' },
+  gov: { t: '太守', b: '点自己的城可以任命太守。政治 ≥80 金 +1，政治 ≥65 粮 +1，智力 ≥92 名望 +1，武力 ≥85 守城时近战 +1。太守每回合忠诚 +1。地图上城里会显示太守头像。' },
+  build: { t: '建筑', b: '点自己的城修建（每级花 1 道政令和金）：<b>市集</b>金 +1/级，<b>粮仓</b>粮 +1/级，<b>城墙</b>守城时近战远程 +1/级，<b>书院</b>名望 +1。城丢了建筑全毁，所以先修后方的城。' },
+  tech: { t: '军略', b: '全局加成，以后每一场仗都有效：<b>练兵/强弩/器械</b>近战/远程/攻城排 +1/级；<b>屯田</b>粮 +2/级；<b>斥候</b>对手不能调度、再升级少抽 1 张；<b>兵法</b>多抽 1 张、主公技用两次；<b>将台</b>每支军团多带名将。' },
+  ops: { t: '调度', b: '花金换一次性好处（各 1 道政令）：<b>犒赏三军</b>下一战名将 +1、多抽 1 张；<b>急行军</b>本回合所有军团多走一步；<b>购粮</b>金 5 换粮 6。' },
+  dip: { t: '外交', b: '上方诸侯头像外圈：绿友好、黄中立、红敌视。<b>送礼</b>涨关系；关系 ≥30 可<b>联姻</b>（对方不再背盟）；≥60 可<b>结盟</b>：盟友不打你、会替你打别人、可以<b>借兵</b>。还能<b>离间</b>两国、对弱国<b>威逼纳贡</b>。打对方的城关系 −15。诸侯性格不同：曹操敬强者，刘备看重仁义，董卓贪财反复，孟获记恩。' },
+  sch: { t: '在野名士', b: '司马徽、蔡文姬、华佗、于吉、黄月英、孟节、王允隐居各地。领地与他们住处相连时（地图上标「贤」），在「名士」里花政令和金拜访，交情满 100 后：<b>请其出山</b>当名将，或<b>求赐教</b>得一个大好处（比如司马徽举荐庞统）。' },
+  enemy: { t: '敌国与守城', b: '诸侯的军团由君主和麾下名将带领，会扩张、互相打、来打你。要打你时，地图上先出现<b>红色虚线箭头</b>，右侧通知会写「正向某城进军」。赶紧把军团调进那座城。兵临城下时，通知里点<b>迎战</b>打守城战（城里的军团、城墙、太守都有加成），或<b>弃城</b>。都城丢了就输了。君主会世代更替：曹操死后曹丕继位……' },
+  events: { t: '事件', b: '大约四成的回合会发生事件：桃园结义、三顾茅庐、草船借箭、蝗灾、刺客……每个事件给几个选项，影响钱粮、名将和下一场仗。有的事件会送你名将。' },
+  scen: { t: '剧本与难度', b: '<b>190 群雄讨董</b>大部分城无主，最适合新手；200 官渡、208 赤壁、219 三分天下开局各方已有地盘和名将。难度：<b>入门</b>（最宽松，第 12 回合后敌人才来打你）、从容、群雄、乱世。' },
+};
+function campWiki(topic, back) {
+  const keys = Object.keys(WIKI), k = topic && WIKI[topic] ? topic : null;
+  const m = modal(k ? `<h3>${WIKI[k].t}</h3><div class="wiki">${WIKI[k].b}</div><div class="btns"><button class="btn" id="wAll">全部条目</button><button class="btn pri" id="mX">${back ? '返回' : '知道了'}</button></div>`
+    : `<h3>玩法百科</h3><p><small>不懂哪个玩法就点哪个。各个面板标题旁的「?」也会直接跳到对应条目。</small></p><div class="wikis">${keys.map(x => `<button class="wk" data-wk="${x}">${WIKI[x].t}</button>`).join('')}</div><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
+  m.querySelector('#mX').onclick = () => { if (back) back(); else closeModal(); };
+  if (m.querySelector('#wAll')) m.querySelector('#wAll').onclick = () => campWiki(null, back);
+  m.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => campWiki(b.dataset.wk, () => campWiki(null, back)));
+}
+const helpBtn = topic => `<button class="hbtn" data-help="${topic}" title="这是什么？">?</button>`;
+// 面板标题旁加「?」：标题第一个 h3 后插入
+const HELP_OF = [['名将 ·', 'gens'], ['军团 ·', 'units'], ['外交', 'dip'], ['在野名士', 'sch'], ['军略', 'tech'], ['调度', 'ops'], ['进攻 ', 'battle'], ['（都城）', 'build']];
+const _modal0 = modal;
+modal = function (html) {
+  const b = _modal0(html), h = b.querySelector('h3');
+  if (h && document.querySelector('#chal.on') && !h.querySelector('.hbtn')) {
+    const t = h.textContent; let tp = (HELP_OF.find(([k]) => t.includes(k)) || [])[1];
+    if (!tp && b.querySelector('[data-build]')) tp = 'build';
+    if (!tp && b.querySelector('#chGo')) tp = 'battle';
+    if (tp) h.insertAdjacentHTML('beforeend', helpBtn(tp));
+  }
+  return b;
+};
+document.addEventListener('click', e => {
+  const hb = e.target.closest('[data-help]'); if (!hb) return;
+  e.stopPropagation();
+  const html = document.querySelector('#modal .mbox').innerHTML, wasOpen = modalOpen();
+  // 看完百科回到原来的面板（重新打开原面板最稳：记住是哪个按钮打开的）
+  campWiki(hb.dataset.help, wasOpen && UI.lastPanel ? () => UI.lastPanel() : null);
+}, true);
+// 目标卡 / 目标弹窗 / 完成提示
+const QACT = {
+  q1: st => { const u = campMyUnits(st)[0]; if (u) { UI.campSel = u.id; renderChal(); later(30, () => mapCenterOn(u.at)); } },
+  q2: st => toast('先攻下一座城，俘虏守将后选「招降」（名望不够就先释放）'),
+  q3: st => campUnitsModal(st), q6: st => campUnitsModal(st),
+  q4: st => campCityModal(st, CAPITALS[st.fac].id), q5: st => campCityModal(st, campMine(st).find(id => !campIsCap(id)) || CAPITALS[st.fac].id),
+  q7: st => campTechModal(st), q8: st => campDipModal(st), q9: st => campSchModal(st),
+  q10: st => campWiki('enemy'), q11: st => QACT.q1(st),
+  q12: st => { const f = Object.keys(st.rivals).find(x => st.rivals[x].alive); if (f) mapCenterOn(CAPITALS[f].id); },
+  q13: st => campWiki('goal'),
+};
+function campQuestCard(st) {
+  if (!st.guided || (st.q || 0) >= QUESTS.length) return '';
+  const Q = QUESTS[st.q || 0];
+  return `<button class="cvquest" id="cQuest"><i>目标 ${(st.q || 0) + 1}/${QUESTS.length}</i><b>${Q.t}</b><span>${Q.goal}</span></button>`;
+}
+function campQuestModal(st) {
+  const qi = st.q || 0, Q = QUESTS[qi];
+  const list = QUESTS.map((q, i) => `<li class="${i < qi ? 'done' : i === qi ? 'cur' : ''}"><i>${i < qi ? '✓' : i + 1}</i><b>${q.t}</b><small>${i <= qi ? q.goal : '？'}</small></li>`).join('');
+  const rw = r => [r.gold ? `金 +${r.gold}` : '', r.grain ? `粮 +${r.grain}` : '', r.fame ? `名望 +${r.fame}` : ''].filter(Boolean).join('、');
+  const m = modal(Q ? `<h3>目标 ${qi + 1}：${Q.t}</h3><p class="qgoal">${Q.goal}</p><div class="wiki">${Q.why}</div>${rw(Q.reward) ? `<p><small>奖励：${rw(Q.reward)}</small></p>` : ''}
+      <div class="btns"><button class="btn pri" id="qGo">带我去做</button><button class="btn" id="qWiki">详细说明</button><button class="btn" id="mX">关闭</button></div>
+      <div class="sub">全部目标</div><ol class="qlist">${list}</ol><p style="text-align:right"><button class="btn sm" id="qSkip">跳过这个目标</button></p>`
+    : `<h3>目标全部完成</h3><p>你已经掌握了所有玩法。</p><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
+  m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
+  if (!Q) return;
+  m.querySelector('#qGo').onclick = () => { closeModal(); (QACT[Q.id] || (() => {}))(st); };
+  m.querySelector('#qWiki').onclick = () => campWiki(Q.topic, () => campQuestModal(st));
+  m.querySelector('#qSkip').onclick = () => { campQuestSkip(st); campPut(st); closeModal(); renderChal(); campQuestIntro(st); };
+}
+// 新目标/新功能的介绍卡
+function campQuestIntro(st) {
+  const Q = QUESTS[st.q || 0]; if (!st.guided || !Q) return;
+  const feat = Q.feat && FEAT_NAME[Q.feat];
+  const m = modal(`<div class="qnew">${feat ? `<div class="qunlock">新功能开放：${feat}</div>` : ''}<h3>下一个目标：${Q.t}</h3><p class="qgoal">${Q.goal}</p><div class="wiki">${Q.why}</div></div>
+    <div class="btns"><button class="btn pri" id="qGo">带我去做</button><button class="btn" id="mX">稍后</button></div>`);
+  m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
+  m.querySelector('#qGo').onclick = () => { closeModal(); renderChal(); (QACT[Q.id] || (() => {}))(st); };
+}
+function campQuestDone(st, list) {
+  const rw = r => [r.gold ? `金 +${r.gold}` : '', r.grain ? `粮 +${r.grain}` : '', r.fame ? `名望 +${r.fame}` : ''].filter(Boolean).join('　');
+  sfx('leader');
+  const m = modal(`<div class="qdone"><div class="qseal">成</div>${list.map(q => `<h3>完成：${q.t}</h3>${rw(q.reward) ? `<p class="qrw">${rw(q.reward)}</p>` : ''}<div class="wiki sm">${q.why}</div>`).join('')}</div>
+    <div class="btns"><button class="btn pri" id="mX">${st.q < QUESTS.length ? '下一个目标' : '好'}</button></div>`);
+  m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); if (st.q < QUESTS.length) later(150, () => campQuestIntro(st)); };
+}
+// 每次存档时检查目标；完成的排队，等没有弹窗时再提示
+const _campPut0 = campPut;
+campPut = function (st) {
+  if (st && st.guided) { const d = campQuestCheck(st); if (d.length) UI.questQ = (UI.questQ || []).concat(d); }
+  _campPut0(st);
+};
+setInterval(() => {
+  if (modalOpen() || !document.querySelector('#chal.on')) { UI.mcAt = Date.now(); return; }
+  if (!UI.questQ || !UI.questQ.length || UI.ctut != null || Date.now() - (UI.mcAt || 0) < 1400) return;
+  const st = campGet(); if (!st) { UI.questQ = []; return; }
+  const list = UI.questQ; UI.questQ = []; campQuestDone(st, list);
+}, 500);
+// 地图上画目标卡；锁住还没轮到的功能
+const _renderChal1 = renderChal;
+renderChal = function () {
+  _renderChal1();
+  const st = campGet(); if (!st || !document.querySelector('#chList .cv')) return;
+  const cv = document.querySelector('#chList .cv');
+  if (st.guided && !cv.querySelector('#cQuest')) cv.insertAdjacentHTML('beforeend', campQuestCard(st));
+  const lock = { cArmy: 'army', cUnits: 'units', cFeast: 'ops', cTech: 'tech', cDip: 'dip', cSch: 'sch' };
+  for (const id in lock) { const b = cv.querySelector('#' + id); if (b && !campFeatOpen(st, lock[id])) { b.classList.add('locked'); b.dataset.lock = lock[id]; } }
+  const top = cv.querySelector('.cvmenu'); if (top && !top.querySelector('#cWiki')) top.insertAdjacentHTML('afterbegin', '<button class="mi" id="cWiki" title="玩法百科">?</button>');
+};
+if ($('#chal')) $('#chal').addEventListener('click', e => {
+  const st = campGet(); if (!st) return;
+  const lk = e.target.closest('.locked[data-lock]');
+  if (lk) { e.stopPropagation(); const i = QUESTS.findIndex(q => q.feat === lk.dataset.lock); toast(`「${FEAT_NAME[lk.dataset.lock]}」会在目标「${QUESTS[i].t}」开放（当前目标：${QUESTS[st.q || 0].t}）`); sfx('close'); return; }
+  if (e.target.closest('#cQuest')) { e.stopPropagation(); return campQuestModal(st); }
+  if (e.target.closest('#cWiki')) { e.stopPropagation(); return campWiki(null); }
+  // 记住最近打开的面板，看完百科能回去
+  const pn = { cArmy: () => campArmyModal(st), cUnits: () => campUnitsModal(st), cDip: () => campDipModal(st), cSch: () => campSchModal(st), cTech: () => campTechModal(st), cFeast: () => campOpsModal(st) };
+  for (const id in pn) if (e.target.closest('#' + id)) UI.lastPanel = () => pn[id]();
 }, true);

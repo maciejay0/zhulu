@@ -56,7 +56,8 @@ const SCENARIOS = [
     own: { wei: ['c20', 'c07', 'c06', 'c01', 'c03', 'k01', 'k02', 'c04', 'k07', 'c12', 'c17', 'c05', 'c02', 'k05', 'c18', 'k03'], shu: ['c11', 'k06', 'c16', 'c10', 'c13', 'c19', 'c08'], wu: ['k09', 'k08', 'k10', 'c09', 'k11'], qun: ['k04'], man: ['c14', 'c15'] },
     gens: { wei: ['曹仁', '张辽', '司马懿', '夏侯惇', '乐进'], shu: ['关羽', '张飞', '赵云', '黄忠', '诸葛亮', '法正', '马良'], wu: ['吕蒙', '陆逊', '甘宁', '周泰'], qun: ['于吉'], man: ['祝融夫人', '兀突骨'] }, feud: [['shu', 'wei', 8], ['wu', 'shu', 8]] },
 ];
-const DIFFS = { easy: { name: '从容', grow: 0.10, raid: 0.10, gold: 10, grain: 12, lvShift: -1 }, normal: { name: '群雄', grow: 0.15, raid: 0.16, gold: 8, grain: 10, lvShift: 0 }, hard: { name: '乱世', grow: 0.21, raid: 0.24, gold: 6, grain: 8, lvShift: 1 } };
+const DIFFS = { intro: { name: '入门', grow: 0.07, raid: 0.07, gold: 14, grain: 16, lvShift: -1, raidStart: 12, desc: '给第一次玩的人：钱粮最多，敌国扩张最慢，第 12 回合后才会来打你，守军弱一档' }, easy: { name: '从容', grow: 0.10, raid: 0.10, gold: 10, grain: 12, lvShift: -1 }, normal: { name: '群雄', grow: 0.15, raid: 0.16, gold: 8, grain: 10, lvShift: 0 }, hard: { name: '乱世', grow: 0.21, raid: 0.24, gold: 6, grain: 8, lvShift: 1 } };
+DIFFS.easy.desc = '起手钱粮多，敌国扩张慢、少来犯，守军弱一档'; DIFFS.normal.desc = '标准体验'; DIFFS.hard.desc = '钱粮紧，敌国扩张快、常来犯，守军强一档';
 const TITLES = [[0, '太守'], [4, '州牧'], [9, '公'], [15, '王'], [22, '霸主'], [30, '天子']];
 // 建筑（每城各自升级，等级 0–2）
 const BUILDS = {
@@ -265,6 +266,62 @@ const campCityName = id => { const c = CHAL.find(x => x.id === id); if (c) retur
 const campIsCap = id => /^h_/.test(id);
 const campCapFac = id => Object.keys(CAPITALS).find(k => CAPITALS[k].id === id);
 function campTitle(st) { const n = campMine(st).length - 1; let t = TITLES[0][1]; for (const [k, v] of TITLES) if (n >= k) t = v; return t; }
+// ---------- 新手目标（一步步认识各个玩法）----------
+// feat：这个目标会开放的功能（新手指引模式下，没轮到的功能按钮是锁着的）
+const QUESTS = [
+  { id: 'q1', t: '初战告捷', goal: '选中你的军团，攻下一座城', feat: null, topic: 'battle', reward: { gold: 5 },
+    why: '征战的核心就是用军团攻城。每座城都有一位守将，打赢一局昆特牌（三局两胜）就能占下它。城名牌上的圆点是难度：绿易、黄中、红难，先挑绿的打。不想亲自打，战前面板里还有「军师代打」。',
+    ok: st => st.stats.captured >= 1 },
+  { id: 'q2', t: '招降名将', goal: '让一位名将加入你（攻城后选「招降」）', feat: 'army', topic: 'gens', reward: { fame: 2 },
+    why: '打下城后，被俘的守将可以招降、斩首或释放。招降花名望，换来一位<b>名将</b>：每位名将都有自己的战斗加成（比如「近战排 +1」「对手少抽 1 张」）。名望不够就先释放（名望 +2），下次再招。',
+    ok: st => st.gens.length >= 1 },
+  { id: 'q3', t: '编入军团', goal: '把一位名将编进军团（「军团」→ ＋编入）', feat: 'units', topic: 'units', reward: { grain: 5 },
+    why: '名将要编进<b>军团</b>，加成才会带进这支军团的战斗。同一支军团里凑齐特定的人（比如关羽、张飞、赵云）还能触发<b>羁绊</b>。',
+    ok: st => campMyUnits(st).some(u => u.gens.length > 0) },
+  { id: 'q4', t: '修建城池', goal: '在自己的城里修一座建筑（点自己的城）', feat: 'ops', topic: 'build', reward: { gold: 4 },
+    why: '每回合有 2 道<b>政令</b>。修<b>市集</b>多收金、<b>粮仓</b>多收粮、<b>城墙</b>守城更稳、<b>书院</b>涨名望。钱粮是一切的基础，越早修越划算。',
+    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) },
+  { id: 'q5', t: '任命太守', goal: '任命一位太守（点自己的城 → 太守）', feat: null, topic: 'gov', reward: { gold: 4 },
+    why: '没去打仗的名将可以当<b>太守</b>：政治高的多收金粮，智力高的涨名望，武力高的守城更稳。闲着的名将会掉忠诚，当太守反而会涨。',
+    ok: st => Object.keys(st.gov).length >= 1 },
+  { id: 'q6', t: '扩充军力', goal: '募一支新军团（「军团」→ 募兵）', feat: null, topic: 'units', reward: { grain: 6 },
+    why: '一支军团每回合只能打一仗。多一支军团就能两路出兵，或者留一支在边境守城。军团上限 2 支起，每 6 座城 +1。',
+    ok: st => campMyUnits(st).length >= 2 },
+  { id: 'q7', t: '整军经武', goal: '推行一项军略（「军略」）', feat: 'tech', topic: 'tech', reward: { gold: 6 },
+    why: '<b>军略</b>是全局加成，以后每一场战斗都有效：练兵、强弩、器械让各排变强，斥候让对手不能调度，兵法让你多抽牌。',
+    ok: st => Object.values(st.tech).some(v => v > 0) },
+  { id: 'q8', t: '远交近攻', goal: '和一位诸侯的关系达到「友善」（「外交」→ 送礼）', feat: 'dip', topic: 'dip', reward: { fame: 3 },
+    why: '四方诸侯不会只打你，你也可以拉拢他们：关系好的少来犯，<b>结盟</b>后不打你、还会帮你打别人、能借兵。但贪婪反复的诸侯可能背盟，联姻可以防。',
+    ok: st => Object.keys(st.rivals).some(f => (st.rel[f] || 0) >= 25 || st.ally[f]) },
+  { id: 'q9', t: '礼贤下士', goal: '拜访一次在野名士（「名士」，地图上标「贤」的城附近）', feat: 'sch', topic: 'sch', reward: { fame: 2 },
+    why: '隐士不会自己来。领地挨着他们的住处时，可以花政令登门拜访；交情满了，请他出山当名将，或者求他赐教一个好处。暂时够不着的话，可以先跳过这个目标。',
+    ok: st => Object.values(st.friend).some(v => v === 'done' || v > 0) },
+  { id: 'q10', t: '保境安民', goal: '击退一次敌军来犯', feat: null, topic: 'enemy', reward: { gold: 6 },
+    why: '敌国要打你时，地图上会先出现<b>红色虚线箭头</b>指向目标城。提前把军团调进那座城，守城战就带上全军加成（还有城墙、太守）。兵临城下时，右侧通知里点「迎战」。',
+    ok: st => st.stats.defended >= 1 },
+  { id: 'q11', t: '开疆拓土', goal: '拥有 8 座城', feat: null, topic: 'tactic', reward: { gold: 8 },
+    why: '难打的城不必硬攻：<b>围城</b>几回合守军会断粮；无主的城可以<b>劝降</b>；军中有谋士能<b>夜袭</b>；还能<b>军师代打</b>。留意地形：水战、关隘、瘴地、平原各有加减。',
+    ok: st => campMine(st).length >= 8 },
+  { id: 'q12', t: '灭国之战', goal: '攻破一国都城', feat: null, topic: 'goal', reward: { fame: 5 },
+    why: '都城（地图上的城垛方块）守军最强，但打下来那个国家就灭亡了，它所有的城一并归你。',
+    ok: st => Object.values(st.rivals).some(r => !r.alive) },
+  { id: 'q13', t: '天下归一', goal: '攻破其余四国的都城', feat: null, topic: 'goal', reward: {},
+    why: '这就是最终目标。30 年为限，越快结局评价越高；斩杀多还是释放多，决定你是「乱世霸王」还是「仁德之君」。',
+    ok: st => st.over === 'win' },
+];
+const FEAT_NAME = { army: '名将', units: '军团', ops: '调度', tech: '军略', dip: '外交', sch: '名士' };
+function campFeatOpen(st, feat) { if (!st.guided || !feat) return true; const i = QUESTS.findIndex(q => q.feat === feat); return i < 0 || (st.q || 0) >= i; }
+// 检查目标完成：发奖励、前进；返回刚完成的目标
+function campQuestCheck(st) {
+  if (st.q == null) st.q = 0;
+  const done = [];
+  while (st.q < QUESTS.length && QUESTS[st.q].ok(st)) {
+    const Q = QUESTS[st.q]; st.gold += Q.reward.gold || 0; st.grain += Q.reward.grain || 0; st.fame += Q.reward.fame || 0;
+    done.push(Q); st.q++; campLog(st, `【目标】完成「${Q.t}」。`);
+  }
+  return done;
+}
+function campQuestSkip(st) { if ((st.q || 0) < QUESTS.length) { campLog(st, `【目标】跳过「${QUESTS[st.q || 0].t}」。`); st.q = (st.q || 0) + 1; } }
 // ---------- 军团（地图棋子）----------
 const UNIT_HP = 3, RAISE_GOLD = 6, RAISE_GRAIN = 6;
 const FAST_GENS = new Set(['赵云', '马超', '张辽', '公孙瓒', '吕布', '孙策', '太史慈', '甘宁']);
@@ -919,7 +976,7 @@ function campEndTurn(st, rng) {
     const r = st.rel[f] || 0, rf = r >= 60 ? 0.25 : r >= 25 ? 0.5 : r <= -50 ? 1.4 : 1;
     const busy = st.units.some(x => x.side !== 'me' && x.target);
     const p = (D.raid + (st.flags.alarm || 0) + (st.flags['hate_' + f] ? 0.08 : 0) + Math.min(0.12, campMine(st).length * 0.008)) * rf;
-    if (st.turn >= 6 && !st.ally[f] && !((st.truce[f] || 0) > st.turn) && st.turn - st.lastRaid >= 2 && !busy && rng() < p) {
+    if (st.turn >= (D.raidStart || 6) && !st.ally[f] && !((st.truce[f] || 0) > st.turn) && st.turn - st.lastRaid >= 2 && !busy && rng() < p) {
       let best = null;
       for (const id of campMine(st)) { const path = campNeighbors(u.at).includes(id) ? [] : campPath(st, f, u.at, id, 4); if (path && (!best || path.length < best.path.length || (path.length === best.path.length && !campIsCap(id)))) best = { id, path }; }
       if (best) {
