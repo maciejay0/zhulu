@@ -59,6 +59,8 @@ const SFX_KIT = {
   start(c, t) { for (let k = 0; k < 10; k++) sDrum(c, t + k * 0.07, 0.2 + k * 0.05, 110); sDrum(c, t + 0.75, 1, 70); },
   win(c, t) { sGong(c, t, 0.4, 160, 2.6); sDrum(c, t, 0.9, 80); },
   lose(c, t) { sGong(c, t, 0.3, 95, 1.8); sTone(c, t, { f: 60, f2: 45, d: 1.2, g: 0.4 }); },
+  dong(c, t) { sDrum(c, t, 0.9, 95); },
+  dang(c, t) { sGong(c, t, 0.16, 330, 0.5); },
   draw(c, t) { sGong(c, t, 0.25, 125, 1.6); },
 };
 function sfx(name, delay) {

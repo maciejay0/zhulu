@@ -30,7 +30,8 @@ async def main():
         await pg.evaluate(f"UI.campSel=campMyUnits(campGet())[0].id; renderChal()"); await pg.click(f'[data-city="{tgt}"]', force=True); await pg.wait_for_timeout(300)
         print('战前弹窗有✕', await pg.locator('#modal .mclose').count())
         await pg.click('#chGo'); await pg.wait_for_timeout(300); print('点将页返回按钮', await pg.inner_text('#suBack'))
-        await pg.click('#suGo'); await pg.wait_for_timeout(300)
+
+        if await pg.locator('#suGo').is_visible(): await pg.click('#suGo'); await pg.wait_for_timeout(300)
         if await pg.locator('#mDone').count(): await pg.click('#mDone')
         await pg.wait_for_timeout(1500); print('对战中有退出', await pg.locator('#weatherBar .quitBtn').count()); await pg.screenshot(path='/tmp/e2.png')
         await pg.click('#weatherBar .quitBtn'); await pg.wait_for_timeout(200); await pg.screenshot(path='/tmp/e3.png')

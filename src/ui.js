@@ -84,7 +84,7 @@ async function runToast() {
 // 没有这类按钮的（必须做选择的事件、战报、俘虏处置）不加，避免误关。
 const CANCEL_SEL = '#mX,#chX,#cfN,#crN,#pN,#qN,#aX,#mClose,[data-close]';
 function modal(html) {
-  const m = $('#modal'); const b = m.querySelector('.mbox'); b.classList.remove('campendbox'); b.innerHTML = html;
+  const m = $('#modal'); const b = m.querySelector('.mbox'); b.classList.remove('campendbox', 'corebox'); b.innerHTML = html;
   if (b.querySelector(CANCEL_SEL)) b.insertAdjacentHTML('afterbegin', '<button class="mclose" aria-label="关闭" title="关闭（Esc）">✕</button>');
   m.classList.remove('hidden'); b.scrollTop = 0; return b;
 }
@@ -420,6 +420,7 @@ const hooks = {
   gameOver(w) {
     if (!UI.game) return;
     if (TUT.on) return finishLesson();
+    if (typeof FAM !== 'undefined' && FAM.on) return famOver(w);
     if (UI.chal) return chalOver(w);
     { const g = UI.game, a = g.leaderDef(0).name, b = g.leaderDef(1).name;
       voLeader(a, w === 0 ? 'win' : 'lose', 0, 0); voLeader(b, w === 1 ? 'win' : 'lose', 1, 0); }
@@ -488,7 +489,7 @@ function startGame() {
     d1 = oppOpts[Math.floor(Math.random() * oppOpts.length)];
     const ls = LEADERS.filter(l => l.faction === opp); if (d1.leader === defaultDeck(opp).leader) d1.leader = ls[Math.floor(Math.random() * ls.length)].id;
   }
-  const st = Game.create(mine.deck, d1);
+  const st = Game.create(CB && CB.meDeck ? JSON.parse(JSON.stringify(CB.meDeck)) : mine.deck, d1);
   st.aiLevel = CB ? CB.level : (UI.setup.level || SAVE.level || 'normal'); st.assumed = [null, null];
   if (CB) { st.mods = JSON.parse(JSON.stringify(CB.mods)); st.persona = [null, CB.persona || {}]; }
   UI.chal = CB;

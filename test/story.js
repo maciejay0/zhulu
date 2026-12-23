@@ -1,0 +1,15 @@
+// 百姓故事自检：每个故事都找得到角色、每个选项的成败都能走通、名字都填上、描述和结果对得上；再看人物数据有没有坏
+const fs=require('fs'),path=require('path'); const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
+fs.writeFileSync('/tmp/story_run.js',['data_sg.js','engine.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js','story_sg.js','mini_sg.js'].map(rd).join('\n')+`
+;(()=>{ const bad=[], seen={}, never=new Set(STORY.map(s=>s.id)); const B=x=>{ if(!bad.includes(x)) bad.push(x); };
+ const chk=(st,id,why)=>{ const C=st.core[id], I=new Set(C.ppl.map(p=>p.i)); if(I.size!==C.ppl.length) B(why+' 重号'); for(const p of C.ppl){ for(const k of ['w','f','foe']) if(p[k]&&!I.has(p[k])&&k==='w') B(why+' 配偶不存在'); if(p.w){const q=C.ppl.find(x=>x.i===p.w); if(q&&q.w!==p.i) B(why+' 单向婚姻');} if(!(p.xp>=0&&p.xp<=100)) B(why+' xp '+p.xp); if(!isFinite(p.m||0)) B(why+' m'); if(!TRAIT[p.t]) B(why+' t'); if(p.a&&!(ageOf(p,st)>0)) B(why+' 年龄'+p.ag); } for(const b of C.b) if(C.ppl.filter(p=>p.j===b.i).length>bJobs(b)) B(why+' 超员'); if(st.gold<0||st.grain<0||st.fame<0||isNaN(st.gold)) B(why+' 资源'); };
+ for(const s of STORY){ if(!STCAT[s.c]) B(s.id+' 类'); for(const o of s.o){ if(o[5]===undefined&&o[2]!==1) B(s.id+' 缺败果：'+o[0]); if(!o[4]) B(s.id+' 缺成文'); const nx=o[7]&&(Array.isArray(o[7])?[o[7]]:Object.values(o[7])); for(const n of nx||[]) if(!SB[n[0]]) B(s.id+' 后续不存在 '+n[0]); if(s.x.length>52) B(s.id+' 太长 '+s.x.length); } }
+ const ids=['h_wei','h_shu','h_wu','h_man'], facs=['wei','shu','wu','man'];
+ for(let g=0;g<160;g++){ const f=g%4, st=campNew(facs[f],'normal','s190'), id=ids[f]; st.cid='t'+g; st.gold=900; st.grain=900; if(g%3) ['张辽','关羽','郭嘉'].forEach(n=>{ if(!campHas(st,n)) gainGen(st,n,'',60); });
+  for(let t=0;t<30;t++){ st.gold=900; st.grain=900; st.hr=null; for(let k=0;k<3;k++) coreAuto(st,id,0); if(t%4===3) coreOpen(st,id); const notes=[]; st.turn++; coreLife(st,id,Math.random,notes); storyTurn(st,id,Math.random,notes); chk(st,id,'回合'); if(rankReady(st,id)) rankUp(st,id,rankOffer(st,id)[0]);
+   for(const e of st.core[id].ev.slice()){ if(Math.random()<.15) continue; const s=SB[e.id], oi=Math.floor(Math.random()*s.o.length), o=s.o[oi]; for(const x of [s.x,...s.o.flatMap(o=>[o[0]])]){ const y=stText(st,id,e,x,null); if(/[{}]|undefined|那人/.test(y)) B(e.id+' 正文 '+y); } st.hr=null; st.gold=900; const r=storyDo(st,id,e.i,oi); if(!r){B(e.id+' 不能选 '+o[0]);continue;} if(/[{}]|undefined/.test(r.txt)||!r.txt) B(e.id+' 结果 '+r.txt); for(const x of r.out) if(!x[0]||/undefined|NaN/.test(x.join())) B(e.id+' '+JSON.stringify(x)); never.delete(e.id); seen[e.id+':'+oi+(r.win?'+':'-')]=1; chk(st,id,e.id+':'+oi); }
+  } }
+ const all=[]; for(const s of STORY) s.o.forEach((o,i)=>{ all.push(s.id+':'+i+'+'); if(o[2]!==1) all.push(s.id+':'+i+'-'); });
+ console.log(STORY.length,'个故事',STORY.reduce((t,s)=>t+s.o.length,0),'个选项；没出现过：',[...never].join(',')||'无','；没走到的分支',all.filter(k=>!seen[k]).length+'/'+all.length, all.filter(k=>!seen[k]).slice(0,12).join(' ')); console.log(bad.length?'✗ '+bad.slice(0,20).join(' | '):'✓ 数据都对');
+})();`);
+require('child_process').spawnSync('node',['/tmp/story_run.js'],{stdio:'inherit'});
