@@ -79,6 +79,7 @@ const FXH = {
     if (has(card, 'hero')) later(i === 1 ? 500 : 380, () => brushTitle(card.name, THEME.key === 'sg' ? '名 将 登 场' : '英 雄', '#ffe08a'));
     FX.pend.push({ card, from, delay: i === 1 ? 520 : 0, i });
     if (card.person) voCard(card, i, i === 1 ? 450 : 150);
+    if (has(card, 'hero') && Math.random() < 0.3 && typeof voLordEv === 'function') voLordEv('hero', i, i === 1 ? 2400 : 2000);
   },
   place({ i, side, card }) {
     const p = FX.pend.find(x => x.card.uid === card.uid);
@@ -95,6 +96,7 @@ const FXH = {
     FX.pend.push({ card, from: g ? { ...rectOf(g), w: 34, h: 46 } : null, delay: 300, i, revive: true });
   },
   burn({ cards }) {
+    { const g = UI.game; if (g && typeof voLordEv === 'function') for (const j of [0, 1]) if (cards.some(c => ROWS.some(r => g.P(j).rows[r].includes(c)))) voLordEv('burned', j, 1000, true); }
     cards.forEach((c, k) => {
       const el = document.querySelector(`.rcards .card[data-uid="${c.uid}"]`);
       if (!el) return;
@@ -108,7 +110,8 @@ const FXH = {
     sfx('scorch', 80);
     later(200, () => { const g = gameRect(); brushTitle('焚', '', '#ff9a5a'); });
   },
-  weather({ row, sp }) {
+  weather({ row, sp, i }) {
+    if (i != null && typeof voLordEv === 'function' && Date.now() - (FX.wvo || 0) > 1500) { FX.wvo = Date.now(); if (Math.random() < 0.5) voLordEv('weather', i, 700); }
     document.querySelectorAll(`.row[data-row="${row}"]`).forEach(el => {
       const d = fxEl(`<div class="wx-${sp}"></div>`, 'wxin', rectOf(el));
       later(1400, () => d.remove());
@@ -171,6 +174,7 @@ const FXH = {
     later(250, () => brushTitle('晴', '拨 云 见 日', '#ffd257'));
   },
   horn({ i, row }) {
+    if (typeof voLordEv === 'function' && Date.now() - (FX.leaderAt || 0) > 2000 && Math.random() < 0.5) voLordEv('horn', i, 500);
     later(i === 1 ? 600 : 250, () => {
       const el = document.querySelector(`.row[data-side="${i}"][data-row="${row}"]`); if (!el) return;
       const r = rectOf(el), slot = el.querySelector('.hornslot'), sr = slot ? centerOf(rectOf(slot)) : { x: r.x + 14, y: r.y + r.h / 2 };
@@ -187,6 +191,7 @@ const FXH = {
   },
   start() {
     const g = UI.game; if (!g) return;
+    UI.voLeadR = 0;
     sfx('start', 100);
     if (UI.chal) {  // 过关斩将：守将开口
       const c = UI.chal, ln = chalLine(c);
@@ -199,6 +204,7 @@ const FXH = {
     voLeader(L.name, 'start', s, 1000);
   },
   leader({ i, L }) {
+    FX.leaderAt = Date.now();
     voLeader(L.name, 'skill', i, 500); sfx('leader');
     const g = gameRect(), F = FACTIONS[UI.game.P(i).faction];
     const img = ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : `<div class="lg">${L.icon || F.emblem}</div>`;
@@ -206,6 +212,7 @@ const FXH = {
     later(1500, () => d.remove());
   },
   pass({ i }) {
+    if (typeof voLordEv === 'function') { voLordEv('pass', i, 300, true); if (Math.random() < 0.5) voLordEv('oppPass', 1 - i, 1800, true); }
     const bar = i === 0 ? $('#myBar') : $('#oppBar');
     const r = rectOf(bar.querySelector('.total') || bar), p = centerOf(r);
     stamp(THEME.key === 'sg' ? '弃' : '弃', p.x - 70, p.y, 46, { ms: 1300 }); sfx('pass');

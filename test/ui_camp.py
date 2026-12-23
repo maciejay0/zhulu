@@ -15,12 +15,12 @@ async def main():
         st=await pg.evaluate("campGet()"); print('migrated v', st['v'], [ (u['side'],u['at'],u.get('gens')) for u in st['units'] if u['side']=='me'], 'rival units', len([u for u in st['units'] if u['side']!='me']))
         await pg.evaluate("campPut(null); renderChal()"); await pg.wait_for_timeout(200)
         await pg.click('[data-scen=s208]'); await pg.wait_for_timeout(150); await shot(pg,'start')
-        await pg.click('[data-cf=shu]'); await pg.wait_for_timeout(200); await pg.click('[data-cd=normal]'); await pg.wait_for_timeout(2200); await shot(pg,'map')
+        await pg.click('[data-cf=shu]'); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('#cfGuide').checked=false"); await pg.click('[data-cd=normal]'); await pg.wait_for_timeout(2200); await shot(pg,'map')
         st=await pg.evaluate("campGet()"); print('s208 shu: cities', sum(1 for v in st['owner'].values() if v=='me'), 'gens', st['gens'], 'units', [(u['at'],u['gens']) for u in st['units'] if u['side']=='me'])
         # 选中军团（新开局自动选中），移动到相邻己方城或直接打相邻敌城
         mv=await pg.evaluate("JSON.stringify(campMoves(campGet(), campMyUnits(campGet())[0]))"); print('moves', mv)
         tgt=await pg.evaluate("campMoves(campGet(), campMyUnits(campGet())[0]).attack[0]")
-        await pg.click(f'[data-city={tgt}]'); await pg.wait_for_timeout(300); await shot(pg,'brief')
+        await pg.click(f'[data-city={tgt}]', force=True); await pg.wait_for_timeout(300); await shot(pg,'brief')
         # 夜袭 + 代打
         if await pg.locator('#tNight:not([disabled])').count(): await pg.click('#tNight'); await pg.wait_for_timeout(200)
         await pg.click('#tAuto'); await pg.wait_for_timeout(5000); await shot(pg,'auto')
@@ -64,7 +64,7 @@ async def main():
         tgt2=await pg.evaluate("(()=>{const s=campGet(); const u=campMyUnits(s)[0]; return campMoves(s,u).attack.find(id=>s.owner[id]===null) || campMoves(s,u).attack[0];})()")
         print('siege target', tgt2)
         if tgt2:
-            await pg.click(f'[data-city={tgt2}]'); await pg.wait_for_timeout(300); await shot(pg,'tac')
+            await pg.click(f'[data-city={tgt2}]', force=True); await pg.wait_for_timeout(300); await shot(pg,'tac')
             await pg.click('#tSiege'); await pg.wait_for_timeout(300); await shot(pg,'siege')
             print('siege', await pg.evaluate("JSON.stringify(campGet().siege)"))
         # 多回合
@@ -77,8 +77,8 @@ async def main():
                 if await pg.locator('#modal:not(.hidden) #pY').count(): await pg.click('#pY'); await pg.wait_for_timeout(200)
         await shot(pg,'map4')
         st=await pg.evaluate("campGet()"); print('turn', st['turn'], 'year', await pg.evaluate("campYear(campGet())"), 'lords', await pg.evaluate("Object.keys(campGet().rivals).map(f=>campLord(campGet(),f).name)"), 'rival units', len([u for u in st['units'] if u['side']!='me']))
-        await pg.click('#cMore'); await pg.click('#mLog'); await pg.wait_for_timeout(200); await shot(pg,'log'); await ok(pg)
-        await pg.click('#chal [data-go=menu]'); await pg.wait_for_timeout(200)
+        await pg.click('#cLog'); await pg.wait_for_timeout(200); await shot(pg,'log'); await ok(pg)
+        await pg.click('#cvBack'); await pg.wait_for_timeout(200)
         print('menu label', await pg.evaluate('document.querySelector(".chalbtn").innerText'), errs)
         await b.close()
 asyncio.run(main())

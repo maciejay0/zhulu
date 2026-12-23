@@ -11,7 +11,7 @@ async def main():
         async def snap(n): await pg.screenshot(path=f'/tmp/t_{n}.png')
         async def step(): return await pg.evaluate("UI.ctut")
         print('step', await step()); await snap(0)
-        for k in range(3): await pg.click('#ctNext'); await pg.wait_for_timeout(350); await snap(k+1)
+        for k in range(2): await pg.click('#ctNext'); await pg.wait_for_timeout(350); await snap(k+1)
         print('step', await step())
         uid=await pg.evaluate("campMyUnits(campGet())[0].id")
         await pg.click(f'[data-unit="{uid}"]', force=True); await pg.wait_for_timeout(700); await snap(4); print('step after select', await step())

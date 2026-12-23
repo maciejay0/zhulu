@@ -3,9 +3,16 @@ import pathlib
 s=pathlib.Path('src')
 for data,art,out,les in [('data_sg.js','art_sg.js','index.html',['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js']),('data_rift.js','art_none.js','rift-duel.html',[])]:
     html=(s/'index.html').read_text()
-    parts=[(s/f).read_text() for f in [art,data,'engine.js']+les+['ui.js']+(['ui_camp.js'] if 'camp_sg.js' in les else [])+['fx.js','voice.js','sfx.js']]
+    parts=[(s/f).read_text() for f in [art,data,'engine.js']+les+['ui.js']+(['ui_camp.js','map_sg.js'] if 'camp_sg.js' in les else [])+['fx.js','voice.js','sfx.js']]
     if art=='art_sg.js': parts[0]=parts[0].replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+pathlib.Path('art/portraits.json').read_text()+' /*ART_END*/')
     vp=pathlib.Path(os.environ.get('VOPACK','vo/vo_pack.json'))
+    if art=='art_sg.js':
+        import base64
+        sp=sorted(pathlib.Path('art/spr').glob('*.webp')) if pathlib.Path('art/spr').exists() else []
+        parts.insert(0,'const MAP_SPR = {'+','.join(f.stem+":'data:image/webp;base64,"+base64.b64encode(f.read_bytes()).decode()+"'" for f in sp)+'};')
+        for fn,var in [('menubg','MENU_BG'),('campbg','CAMP_BG'),('campend','CAMP_END'),('silk','MAP_SILK')]:
+            mb=pathlib.Path('art/'+fn+'.jpg')
+            parts.insert(0,"const "+var+" = '"+('data:image/jpeg;base64,'+base64.b64encode(mb.read_bytes()).decode() if mb.exists() else '')+"';")
     if art=='art_sg.js': parts.insert(0,'const VO_AUDIO = '+(vp.read_text() if vp.exists() else '{}')+';')
     js='\n'.join(parts).replace("if (typeof module !== 'undefined') module.exports = { Game, AI };","")
     html=html.replace('/*__CSS__*/',(s/'style.css').read_text()).replace('/*__JS__*/',js)

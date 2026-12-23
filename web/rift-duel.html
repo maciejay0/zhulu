@@ -713,19 +713,407 @@ body.dragging{cursor:grabbing}
 #ctut .bb{font-size:13px;line-height:1.6;margin:4px 0 8px}#ctut .bb b{color:#ffe08a}
 #ctut .bn{display:flex;gap:6px;justify-content:flex-end}
 .scn .rec{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;margin-left:4px;vertical-align:middle}
+/* ===== 征战 v3.0：文明式界面 + 精细地图 ===== */
+#chal.civ .shead{display:none}#chal.civ .sbody{padding:0;overflow:hidden;position:relative}#chal.civ #chList{position:absolute;inset:0}
+.cv{position:absolute;inset:0;overflow:hidden;font-family:"Noto Serif SC","Songti SC",serif}
+.cv .mapwrap{position:absolute;inset:0;touch-action:none;background:#1f3a40;cursor:grab}
+.cv .mapwrap:active{cursor:grabbing}
+.cmap2{width:100%;height:100%;display:block;user-select:none}
+/* 底图 */
+.cv svg .coast{fill:none;stroke:#c9b48a;stroke-width:1.2;opacity:.6}
+.cv svg .land{filter:none}
+.cv svg .wave{fill:none;stroke:#5e8f98;stroke-width:.7;opacity:.45}
+.cv svg .tree{fill:#2a4a2a;opacity:.45}.cv svg .sand{fill:#b89a62;opacity:.35}.cv svg .grass{fill:none;stroke:#8a9a5a;stroke-width:.5;opacity:.5}
+.cv svg .rv0{fill:none;stroke:#18343a;stroke-linecap:round;opacity:.55}.cv svg .rv1{fill:none;stroke:#5fa0ae;stroke-linecap:round;opacity:.85}
+.cv svg .lake{fill:#3e7f8c;stroke:#18343a;stroke-width:1.4}
+.cv svg .pk{fill:#8a7552;stroke:#2a1e12;stroke-width:.5}.cv svg .pkd{fill:#4e3e28;stroke:#2a1e12;stroke-width:.5}.cv svg .snow{fill:#e8e0cc;opacity:.85}
+.cv svg .mlab{fill:#d8c8a0;font-size:6.5px;text-anchor:middle;opacity:.55;letter-spacing:1px}
+.cv svg .rlab{fill:#9fd0dc;font-size:7.5px;opacity:.8;letter-spacing:2px;font-style:italic}
+.cv svg .wall0{fill:none;stroke:#1a120a;stroke-width:3.2;opacity:.6}.cv svg .wall1{fill:none;stroke:#b8a47a;stroke-width:1.6;stroke-dasharray:3 1.5}
+.cv svg .tower{fill:#b8a47a;stroke:#1a120a;stroke-width:.5}
+.cv svg .compass circle{fill:none;stroke:#c9b48a;stroke-width:1;opacity:.6}.cv svg .compass path{fill:#c9a24a;opacity:.8}.cv svg .compass .c2{fill:#8a7a5a}.cv svg .compass text{fill:#e8d6a8;font-size:9px;text-anchor:middle}
+.cv svg .cartouche rect{fill:#2a1e12;stroke:#c9a24a;stroke-width:1.2}.cv svg .cartouche .in{fill:none;stroke:#8a6a3a;stroke-width:.6}
+.cv svg .cartouche text{fill:#f1c66d;font-size:11px;text-anchor:middle;letter-spacing:2px}.cv svg .cartouche .sm{font-size:6.5px;fill:#c9b48a}
+.cv svg .sealab{fill:#8fb8c0;font-size:16px;opacity:.35;text-anchor:middle;letter-spacing:6px}
+/* 领土、州界 */
+.cv svg .tf{opacity:.26}.cv svg .tf.me{opacity:.34}
+.cv svg .tb{stroke-width:2.2;stroke-linecap:round;opacity:.95}.cv svg .tb.me{stroke-width:2.6}
+.cv svg .pb{stroke:#e8d6a8;stroke-width:.6;stroke-dasharray:2 2.5;opacity:.35}
+.cv svg .prov2{fill:#f3e6cc;font-size:13px;text-anchor:middle;opacity:.2;letter-spacing:5px;pointer-events:none}
+.cv svg .rd2{fill:none;stroke:#c9a87a;stroke-width:1.1;stroke-dasharray:2.5 2;opacity:.65}.cv svg .rd2.mine{stroke:#ffd257;stroke-dasharray:none;opacity:.85;stroke-width:1.4}
+/* 城市 */
+.cmap2 [data-city]{cursor:pointer}
+.cv svg .bn rect{stroke-width:.8;opacity:.95}.cv svg .bn.me rect{stroke-width:1.2}
+.cv svg .bname{fill:#fff;font-size:8.6px;text-anchor:middle;font-weight:bold;letter-spacing:.5px;paint-order:stroke;stroke:#0008;stroke-width:1.2px}
+.cv svg .bcap{fill:#ffd257;font-size:7.5px;text-anchor:middle;font-weight:bold}
+.cv svg .lvd{stroke:#140e09;stroke-width:.8}
+.cv svg .tt2{font-size:7px;text-anchor:end;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2px;fill:#a8e0ff}
+.cv svg .tt2.t-pass{fill:#e0c08a}.cv svg .tt2.t-jungle{fill:#a8d878}.cv svg .tt2.t-plain{fill:#efe2b0}
+.cv svg .flag2{fill:#fff;font-size:10px;text-anchor:middle;font-weight:bold}
+.cv svg .capg{fill:#fff;font-size:12px;text-anchor:middle;font-weight:bold}
+.cv svg .wallc{filter:drop-shadow(0 1px 1px #000)}
+.cv svg .pips{fill:#ffe08a;font-size:7px;text-anchor:middle;paint-order:stroke;stroke:#140e09;stroke-width:2.2px;letter-spacing:1px}
+.cv svg .sch{fill:#a8e0ff;font-size:8px;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2.5px}
+.cv svg .allyk{fill:#8fd16a;font-size:8px;font-weight:bold;paint-order:stroke;stroke:#140e09;stroke-width:2.5px}
+.cv svg .pulse2{fill:none;stroke:#ffd257;stroke-width:1.4;opacity:.7;animation:cpulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.cv svg .hl{fill:none;stroke-width:2.6;animation:cpulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.cv svg .hmove .hl{stroke:#8fd16a}.cv svg .hatk .hl{stroke:#ff5a4a}
+.cv svg .danger{fill:none;stroke:#ff4a3a;stroke-width:2.4;animation:danger 1s ease-in-out infinite}
+.cv svg .siege{fill:none;stroke:#ff9a4a;stroke-width:2;stroke-dasharray:3 3}
+.cv svg .mvline{stroke-width:1.5;stroke-dasharray:5 4;opacity:.8}
+.cv svg .tgline{stroke:#ff5a4a;stroke-width:2.2;stroke-dasharray:6 4;opacity:.9;animation:tgdash 1s linear infinite}
+.cv svg .sgline{stroke:#ff9a4a;stroke-width:2;stroke-dasharray:2 3}
+.cv svg .unit2{cursor:pointer}.cv svg .unit2 .shield{filter:drop-shadow(0 1.5px 1.5px #000a)}
+.cv svg .unit2.my.ready .shield{filter:drop-shadow(0 0 3px #ffd257)}
+.cv svg .unit2.sel .shield{animation:usel 1s ease-in-out infinite}
+.cv svg .utx{fill:#fff;font-size:8px;text-anchor:middle;font-weight:bold}
+.cv svg .hpbg{stroke:#140e09;stroke-width:3;stroke-linecap:round}.cv svg .hp{stroke-width:2;stroke-linecap:round}
+.cv svg .hp3{stroke:#8fd16a}.cv svg .hp2{stroke:#e6c35a}.cv svg .hp1{stroke:#ff6a4a}
+.cv svg .rdy{fill:#ffd257;stroke:#140e09;stroke-width:1}
+
+/* 叠加面板：漆金边框 */
+.cv .cvtop,.cv .cvrib,.cv .cvadv,.cv .cvnote,.cv .cvleft,.cv .cvunit,.cv .cvend,.cv .cvzoom,.cv .cvbuff{position:absolute;z-index:5}
+.cvtop{left:0;right:0;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 8px;background:linear-gradient(180deg,rgba(26,16,9,.97),rgba(26,16,9,.88));border-bottom:2px solid #a07c45;box-shadow:0 3px 12px #000a}
+.cvtop::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:3px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.6}
+.cvback{width:30px;height:30px;border-radius:50%;border:1.5px solid #a07c45;background:#2a1e12;color:#f1c66d;font-size:18px;line-height:26px}
+.cvlead{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.cvlead img{width:30px;height:40px;object-fit:cover;object-position:50% 18%;border-radius:50% 50% 6px 6px;border:1.5px solid var(--ac)}
+.cvlead div{display:flex;flex-direction:column;min-width:0}.cvlead b{font-size:13px;color:#f1c66d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvlead small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvtop .chud{margin:0;flex-wrap:nowrap;order:3;width:100%;gap:4px}
+.cvtop .cres{padding:2px 7px}.cvtop .cres b{font-size:13px}
+.cvmenu{display:flex;gap:4px}
+.mi{width:28px;height:28px;border-radius:50%;border:1.5px solid #a07c45;background:radial-gradient(circle at 40% 35%,#4a3420,#1d140b);color:#f1c66d;font-size:12px;font-weight:bold}
+.cvrib{right:6px;top:84px;display:flex;gap:4px}
+.rv2{position:relative;display:flex;flex-direction:column;align-items:center;width:46px;color:#f3e6cc;cursor:pointer}
+.rv2 img,.rv2 .noimg{width:40px;height:40px;object-fit:cover;object-position:50% 14%;border-radius:50%;border:2.5px solid var(--r);box-shadow:0 0 0 2px var(--c),0 2px 6px #000;background:var(--c)}
+.rv2 span{display:flex;flex-direction:column;align-items:center;margin-top:1px}.rv2 b{font-size:10px;text-shadow:0 1px 2px #000;white-space:nowrap}.rv2 small{display:none}
+.rv2.ally img{box-shadow:0 0 0 2px #8fd16a,0 0 8px #8fd16a}.rv2.dead{opacity:.35;filter:grayscale(1)}
+.cvadv{left:6px;right:6px;top:142px}.cvadv .advbar{margin:0;box-shadow:0 3px 10px #000a;background:linear-gradient(90deg,rgba(42,58,30,.95),rgba(26,20,16,.92))}
+.cvadv .advbar.warn{background:linear-gradient(90deg,rgba(74,26,18,.95),rgba(26,20,16,.92))}.cvadv .advbar.end{background:linear-gradient(90deg,rgba(58,44,20,.95),rgba(26,20,16,.92))}
+.cvnote{right:6px;top:196px;left:6px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
+.cvnote>*{pointer-events:auto}
+.cvnote .pend{margin:0;width:100%;box-shadow:0 3px 10px #000a}
+.note{display:flex;align-items:center;gap:6px;max-width:260px;padding:3px 8px 3px 3px;border-radius:20px;background:rgba(26,16,9,.92);border:1px solid #ff7a5a;color:#f3e6cc;font-size:11.5px;text-align:left;box-shadow:0 2px 8px #000a}
+.note img,.note .noimg{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 14%}.note b{color:#ffb08a}.note.warn{border-color:#e6c35a;padding-left:8px}
+.cvleft{left:6px;bottom:8px;display:flex;gap:3px}
+.md{display:flex;flex-direction:column;align-items:center;width:44px;color:#f3e6cc}
+.md i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-style:normal;font-size:17px;font-weight:bold;color:#f1c66d;background:radial-gradient(circle at 40% 32%,#5a4026,#1d140b 70%);border:2px solid #a07c45;box-shadow:0 0 0 2px #1a120a,0 3px 8px #000}
+.md:active i{transform:scale(.94)}.md span{display:flex;flex-direction:column;align-items:center;font-size:10px;margin-top:1px;text-shadow:0 1px 2px #000;line-height:1.15}.md small{font-size:8.5px;opacity:.8}
+.cvend{right:8px;bottom:8px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.endbtn{width:78px;height:78px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1b1206;
+  background:radial-gradient(circle at 40% 32%,#ffe08a,#d39b38 45%,#7a4f14);border:3px solid #ffe8a8;box-shadow:0 0 0 3px #3a2410,0 0 0 5px #a07c45,0 6px 18px #000}
+.endbtn b{font-size:15px;line-height:1.1;letter-spacing:2px}.endbtn small{font-size:8.5px;opacity:.85}
+.nextu{padding:4px 10px;border-radius:14px;background:rgba(26,16,9,.92);border:1px solid #ffd257;color:#ffe08a;font-size:11.5px;box-shadow:0 2px 8px #000a}
+.cvunit{left:6px;right:96px;bottom:70px}
+.cvunit .ubar{margin:0;box-shadow:0 3px 12px #000;background:linear-gradient(120deg,rgba(58,44,20,.96),rgba(26,20,16,.94))}
+.cvunit .ubar.empty{border-color:#5a4a30;padding:6px 10px;font-size:11.5px;opacity:.9}.cvunit .ubar.empty b{color:#ffd257}
+.ubar .uface{width:44px;height:58px;object-fit:cover;object-position:50% 18%;border-radius:50% 50% 8px 8px;border:2px solid #ffd257;flex:none}
+.ubar .ugens{display:flex;gap:2px;margin-top:2px}.ubar .ugens img,.ubar .ugens .noimg{width:20px;height:26px;border-radius:3px;object-fit:cover;object-position:50% 18%}
+.ubar .hpp{font-style:normal;color:#8fd16a;letter-spacing:-1px}.ubar .uhint{opacity:1}
+.cvzoom{right:8px;bottom:180px;display:flex;flex-direction:column;gap:4px}
+.cvzoom button{width:30px;height:30px;border-radius:50%;background:rgba(26,16,9,.9);border:1.5px solid #a07c45;color:#f1c66d;font-size:15px}
+.cvbuff{left:50%;transform:translateX(-50%);bottom:150px;font-size:11px;padding:2px 10px;border-radius:10px;background:rgba(26,16,9,.9);border:1px solid #8fd16a;white-space:nowrap}
+/* 平板 / 电脑：《文明》式布局 */
+@media (min-width:760px){
+  .cvtop{flex-wrap:nowrap;padding:6px 14px;height:54px}
+  .cvtop .chud{order:0;width:auto}
+  .cvlead{flex:0 1 auto;max-width:360px}.cvlead img{width:36px;height:48px}.cvlead b{font-size:15px}.cvlead small{font-size:11px}
+  .cvtop .chud{margin-left:auto}.cvtop .cres{padding:3px 10px}.cvtop .cres b{font-size:16px}
+  .mi{width:34px;height:34px;font-size:14px}
+  .cvrib{top:70px;right:14px;gap:8px}
+  .rv2{width:auto;flex-direction:row;gap:6px;padding:3px 10px 3px 3px;border-radius:30px;background:linear-gradient(90deg,var(--c),rgba(26,16,9,.9));border:1px solid var(--a);box-shadow:0 3px 10px #000a}
+  .rv2 img,.rv2 .noimg{width:44px;height:44px}.rv2 span{align-items:flex-start}.rv2 b{font-size:12.5px}.rv2 small{display:block;font-size:10px;opacity:.85}
+  .cvadv{left:50%;right:auto;transform:translateX(-50%);top:132px;width:min(560px,46vw)}
+  .cvnote{left:auto;right:14px;top:132px;width:300px}
+  .cvleft{left:14px;top:76px;bottom:auto;flex-direction:column;gap:8px}
+  .md{width:auto;flex-direction:row;gap:8px}.md i{width:50px;height:50px;font-size:21px}.md span{align-items:flex-start;font-size:13px}.md small{font-size:10.5px}
+  .cvunit{left:14px;right:auto;bottom:14px;width:380px}
+  .ubar .uface{width:64px;height:84px}.uinfo b{font-size:16px}.uinfo small{font-size:12px}
+  .ubar .ugens img,.ubar .ugens .noimg{width:26px;height:34px}
+  .cvend{right:18px;bottom:18px}
+  .endbtn{width:118px;height:118px}.endbtn b{font-size:21px}.endbtn small{font-size:11px}
+  .nextu{font-size:13px;padding:6px 14px}
+  .cvzoom{right:22px;bottom:200px}.cvzoom button{width:36px;height:36px;font-size:17px}
+  .cvbuff{bottom:24px;font-size:12px}
+}
+@media (min-width:1200px){ .cvunit{width:440px} .cvadv{width:620px} }
+/* ===== 平板 / 电脑适配 ===== */
+@media (min-width:760px){
+  #app{max-width:none}
+  .sbody{padding:10px max(16px,calc((100% - 1000px)/2)) 20px}
+  .shead{padding:12px max(14px,calc((100% - 1000px)/2)) 8px}
+  #rules .rbody{padding:16px max(16px,calc((100% - 860px)/2))}
+  .mbox{max-width:560px}
+  #game{padding:0 max(0px,calc((100% - 1280px)/2)) env(safe-area-inset-bottom)}
+  #menu .btn{width:280px;font-size:17px;padding:12px 18px}
+  .title{font-size:56px}.logo{font-size:80px}
+}
+@media (min-width:760px) and (min-height:700px){
+  .card{--w:46px;--h:62px}
+  .card.big{--w:80px;--h:110px}
+  .card.big .nm{font-size:12px}
+  #hand{height:140px;gap:8px;padding:16px 10px 6px}
+  .pbar{height:60px;gap:10px;padding:6px 12px}
+  .row{min-height:66px}
+  .pitem .card{--w:58px;--h:80px}
+}
+@media (min-width:1100px) and (min-height:860px){
+  .card{--w:54px;--h:74px}
+  .card.big{--w:92px;--h:126px}
+  #hand{height:158px}
+}
+@media (min-width:760px){
+  .fcards.five{grid-template-columns:repeat(6,1fr)}
+  .fcards.five .fname{font-size:14px}
+  .decks{grid-template-columns:1fr 1fr}
+  .leaders,.sleaders{grid-template-columns:repeat(4,1fr)}
+  .dfoot{padding:10px max(10px,calc((100% - 1000px)/2))}
+  .dhead{padding:10px max(10px,calc((100% - 1000px)/2))}
+  .dlist{padding:8px max(10px,calc((100% - 1000px)/2))}
+  #game{padding:0 max(0px,calc((100% - 1120px)/2)) env(safe-area-inset-bottom)}
+  .pbar{font-size:14px}
+  .gens{grid-template-columns:repeat(3,1fr)}.cxs{grid-template-columns:repeat(7,1fr)}
+}
+@media (min-width:900px){ #dList{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-content:start} .pitem .card.big{--w:64px;--h:88px} }
+/* 地图性能：图层比屏幕大 60%，拖动时用 GPU 变换；拖动中暂停动画；常驻的脉冲改成静态 */
+.cv .mapwrap .mapin{position:absolute;left:-30%;top:-30%;width:160%;height:160%;transform-origin:50% 50%;will-change:transform;contain:strict}
+.cv .mapwrap .mapin svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+.cv .mapwrap .mapin .cmapbase{pointer-events:none}
+.cv .mapwrap.dragging *{animation-play-state:paused!important}
+.cv .mapwrap.dragging .cmap2{pointer-events:none}
+.cv svg .pulse2{animation:none;stroke-dasharray:3 2.5;opacity:.85}
+.cv svg .tgline{animation:none}
+.cv svg .unit2.sel .shield{animation:none;stroke-width:2.8}
+.cv .mapwrap:not(.zin) .mlab,.cv .mapwrap:not(.zin) .rlab{opacity:.35}
+/* ===== 统一退出 ===== */
+.mbox{position:relative}
+.mclose{position:sticky;top:-6px;float:right;margin:-8px -8px 0 6px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a3420,#1d140b);border:1.5px solid #a07c45;color:#f1c66d;font-size:16px;line-height:28px;z-index:3;box-shadow:0 2px 8px #000a}
+.mclose:active{transform:scale(.92)}
+#weatherBar .quitBtn{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid #a07c45;background:rgba(26,16,9,.85);color:#f1c66d;z-index:2}
+.cvback span{display:none}
+@media (min-width:760px){ .cvback{width:auto;padding:0 12px 0 8px;border-radius:16px;display:flex;align-items:center;gap:4px} .cvback span{display:inline;font-size:13px} }
+/* ===== 新手目标 / 百科 ===== */
+.cvquest{position:absolute;z-index:5;left:6px;top:196px;max-width:62%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:5px 10px;border-radius:9px;background:linear-gradient(120deg,rgba(74,52,20,.96),rgba(26,16,9,.92));border:1.5px solid #ffd257;color:#f3e6cc;box-shadow:0 3px 12px #000a;animation:qglow 2.4s ease-in-out infinite}
+.cvquest i{font-style:normal;font-size:9.5px;color:#ffd257;letter-spacing:1px}.cvquest b{font-size:13px;color:#ffe08a}.cvquest span{font-size:11px;line-height:1.35;opacity:.9}
+@keyframes qglow{50%{box-shadow:0 0 0 2px #ffd25755,0 3px 14px #000a}}
+.cvnote{top:250px}
+@media (min-width:760px){ .cvquest{left:150px;top:72px;max-width:320px;padding:8px 14px} .cvquest b{font-size:15px} .cvquest span{font-size:12.5px} .cvnote{top:132px} }
+.md.locked{opacity:.45;filter:grayscale(.8)}.md.locked i::after{content:'🔒';position:absolute;font-size:11px;transform:translate(14px,14px)}
+.md i{position:relative}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:6px;border-radius:50%;border:1px solid #a07c45;background:#2a1e12;color:#f1c66d;font-size:12px;vertical-align:middle}
+.wiki{font-size:13.5px;line-height:1.7;background:#1d1610;border:1px solid #3e3226;border-radius:8px;padding:8px 10px}.wiki b{color:#ffe08a}
+.wikis{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wk{padding:9px 6px;border-radius:8px;background:#1d1610;border:1px solid #5a4a30;color:#f3e6cc;font-size:13px}
+.qgoal{font-size:14.5px;color:#ffe08a;margin:4px 0 8px}
+.qlist{list-style:none;padding:0;margin:4px 0;display:flex;flex-direction:column;gap:3px}
+.qlist li{display:flex;align-items:baseline;gap:6px;font-size:12px;opacity:.5}.qlist li.done{opacity:.75}.qlist li.cur{opacity:1;color:#ffe08a}
+.qlist i{font-style:normal;width:18px;text-align:center;color:#8fd16a}.qlist small{opacity:.8}
+.qunlock{display:inline-block;padding:2px 10px;border-radius:10px;background:#8fd16a;color:#1a120a;font-size:12px;font-weight:bold;margin-bottom:4px}
+.qdone{text-align:center}.qdone h3{margin:6px 0 2px}.qrw{color:#8fd16a;font-size:14px;margin:0}
+.qseal{display:inline-block;width:56px;height:56px;line-height:52px;border:3px solid #d0382a;color:#d0382a;font-size:34px;border-radius:8px;transform:rotate(-10deg);font-family:"Noto Serif SC","Songti SC",serif;animation:sealIn .35s both}
+.gtog{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:8px;background:#1d1610;border:1px solid #8fd16a;margin:6px 0}
+.gtog input{margin-top:3px;width:18px;height:18px}.gtog span{display:flex;flex-direction:column}.gtog small{opacity:.8;font-size:11.5px}
+.cdiff .dl.rec{border-color:#8fd16a}.cdiff .rec{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;margin-left:4px}
+.qdone .wiki.sm{font-size:12px;text-align:left;margin:4px 0 8px}
+.ctip{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:8px 10px;border-radius:9px;background:linear-gradient(120deg,#22361a,#1a1410);border:1.5px solid #8fd16a;box-shadow:0 0 12px #8fd16a33;text-align:left}
+.ctip img,.ctip .noimg{width:40px;height:54px;object-fit:cover;object-position:50% 18%;border-radius:6px;flex:none}
+.ctip b{color:#b8f08a;font-size:13px}.ctip p{margin:3px 0 0;font-size:12.5px;line-height:1.6}.ctip p b{color:#ffe08a;font-size:12.5px}
+.recbtn{box-shadow:0 0 0 2px #8fd16a,0 0 14px #8fd16a!important;position:relative}
+.recbtn::after{content:'推荐';position:absolute;top:-8px;right:-6px;font-size:9.5px;padding:0 5px;border-radius:6px;background:#8fd16a;color:#1a120a;font-weight:bold}
+/* ===== 主菜单 v3.3 · 文明式 ===== */
+#menu{padding:0;overflow:hidden;align-items:stretch;justify-content:stretch;gap:0;background:#120a06}
+#menu .mbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#menu .mpaint{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:45% 50%;animation:kenburns 48s ease-in-out infinite alternate;transform-origin:45% 45%}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.5%,-1%)}}
+#menu .mshade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#3a2016,#120a06 75%)}
+#menu.haspaint .mshade{background:linear-gradient(180deg,rgba(18,10,6,.15),transparent 30%,transparent 55%,rgba(12,7,4,.75) 100%)}
+#menu .mciv{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+/* 左侧指令栏（手机：底部面板） */
+#menu .mside{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px 14px 10px;
+  background:linear-gradient(180deg,rgba(28,17,11,.94),rgba(14,8,5,.97));border-top:2px solid #b8893e;
+  box-shadow:0 -10px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,150,.25);animation:sideIn .5s .05s both}
+#menu .mside::before{content:'';position:absolute;inset:5px;border:1px solid rgba(184,137,62,.35);pointer-events:none;border-radius:2px}
+@keyframes sideIn{from{transform:translateY(30px);opacity:0}}
+#menu .mhead{position:absolute;left:0;right:0;bottom:calc(100% + 18px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.theme-sg #menu .logo{width:64px;height:64px;font-size:46px;animation:stampIn .45s .2s both}
+@keyframes stampIn{from{transform:scale(2.2) rotate(-14deg);opacity:0}70%{transform:scale(.94) rotate(-4deg);opacity:1}to{transform:scale(1) rotate(-4deg)}}
+#menu .mtit{display:flex;flex-direction:column;align-items:center}
+#menu .title{font-size:58px;letter-spacing:20px;margin-left:20px;line-height:1.1;color:#f1c66d;text-shadow:0 3px 0 #000,0 0 24px rgba(0,0,0,.6);animation:brushIn .7s .3s both}
+#menu.haspaint .title{color:#17100b;text-shadow:0 0 18px rgba(240,228,200,.9),0 0 2px rgba(240,228,200,.9);font-family:var(--kai,serif)}
+@keyframes brushIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#menu .subtitle{font-size:12px;letter-spacing:3px;color:#d8b48a;margin-top:2px;animation:fadeUp .5s .5s both}
+#menu.haspaint .subtitle{color:#3a2a1c;text-shadow:0 0 8px rgba(240,228,200,.95);font-weight:600}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+#menu .morn{position:relative;height:9px;margin:0 6px;flex:none}
+#menu .morn::before{content:'';position:absolute;left:0;right:0;top:4px;height:1px;background:linear-gradient(90deg,transparent,#b8893e 18%,#b8893e 82%,transparent)}
+#menu .morn i{position:absolute;left:50%;top:0;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#1a0f09;border:1px solid #d9a85a}
+#menu .mside>.morn:first-of-type{display:none}
+#menu .mlist{display:flex;flex-direction:column;gap:4px}
+#menu .mitem{position:relative;display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:3px;background:transparent;color:#efe2c6;cursor:pointer;font-family:inherit;animation:fadeUp .4s both}
+#menu .mitem:nth-child(1){animation-delay:.25s}#menu .mitem:nth-child(2){animation-delay:.3s}#menu .mitem:nth-child(3){animation-delay:.35s}#menu .mitem:nth-child(4){animation-delay:.4s}#menu .mitem:nth-child(5){animation-delay:.45s}
+#menu .mitem::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:2px;background:#e9b94e;transform:scaleY(0);transition:transform .15s}
+#menu .mitem:hover,#menu .mitem:focus-visible{background:linear-gradient(90deg,rgba(233,185,78,.2),rgba(233,185,78,.03));outline:none}
+#menu .mitem:hover::before,#menu .mitem:focus-visible::before{transform:scaleY(1)}
+#menu .mitem:active{background:rgba(233,185,78,.25)}
+#menu .ti{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:4px;font-style:normal;font-size:22px;font-family:var(--kai,serif);color:#f3e2bd;
+  background:linear-gradient(180deg,#4a3420,#24170d);box-shadow:inset 0 0 0 1px #b8893e,inset 0 0 0 3px #1a0f09,inset 0 0 0 4px rgba(184,137,62,.5)}
+#menu .tchal .ti{background:radial-gradient(circle at 35% 30%,#d4372b,#7a1410);color:#fbe9cf}
+#menu .tpri .ti{background:radial-gradient(circle at 35% 30%,#f0c050,#93611a);color:#20140a}
+#menu .tt{display:flex;flex-direction:column;min-width:0;flex:1}
+#menu .tt b{font-size:17px;letter-spacing:3px;font-weight:700;color:#f6e7c4}
+#menu .tchal .tt b{color:#ffc9a0}#menu .tpri .tt b{color:#ffe08a}
+#menu .tsub{font-size:11.5px;color:#b9a27c;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .tgo{font-style:normal;font-size:20px;color:#b8893e;opacity:.55}
+#menu .mitem .newtag{font-size:10px;vertical-align:2px;margin-left:6px;letter-spacing:1px}
+#menu .mtools{display:flex;gap:6px;justify-content:center;margin:0}
+#menu .mt{background:rgba(0,0,0,.25);border:1px solid rgba(184,137,62,.4);color:#cbb68e;font:12.5px/1 inherit;font-family:inherit;padding:6px 12px;border-radius:3px;cursor:pointer;width:auto;margin:0}
+#menu .mfoot{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:6px 14px calc(6px + env(safe-area-inset-bottom));background:#0b0604;border-top:1px solid #3a2814;font-size:11px;color:#9c8664;min-height:26px}
+#menu .mver{flex:none;color:#7d6a4c;letter-spacing:1px}
+#menu .mtip{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .mtip b{color:#d9a85a;margin-right:8px;font-weight:600}
+#menu .mtip.in{animation:fadeUp .5s both}
+/* 主公展示（手机上隐藏，只在大屏显示） */
+#menu .mleader{display:none}
+@media (max-height:700px) and (max-width:759px){ #menu .tsub{display:none} #menu .mitem{padding:6px 10px} #menu .ti{width:32px;height:32px;font-size:19px} .theme-sg #menu .logo{width:50px;height:50px;font-size:36px} #menu .title{font-size:46px} }
+@media (min-width:760px){
+  #menu .mciv{flex-direction:row;justify-content:space-between;align-items:stretch}
+  #menu .mside{width:360px;flex:none;justify-content:center;gap:12px;padding:34px 26px 24px;border-top:0;border-right:2px solid #b8893e;
+    background:linear-gradient(90deg,rgba(16,9,5,.97),rgba(26,15,9,.93));box-shadow:12px 0 40px rgba(0,0,0,.55),inset -1px 0 0 rgba(255,220,150,.2);animation-name:sideInX}
+  @keyframes sideInX{from{transform:translateX(-40px);opacity:0}}
+  #menu .mhead{position:static;pointer-events:auto;margin-bottom:6px}
+  .theme-sg #menu .logo{width:84px;height:84px;font-size:60px}
+  #menu .title,#menu.haspaint .title{font-size:68px;letter-spacing:24px;margin-left:24px;color:#f1c66d;text-shadow:0 3px 0 #000,0 0 24px rgba(241,198,109,.3);font-family:inherit}
+  #menu .subtitle,#menu.haspaint .subtitle{color:#c9ad80;text-shadow:none;font-weight:400}
+  #menu .mside>.morn:first-of-type{display:block}
+  #menu .mitem{padding:11px 12px}
+  #menu .ti{width:44px;height:44px;font-size:26px}
+  #menu .tt b{font-size:19px}#menu .tsub{font-size:12.5px}
+  #menu .mt{font-size:13px;padding:7px 14px}
+  #menu .mleader{display:flex;align-items:flex-end;justify-content:flex-end;padding:28px 34px;flex:1;min-width:0}
+  #menu .mlcard{display:flex;align-items:flex-end;gap:0;max-width:560px;animation:fadeUp .6s .4s both}
+  #menu .mlart{position:relative;flex:none;width:210px;aspect-ratio:3/4;background:var(--c);border:3px solid var(--a);outline:2px solid #1a0f09;box-shadow:0 0 0 5px #b8893e,0 18px 40px rgba(0,0,0,.6);cursor:pointer;overflow:hidden}
+  #menu .mlart img{width:100%;height:100%;object-fit:cover;display:block;animation:mlIn .6s both}
+  @keyframes mlIn{from{opacity:0;transform:scale(1.06)}}
+  #menu .mlglyph{display:flex;align-items:center;justify-content:center;height:100%;font-size:90px;color:#f3e2bd}
+  #menu .mlban{position:absolute;left:0;top:10px;padding:4px 12px 4px 8px;background:var(--c);color:#fbefd5;font-size:13px;letter-spacing:3px;box-shadow:0 2px 6px rgba(0,0,0,.5);border-right:3px solid var(--a)}
+  #menu .mlvo{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;border:1px solid var(--a);background:rgba(0,0,0,.55);color:#fff;font-size:15px;cursor:pointer}
+  #menu .mlinfo{position:relative;margin-left:-6px;margin-bottom:18px;padding:16px 18px 14px 24px;max-width:330px;background:linear-gradient(180deg,rgba(24,14,8,.94),rgba(12,7,4,.95));border:1px solid #b8893e;border-left:0;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  #menu .mlname{font-size:30px;font-family:var(--kai,serif);color:#f6e2b4;letter-spacing:4px;line-height:1.1}
+  #menu .mlname small{display:block;font-family:inherit;font-size:12px;letter-spacing:2px;color:var(--a);margin-top:4px;filter:brightness(1.4)}
+  #menu .mlskill{font-size:12.5px;line-height:1.55;color:#d8c6a2;margin-top:10px}
+  #menu .mlskill b{color:#ffd48a;font-weight:600}
+  #menu .mlquote{font-size:13px;line-height:1.55;color:#cdb790;margin-top:8px;font-style:italic;border-left:2px solid var(--a);padding-left:8px}
+  #menu .mldots{display:flex;gap:6px;margin-top:12px}
+  #menu .mldots button{width:28px;height:28px;border-radius:50%;border:1px solid var(--d);background:rgba(0,0,0,.4);color:#e8d6aa;font-size:12px;cursor:pointer;font-family:var(--kai,serif);padding:0}
+  #menu .mldots button.on{background:var(--d);color:#140c06;font-weight:700;box-shadow:0 0 10px var(--d)}
+  #menu.haspaint .mshade{background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 40%),linear-gradient(180deg,transparent 60%,rgba(10,6,4,.55))}
+  #menu .mfoot{font-size:12px;padding:7px 22px}
+}
+@media (min-width:760px) and (max-height:640px){ #menu .mside{padding:16px 22px;gap:6px} #menu .mhead{flex-direction:row;gap:14px} .theme-sg #menu .logo{width:56px;height:56px;font-size:40px} #menu .title,#menu.haspaint .title{font-size:44px} #menu .mitem{padding:6px 10px} #menu .mlart{width:150px} }
+@media (min-width:1300px){ #menu .mside{width:400px;padding:40px 34px} #menu .mlart{width:260px} #menu .mlinfo{max-width:380px} }
+@media (max-width:759px){
+  #menu.haspaint .mhead::before{content:'';position:absolute;left:50%;top:52%;width:120%;height:150%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(242,235,220,.92) 0%,rgba(242,235,220,.7) 38%,rgba(242,235,220,0) 68%);z-index:-1}
+  #menu.haspaint .mpaint{object-position:40% 50%}
+}
+/* v3.3b 半透明：让背景画透出来 */
+#menu.haspaint .mside{background:linear-gradient(180deg,rgba(24,14,9,.18),rgba(14,8,5,.55) 70%,rgba(10,6,4,.7));border-top-color:rgba(184,137,62,.7);box-shadow:none;backdrop-filter:none}
+#menu.haspaint .mside::before{border-color:rgba(184,137,62,.25)}
+#menu.haspaint .mitem{background:rgba(16,10,6,.62);border:1px solid rgba(184,137,62,.35);border-radius:6px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#menu.haspaint .mitem:hover,#menu.haspaint .mitem:focus-visible{background:linear-gradient(90deg,rgba(90,62,24,.78),rgba(20,12,7,.66))}
+#menu.haspaint .mlist{gap:7px}
+#menu.haspaint .tt b{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#menu.haspaint .tsub{color:#d8c49e;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+#menu.haspaint .mt{background:rgba(16,10,6,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#menu.haspaint .morn{display:none}
+#menu.haspaint .mfoot{background:rgba(10,6,4,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#menu.haspaint .mshade{background:linear-gradient(180deg,transparent 55%,rgba(10,6,4,.35))}
+@media (max-width:759px){
+  #menu.haspaint .mhead::before{background:radial-gradient(ellipse at center,rgba(242,235,220,.7) 0%,rgba(242,235,220,.35) 40%,rgba(242,235,220,0) 66%)}
+  #menu.haspaint .mside{padding:12px 12px 8px;border-top:0}
+  #menu.haspaint .mside::before{display:none}
+}
+@media (min-width:760px){
+  #menu.haspaint .mside{background:linear-gradient(90deg,rgba(14,8,5,.78),rgba(22,13,8,.5));border-right:2px solid rgba(184,137,62,.75);box-shadow:8px 0 30px rgba(0,0,0,.25);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  #menu.haspaint .mside>.morn:first-of-type{display:block}
+  #menu.haspaint .mlinfo{background:linear-gradient(180deg,rgba(24,14,8,.8),rgba(12,7,4,.82));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  #menu.haspaint .mshade{background:linear-gradient(180deg,transparent 65%,rgba(10,6,4,.35))}
+}
+@media (max-width:759px){ #menu.haspaint .subtitle{background:rgba(244,238,224,.82);padding:3px 10px;border-radius:12px;margin-top:6px} }
+@media (min-width:760px){
+  #menu.haspaint .mside{background:linear-gradient(90deg,rgba(14,8,5,.84),rgba(22,13,8,.62))}
+  #menu.haspaint .subtitle{color:#e6cf9f;text-shadow:0 1px 3px #000}
+}
+/* ===== 征战地图 · 绢本底（MAP_SILK） ===== */
+.cv .mapwrap.silk{background:#c9cfc6}
+.cv .silk svg .coast{stroke:#5a4630;stroke-width:1.4;opacity:.75}
+.cv .silk svg .wave{stroke:#4f727a;opacity:.4}
+.cv .silk svg .tree{fill:#4a6a3a;opacity:.5}.cv .silk svg .sand{fill:#9a7a42;opacity:.4}.cv .silk svg .grass{stroke:#6a7a3a;opacity:.55}
+.cv .silk svg .rv0{stroke:#f3ecdc;opacity:.7}.cv .silk svg .rv1{stroke:#5f8f9c;opacity:.9}
+.cv .silk svg .lake{fill:#9fb9bc;stroke:#5a7a82;stroke-width:1.2}
+.cv .silk svg .pk{fill:#b4a486;stroke:#3a2e20;stroke-width:.55}.cv .silk svg .pkd{fill:#6e5e46;stroke:#3a2e20;stroke-width:.55}.cv .silk svg .snow{fill:#fbf7ee;opacity:.9}
+.cv .silk svg .mlab{fill:#4a3a28;opacity:.7}
+.cv .silk svg .rlab{fill:#2f5f6c;opacity:.85}
+.cv .silk svg .wall0{stroke:#2a1e12;opacity:.7}.cv .silk svg .wall1{stroke:#c9b48a}
+.cv .silk svg .tower{fill:#a8946a;stroke:#2a1e12}
+.cv .silk svg .compass circle{stroke:#5a4630;opacity:.7}.cv .silk svg .compass path{fill:#8a2a1a;opacity:.85}.cv .silk svg .compass .c2{fill:#5a4630}.cv .silk svg .compass text{fill:#3a2414}
+.cv .silk svg .cartouche rect{fill:#efe4c8;stroke:#8a2a1a}.cv .silk svg .cartouche .in{stroke:#a8743a}
+.cv .silk svg .cartouche text{fill:#3a2414}.cv .silk svg .cartouche .sm{fill:#6a5032}
+.cv .silk svg .sealab{fill:#3f5f68;opacity:.42}
+.cv .silk svg .tf{opacity:.3}.cv .silk svg .tf.me{opacity:.38}
+.cv .silk svg .pb{stroke:#5a4630;opacity:.45}
+.cv .silk svg .prov2{fill:#3a2a1a;opacity:.22}
+.cv .silk svg .rd2{stroke:#7a5a34;opacity:.7}.cv .silk svg .rd2.mine{stroke:#b8860b;opacity:.95}
+/* ===== 逐鹿天下开局页、结局背景 ===== */
+#chal.cstart{background:linear-gradient(180deg,rgba(16,10,6,.1) 0,rgba(16,10,6,.35) 18%,rgba(16,10,6,.8) 42%,rgba(14,8,5,.92) 100%),var(--campbg,none) center top/cover no-repeat,#1a100a}
+@media (min-width:760px){ #chal.cstart{background:linear-gradient(180deg,rgba(16,10,6,.05) 0,rgba(16,10,6,.45) 30%,rgba(14,8,5,.85) 60%),var(--campbg,none) center 20%/cover no-repeat,#1a100a} }
+#chal.cstart .shead{background:rgba(14,8,5,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#chal.cstart .scn{background:rgba(22,15,10,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#chal.cstart .scn.on{background:rgba(70,48,20,.88)}
+#chal.cstart .lintro{text-shadow:0 1px 3px #000}
+.mbox.campendbox{background:linear-gradient(180deg,rgba(20,12,8,.25) 0,rgba(20,12,8,.5) 32%,rgba(14,8,5,.9) 62%),var(--campend,none) left top/cover no-repeat,#1a100a}
+.mbox.campendbox .big-result{text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.8);margin-top:20px}
+#chal.cstart .shead{background:rgba(14,8,5,.8)}
+#chal.cstart .lintro{background:rgba(16,10,6,.74);padding:10px 12px;border-radius:8px;border:1px solid rgba(184,137,62,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1;color:#e8dcc0}
+#chal.cstart .sub{display:inline-block;background:rgba(16,10,6,.7);padding:2px 10px;border-radius:10px;text-shadow:none}
+/* ===== 插画城池（MAP_SPR） ===== */
+.cv svg .city3{cursor:pointer}
+.cv svg .city3 .hit{fill:transparent}
+.cv svg .cshadow{fill:#2a1e12;opacity:.09}
+.cv svg .city3.fog .cspr{filter:saturate(.75)}
+.cv svg .city3.hmove .hl{stroke:#6fe08a}.cv svg .city3.hatk .hl{stroke:#ff5a4a}
+.cv svg .pole{stroke:#3a2a1a;stroke-width:.9}
+.cv svg .cflt{fill:#fff;font-size:5px;text-anchor:middle;font-weight:bold}
+.cv svg .plr{fill:#f6eedb;stroke:#8a7458;stroke-width:.7;filter:drop-shadow(0 .6px .6px rgba(0,0,0,.35))}
+.cv svg .pl.me .plr{stroke-width:1.2}
+.cv svg .pln{fill:#24170c;font-size:8.2px;text-anchor:middle;font-weight:bold;letter-spacing:.4px}
+.cv svg .pl.neu .pln{fill:#4a3a2a}
+.cv svg .plseal{fill:#b8261c}.cv svg .plsealt{fill:#fbe9cf;font-size:6.4px;text-anchor:middle;font-weight:bold}
+.cv svg .mspr{pointer-events:none}
 </style>
 </head>
 <body>
 <div id="app">
   <section id="menu" class="screen on">
-    <div class="logo" id="menuLogo"></div>
-    <div class="title" id="menuTitle"></div>
-    <div class="subtitle" id="menuSub"></div>
-    <button class="btn" data-go="tutorial">新手教程</button>
-    <button class="btn pri" data-go="setup">开始对战</button>
-    <button class="btn chalbtn" data-go="chal">逐鹿天下</button>
-    <button class="btn" data-go="deck">组建牌组</button>
-    <div class="mtools"><button class="mt" data-go="rules">📜 规则</button><button class="mt" id="voMenu">语音：开</button><button class="mt" id="sfxMenu">音效：开</button></div>
+    <div class="mbg" id="menuBg"></div>
+    <div class="mciv">
+      <aside class="mside">
+        <div class="mhead">
+          <div class="logo" id="menuLogo"></div>
+          <div class="mtit"><div class="title" id="menuTitle"></div><div class="subtitle" id="menuSub"></div></div>
+        </div>
+        <div class="morn"><i></i></div>
+        <nav class="mlist">
+          <button class="mitem tchal chalbtn" data-go="chal"><i class="ti">征</i><span class="tt"><b>逐鹿天下</b><span class="tsub">像《文明》一样攻城略地、招揽名将</span></span><em class="tgo">›</em></button>
+          <button class="mitem tpri" data-go="setup"><i class="ti">战</i><span class="tt"><b>开始对战</b><span class="tsub">选阵营与主公，和 AI 来一局</span></span><em class="tgo">›</em></button>
+          <button class="mitem" data-go="tutorial"><i class="ti">学</i><span class="tt"><b>新手教程</b><span class="tsub">八场经典战役，学会全部玩法</span></span><em class="tgo">›</em></button>
+          <button class="mitem" data-go="deck"><i class="ti">组</i><span class="tt"><b>组建牌组</b><span class="tsub">五个阵营，自由搭配卡牌</span></span><em class="tgo">›</em></button>
+          <button class="mitem" data-go="rules"><i class="ti">典</i><span class="tt"><b>规则</b><span class="tsub">三局两胜、天时、主公技一页看懂</span></span><em class="tgo">›</em></button>
+        </nav>
+        <div class="morn"><i></i></div>
+        <div class="mtools"><button class="mt" id="voMenu">语音：开</button><button class="mt" id="sfxMenu">音效：开</button></div>
+      </aside>
+      <div class="mleader" id="menuLeader"></div>
+    </div>
+    <div class="mfoot"><span class="mver">v3.3</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -1787,12 +2175,39 @@ async function runToast() {
 }
 
 // ---------- 弹窗 ----------
-function modal(html) { const m = $('#modal'); const b = m.querySelector('.mbox'); b.innerHTML = html; m.classList.remove('hidden'); b.scrollTop = 0; return b; }
+// 弹窗：只要里面有「关闭 / 返回 / 取消」一类按钮，就在右上角自动加 ✕，点遮罩、按 Esc、手机返回键也能关；
+// 没有这类按钮的（必须做选择的事件、战报、俘虏处置）不加，避免误关。
+const CANCEL_SEL = '#mX,#chX,#cfN,#crN,#pN,#qN,#aX,#mClose,[data-close]';
+function modal(html) {
+  const m = $('#modal'); const b = m.querySelector('.mbox'); b.classList.remove('campendbox'); b.innerHTML = html;
+  if (b.querySelector(CANCEL_SEL)) b.insertAdjacentHTML('afterbegin', '<button class="mclose" aria-label="关闭" title="关闭（Esc）">✕</button>');
+  m.classList.remove('hidden'); b.scrollTop = 0; return b;
+}
 function closeModal() { $('#modal').classList.add('hidden'); }
+const modalOpen = () => !$('#modal').classList.contains('hidden');
+// 关掉当前弹窗（等同点它自己的关闭按钮）；必须选择的弹窗返回 false
+function modalCancel() {
+  if (!modalOpen()) return false;
+  const c = document.querySelector('#modal .mbox').querySelector(CANCEL_SEL);
+  if (!c) return false;
+  c.click(); return true;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#modal .mclose')) { e.stopPropagation(); modalCancel(); return; }
+  if (e.target.id === 'modal') modalCancel();  // 点遮罩
+}, true);
 
 // ---------- 对战渲染 ----------
 function myTurn() { return !!UI.turnResolve; }
+// 本局比分拉开 15 以上时，领先或落后的一方主公说一句（每局一次）
+function voLeadCheck() {
+  const g = UI.game; if (!g || g.s.over || typeof voLordEv !== 'function') return;
+  const d = g.score(0) - g.score(1), r = g.s.round; if (Math.abs(d) < 15 || UI.voLeadR === r) return;
+  UI.voLeadR = r; const lead = d > 0 ? 0 : 1;
+  if (Math.random() < 0.5) voLordEv('lead', lead, 900); else voLordEv('behind', 1 - lead, 900);
+}
 function render() {
+  voLeadCheck();
   const g = UI.game; if (!g) return;
   g.calc();
   renderBar(1); renderBar(0);
@@ -1800,7 +2215,7 @@ function render() {
   const w = g.s.weather, wsp = { melee: 'frost', ranged: 'fog', siege: 'rain' }, wn = {};
   for (const r of ROWS) { const c = CARD_BY_ID['sp_' + (((g.s.wsrc || {})[r]) || wsp[r])]; wn[r] = (THEME.glyph ? '' : c.icon + ' ') + c.name; }
   const on = ROWS.filter(r => w[r]).filter((r, k, arr) => !(g.s.wsrc && g.s.wsrc[r] === 'storm' && arr.slice(0, k).some(x => g.s.wsrc[x] === 'storm')));
-  $('#weatherBar').innerHTML = (on.length ? on.map(r => `<span>${wn[r]}</span>`).join('') : `<span class="r">第 ${g.s.round} 局 · ${V.weather}晴好</span>`) + `<button class="voBtn" data-act="vo">${VO.on ? '🔊' : '🔇'}</button>`;
+  $('#weatherBar').innerHTML = (on.length ? on.map(r => `<span>${wn[r]}</span>`).join('') : `<span class="r">第 ${g.s.round} 局 · ${V.weather}晴好</span>`) + `<button class="voBtn" data-act="vo">${VO.on ? '🔊' : '🔇'}</button><button class="quitBtn" data-act="gquit">‹ 退出</button>`;
   renderHand(); renderTip(); renderCoach();
   document.querySelectorAll('#game .card[data-uid]').forEach(e => {
     const u = e.dataset.uid; if (!u) return;
@@ -1922,6 +2337,7 @@ $('#game').addEventListener('click', e => {
   }
   if (a === 'tutquit') return tutQuit();
   if (a === 'vo') return voToggle();
+  if (a === 'gquit') return gameQuitMenu();
   if (a === 'leader') { if (TUT.cur && !TUT.cur.leader && +actEl.dataset.side === 0) { tutNag(); return; } return leaderModal(+actEl.dataset.side); }
   if (a === 'grave') return graveModal(+actEl.dataset.side);
   if (a === 'cancel') { UI.sel = null; UI.targets = null; UI.inspect = null; render(); return; }
@@ -2076,12 +2492,15 @@ const hooks = {
   fx(t, d) { if (FXH[t]) FXH[t](d); },
   roundStamp(info) { return fxRound(info); },
   reveal(cards, title) {  // 曹丕：看对手手牌
+    if (!UI.game) return Promise.resolve();
     return new Promise(res => {
       const b = modal(`<h3>${title}</h3><div class="pick">${cards.map(c => cardHTML(c, 'big')).join('')}</div><p><small>只有你能看到，对手不知道你看了哪几张。</small></p><div class="btns"><button class="btn pri" id="rvOk">记住了</button></div>`);
       b.querySelector('#rvOk').onclick = () => { closeModal(); res(); };
     });
   },
   roundEnd(info) {
+    if (!UI.game) return Promise.resolve();
+    if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
     return new Promise(res => {
       const g = UI.game;
       const title = info.winner === 0 ? '🏆 你赢下了这一局' : info.winner === 1 ? '💀 你输掉了这一局' : '⚖️ 平局，双方各失一颗宝石';
@@ -2090,7 +2509,7 @@ const hooks = {
         ${info.notes.map(n => `<p><small>· ${n}</small></p>`).join('')}
         <p><small>剩余宝石：你 ${'♦'.repeat(g.P(0).lives) || '—'} · 对手 ${'♦'.repeat(g.P(1).lives) || '—'}　手牌：你 ${g.P(0).hand.length} · 对手 ${g.P(1).hand.length}</small></p>
         <div class="btns"><button class="btn pri" id="rNext">${info.over ? '查看结果' : '下一局'}</button></div>`);
-      b.querySelector('#rNext').onclick = () => { closeModal(); if (TUT.on && TUT.L && TUT.L.stopRound === info.round && !info.over) { UI.game.s.over = true; res(); finishLesson(); return; } res(); };
+      b.querySelector('#rNext').onclick = () => { closeModal(); if (!info.over && g.P(0).lives === 1 && g.P(1).lives === 1 && typeof voLordEv === 'function') voLordEv('final', Math.random() < 0.5 ? 0 : 1, 1200, true); if (TUT.on && TUT.L && TUT.L.stopRound === info.round && !info.over) { UI.game.s.over = true; res(); finishLesson(); return; } res(); };
     });
   },
   gameOver(w) {
@@ -2110,6 +2529,38 @@ const hooks = {
   roundStart() {},
 };
 
+// 对战中退出：普通对战 = 认输回主菜单；征战 = 撤退（算这一仗打输）；教程 = 退出本课
+function gameQuitMenu() {
+  const g = UI.game; if (!g) return show('menu');
+  if (TUT.on) { const q = document.querySelector('[data-act="tutquit"]'); if (q) q.click(); return; }
+  const B = UI.chal;
+  const lose = B ? (B.kind === 'attack' ? `算作攻城失败：名望 −1，${B.uid ? '这支军团兵力 −1' : '折损粮草'}。` : B.kind === 'defense' ? `算作守城失败：${campCityName(B.cityId)}会丢掉。` : B.kind === 'rebel' ? `算作平叛失败：${campCityName(B.cityId)}会脱离。` : '算作比试落败。') : '';
+  const m = modal(`<h3>${B ? '撤出这一战？' : '退出对战？'}</h3><p>${B ? lose : '这一局不会记录，直接回到主菜单。'}</p>
+    <div class="btns">${B ? '<button class="btn warn" id="qRet">撤退（算输）</button>' : '<button class="btn warn" id="qMenu">认输，回主菜单</button><button class="btn" id="qRe">重开一局</button>'}<button class="btn" id="qN">继续作战</button></div>`);
+  m.querySelector('#qN').onclick = closeModal;
+  const stop = () => { g.s.over = true; g.aborted = true; UI.game = null; UI.turnResolve = null; };
+  if (B) m.querySelector('#qRet').onclick = () => { closeModal(); const st = campGet(); stop(); campAfterBattle(st, B, false, false, false); };
+  else {
+    m.querySelector('#qMenu').onclick = () => { closeModal(); stop(); show('menu'); };
+    m.querySelector('#qRe').onclick = () => { closeModal(); stop(); startGame(); };
+  }
+}
+// 统一的「返回」：Esc 键、手机返回手势都走这里 —— 先关弹窗，再一层层往回退
+function goBack() {
+  if (modalOpen()) { modalCancel(); return true; }
+  const on = (document.querySelector('.screen.on') || {}).id;
+  if (on === 'game') { if (UI.game) gameQuitMenu(); else show('menu'); return true; }
+  if (on === 'setup') { const b = $('#suBack'); if (b) b.click(); return true; }
+  if (on === 'chal') { if (UI.campSel) { UI.campSel = null; renderChal(); return true; } if (typeof markChalButton === 'function') markChalButton(); show('menu'); return true; }
+  if (on && on !== 'menu') { const b = document.querySelector(`#${on} .shead [data-go], #${on} [data-go="menu"]`); if (b) b.click(); else show('menu'); return true; }
+  return false;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (goBack()) e.preventDefault(); } });
+// 手机返回键 / 浏览器后退：留一个占位历史，后退时执行 goBack，在主菜单时放行
+try {
+  history.pushState({ zl: 1 }, '');
+  window.addEventListener('popstate', () => { if (goBack()) { try { history.pushState({ zl: 1 }, ''); } catch (e) {} } });
+} catch (e) {}
 function chosenDeck(fac, choice) {
   if (choice && choice !== 'custom') { const p = PRESETS.find(x => x.id === choice); if (p && p.faction === fac) { const d = presetDeck(p); const ov = UI.setup.leadOv && UI.setup.leadOv[p.id]; if (ov) d.leader = ov; return { deck: d, name: p.name }; } }
   return { deck: JSON.parse(JSON.stringify(SAVE.decks[fac])), name: '我的牌组' };
@@ -2217,8 +2668,45 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
   show(go);
 }));
 renderRules();
+// 主菜单（文明式）：水墨长卷背景 + 左侧指令栏 + 右侧主公展示
+function menuTips() { return ['名将不受天时影响，也不会被焚营烧掉。', '第一局输了不要紧，留着好牌，三局两胜。', '让过（放弃本局）也是一种战术：手牌多的一方赢在后面。', '逐鹿天下里，招降守将能让他成为你的名将。', '同名的「同袍」单位放在一起，战力翻倍。', '擂鼓能让一整排的战力翻倍。', '逐鹿天下选「入门」难度，前十二回合不会被偷袭。', '组牌时单位至少要 22 张，计策最多 10 张。']; }
+function menuArt() {
+  const bg = $('#menuBg'); if (!bg) return;
+  const sg = THEME.key === 'sg';
+  bg.innerHTML = sg && typeof MENU_BG !== 'undefined' && MENU_BG ? `<img class="mpaint" src="${MENU_BG}" alt=""><div class="mshade"></div>` : '<div class="mshade"></div>';
+  $('#menu').classList.toggle('haspaint', !!(sg && typeof MENU_BG !== 'undefined' && MENU_BG));
+  const d = $('#menu [data-go="deck"] .tsub'); if (d && typeof PLAYABLE_FACTIONS !== 'undefined') d.textContent = PLAYABLE_FACTIONS.length + ' 个阵营，自由搭配卡牌';
+  const tip = $('#menuTip'); if (tip && !sg) tip.textContent = '';
+  if (tip && sg) { let k = Math.floor(Math.random() * menuTips().length); const show = () => { tip.innerHTML = '<b>军师小贴士</b>' + menuTips()[k % menuTips().length]; k++; }; show(); clearInterval(UI.tipT); UI.tipT = setInterval(() => { if ($('#menu').classList.contains('on')) { tip.classList.remove('in'); void tip.offsetWidth; show(); tip.classList.add('in'); } }, 9000); }
+  if (sg) menuLeader(UI.menuFac);
+}
+function menuLeader(fac) {
+  const box = $('#menuLeader'); if (!box || typeof FACTIONS === 'undefined') return;
+  const order = typeof PLAYABLE_FACTIONS !== 'undefined' ? PLAYABLE_FACTIONS : Object.keys(FACTIONS);
+  if (!fac || !order.includes(fac)) fac = order[Math.floor(Math.random() * order.length)];
+  UI.menuFac = fac;
+  const F = FACTIONS[fac], L = LEADER_BY_ID[(SAVE.decks[fac] || {}).leader] || LEADERS.find(l => l.faction === fac);
+  if (!L) { box.innerHTML = ''; return; }
+  const m = /【(.+?)】(.*)/.exec(L.desc || '') || [0, '', L.desc || ''];
+  const VL = typeof VO_LEADER !== 'undefined' && VO_LEADER[L.name];
+  const quote = VL ? VL.start : (typeof LEADER_LINES !== 'undefined' && LEADER_LINES[L.name] ? LEADER_LINES[L.name][0] : '');
+  box.style.setProperty('--c', F.color[0]); box.style.setProperty('--a', F.accent);
+  box.innerHTML = `<div class="mlcard">
+    <div class="mlart">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : `<span class="mlglyph">${L.icon || F.emblem}</span>`}<span class="mlban">${F.full}</span>${VL ? '<button class="mlvo" data-mlvo title="听主公说话">🔊</button>' : ''}</div>
+    <div class="mlinfo"><div class="mlname">${L.name}<small>${F.full} · 主公</small></div>
+      ${m[1] ? `<div class="mlskill"><b>【${m[1]}】</b>${m[2]}</div>` : ''}
+      ${quote ? `<div class="mlquote">「${quote}」</div>` : ''}
+      <div class="mldots">${order.map(f => `<button data-mlfac="${f}" class="${f === fac ? 'on' : ''}" style="--d:${FACTIONS[f].accent}" title="${FACTIONS[f].full}">${FACTIONS[f].full[0]}</button>`).join('')}</div>
+    </div></div>`;
+  clearTimeout(UI.mlT); UI.mlT = setTimeout(() => { if ($('#menu').classList.contains('on') && !UI.mlHold) menuLeader(order[(order.indexOf(fac) + 1) % order.length]); else menuLeader(fac); }, 8000);
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-mlfac]'); if (f) { UI.mlHold = true; menuLeader(f.dataset.mlfac); return; }
+  if (e.target.closest('[data-mlvo]') || e.target.closest('.mlart')) { const L = LEADER_BY_ID[(SAVE.decks[UI.menuFac] || {}).leader] || LEADERS.find(l => l.faction === UI.menuFac); if (L && typeof voLeader === 'function') { if (typeof voUnlock === 'function') voUnlock(); voLeader(L.name, 'start', 'opp'); } UI.mlHold = true; }
+});
 function renderRules() {
   $('#menuLogo').textContent = THEME.logo; $('#menuTitle').textContent = THEME.title; $('#menuSub').textContent = THEME.subtitle;
+  menuArt();
   const rb = $('#rules .rbody'); rb.innerHTML = rb.innerHTML.replace(/\{(\w+)\}/g, (m, k) => V[k] || m);
 }
 $('#ruleAbils').innerHTML = Object.keys(ABIL_TEXT).map(k => `<li>${ABIL_TEXT[k]}</li>`).join('');
@@ -2379,7 +2867,7 @@ if (THEME.glyph) {
 } else {
   const b = document.querySelector('[data-go=art]'); if (b) b.remove();
 }
-loadArt().then(() => { if (UI.game) render(); });
+loadArt().then(() => { if (UI.game) render(); menuArt(); });
 
 
 // ===== 经典战役课程 =====
@@ -2477,7 +2965,9 @@ function markTutButton() {
   const b = document.querySelector('[data-go="tutorial"]'); if (!b) return;
   if (THEME.key !== 'sg' || typeof LESSONS === 'undefined' || !LESSONS.length) { b.style.display = 'none'; return; }
   const n = lessonDone().filter(id => LESSONS.some(L => L.id === id)).length;
-  b.innerHTML = '新手教程' + (n ? ` <small>${n}/${LESSONS.length}</small>` : ' <span class="newtag">新手必看</span>');
+  const sub = b.querySelector('.tsub'), t = b.querySelector('.tt b');
+  if (sub && t) { t.innerHTML = '新手教程' + (n ? '' : ' <span class="newtag">新手必看</span>'); sub.textContent = n ? `已完成 ${n}/${LESSONS.length} 课 · 八场经典战役` : '八场经典战役，学会全部玩法'; }
+  else b.innerHTML = '新手教程' + (n ? ` <small>${n}/${LESSONS.length}</small>` : ' <span class="newtag">新手必看</span>');
 }
 markTutButton();
 
@@ -2485,6 +2975,7 @@ markTutButton();
 const LEVELS = [['easy', '新手', '偶尔失误，适合熟悉规则'], ['normal', '普通', '会算牌、懂得让局和抢节奏'], ['hard', '困难', '推演更深，很少失误']];
 UI.setup.level = SAVE.level || 'normal'; UI.setup.deck = 'custom';
 function renderSetup() {
+  if ($('#suBack')) $('#suBack').textContent = UI.setup.chal ? '‹ 返回地图' : '‹ 返回';
   UI.setup.leadOv = UI.setup.leadOv || {};
   const me = UI.setup.me, rnd = me === 'random';
   const fcard = (f, sel, opp) => {
@@ -2664,6 +3155,7 @@ const FXH = {
     if (has(card, 'hero')) later(i === 1 ? 500 : 380, () => brushTitle(card.name, THEME.key === 'sg' ? '名 将 登 场' : '英 雄', '#ffe08a'));
     FX.pend.push({ card, from, delay: i === 1 ? 520 : 0, i });
     if (card.person) voCard(card, i, i === 1 ? 450 : 150);
+    if (has(card, 'hero') && Math.random() < 0.3 && typeof voLordEv === 'function') voLordEv('hero', i, i === 1 ? 2400 : 2000);
   },
   place({ i, side, card }) {
     const p = FX.pend.find(x => x.card.uid === card.uid);
@@ -2680,6 +3172,7 @@ const FXH = {
     FX.pend.push({ card, from: g ? { ...rectOf(g), w: 34, h: 46 } : null, delay: 300, i, revive: true });
   },
   burn({ cards }) {
+    { const g = UI.game; if (g && typeof voLordEv === 'function') for (const j of [0, 1]) if (cards.some(c => ROWS.some(r => g.P(j).rows[r].includes(c)))) voLordEv('burned', j, 1000, true); }
     cards.forEach((c, k) => {
       const el = document.querySelector(`.rcards .card[data-uid="${c.uid}"]`);
       if (!el) return;
@@ -2693,7 +3186,8 @@ const FXH = {
     sfx('scorch', 80);
     later(200, () => { const g = gameRect(); brushTitle('焚', '', '#ff9a5a'); });
   },
-  weather({ row, sp }) {
+  weather({ row, sp, i }) {
+    if (i != null && typeof voLordEv === 'function' && Date.now() - (FX.wvo || 0) > 1500) { FX.wvo = Date.now(); if (Math.random() < 0.5) voLordEv('weather', i, 700); }
     document.querySelectorAll(`.row[data-row="${row}"]`).forEach(el => {
       const d = fxEl(`<div class="wx-${sp}"></div>`, 'wxin', rectOf(el));
       later(1400, () => d.remove());
@@ -2756,6 +3250,7 @@ const FXH = {
     later(250, () => brushTitle('晴', '拨 云 见 日', '#ffd257'));
   },
   horn({ i, row }) {
+    if (typeof voLordEv === 'function' && Date.now() - (FX.leaderAt || 0) > 2000 && Math.random() < 0.5) voLordEv('horn', i, 500);
     later(i === 1 ? 600 : 250, () => {
       const el = document.querySelector(`.row[data-side="${i}"][data-row="${row}"]`); if (!el) return;
       const r = rectOf(el), slot = el.querySelector('.hornslot'), sr = slot ? centerOf(rectOf(slot)) : { x: r.x + 14, y: r.y + r.h / 2 };
@@ -2772,6 +3267,7 @@ const FXH = {
   },
   start() {
     const g = UI.game; if (!g) return;
+    UI.voLeadR = 0;
     sfx('start', 100);
     if (UI.chal) {  // 过关斩将：守将开口
       const c = UI.chal, ln = chalLine(c);
@@ -2784,6 +3280,7 @@ const FXH = {
     voLeader(L.name, 'start', s, 1000);
   },
   leader({ i, L }) {
+    FX.leaderAt = Date.now();
     voLeader(L.name, 'skill', i, 500); sfx('leader');
     const g = gameRect(), F = FACTIONS[UI.game.P(i).faction];
     const img = ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : `<div class="lg">${L.icon || F.emblem}</div>`;
@@ -2791,6 +3288,7 @@ const FXH = {
     later(1500, () => d.remove());
   },
   pass({ i }) {
+    if (typeof voLordEv === 'function') { voLordEv('pass', i, 300, true); if (Math.random() < 0.5) voLordEv('oppPass', 1 - i, 1800, true); }
     const bar = i === 0 ? $('#myBar') : $('#oppBar');
     const r = rectOf(bar.querySelector('.total') || bar), p = centerOf(r);
     stamp(THEME.key === 'sg' ? '弃' : '弃', p.x - 70, p.y, 46, { ms: 1300 }); sfx('pass');
@@ -2980,6 +3478,19 @@ function voLeader(name, kind, side, delay) {
   let line = L[kind], key = kind;
   if (kind === 'skill') { let k = VO.idx[name + '#skill']; if (k === undefined) k = Math.floor(Math.random() * 2); VO.idx[name + '#skill'] = (k + 1) % 2; line = L.skill[k]; key = 'skill' + k; }
   later(delay || 0, () => voSay(line, name, side, true, key));
+}
+// 主公情境台词：只播已录好的（没有录音就不出声、也不出字幕）；普通台词 4 秒内不连说
+function voLordEv(kind, side, delay, must) {
+  const g = UI.game; if (!g || typeof VO_LEADER_X === 'undefined') return;
+  if (UI.chal && side === 1) return;  // 逐鹿天下里对面是守将，不是主公
+  if (typeof TUT !== 'undefined' && TUT.on) return;
+  const name = g.leaderDef(side).name, X = VO_LEADER_X[name]; if (!X) return;
+  let key = kind;
+  if (kind === 'hero') { let k = VO.idx[name + '#hero']; if (k === undefined) k = Math.floor(Math.random() * 2); VO.idx[name + '#hero'] = (k + 1) % 2; key = 'hero' + k; }
+  const text = X[key]; if (!text || !VO_PACK[name + '#' + key]) return;
+  const now = Date.now(); if (!must && VO.lordAt && now - VO.lordAt < 4000) return;
+  VO.lordAt = now;
+  later(delay || 0, () => { if (UI.game === g) voSay(text, name, side, true, key); });
 }
 function voToggle() {
   VO.on = !VO.on; try { localStorage.setItem(THEME.key + '_voice', VO.on ? '1' : '0'); } catch (e) {}
