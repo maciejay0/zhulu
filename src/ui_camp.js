@@ -55,7 +55,7 @@ function battleCard(B, st) {
 function renderChal() {
   if (typeof CHAL === 'undefined') return;
   const st = campGet();
-  $('#chal').classList.toggle('civ', !!st);
+  $('#chal').classList.toggle('civ', !!st); $('#chal').classList.toggle('cstart', !st);
   if (!st) return renderCampStart();
   const F = FACTIONS[st.fac], L = LEADER_BY_ID[SAVE.decks[st.fac].leader], y = campYield(st), n = campMine(st).length;
   if (UI.campSel && !campUnitById(st, UI.campSel)) UI.campSel = null;
@@ -82,7 +82,7 @@ function renderChal() {
     : `<div class="ubar empty"><span>${ready.length ? `点地图上带<b>金边</b>的盾牌选中军团（还有 ${ready.length} 支可以行动）` : '军团都已行动。做做内政，或结束回合。'}</span></div>`;
   const md = (id, ic, nm, sub) => `<button class="md" id="${id}"><i>${ic}</i><span>${nm}${sub != null ? `<small>${sub}</small>` : ''}</span></button>`;
   $('#chList').innerHTML = `<div class="cv" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
-    <div class="mapwrap">${campMapSvg(st)}</div>
+    <div class="mapwrap${typeof MAP_SILK !== 'undefined' && MAP_SILK ? ' silk' : ''}">${campMapSvg(st)}</div>
     <div class="cvtop">
       <button class="cvback" id="cvBack" title="返回主菜单（Esc）">‹<span>主菜单</span></button>
       <div class="cvlead">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · ${L.name} · ${campTitle(st)}</b><small>${campDate(st)} · ${(SCENARIOS.find(x => x.id === st.scen) || SCENARIOS[0]).name} · ${DIFFS[st.diff].name} · ${n} 城</small></div></div>
@@ -102,8 +102,11 @@ function renderChal() {
   later(0, mapAttach);
   if (st.over && !st.overShown) later(300, () => campEnd(st));
 }
+(function () { const r = document.documentElement.style;
+  if (typeof CAMP_BG !== 'undefined' && CAMP_BG) r.setProperty('--campbg', `url(${CAMP_BG})`);
+  if (typeof CAMP_END !== 'undefined' && CAMP_END) r.setProperty('--campend', `url(${CAMP_END})`); })();
 function renderCampStart() {
-  $('#chal').classList.remove('civ'); $('#chProg').textContent = '';
+  $('#chal').classList.remove('civ'); $('#chal').classList.add('cstart'); $('#chProg').textContent = '';
   const sc = UI.campScen || 's190';
   $('#chList').innerHTML = `<p class="lintro">先选剧本，再选一方势力。每回合一个季节：收税征粮、修城练兵、任命太守、结交诸侯与名士；你的军团是地图上的棋子，一步步沿道路推进、攻城略地。诸侯也会带着名将行军、扩张、结盟、背盟、世代更替。攻破其余四国都城，天下归一。</p>
     <div class="sub">剧本</div><div class="scens">${SCENARIOS.map(S => `<button class="scn ${S.id === sc ? 'on' : ''}" data-scen="${S.id}"><b>${S.year} · ${S.name}${S.id === 's190' ? ' <i class="rec">新手推荐</i>' : ''}</b><small>${S.desc}</small></button>`).join('')}</div>
@@ -420,7 +423,7 @@ function campEnd(st) {
     <p style="text-align:center"><b>${E.name}</b><br><small>${F.full} · ${DIFFS[st.diff].name} · 历时 ${E.years} 年 · ${E.cities} 城 · 名将 ${st.gens.length} 人${st.sworn.length ? ' · 结义 ' + st.sworn.join('、') : ''}</small></p>
     <p class="cstats">交战 ${S.battles} · 胜 ${S.wins} · 全胜 ${S.perfect} · 守城 ${S.defended} · 单挑胜 ${S.duels} · 献计成 ${S.schemes}<br>招降 ${S.recruited} · 斩 ${S.slain} · 释放 ${S.freed} · 名士 ${S.scholars}<br>评分 <b>${E.score}</b></p>
     <div class="btns"><button class="btn" id="ceLog">年表</button><button class="btn pri" id="ceNew">再开一局</button><button class="btn" id="mX">看地图</button></div>`);
-  m.querySelector('#mX').onclick = closeModal; m.querySelector('#ceLog').onclick = () => campLogModal(st);
+  m.classList.add('campendbox'); m.querySelector('#mX').onclick = closeModal; m.querySelector('#ceLog').onclick = () => campLogModal(st);
   m.querySelector('#ceNew').onclick = () => { closeModal(); campPut(null); renderChal(); };
   if (st.over === 'win') later(200, () => brushTitle('天下归一', E.name));
 }

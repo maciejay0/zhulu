@@ -41,6 +41,7 @@ const WALL = [[-150, 70], [-80, 58], [-20, 50], [30, 44], [80, 30], [140, 24], [
 function mrand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const ptsStr = a => a.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
 let MAP_BASE = null;
+const MAP_SILK_ON = typeof MAP_SILK !== 'undefined' && !!MAP_SILK;
 function mapBase() {
   if (MAP_BASE) return MAP_BASE;
   const R = mrand(7);
@@ -78,12 +79,17 @@ function mapBase() {
       <linearGradient id="westg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2e24"/><stop offset="1" stop-color="#3a2e24" stop-opacity="0"/></linearGradient>
       <radialGradient id="seag" cx=".85" cy=".5" r=".9"><stop offset="0" stop-color="#173038"/><stop offset="1" stop-color="#1f3a40"/></radialGradient>
       <clipPath id="landclip"><path d="${land}"/></clipPath>
+      ${MAP_SILK_ON ? `<pattern id="silk" patternUnits="userSpaceOnUse" width="240" height="240"><image href="${MAP_SILK}" width="240" height="240"/></pattern>
+      <linearGradient id="landt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08a4a" stop-opacity=".22"/><stop offset=".5" stop-color="#9a8a50" stop-opacity=".12"/><stop offset="1" stop-color="#5a7a4a" stop-opacity=".22"/></linearGradient>
+      <linearGradient id="westt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5a34" stop-opacity=".3"/><stop offset="1" stop-color="#7a5a34" stop-opacity="0"/></linearGradient>
+      <radialGradient id="seat" cx=".85" cy=".5" r=".9"><stop offset="0" stop-color="#5f8a94" stop-opacity=".5"/><stop offset="1" stop-color="#7a9ea4" stop-opacity=".36"/></radialGradient>` : ''}
       <marker id="arr" viewBox="0 0 10 10" refX="16" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8d6a8"/></marker>
       <marker id="arrR" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a4a"/></marker></defs>
-    <rect x="${MAPB.x0}" y="${MAPB.y0}" width="${MAPB.x1 - MAPB.x0}" height="${MAPB.y1 - MAPB.y0}" fill="url(#seag)"/>
+    ${MAP_SILK_ON ? `<rect x="${MAPB.x0}" y="${MAPB.y0}" width="${MAPB.x1 - MAPB.x0}" height="${MAPB.y1 - MAPB.y0}" fill="url(#silk)"/><rect x="${MAPB.x0}" y="${MAPB.y0}" width="${MAPB.x1 - MAPB.x0}" height="${MAPB.y1 - MAPB.y0}" fill="url(#seat)"/>`
+      : `<rect x="${MAPB.x0}" y="${MAPB.y0}" width="${MAPB.x1 - MAPB.x0}" height="${MAPB.y1 - MAPB.y0}" fill="url(#seag)"/>`}
     <g class="waves">${waves}</g>
-    <path d="${land}" fill="url(#landg)" class="land"/>
-    <rect x="${MAPB.x0}" y="${MAPB.y0}" width="420" height="${MAPB.y1 - MAPB.y0}" fill="url(#westg)" clip-path="url(#landclip)"/>
+    ${MAP_SILK_ON ? `<path d="${land}" fill="url(#silk)" class="land"/><path d="${land}" fill="url(#landt)"/><rect x="${MAPB.x0}" y="${MAPB.y0}" width="420" height="${MAPB.y1 - MAPB.y0}" fill="url(#westt)" clip-path="url(#landclip)"/>`
+      : `<path d="${land}" fill="url(#landg)" class="land"/><rect x="${MAPB.x0}" y="${MAPB.y0}" width="420" height="${MAPB.y1 - MAPB.y0}" fill="url(#westg)" clip-path="url(#landclip)"/>`}
     <path d="${land}" class="coast"/>
     <g clip-path="url(#landclip)" class="flora">${flora}</g>
     <g class="rivers">${rivers}</g>${lakes}

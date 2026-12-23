@@ -1035,3 +1035,35 @@ body.dragging{cursor:grabbing}
   #menu.haspaint .mside{background:linear-gradient(90deg,rgba(14,8,5,.84),rgba(22,13,8,.62))}
   #menu.haspaint .subtitle{color:#e6cf9f;text-shadow:0 1px 3px #000}
 }
+/* ===== 征战地图 · 绢本底（MAP_SILK） ===== */
+.cv .mapwrap.silk{background:#c9cfc6}
+.cv .silk svg .coast{stroke:#5a4630;stroke-width:1.4;opacity:.75}
+.cv .silk svg .wave{stroke:#4f727a;opacity:.4}
+.cv .silk svg .tree{fill:#4a6a3a;opacity:.5}.cv .silk svg .sand{fill:#9a7a42;opacity:.4}.cv .silk svg .grass{stroke:#6a7a3a;opacity:.55}
+.cv .silk svg .rv0{stroke:#f3ecdc;opacity:.7}.cv .silk svg .rv1{stroke:#5f8f9c;opacity:.9}
+.cv .silk svg .lake{fill:#9fb9bc;stroke:#5a7a82;stroke-width:1.2}
+.cv .silk svg .pk{fill:#b4a486;stroke:#3a2e20;stroke-width:.55}.cv .silk svg .pkd{fill:#6e5e46;stroke:#3a2e20;stroke-width:.55}.cv .silk svg .snow{fill:#fbf7ee;opacity:.9}
+.cv .silk svg .mlab{fill:#4a3a28;opacity:.7}
+.cv .silk svg .rlab{fill:#2f5f6c;opacity:.85}
+.cv .silk svg .wall0{stroke:#2a1e12;opacity:.7}.cv .silk svg .wall1{stroke:#c9b48a}
+.cv .silk svg .tower{fill:#a8946a;stroke:#2a1e12}
+.cv .silk svg .compass circle{stroke:#5a4630;opacity:.7}.cv .silk svg .compass path{fill:#8a2a1a;opacity:.85}.cv .silk svg .compass .c2{fill:#5a4630}.cv .silk svg .compass text{fill:#3a2414}
+.cv .silk svg .cartouche rect{fill:#efe4c8;stroke:#8a2a1a}.cv .silk svg .cartouche .in{stroke:#a8743a}
+.cv .silk svg .cartouche text{fill:#3a2414}.cv .silk svg .cartouche .sm{fill:#6a5032}
+.cv .silk svg .sealab{fill:#3f5f68;opacity:.42}
+.cv .silk svg .tf{opacity:.3}.cv .silk svg .tf.me{opacity:.38}
+.cv .silk svg .pb{stroke:#5a4630;opacity:.45}
+.cv .silk svg .prov2{fill:#3a2a1a;opacity:.22}
+.cv .silk svg .rd2{stroke:#7a5a34;opacity:.7}.cv .silk svg .rd2.mine{stroke:#b8860b;opacity:.95}
+/* ===== 逐鹿天下开局页、结局背景 ===== */
+#chal.cstart{background:linear-gradient(180deg,rgba(16,10,6,.1) 0,rgba(16,10,6,.35) 18%,rgba(16,10,6,.8) 42%,rgba(14,8,5,.92) 100%),var(--campbg,none) center top/cover no-repeat,#1a100a}
+@media (min-width:760px){ #chal.cstart{background:linear-gradient(180deg,rgba(16,10,6,.05) 0,rgba(16,10,6,.45) 30%,rgba(14,8,5,.85) 60%),var(--campbg,none) center 20%/cover no-repeat,#1a100a} }
+#chal.cstart .shead{background:rgba(14,8,5,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#chal.cstart .scn{background:rgba(22,15,10,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#chal.cstart .scn.on{background:rgba(70,48,20,.88)}
+#chal.cstart .lintro{text-shadow:0 1px 3px #000}
+.mbox.campendbox{background:linear-gradient(180deg,rgba(20,12,8,.25) 0,rgba(20,12,8,.5) 32%,rgba(14,8,5,.9) 62%),var(--campend,none) left top/cover no-repeat,#1a100a}
+.mbox.campendbox .big-result{text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.8);margin-top:20px}
+#chal.cstart .shead{background:rgba(14,8,5,.8)}
+#chal.cstart .lintro{background:rgba(16,10,6,.74);padding:10px 12px;border-radius:8px;border:1px solid rgba(184,137,62,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1;color:#e8dcc0}
+#chal.cstart .sub{display:inline-block;background:rgba(16,10,6,.7);padding:2px 10px;border-radius:10px;text-shadow:none}
