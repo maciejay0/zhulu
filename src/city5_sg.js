@@ -329,7 +329,7 @@ const escP = (st, w, k) => Math.max(0.03, ESC[k].p - (campStat(w)[0] - 60) / 400
 function city5Turn(st, rng, notes) {
   for (const id in st.core) if (st.owner[id] !== 'me') delete st.core[id];
   for (const id in st.prep || {}) if (!st.pending.some(p => p.city === id)) delete st.prep[id];
-  for (const id of coreIds(st)) { coreLife(st, id, rng, notes); storyTurn(st, id, rng, notes); const L = cityGens(st, id); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) grAdd(st, L[i], L[j], 3); }
+  for (const id of coreIds(st)) { coreLife(st, id, rng, notes); storyTurn(st, id, rng, notes); outTurn(st, id, rng, notes); const L = cityGens(st, id); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) grAdd(st, L[i], L[j], 3); }
   for (const u of campMyUnits(st)) for (let i = 0; i < u.gens.length; i++) for (let j = i + 1; j < u.gens.length; j++) grAdd(st, u.gens[i], u.gens[j], 3);
   for (const id of coreIds(st)) { const r = coreCalc(st, id), u = campUnitAt(st, id, 'me'); if (r.heal && u && u.hp < UNIT_HP) u.hp++; const e = specOn(st, id); if (e && e.mv && u) u.mv += e.mv; }
   if (coreIds(st).some(id => coreCalc(st, id).loy)) for (const n of st.gens) st.loy[n] = Math.min(100, st.loy[n] + 1);

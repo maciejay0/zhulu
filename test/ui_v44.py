@@ -19,7 +19,7 @@ async def main():
             q=await ev("(()=>{const e=CY.ents.find(e=>e.p&&CY.evm.has(e.p.i));const p=iso(e.x,e.y);return [(p[0]-CY.cam.x)*CY.cam.z+CY.W/2,(p[1]-14-CY.cam.y)*CY.cam.z+CY.H/2]})()")
             if touch: await pg.touchscreen.tap(*q)
             else: await pg.mouse.click(*q)
-            await pg.wait_for_timeout(200); assert await ev("!!document.querySelector('#modal .stop')"),'点人没打开故事'; await shot('story')
+            await pg.wait_for_timeout(200); assert await ev("!!document.querySelector('#modal .stop')"),('点人没打开故事',q,await ev("[(document.querySelector('#modal .mbox')||{}).textContent,modalOpen(),JSON.stringify(CY.sel&&(CY.sel.b||CY.sel.e.key)),CY.cam,CY.follow,CY.to,CY.spd,CY.ents.filter(e=>e.p&&CY.evm.has(e.p.i)).map(e=>[e.key,e.x,e.y,e.in,e.path&&e.path.length])]")); await shot('story')
             await pg.locator('.sto:not([disabled])').first.click(); await shot('result'); assert await ev("!!document.querySelector('.sttx.big')")
             while await pg.locator('#stN').count(): await pg.click('#stN'); await pg.locator('.sto:not([disabled])').first.click(); await pg.wait_for_timeout(150)
             await pg.click('#mX')
