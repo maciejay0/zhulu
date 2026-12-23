@@ -1,0 +1,69 @@
+// ===== 逐鹿天下 v4.4 界面：百姓故事 / 城格与城风 / 派活 / 方志 / 街头小事 =====
+const stChip = ([k, v, who]) => k === 'face' ? `<span class="ichip ${/^−/.test(v) ? 'neg' : 'pos'}">${who ? `<em>${who}</em>` : ''}${/^−/.test(v) ? '😟' : '😊'}<b>${v}</b></span>` : `<span class="ichip ${/^−/.test(v) || ['leave', 'slay'].includes(k) ? 'neg' : /^\+/.test(v) || !v ? 'pos' : ''}">${ico(k)}${v ? `<b>${v}</b>` : ''}${who ? `<em>${who}</em>` : ''}</span>`;
+function stPrev(st, id, e, R) {  // 选之前看得到的回报
+  const C = st.core[id], n = k => (C.ppl.find(p => p.i === e.r[k]) || {}).n || '', o = [], s = v => (v > 0 ? '+' : '−') + Math.abs(v), a = C.ppl.find(p => p.i === e.r.A), b = C.ppl.find(p => p.i === e.r.B);
+  for (const k of ['gold', 'grain', 'fame', 'order']) if (R[k]) o.push([k, s(R[k])]); if (R.loy) o.push(['loy', s(R.loy), '全体名将']); if (R.lG) o.push(['loy', s(R.lG), e.r.G]); if (R.arms) o.push(['war', `${R.arms} 战 +1`]); if (R.mv) o.push(['horse', '+1']); if (R.all) o.push(['face', s(R.all), '全城']); if (R.mA) o.push(['face', s(R.mA), n('A')]); if (R.mB) o.push(['face', s(R.mB), n('B')]);
+  for (const [p, v, t] of [[a, R.xA, R.talA], [b, R.xB, R.talB]]) if (p && v && !p.ms) { const T = TAL[p.tal || t]; o.push([T ? T.i : 'up', s(v), T ? T.n : '学艺']); } if (R.xpall) o.push(['up', s(R.xpall), '全城学艺']);
+  if (R.wed || R.wedAC) o.push(['ring', '', '成亲']); if (R.fr) o.push(['rel', '', '成朋友']); if (R.mend) o.push(['rel', '', '和好']); if (R.foe) o.push(['slay', '', '结仇']); if (R.come) o.push(['staff', '+' + R.come, '新居民']); if (R.kidA) o.push(['staff', '+1', '孩子']); if (R.dec) o.push([DECOR[R.dec].i, '+1', DECOR[R.dec].n]); if (R.away) o.push(['road', '', `出门 ${R.away} 季`]); if (R.stay && a) o.push([TAL[a.tal].i, '', folkKinds(C).includes(a.tal) ? '名人（已有同行），金 +6' : TAL[a.tal].d]); if (R.goA && e.id !== 'elder') o.push(['leave', '', '离城']); return o.map(stChip).join('');
+}
+const stKey = i => 'p' + i;
+function stCast(st, id, e) { const C = st.core[id], cap = k => { const p = C.ppl.find(q => q.i === e.r[k]); if (!p) return ''; return `<figure><canvas class="cyfc" data-fc="${stKey(p.i)}" width="96" height="120"></canvas><figcaption><b>${p.n}</b><small>${ageOf(p, st)} 岁 · ${p.ms ? TAL[p.tal].m : TRAIT[p.t][0]}</small></figcaption></figure>`; }; return `<div class="stcast">${['A', 'B', 'C'].map(cap).join('')}${SB[e.id].cast.G && e.r.G ? `<figure>${pimg(e.r.G)}<figcaption><b>${e.r.G}</b><small>${campRole(e.r.G)}</small></figcaption></figure>` : ''}</div>`; }
+const cyBack = () => { closeModal(); if (CY.on) cyRe(); };
+const evLive = (st, id) => (st.core[id].ev || []).filter(e => ['A', 'B', 'C'].every(k => !e.r[k] || st.core[id].ppl.some(p => p.i === e.r[k])));
+function storyModal(st, id, e) {
+  const s = SB[e.id], left = e.till - st.turn, f = (t, o) => stText(st, id, e, t, o); sfx('pick');
+  const m = modal(`<div class="sthd c${s.c}">${ico(STCAT[s.c])}<div><small>${campCityName(id)} · ${left > 1 ? `还等 ${left} 季` : '本季就要拿主意'}</small><b>${s.t}</b></div></div>${stCast(st, id, e)}<p class="sttx" data-noico>${f(s.x)}</p><div class="stop">${s.o.map((o, i) => { const c = o[1] || {}, p = stProb(st, id, o), who = typeof o[2] === 'string' ? stBest(st, id, o[2]) : null, ok = stCan(st, o); return `<button class="btn sto" data-o="${i}" ${ok ? '' : 'disabled'}><span class="l" data-noico>${f(o[0], o)}</span><span class="c">${c.gold ? `<i class="cost">${ico('gold')}${c.gold}</i>` : ''}${c.grain ? `<i class="cost">${ico('grain')}${c.grain}</i>` : ''}${c.hr ? `<i class="cost">${ico('time')}${c.hr} 时辰</i>` : ''}${who ? `<i class="who">${pimg(who)}${who}</i>` : ''}${p < 1 ? `<i class="pr ${p >= 0.7 ? 'g' : p < 0.45 ? 'b' : ''}">${ico('dice')}${Math.round(p * 100)}%</i>` : ''}</span><span class="r">${stPrev(st, id, e, o[3])}</span>${p < 1 && o[5] && stPrev(st, id, e, o[5]) ? `<span class="r f"><em>不成</em>${stPrev(st, id, e, o[5])}</span>` : ''}</button>`; }).join('')}</div><div class="btns"><button class="btn" id="mX">先放着</button></div>`);
+  cyFaces(); m.querySelector('#mX').onclick = cyBack;
+  m.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const cast = stCast(st, id, e), r = storyDo(st, id, e.i, +b.dataset.o); if (!r) return; taleMark(e.id); campPut(st); storyResult(st, id, r, cast); });
+}
+function storyResult(st, id, r, cast) {
+  sfx(r.win ? 'win' : 'lose'); if (CY.on) { cyPeople(); } const n = evLive(st, id).length;
+  const m = modal(`<div class="sthd c${r.s.c}">${ico(STCAT[r.s.c])}<div><small class="${r.win ? 'g' : 'b'}">${r.p < 1 ? (r.win ? '成了' : '没成') : '了结'}</small><b>${r.s.t}</b></div></div>${cast}<p class="sttx big" data-noico>${r.txt}</p><div class="strs">${r.out.map(stChip).join('') || '<small>日子照旧</small>'}</div>${r.nx ? '<p class="stnx">这件事，好像还没完……</p>' : ''}<div class="btns">${n ? `<button class="btn" id="mX">回城里</button><button class="btn pri" id="stN">下一件（${n}）</button>` : '<button class="btn pri" id="mX">好</button>'}</div>`);
+  cyFaces(); m.querySelector('#mX').onclick = cyBack; const q = m.querySelector('#stN'); if (q) q.onclick = () => storyModal(st, id, evLive(st, id)[0]);
+}
+function storyList(st, id) {  // 只有一件就直接打开
+  const L = evLive(st, id); if (!L.length) return toast('眼下没有人找你。下一季再来看看'); if (L.length === 1) return storyModal(st, id, L[0]);
+  const m = modal(`<h3>有人找你</h3><div class="stls">${L.map(e => { const s = SB[e.id], p = st.core[id].ppl.find(q => q.i === e.r.A); return `<button data-e="${e.i}"><canvas class="cyfc" data-fc="${stKey(p.i)}" width="96" height="120"></canvas><span><b>${s.t}</b><small>${p.n}${e.till - st.turn <= 1 ? ' · <em>本季截止</em>' : ''}</small></span>${ico(STCAT[s.c])}</button>`; }).join('')}</div><p><small>${st.gov[id] ? `没空管的，太守${st.gov[id]}会替你办妥。` : '没人过问的，三季后就淡了，当事人会难过。派一位太守，他会替你办。'}</small></p><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
+  cyFaces(); m.querySelector('#mX').onclick = cyBack; m.querySelectorAll('[data-e]').forEach(b => b.onclick = () => storyModal(st, id, L.find(e => e.i === +b.dataset.e)));
+}
+// ---------- 方志：看过的故事跨征战保留 ----------
+const taleMark = k => { const t = metaGet('sg_tales'); if (!t[k]) { t[k] = 1; metaPut('sg_tales', t); toast(`方志添了一页：${SB[k].t}`); } };
+function talesModal() { const t = metaGet('sg_tales'), n = STORY.filter(s => t[s.id]).length, C = Object.keys(STCAT); const m = modal(`<h3>方志 ${n}/${STORY.length}</h3><p><small>经你手的百姓故事都记在这里，换一局也不会丢。</small></p><div class="fzbar"><i style="width:${n / STORY.length * 100}%"></i></div><div class="fz">${C.map(c => { const L = STORY.filter(s => s.c === c); return `<section><h4>${ico(STCAT[c])}${{ 家: '家长里短', 情: '儿女情长', 邻: '街坊邻里', 业: '各行各业', 学: '学艺成才', 奇: '奇闻异事', 灾: '水火盗贼', 军: '军营内外', 节: '四时节令', 客: '远方来客', 续: '后来的事' }[c]}<small>${L.filter(s => t[s.id]).length}/${L.length}</small></h4><div>${L.map(s => `<span class="${t[s.id] ? 'on' : ''}">${t[s.id] ? s.t : '？？'}</span>`).join('')}</div></section>`; }).join('')}</div><div class="btns"><button class="btn" id="mX">关闭</button></div>`); m.querySelector('#mX').onclick = closeModal; }
+// ---------- 城格 ----------
+function cyGoal(st, id) {  // 左上角的小卡片
+  const C = st.core[id], g = rankGoals(st, id), rd = rankReady(st, id); return `<button id="cyGoal" class="${rd ? 'rd' : ''}" data-cy="rank"><b>${ico('tower')}${RANKS[C.rank].n}</b>${g ? rd ? `<em>可升${RANKS[C.rank + 1].n}</em>` : g.map(x => `<span class="${x[2] >= x[3] ? 'ok' : ''}">${ico(x[0])}<i><u style="width:${Math.min(100, x[2] / x[3] * 100)}%"></u></i><small>${x[2]}/${x[3]}</small></span>`).join('') : '<em>城中之最</em>'}</button>`;
+}
+function rankModal(st, id) {
+  const C = st.core[id], g = rankGoals(st, id), rd = rankReady(st, id), F = folkOf(C), kinds = folkKinds(C), nx = RANKS[C.rank + 1];
+  const m = modal(`<h3>${campCityName(id)} · ${RANKS[C.rank].n}</h3><div class="rkl">${RANKS.map((r, i) => `<span class="${i < C.rank ? 'on' : i === C.rank ? 'now' : ''}">${r.n}</span>`).join('')}</div>
+    ${nx ? `<div class="sub">${rd ? `升为「${nx.n}」：挑一项城风，一直有效` : `升为「${nx.n}」还差`}</div>` : '<p class="evtx" style="text-align:center">四海之内，再没有比这更好的城。</p>'}
+    ${nx && !rd ? `<div class="rkg">${g.map(x => `<div class="${x[2] >= x[3] ? 'ok' : ''}">${ico(x[0])}<b>${x[1]}</b><i><u style="width:${Math.min(100, x[2] / x[3] * 100)}%"></u></i><span>${x[2] >= x[3] ? '✓' : `${x[2]}/${x[3]}`}</span></div>`).join('')}</div>` : ''}
+    ${rd ? `<div class="pol3">${rankOffer(st, id).map(k => `<button class="btn" data-pol="${k}">${ico(POLS[k].i)}<b>${POLS[k].n}</b><small>${POLS[k].d}</small></button>`).join('')}</div>` : ''}
+    ${C.pol.length ? `<div class="sub">城风</div><div class="icl one">${C.pol.map(k => `<div>${ico(POLS[k].i)}<span><b>${POLS[k].n}</b>${POLS[k].d}</span></div>`).join('')}</div>` : ''}
+    <div class="sub">名人 ${F.length} 位 · ${kinds.length}/10 种</div><div class="folk">${Object.keys(TAL).map(k => { const p = F.find(q => q.tal === k), q = p || C.ppl.filter(x => x.tal === k && !x.ms).sort((a, b) => b.xp - a.xp)[0]; return `<button class="${p ? 'on' : ''}" ${q ? `data-pp="${q.i}"` : 'disabled'} title="${TAL[k].d}">${ico(TAL[k].i)}<b>${TAL[k].m}</b><small>${p ? p.n : q ? `${q.n} ${Math.round(q.xp)}%` : '还没有苗子'}</small><em>${TAL[k].d.replace('从这座城出击，', '出击').replace('守这座城时，', '守城')}</em></button>`; }).join('')}</div>
+    <p><small>有天分的人干对口的活学得快，满 100% 就能出师。点人可以看他。</small></p><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
+  m.querySelector('#mX').onclick = cyBack; m.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { closeModal(); pplShow(+b.dataset.pp); });
+  m.querySelectorAll('[data-pol]').forEach(b => b.onclick = () => { const k = b.dataset.pol, r = rankUp(st, id, k); if (!r) return; campPut(st); closeModal(); sfx('win'); cyRe(); brushTitle(RANKS[C.rank].n, `${campCityName(id)} · 城风「${POLS[k].n}」`); toast(`升为${RANKS[C.rank].n}：金 +${r.gold}，名望 +${r.fame}`); for (const e of CY.ents) if (e.p && Math.random() < 0.7) e.bub = { i: 'loy', t: 2 + Math.random() * 3 }; });
+}
+function pplShow(i) { const e = CY.ents.find(q => q.key === 'p' + i); if (!e) return toast('他出门在外'); e.in = null; cySel({ e }, true); }
+// ---------- 派活 ----------
+function jobModal(st, id, p) {
+  const C = st.core[id], L = C.b.filter(b => bJobs(b)).map(b => ({ b, n: bStaff(C, b), m: bJobs(b), fit: p.tal && !p.ms && TAL[p.tal].job.includes(b.k) })).sort((x, y) => (y.fit ? 1 : 0) - (x.fit ? 1 : 0)); if (!L.length) return toast('还没有能干活的地方');
+  const m = modal(`<h3>给${p.n}换个活</h3>${p.tal && !p.ms ? `<p><small>${ico(TAL[p.tal].i)} 有${TAL[p.tal].n}天分：去标着「对口」的地方学得最快。</small></p>` : ''}<div class="jobs">${L.map(x => `<button data-b="${x.b.i}" class="${x.fit ? 'fit' : ''} ${p.j === x.b.i ? 'cur' : ''}" ${p.j === x.b.i ? 'disabled' : ''}>${ico(x.b.k === 'special' ? SPEC[id].i : COREB[x.b.k].i)}<b>${bName(id, x.b)}${x.b.l > 1 ? ` ${x.b.l} 级` : ''}</b><small>${p.j === x.b.i ? '正在这里' : x.n >= x.m ? '满员，和人对换' : `空 ${x.m - x.n} 位`}</small>${x.fit ? '<em>对口</em>' : ''}</button>`).join('')}</div><div class="btns"><button class="btn" id="mX">不换</button></div>`);
+  m.querySelector('#mX').onclick = closeModal; m.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { if (coreAssign(st, id, p.i, +b.dataset.b)) { sfx('leader'); campPut(st); closeModal(); const e = CY.ents.find(q => q.p === p); if (e) { e.wait = 0; e.path = null; e.in = null; } cyUI(); } });
+}
+// 人物卡上多出来的两行：天分进度、经历
+function pplExtra(st, id, p) {
+  const C = st.core[id], f = p.foe && C.ppl.find(q => q.i === p.foe), T = TAL[p.tal]; return `${T ? `<div class="xpb ${p.ms ? 'ms' : ''}" title="${T.d}">${ico(T.i)}<b>${p.ms ? T.m : T.n}</b>${p.ms ? `<small>${T.d}</small>` : `<i><u style="width:${p.xp}%"></u></i><small>${Math.round(p.xp)}%</small>`}</div>` : ''}${f || (p.bio || []).length ? `<div class="bio">${f ? `<span class="b">${ico('slay')}仇人 ${f.n}</span>` : ''}${(p.bio || []).slice(0, 3).map(b => `<span>${b.x}</span>`).join('')}</div>` : ''}`;
+}
+// ---------- 街头小事：逛街时偶尔有人冒金泡泡 ----------
+function streetTick(dt) {
+  if (CY.mode !== 'live' || modalOpen() || !CY.spd) return; const on = CY.ents.find(e => e.st != null); if (on) { on.stT -= dt; if (on.stT <= 0) on.st = null; return; }
+  if (streetLeft(CY.st) <= 0) return; CY.strT = (CY.strT == null ? 5 : CY.strT) - dt; if (CY.strT > 0) return; CY.strT = 9 + Math.random() * 10;
+  const ev = CY.evm, L = CY.ents.filter(e => !e.in && e.t !== 'lord' && !(e.p && ev.has(e.p.i)) && (() => { const p = iso(e.x, e.y), x = (p[0] - CY.cam.x) * CY.cam.z, y = (p[1] - CY.cam.y) * CY.cam.z; return Math.abs(x) < CY.W * 0.42 && y > -CY.H * 0.34 && y < CY.H * 0.4; })()); if (!L.length) return;
+  const e = pick(L), i = streetPick(e.t === 'gen' ? 'g' : e.t === 'amb' ? 'amb' : e.p.a ? 'a' : 'k', Math.random); if (i < 0) return; e.st = i; e.stT = 16; e.bub = null; e.path = null; e.wait = Math.max(e.wait, 8);
+}
+function streetTap(e) { const i = e.st; e.st = null; const r = streetDo(CY.st, CY.id, i, e.t === 'gen' ? { G: e.n } : e.p ? { A: e.p.i } : {}); if (!r) return cySel({ e }); sfx('pick'); campPut(CY.st); e.bub = { i: STREET[i][2], t: 3 }; CY.fl = (CY.fl || []).concat(r.out.map((o, k) => ({ e, t: 0, d: k * 0.35, o }))); cySel({ e, say: r.txt }); cyUI(); }
+function cyFloat(g, dt) {  // 头上飘起来的收获
+  if (!CY.fl || !CY.fl.length) return; for (const f of CY.fl) { f.t += dt; const t = f.t - f.d; if (t < 0) continue; const p = iso(f.e.x, f.e.y), x = p[0], y = p[1] - 46 * f.e.sz - t * 16; g.globalAlpha = Math.max(0, Math.min(1, 2.2 - t)); const txt = f.o[1] || f.o[2]; g.font = 'bold 13px sans-serif'; g.textAlign = 'left'; const w = g.measureText(txt).width; g.lineWidth = 3; g.strokeStyle = '#20160e'; if (f.o[0] === 'face') { g.strokeText('😊', x - w / 2 - 9, y); g.fillText('😊', x - w / 2 - 9, y); } else { const im = cyI(f.o[0]); if (im.ok) g.drawImage(im.im, x - w / 2 - 10, y - 13, 17, 17); } g.strokeText(txt, x - w / 2 + 9, y); g.fillStyle = '#ffe9a0'; g.fillText(txt, x - w / 2 + 9, y); g.globalAlpha = 1; } CY.fl = CY.fl.filter(f => f.t - f.d < 2.2);
+}

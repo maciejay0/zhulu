@@ -112,17 +112,17 @@ const onSite = (id, b) => { const s = siteOf(id); return !!s && b.k === 'special
 const bJobs = b => b.k === 'special' ? SPEC_JOBS : b.k === 'hall' ? 0 : COREB[b.k].jobs ? COREB[b.k].jobs + b.l - 1 : 0;
 const bBeds = b => b.k === 'house' ? BEDS + (b.l - 1) * 2 : 0;
 const coreBeds = C => C.b.reduce((t, b) => t + bBeds(b), 0);
-const adults = C => C.ppl.filter(p => p.a);
+const adults = C => C.ppl.filter(p => p.a && !p.away);
 function coreJobs(C) {  // 分派活计：先把每处至少补一个人，再补满
   const J = C.b.filter(b => bJobs(b)), has = new Map(J.map(b => [b.i, 0])); for (const p of C.ppl) if (p.j) { if (p.a && has.has(p.j) && has.get(p.j) < bJobs(C.b.find(b => b.i === p.j))) has.set(p.j, has.get(p.j) + 1); else p.j = 0; }
   const homes = C.b.filter(b => b.k === 'house'), cnt = new Map(homes.map(h => [h.i, 0])); for (const p of C.ppl) if (cnt.has(p.h) && cnt.get(p.h) < bBeds(homes.find(h => h.i === p.h))) cnt.set(p.h, cnt.get(p.h) + 1); else p.h = 0;
   for (const p of C.ppl) if (!p.h) { const h = homes.find(q => cnt.get(q.i) < bBeds(q)); if (h) { p.h = h.i; cnt.set(h.i, cnt.get(h.i) + 1); } }
-  for (const full of [0, 1]) for (const b of J) while (has.get(b.i) < (full ? bJobs(b) : 1)) { const p = C.ppl.find(q => q.a && !q.j); if (!p) return; p.j = b.i; has.set(b.i, has.get(b.i) + 1); }
+  for (const full of [0, 1]) for (const b of J) while (has.get(b.i) < (full ? bJobs(b) : 1)) { const fr = C.ppl.filter(q => q.a && !q.j && !q.away), p = fr.find(q => q.tal && TAL[q.tal].job.includes(b.k)) || fr.find(q => !q.tal || q.ms || !J.some(o => TAL[q.tal].job.includes(o.k) && has.get(o.i) < bJobs(o))) || fr[0]; if (!p) return; p.j = b.i; has.set(b.i, has.get(b.i) + 1); }
 }
 const bStaff = (C, b) => C.ppl.filter(p => p.j === b.i).length;
 function corePerson(st, id, s, o) {
   const C = st.core[id], R = Math.random, used = new Set(C.ppl.map(p => p.n)); let n; for (let g = 0; g < 20; g++) { n = (o && o.sn || SURN[Math.floor(R() * SURN.length)]) + GIVN[s][Math.floor(R() * 16)]; if (!used.has(n)) break; }
-  const p = { i: C.n++, n, s, a: 1, t: Math.floor(R() * TRAIT.length), h: 0, j: 0, m: 0, f: 0, fv: 0, w: 0 }; if (o) { p.a = 0; p.b = st.turn; } C.ppl.push(p); return p;
+  const p = { i: C.n++, n, s, a: 1, t: Math.floor(R() * TRAIT.length), h: 0, j: 0, m: 0, f: 0, fv: 0, w: 0 }; if (o) p.a = 0; p.b = st.turn; pplBorn(p, st, R); C.ppl.push(p); return p;
 }
 const bMid = b => { const [w, h] = bSize(b.k); return [b.x + w / 2, b.y + h / 2]; };
 const NEED = { food: ['吃饭', 'grain'], fun: ['解闷', 'horn'], pray: ['安心', 'tower'], health: ['身体', 'hurt'], env: ['环境', 'jungle'] };
@@ -132,14 +132,14 @@ function needsOf(st, id, p) {  // 每个人的需要：看家离各处多远
     if ((b.k === 'barracks' || b.k === 'workshop') && bGap(h, b) <= 2) o.env -= 25; }
   for (const q of C.d) if (Math.max(Math.abs(q.x + 0.5 - hx), Math.abs(q.y + 0.5 - hy)) <= 4) o.env += q.k === 'arch' ? 18 : q.k === 'well' ? 14 : 9; o.env = Math.max(0, Math.min(100, o.env + ((st.builds[id] || {}).wall || 0) * 8)); return o;
 }
-const moodOf = (st, id, p) => { const n = needsOf(st, id, p), a = (n.food * 1.4 + n.fun + n.pray * 0.8 + n.health * 0.8 + n.env) / 5; return Math.max(0, Math.min(100, Math.round(30 + a * 0.52 + (p.j || !p.a ? 8 : 0) + (p.w ? 5 : 0) + (p.m || 0)))); };
-const coreMood = (st, id) => { const L = st.core[id].ppl; return L.length ? Math.round(L.reduce((t, p) => t + moodOf(st, id, p), 0) / L.length) : 50; };
+const moodOf = (st, id, p) => { const n = needsOf(st, id, p), a = (n.food * 1.4 + n.fun + n.pray * 0.8 + n.health * 0.8 + n.env) / 5; return Math.max(0, Math.min(100, Math.round(30 + a * 0.52 + (p.j || !p.a ? 8 : 0) + (p.w ? 5 : 0) + (p.foe ? -6 : 0) + (p.m || 0) + (st.core[id].fxm != null ? st.core[id].fxm : fxSum(st, id, 'mood'))))); };
+const coreMood = (st, id) => { const C = st.core[id], L = C.ppl; if (!L.length) return 50; C.fxm = fxSum(st, id, 'mood'); const v = Math.round(L.reduce((t, p) => t + moodOf(st, id, p), 0) / L.length); delete C.fxm; return v; };
 function coreCalc(st, id, B, full) {  // full：按人手充足算（摆放预览用）
   const C0 = st.core[id], r = { gold: 0, grain: 0, fame: 0, loy: 0, heal: 0, special: false, atkRows: {}, mood: 50, pop: 0 }; if (!C0) return r; const C = B ? Object.assign({}, C0, { b: B }) : C0;
   for (const b of C.b) { const j = bJobs(b), n = full ? j : bStaff(C0, b), k = j ? n / j : 0, x = corePlot(C, b, id); if (x.v && x.res) r[x.res] += x.v * k; if (!n) continue;
     if (b.k === 'temple') r.loy = 1; if (b.k === 'barracks') { r.heal = 1; r.atkRows.melee = 1; if (b.l > 1) r.atkRows.ranged = 1; } if (b.k === 'workshop') r.atkRows.siege = 1; if (b.k === 'clinic') r.cure = 1;
     if (b.k === 'special') { r.special = true; const e = SPEC[id].e; r.gold += e.gold || 0; r.grain += e.grain || 0; r.fame += (e.fame || 0) + (onSite(id, b) ? 1 : 0); r.loy = Math.max(r.loy, e.loy || 0); } }
-  if (!full) { r.mood = coreMood(st, id); const f = 0.75 + r.mood / 200; r.gold *= f; r.grain *= f; r.fame *= f; } r.pop = C0.ppl.length;
+  if (!full) { r.gold += fxSum(st, id, 'gold'); r.grain += fxSum(st, id, 'grain'); r.fame += fxSum(st, id, 'fame'); if (fxSum(st, id, 'loy')) r.loy = Math.max(1, r.loy); if (fxSum(st, id, 'cure')) r.cure = 1; r.mood = coreMood(st, id); const f = 0.75 + r.mood / 200; r.gold *= f; r.grain *= f; r.fame *= f; } r.pop = C0.ppl.length;
   for (const k of ['gold', 'grain', 'fame']) r[k] = full ? r[k] : Math.round(r[k]); return r;
 }
 function corePreview(st, id, k, x, y, mv) {  // 放在 (x,y) 这座城会多产多少（人手充足时）；mv：搬动哪一座
@@ -155,9 +155,9 @@ function coreBest(st, id, k, mv) {  // 找最好的一块地：产出 → 民居
   return best;
 }
 const specOn = (st, id) => { const C = coreOf(st, id), b = C && C.b.find(q => q.k === 'special'); return b && bStaff(C, b) ? SPEC[id].e : null; };
-const specSum = (st, key) => coreIds(st).reduce((t, id) => { const e = specOn(st, id); return t + (e && e[key] || 0); }, 0);
+const specSum = (st, key) => coreIds(st).reduce((t, id) => { const e = specOn(st, id); return t + (e && e[key] || 0) + fxSum(st, id, key); }, 0);
 function coreCost(st, id, key, lv) { const L = key === 'special' ? [SPEC_COST] : COREB[key].cost; return lv >= L.length ? null : Math.max(1, L[lv] - (campTr(st).build || 0)); }
-const coreCrew = (st, id) => 2 + (campIsCap(id) ? 1 : 0) + (coreHas(st, id, 'workshop') ? 1 : 0);  // 每回合能动工几处
+const coreCrew = (st, id) => 2 + (campIsCap(id) ? 1 : 0) + (coreHas(st, id, 'workshop') ? 1 : 0) + fxSum(st, id, 'crew');  // 每回合能动工几处
 const coreLeft = (st, id) => Math.max(0, coreCrew(st, id) - (st.core[id].u || 0));
 function coreBuild(st, id, key, x, y) {
   const C = coreOf(st, id); if (!C || coreLeft(st, id) <= 0 || (key !== 'special' && !COREB[key]) || coreN(st, id, key) >= (key === 'special' ? 1 : COREB[key].cap)) return false; const c = coreCost(st, id, key, 0); if (st.gold < c || !coreCan(st, id, key, x, y)) return false;
@@ -185,10 +185,10 @@ function wishDone(st, id, k) { const C = st.core[id], L = (C.w || []).filter(w =
 const clog = (st, C, x) => { C.log.unshift({ t: st.turn, x }); C.log.length = Math.min(C.log.length, 24); };
 function coreLife(st, id, rng, notes) {
   const C = st.core[id], beds = coreBeds(C), mood = coreMood(st, id); C.u = 0; const by = i => C.ppl.find(p => p.i === i);
-  for (const p of C.ppl) { p.m = Math.round((p.m || 0) * 0.7); if (!p.a && st.turn - p.b >= 10) { p.a = 1; clog(st, C, `${p.n}长大成人了`); } }
+  for (const p of C.ppl) { p.m = Math.round((p.m || 0) * 0.7); if (!p.a && st.turn - p.b >= 10) { p.a = 1; p.ag = 16; p.b = st.turn; clog(st, C, `${p.n}长大成人了`); } }
   for (const p of C.ppl) { if (!p.f || !by(p.f)) { const L = C.ppl.filter(q => q !== p && q.a === p.a && (q.h === p.h || q.j && q.j === p.j)); if (L.length) { p.f = L[Math.floor(rng() * L.length)].i; p.fv = 10; } } else p.fv = Math.min(100, p.fv + 8 + Math.floor(rng() * 10)); if (p.w && !by(p.w)) p.w = 0; }
-  const cp = C.ppl.find(p => p.a && !p.w && p.f && p.fv >= 60 && by(p.f) && by(p.f).a && !by(p.f).w && by(p.f).s !== p.s && by(p.f).n[0] !== p.n[0]); if (cp && rng() < 0.22) { const o = by(cp.f); cp.w = o.i; o.w = cp.i; o.h = 0; cp.m += 25; o.m += 25; clog(st, C, `💮 ${cp.n}和${o.n}成亲了`); C.wed = st.turn; if (rng() < 0.35) notes.push(`${campCityName(id)}有喜事：${cp.n}和${o.n}成亲`); }
-  const mom = C.ppl.find(p => p.w && p.s === 1 && by(p.w) && !(p.kid > st.turn - 8)); if (mom && C.ppl.length < beds && C.ppl.length < 44 && rng() < 0.15) { const d = by(mom.w), k = corePerson(st, id, rng() < 0.5 ? 0 : 1, { sn: d.n[0] }); k.pa = d.i; mom.kid = st.turn; clog(st, C, `👶 ${d.n}家添了${k.s ? '女儿' : '儿子'}${k.n}`); }
+  const cp = C.ppl.find(p => p.a && !p.w && p.f && p.fv >= 60 && by(p.f) && by(p.f).a && !by(p.f).w && by(p.f).s !== p.s && by(p.f).n[0] !== p.n[0]); const kin = 1 + fxSum(st, id, 'kin'); if (cp && rng() < 0.22 * kin) { const o = by(cp.f); cp.w = o.i; o.w = cp.i; o.h = 0; cp.m += 25; o.m += 25; clog(st, C, `💮 ${cp.n}和${o.n}成亲了`); C.wed = st.turn; if (rng() < 0.35) notes.push(`${campCityName(id)}有喜事：${cp.n}和${o.n}成亲`); }
+  const mom = C.ppl.find(p => p.w && p.s === 1 && by(p.w) && !(p.kid > st.turn - 8)); if (mom && C.ppl.length < beds && C.ppl.length < 44 && rng() < 0.15 * kin) { const d = by(mom.w), k = corePerson(st, id, rng() < 0.5 ? 0 : 1, { sn: d.n[0] }); k.pa = d.i; mom.kid = st.turn; clog(st, C, `👶 ${d.n}家添了${k.s ? '女儿' : '儿子'}${k.n}`); }
   if (C.ppl.length < beds && C.ppl.length < 44 && mood >= 40) { const n = Math.min(beds - C.ppl.length, mood >= 65 ? 2 : 1); for (let k = 0; k < n; k++) { const p = corePerson(st, id, rng() < 0.5 ? 0 : 1); clog(st, C, `${p.n}搬进城来`); } }
   const sad = C.ppl.filter(p => p.a && moodOf(st, id, p) < 25); if (sad.length && rng() < 0.4) { C.ppl = C.ppl.filter(p => p !== sad[0]); clog(st, C, `${sad[0].n}过不下去，走了`); notes.push(`${campCityName(id)}有人搬走了：日子不好过`); }
   coreJobs(C); C.w = (C.w || []).filter(w => w.till > st.turn && by(w.p)); if (C.w.length < 2 && C.ppl.length > 3 && rng() < 0.35) { const L = Object.keys(WISH).filter(k => !C.w.some(w => w.k === k) && (DECOR[k] ? C.d.filter(q => q.k === k).length < 2 : !coreHas(st, id, k))); if (L.length) { const p = adults(C)[Math.floor(rng() * adults(C).length)]; C.w.push({ p: p.i, k: L[Math.floor(rng() * L.length)], till: st.turn + 8 }); } }
@@ -249,11 +249,13 @@ function defPrep(st, id, k) {
 function city5Mods(st, kind, cityId, U, me, opp, rules) {  // campBattle 挂钩
   if (kind === 'attack' && U && coreOf(st, U.at)) {
     const r = coreCalc(st, U.at), nm = campCityName(U.at), e = specOn(st, U.at);
+    for (const f of cityFx(st, U.at)) if (f.e.atk) { me.push(f.e.atk.me); rules.push(`${nm}${f.n}：${f.d.replace('从这座城出击，', '')}`); }
     if (Object.keys(r.atkRows).length) { me.push({ rowPlus: r.atkRows }); rules.push(`${nm}出兵：你的${Object.keys(r.atkRows).map(x => ({ melee: '近战', ranged: '远程', siege: '攻城' }[x])).join('、')} +1`); }
     if (e && e.atk) { if (e.atk.me) me.push(e.atk.me); if (e.atk.opp) opp.push(e.atk.opp); rules.push(`${SPEC[U.at].n}：${SPEC[U.at].d.replace('从这座城出击，', '')}`); }
   }
   if (U && kind !== 'duel') { const P = grPairs(st, U.gens).slice(0, 2); if (P.length) { me.push({ heroPlus: P.length }); rules.push(`知己同阵：${P.map(p => p.join('与')).join('、')}，你的名将 +${P.length}`); } }
   if (kind === 'defense' && cityId) {
+    for (const f of cityFx(st, cityId)) if (f.e.def) { if (f.e.def.me) me.push(f.e.def.me); if (f.e.def.opp) opp.push(f.e.def.opp); rules.push(`${f.n}：${f.d.replace('守这座城时，', '')}`); }
     const e = specOn(st, cityId); if (e && e.def) { if (e.def.me) me.push(e.def.me); if (e.def.opp) opp.push(e.def.opp); rules.push(`${SPEC[cityId].n}：${SPEC[cityId].d.replace('守这座城时，', '')}`); }
     for (const k of defList(st, cityId)) { const P = DEFP[k]; if (P.me) me.push(P.me); if (P.opp) opp.push(P.opp); rules.push(`${P.n}：${P.d.replace(/（.*）/, '')}`); }
   }
@@ -327,10 +329,11 @@ const escP = (st, w, k) => Math.max(0.03, ESC[k].p - (campStat(w)[0] - 60) / 400
 function city5Turn(st, rng, notes) {
   for (const id in st.core) if (st.owner[id] !== 'me') delete st.core[id];
   for (const id in st.prep || {}) if (!st.pending.some(p => p.city === id)) delete st.prep[id];
-  for (const id of coreIds(st)) { coreLife(st, id, rng, notes); const L = cityGens(st, id); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) grAdd(st, L[i], L[j], 3); }
+  for (const id of coreIds(st)) { coreLife(st, id, rng, notes); storyTurn(st, id, rng, notes); const L = cityGens(st, id); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) grAdd(st, L[i], L[j], 3); }
   for (const u of campMyUnits(st)) for (let i = 0; i < u.gens.length; i++) for (let j = i + 1; j < u.gens.length; j++) grAdd(st, u.gens[i], u.gens[j], 3);
   for (const id of coreIds(st)) { const r = coreCalc(st, id), u = campUnitAt(st, id, 'me'); if (r.heal && u && u.hp < UNIT_HP) u.hp++; const e = specOn(st, id); if (e && e.mv && u) u.mv += e.mv; }
   if (coreIds(st).some(id => coreCalc(st, id).loy)) for (const n of st.gens) st.loy[n] = Math.min(100, st.loy[n] + 1);
+  if (coreIds(st).some(id => coreCalc(st, id).cure)) for (const n in st.injured) if (st.injured[n] > st.turn) st.injured[n]--;  // 医馆、神医：伤将早一回合好
   coreSpawn(st, rng);
   // 小城交给太守：留 20 金不动，每回合最多修两座，不花政令
   if (st.auto !== false) { let k = 0; for (const id of Object.keys(st.gov)) { if (k >= 2) break; if (st.owner[id] !== 'me' || coreOf(st, id)) continue;
