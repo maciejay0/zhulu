@@ -104,7 +104,15 @@ document.addEventListener('click', e => {
 
 // ---------- 对战渲染 ----------
 function myTurn() { return !!UI.turnResolve; }
+// 本局比分拉开 15 以上时，领先或落后的一方主公说一句（每局一次）
+function voLeadCheck() {
+  const g = UI.game; if (!g || g.s.over || typeof voLordEv !== 'function') return;
+  const d = g.score(0) - g.score(1), r = g.s.round; if (Math.abs(d) < 15 || UI.voLeadR === r) return;
+  UI.voLeadR = r; const lead = d > 0 ? 0 : 1;
+  if (Math.random() < 0.5) voLordEv('lead', lead, 900); else voLordEv('behind', 1 - lead, 900);
+}
 function render() {
+  voLeadCheck();
   const g = UI.game; if (!g) return;
   g.calc();
   renderBar(1); renderBar(0);
@@ -397,6 +405,7 @@ const hooks = {
   },
   roundEnd(info) {
     if (!UI.game) return Promise.resolve();
+    if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
     return new Promise(res => {
       const g = UI.game;
       const title = info.winner === 0 ? '🏆 你赢下了这一局' : info.winner === 1 ? '💀 你输掉了这一局' : '⚖️ 平局，双方各失一颗宝石';
@@ -405,7 +414,7 @@ const hooks = {
         ${info.notes.map(n => `<p><small>· ${n}</small></p>`).join('')}
         <p><small>剩余宝石：你 ${'♦'.repeat(g.P(0).lives) || '—'} · 对手 ${'♦'.repeat(g.P(1).lives) || '—'}　手牌：你 ${g.P(0).hand.length} · 对手 ${g.P(1).hand.length}</small></p>
         <div class="btns"><button class="btn pri" id="rNext">${info.over ? '查看结果' : '下一局'}</button></div>`);
-      b.querySelector('#rNext').onclick = () => { closeModal(); if (TUT.on && TUT.L && TUT.L.stopRound === info.round && !info.over) { UI.game.s.over = true; res(); finishLesson(); return; } res(); };
+      b.querySelector('#rNext').onclick = () => { closeModal(); if (!info.over && g.P(0).lives === 1 && g.P(1).lives === 1 && typeof voLordEv === 'function') voLordEv('final', Math.random() < 0.5 ? 0 : 1, 1200, true); if (TUT.on && TUT.L && TUT.L.stopRound === info.round && !info.over) { UI.game.s.over = true; res(); finishLesson(); return; } res(); };
     });
   },
   gameOver(w) {

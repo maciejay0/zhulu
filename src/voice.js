@@ -132,6 +132,19 @@ function voLeader(name, kind, side, delay) {
   if (kind === 'skill') { let k = VO.idx[name + '#skill']; if (k === undefined) k = Math.floor(Math.random() * 2); VO.idx[name + '#skill'] = (k + 1) % 2; line = L.skill[k]; key = 'skill' + k; }
   later(delay || 0, () => voSay(line, name, side, true, key));
 }
+// 主公情境台词：只播已录好的（没有录音就不出声、也不出字幕）；普通台词 4 秒内不连说
+function voLordEv(kind, side, delay, must) {
+  const g = UI.game; if (!g || typeof VO_LEADER_X === 'undefined') return;
+  if (UI.chal && side === 1) return;  // 逐鹿天下里对面是守将，不是主公
+  if (typeof TUT !== 'undefined' && TUT.on) return;
+  const name = g.leaderDef(side).name, X = VO_LEADER_X[name]; if (!X) return;
+  let key = kind;
+  if (kind === 'hero') { let k = VO.idx[name + '#hero']; if (k === undefined) k = Math.floor(Math.random() * 2); VO.idx[name + '#hero'] = (k + 1) % 2; key = 'hero' + k; }
+  const text = X[key]; if (!text || !VO_PACK[name + '#' + key]) return;
+  const now = Date.now(); if (!must && VO.lordAt && now - VO.lordAt < 4000) return;
+  VO.lordAt = now;
+  later(delay || 0, () => { if (UI.game === g) voSay(text, name, side, true, key); });
+}
 function voToggle() {
   VO.on = !VO.on; try { localStorage.setItem(THEME.key + '_voice', VO.on ? '1' : '0'); } catch (e) {}
   if (!VO.on && VO.ok) speechSynthesis.cancel();
