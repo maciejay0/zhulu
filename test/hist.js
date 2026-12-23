@@ -1,6 +1,6 @@
 // 史实大战平衡：固定牌组 vs 守军（带特殊规则、地形），推演 AI 新手档互打。node test/hist.js && node /tmp/hist_run.js [局数] [城]
 const fs=require('fs'),path=require('path');const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
-fs.writeFileSync('/tmp/hist_run.js', ['data_sg.js','engine.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js'].map(rd).join('\n')+`
+fs.writeFileSync('/tmp/hist_run.js', ['data_sg.js','engine.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js'].map(rd).join('\n')+`
 ;(async()=>{ const N=+process.argv[2]||60, only=process.argv[3]; const TRY=process.argv[4]?JSON.parse(process.argv[4]):null;
  const P1={...AI, async takeTurn(g,i){ return (await AIP.decide(g,i)).act; }};
  for(const id in HIST){ if(only&&!only.split(',').includes(id))continue; const H=Object.assign({},HIST[id],TRY?{me:TRY}:{}), ch=CHAL.find(c=>c.id===id), d=histDeck(H); const n=Object.values(H.u).reduce((a,b)=>a+b,0), sp=Object.values(H.s).reduce((a,b)=>a+b,0);

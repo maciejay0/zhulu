@@ -84,7 +84,7 @@ async function runToast() {
 // 没有这类按钮的（必须做选择的事件、战报、俘虏处置）不加，避免误关。
 const CANCEL_SEL = '#mX,#chX,#cfN,#crN,#pN,#qN,#aX,#mClose,[data-close]';
 function modal(html) {
-  const m = $('#modal'); const b = m.querySelector('.mbox'); b.classList.remove('campendbox'); b.innerHTML = html;
+  const m = $('#modal'); const b = m.querySelector('.mbox'); b.classList.remove('campendbox', 'corebox'); b.innerHTML = html;
   if (b.querySelector(CANCEL_SEL)) b.insertAdjacentHTML('afterbegin', '<button class="mclose" aria-label="关闭" title="关闭（Esc）">✕</button>');
   m.classList.remove('hidden'); b.scrollTop = 0; return b;
 }

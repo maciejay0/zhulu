@@ -25,7 +25,7 @@ function histHead(B) {
 // ---------- 名场面 ----------
 const FAM = { on: false, S: null, B: null, fails: {} };
 const FamHuman = Object.assign({}, Human, { async mulligan() {} });
-const FamAI = Object.assign({}, AIPlayer, { async takeTurn(g) { await sleep(850); return famFoeMove(g); }, async mulligan() {} });
+const FamAI = Object.assign({}, AIPlayer, { async takeTurn(g, i) { if (FAM.S && FAM.S.dyn) return g.P(i).hand.length ? AIPlayer.takeTurn(g, i) : { type: 'pass' }; await sleep(850); return famFoeMove(g); }, async mulligan() {} });
 const famDone = () => metaGet('sg_famed');
 const famArt = () => { for (const [a, b] of [['连环战船', '斗舰'], ['乌巢粮草', '木牛流马']]) if (!ART[a] && ART[b]) ART[a] = ART[b]; };
 function famHead(S) { return `<div class="fmhead">${pimg(S.who)}<div><small>名场面</small><h3>${S.title}</h3><small>${S.sub}</small></div>${pimg(S.vs, 'r')}</div>`; }
@@ -46,9 +46,10 @@ function famStart(S, B) {
   UI.game.calc(); show('game'); render(); sfx('start'); later(150, () => brushTitle(S.title.replace(/ · /g, ' '), S.goal));
   const g = UI.game; later(300, () => { if (UI.game === g) g.loop().catch(err => { console.error(err); toast('出错了：' + err.message); }); });
 }
-function famLeave() { const B = FAM.B; FAM.on = false; FAM.B = null; endGameView(); renderChal(); show('chal'); if (B) { const st = campGet(); if (st) campBattleModal(st, B); } }
+function famLeave() { if (FAM.S && FAM.S.dyn) { const S = FAM.S; FAM.on = false; endGameView(); return S.done(false, '你推开牌站了起来。'); } const B = FAM.B; FAM.on = false; FAM.B = null; endGameView(); renderChal(); show('chal'); if (B) { const st = campGet(); if (st) campBattleModal(st, B); } }
 function famOver(w) {
   const S = FAM.S, B = FAM.B, why = UI.game.s.famWhy || '', win = w === 0;
+  if (S.dyn) return void later(900, () => { FAM.on = false; endGameView(); S.done(win, why); });
   const nf = FAM.fails[S.id] = win ? 0 : (FAM.fails[S.id] || 0) + 1;
   if (win) { const d = famDone(), first = !d[S.id]; d[S.id] = d[S.id] || 1; metaPut('sg_famed', d); if (first) later(900, () => toast(`名场面 ${Object.keys(d).length}/${FAMED.length}`)); }
   sfx(win ? 'win' : 'lose'); voLeader(S.who, win ? 'win' : 'lose', 0, 200);
@@ -76,14 +77,14 @@ renderCoach = function () {
   if (!FAM.on || !UI.game) return _coach0();
   const el = $('#coach'), g = UI.game, F = g.s.fam; if (!el || !F) return;
   el.className = 'on fam';
-  el.innerHTML = `<div class="ct"><b class="ch">${FAM.S.title}</b><span class="fmbtns"><button data-fmact="goal">目标</button><button data-fmact="re">重来</button><button data-fmact="quit">退出</button></span></div>
-    <div class="fmbar">${FAM.S.bar(g, F)}</div><div class="fmnext">敌军接下来：${famPlan(g).map((x, i) => `<i class="${i ? '' : 'n'}">${x}</i>`).join('')}</div>`;
+  el.innerHTML = `<div class="ct"><b class="ch">${FAM.S.title}</b><span class="fmbtns"><button data-fmact="goal">目标</button>${FAM.S.dyn ? '' : '<button data-fmact="re">重来</button>'}<button data-fmact="quit">退出</button></span></div>
+    <div class="fmbar">${FAM.S.bar(g, F)}</div><div class="fmnext">${FAM.S.dyn ? '' : '敌军接下来：'}${famPlan(g).map((x, i) => `<i class="${i ? '' : 'n'}">${x}</i>`).join('')}</div>`;
 };
 const _quit0 = gameQuitMenu;
 gameQuitMenu = function () {
   if (!FAM.on || !UI.game) return _quit0();
-  const S = FAM.S, B = FAM.B, m = modal(`<h3>${S.title}</h3>${famRules(S)}<p><small>${B ? '退出不算输，会回到战前面板，军团这回合还能行动。' : '退出后回到征战界面。'}</small></p>
-    <div class="btns"><button class="btn pri" id="fmC">继续</button><button class="btn" id="fmR">重来</button><button class="btn warn" id="fmQ">退出</button></div>`);
+  const S = FAM.S, B = FAM.B, m = modal(`<h3>${S.title}</h3>${famRules(S)}<p><small>${S.dyn ? '现在走算认输。' : B ? '退出不算输，会回到战前面板，军团这回合还能行动。' : '退出后回到征战界面。'}</small></p>
+    <div class="btns"><button class="btn pri" id="fmC">继续</button><button class="btn" id="fmR" ${S.dyn ? 'style="display:none"' : ''}>重来</button><button class="btn warn" id="fmQ">退出</button></div>`);
   m.querySelector('#fmC').onclick = closeModal; m.querySelector('#fmR').onclick = () => { closeModal(); famStart(S, B); }; m.querySelector('#fmQ').onclick = () => { closeModal(); famLeave(); };
 };
 document.addEventListener('click', e => {

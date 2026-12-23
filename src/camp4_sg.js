@@ -40,7 +40,7 @@ function campAmbCheck(st) {
 }
 
 // ---------- 二、内政：政令随城数涨、批量修建、后期花钱处 ----------
-const campOrders = st => 2 + Math.min(3, Math.floor(campMine(st).length / 8)) + (st.amb ? 1 : 0);
+const campOrders = st => 2 + Math.min(3, Math.floor(campMine(st).length / 8)) + (st.amb ? 1 : 0) + specSum(st, 'order');
 const BATCH_MIN = 6;
 function campBatchList(st, key) {  // 便宜的先修，钱够修几座修几座
   const L = campMine(st).map(id => ({ id, c: campBuildCost(st, id, key) })).filter(x => x.c != null).sort((a, b) => a.c - b.c || campMine(st).indexOf(a.id) - campMine(st).indexOf(b.id));

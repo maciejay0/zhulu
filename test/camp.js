@@ -1,17 +1,17 @@
 // 征战整局自动模拟（v2.8 军团棋子）：简单策略自动玩，看节奏、经济、敌军行军、结局分布（战斗胜负按难度给概率）
 const fs=require('fs'),path=require('path');
 const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
-fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+`
+fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+'\n'+rd('city5_sg.js')+`
 ;(()=>{
  const N=+process.argv[2]||200, diff=process.argv[3]||'normal', scen=process.argv[4]||'s190', verbose=process.argv[5]==='v';
- const P={easy:0.72,normal:0.58,hard:0.45}; const res={}, A={turns:[],gold:[],gens:[],raids:[],evs:[],units:[],sieges:[],pers:[],lords:[],sw:[],gov:[],left:[],bat:[],half:[],after:[],amb:[],hzl:[],cx:[]}, CH={}, AM={}, AN={}, HZS={warn:0,on:0,halfN:0,halfLost:0}; const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1]; const ach={};
+ const P={easy:0.72,normal:0.58,hard:0.45}; const res={}, A={turns:[],gold:[],gens:[],raids:[],evs:[],units:[],sieges:[],pers:[],lords:[],sw:[],gov:[],left:[],bat:[],half:[],after:[],amb:[],hzl:[],cx:[]}, CH={}, AM={}, AN={}, HZS={warn:0,on:0,halfN:0,halfLost:0}; const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1]; const ach={}, BL={}, QN={}, CORE_ANY=false;
  const avg=a=>(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length)).toFixed(1);
  for(let k=0;k<N;k++){
   const fac=PLAYABLE_FACTIONS[k%5]; const LL=LEADERS.filter(l=>l.faction===fac); const st=campNew(fac,diff,scen,LL[Math.floor(k/5)%LL.length].id); let half=0,bHalf=0,hz0=0,mass=0,cx=0; let guard=0, raid=0, sieges=0, pers=0, lords=0;
   const fight=(B)=>{ const perks=(B.gens||[]).length*0.025+Object.values(st.tech).reduce((a,b)=>a+b,0)*0.012; const p=Math.min(0.92,P[B.level]+perks-(campTier(st)*0.03)); const win=Math.random()<p; return {win, perfect: win&&Math.random()<0.35}; };
   const fate=(B,out)=>{ for(const n of [out.fate?B.boss:null,...(out.captives||[])].filter(Boolean)){ if(st.fame>=campFateCost(st,n)&&GEN_PERK[n]) campFate(st,n,'recruit'); else campFate(st,n,Math.random()<0.5?'free':'slay'); } };
   while(!st.over && guard++<300){
-   while(st.pending.length && !st.over){ const pd=st.pending.shift(); const B=pd.type==='defense'?campBattle(st,'defense',pd.city,pd.by,pd.uid):pd.type==='rebel'?campBattle(st,'rebel',pd.city):campBattle(st,'duel',null,pd.who); if(pd.type==='defense') raid++; const out=campResolve(st,B,fight(B)); fate(B,out); }
+   while(st.pending.length && !st.over){ const pd=st.pending.shift(); const B=pd.type==='defense'?campBattle(st,'defense',pd.city,pd.by,pd.uid):pd.type==='rebel'?campBattle(st,'rebel',pd.city):campBattle(st,'duel',null,pd.who); if(pd.type==='defense') raid++; if(pd.type==='defense') for(const k of ['log','tower']) if(st.gold>12) defPrep(st,pd.city,k); const out=campResolve(st,B,fight(B)); fate(B,out); }
    if(st.over) break;
    if(!half&&campMine(st).length>=18){half=st.turn;bHalf=st.stats.battles;}
    { const al=Object.keys(st.rivals).filter(f=>st.rivals[f].alive); if(al.length&&al.every(f=>st.ally[f])) campDiplo(st,al[0],'war'); if(st.leader==='qun_wangyun'&&al[0]) campDiplo(st,al[0],'sow'); }
@@ -19,6 +19,12 @@ fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+
    while(st.acts.orders>0&&cxList(st).length&&campChuanxi(st,cxList(st)[0])) cx++;
    for(const b of ['recruit','tower','arms','bribe']) if(st.gold>=(BIGS[b].cost(st)+20)&&Math.random()<0.5) campBig(st,b);
    if(campMine(st).length>=8&&st.gold>=20) for(const b of ['market','granary']) if(campBatch(st,b)) break;
+   // 重镇：贪心摆放、开坊、委托
+   for(const id of campMine(st)) if(!coreOf(st,id)&&coreIds(st).length<coreMax(st)&&(SPEC[id].e.gold||SPEC[id].e.atk||SPEC[id].e.grain||CORE_ANY)) coreMake(st,id);
+   for(const id of coreIds(st)){ const C=st.core[id]; const oc=coreOpenCost(C); if(oc!=null&&st.grain>oc+12) coreOpen(st,id,C.p.findIndex(c=>!c.o));
+     if(st.acts.orders>0&&Math.random()<0.6){ let b=null; if(!coreHas(st,id,'special')&&st.gold>=SPEC_COST+4) b={key:'special',k:C.p.findIndex(c=>c.o&&!c.b),v:9}; for(const key in COREB) C.p.forEach((c,k)=>{ if(c.o&&!c.b&&coreN(st,id,key)<COREB[key].cap&&st.gold>=coreCost(st,id,key,0)){ const v=corePreview(st,id,key,k).v+({barracks:2,workshop:1,temple:1.5}[key]||0); if(!b||v>b.v) b={key,k,v}; } }); if(b&&b.k>=0&&b.v>0){ if(coreBuild(st,id,b.k,b.key)) BL[b.key]=(BL[b.key]||0)+1; } else { const k=C.p.findIndex(c=>c.b&&COREB[c.b]&&coreCost(st,id,c.b,c.l)!=null&&st.gold>=coreCost(st,id,c.b,c.l)+6); if(k>=0) coreBuild(st,id,k); } }
+     if(C.q){ const q=qById(C.q.id); QN[q.id]=(QN[q.id]||0)+1; if(q.k==='send'){ const w=qSenders(st).slice().sort((a,b)=>campStat(b)[q.s]-campStat(a)[q.s])[0]; qEnd(st,id,Math.random()<sendP(st,w,q.s)?q.win:q.lose,w); } else if(q.k==='pick'){ const o=q.o[Math.floor(Math.random()*2)]; if(st.gold+(o.c.gold||0)>=0&&st.grain+(o.c.grain||0)>=0){ giveR(st,id,o.c); qEnd(st,id,o.r);} } else if(q.k==='case'){ if(caseSolve(C.q.d.S,C.q.d.ones).length!==1||C.q.d.bad) QN.bad=(QN.bad||0)+1; qEnd(st,id,{gold:6,fame:2}); } else qEnd(st,id,Math.random()<0.5?{gold:7}:{gold:-3}); }
+   }
    // 内政
    for(let o=0;o<8&&st.acts.orders>0;o++){
      const mine=campMine(st); let done=false;
@@ -65,5 +71,5 @@ fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+
  }
  console.log(scen,diff,'结局',JSON.stringify(res),'回合',avg(A.turns),'| 结束金',avg(A.gold),'名将',avg(A.gens),'| 来犯',avg(A.raids),'事件',avg(A.evs),'| 军团',avg(A.units),'围城',avg(A.sieges),'劝降成',avg(A.pers),'诸侯更替',avg(A.lords));
  console.log('  中位回合',med(A.turns),'战斗',med(A.bat),'| 过半城于',med(A.half),'其后战斗',med(A.after),'过半未赢',HZS.halfLost+'/'+HZS.halfN,'| 合纵预告',HZS.warn,'成形',HZS.on,'持续',avg(A.hzl),'传檄',avg(A.cx),'| 志向',A.amb.length+'/'+N,'于',med(A.amb));
- if(process.argv[5]) console.log('  恩怨',JSON.stringify(CH),'\\n  志向',Object.keys(AN).map(l=>l+' '+(AM[l]||0)+'/'+AN[l]).join(' '));
+ if(process.argv[5]) console.log('  建筑',JSON.stringify(BL),'委托',JSON.stringify(QN)); if(process.argv[5]) console.log('  恩怨',JSON.stringify(CH),'\\n  志向',Object.keys(AN).map(l=>l+' '+(AM[l]||0)+'/'+AN[l]).join(' '));
 })();`);

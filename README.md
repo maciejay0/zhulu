@@ -44,6 +44,10 @@
 - **军团是地图上的棋子**：沿道路移动和进攻。打仗前可以选围城、劝降、夜袭、阵前单挑、献计，也可以交给军师代打。在城里可以募兵、给军团编组名将。
 - **14 场史实大战**：20 座大城里的 14 座（汜水关、虎牢关、官渡、长坂、赤壁、合肥、夷陵、五丈原……）第一次攻打时只能用固定的史实牌组，你扮演史上与守将对阵的一方。
 - **图标化界面**：资源、花费、得失都用图标表示，百科里有图标说明。
+- **重镇城景**：都城和你指定的几座城可以进城经营。3×3 坊格，8 块地要取舍，河岸、山地、沃土和「挨着什么」都影响产出，选建筑时直接显示每块地能多产多少，可拖放。
+  - 36 座城各有一个独有建筑（西凉马场、赤壁船坞、洛阳太学……），只有定为重镇才能修。
+  - 城里会有人来找你：派人办事、公堂断案（逻辑推理）、比酒、押镖、酒馆斗牌等 14 种委托。
+  - 围城可选断粮、撞门、策反内应；守城前可布置滚木、弓楼、火油、伏兵等。小城由太守自动打理。
 - **九个名场面**：温酒斩华雄、火烧乌巢、长坂坡、草船借箭、赤壁、华容道、空城计、七星灯、逍遥津，做成固定手牌的残局，目标各不相同（四手内反超、护住阿斗、打成平手、一把火烧掉七条船……）。征战里打赢直接占城，也可以单独练。
 - **主公有秉性和志向**：20 位主公各有一条整场生效的特长和一个历史目标，达成后每回合多一道政令。
 - **恩怨会找上门**：斩、放、招降过的人都会记得你，后面会有报仇、报恩、旧主来信；还有连环计、借荆州、衣带诏。
@@ -63,6 +67,7 @@
   - 第一次遇到每种决定时，先出现「军师指点」讲清后果并标出推荐选项。
 - **胜利条件**：攻破其余四国的都城。
 
+<p><img src="docs/city.jpg" width="640" alt="重镇城景：邺城"></p>
 <p><img src="docs/famed-chibi.jpg" width="640" alt="名场面：赤壁火烧连环"> <img src="docs/campaign-hezong.jpg" width="185" alt="诸侯合纵"> <img src="docs/campaign-hist.jpg" width="185" alt="史实大战：虎牢关"></p>
 <p><img src="docs/campaign-start.jpg" width="640" alt="逐鹿天下开局：选剧本与势力"></p>
 
@@ -84,7 +89,7 @@
 
 ```
 src/        源码（data_sg.js 三国数据、engine.js 规则与 AI、ui.js 界面、ui_camp.js 和 ui_camp4.js 征战界面、map_sg.js 征战地图、
-            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程）
+            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程）
 art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/
 vo/         台词表、配音包 vo_pack.json、处理脚本（v34/ 是主公配音的台词、AI Studio 自动化脚本和切句脚本）
 test/       Node 规则 / AI 模拟和 Playwright 界面测试
@@ -103,6 +108,7 @@ node test/camp.js && node /tmp/camp_run.js 300 normal     # 征战整局自动�
 node test/camp_battles.js && node /tmp/campb_run.js    # 征战每种战斗真打一局
 node test/famed.js && node /tmp/famed_run.js           # 名场面逐关求解：是否有解、乱打过关率
 node test/hist.js && node /tmp/hist_run.js 60          # 史实大战固定牌组的胜率
+python3 test/ui_v42.py           # 重镇城景、委托、攻守城布置
 python3 test/ui_v40.py           # 名场面九关走通 + 合纵 / 志向 / 调度
 python3 test/ui_test.py          # 完整对局界面测试（需要 Playwright + Chrome）
 python3 test/ui_camp.py          # 征战地图流程

@@ -247,6 +247,7 @@ function campFix(st) {
   for (const n of st.gens) if (st.loy[n] == null) st.loy[n] = 70;
   for (const f in CAPITALS) if (f !== st.fac && st.rel[f] == null) st.rel[f] = 0;
   for (const c of CHAL) if (!(c.id in st.owner)) st.owner[c.id] = null;
+  st.core = st.core || {}; if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
   st.ch = st.ch || []; st.famed = st.famed || {}; if (!AMB[st.leader]) st.leader = campLeadId(st);
   if (st.gov) for (const id in st.gov) if (st.owner[id] !== 'me') delete st.gov[id];
   st.v = CAMP_VER; return st;
@@ -281,9 +282,9 @@ const QUESTS = [
   { id: 'q3', t: '编入军团', goal: '把一位名将编进军团（「军团」→ ＋编入）', feat: 'units', topic: 'units', reward: { grain: 5 },
     why: '名将要编进<b>军团</b>，加成才会带进这支军团的战斗。同一支军团里凑齐特定的人（比如关羽、张飞、赵云）还能触发<b>羁绊</b>。',
     ok: st => campMyUnits(st).some(u => u.gens.length > 0) },
-  { id: 'q4', t: '修建城池', goal: '在自己的城里修一座建筑（点自己的城）', feat: 'ops', topic: 'build', reward: { gold: 4 },
-    why: '每回合有 2 道<b>政令</b>（每 8 座城再 +1）。修<b>市集</b>多收金、<b>粮仓</b>多收粮、<b>城墙</b>守城更稳、<b>书院</b>涨名望。钱粮是一切的基础，越早修越划算。',
-    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) },
+  { id: 'q4', t: '修建城池', goal: '在都城里修一座建筑（点都城，选建筑再点空地）', feat: 'ops', topic: 'build', reward: { gold: 4 },
+    why: '每回合有 2 道<b>政令</b>（每 8 座城再 +1）。都城是你的<b>重镇</b>：选一座建筑，空地上会直接写出修在哪里产得最多。地不够全修，得挑。',
+    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].p.some(c => c.b && c.b !== 'hall')) },
   { id: 'q5', t: '任命太守', goal: '任命一位太守（点自己的城 → 太守）', feat: null, topic: 'gov', reward: { gold: 4 },
     why: '没去打仗的名将可以当<b>太守</b>：政治高的多收金粮，智力高的涨名望，武力高的守城更稳。闲着的名将会掉忠诚，当太守反而会涨。',
     ok: st => Object.keys(st.gov).length >= 1 },
@@ -360,10 +361,11 @@ function campMove(st, uid, to) {
   u.at = to; u.mv--; u.moved = true; for (const c in st.siege) if (st.siege[c].uid === uid) delete st.siege[c]; return true;
 }
 // 围城：军团停在城外，守军每回合粮尽一分；劝降、夜袭见下
-function campSiege(st, uid, city) {
+function campSiege(st, uid, city, act) {
   const u = campUnitById(st, uid); if (!u || u.acted || !campNeighbors(u.at).includes(city) || st.owner[city] === 'me' || campIsCap(city) && false) return false;
+  const old = st.siege[city];
   for (const c in st.siege) if (st.siege[c].uid === uid) delete st.siege[c];
-  st.siege[city] = { uid, n: 0 }; u.acted = true; u.mv = 0;
+  st.siege[city] = Object.assign({ n: 0 }, old && old.uid === uid ? old : {}, { uid, act: act || (old && old.uid === uid && old.act) || 'cut' }); u.acted = true; u.mv = 0;
   campLog(st, `${campUnitName(st, u)}兵围${campCityName(city)}。`); return true;
 }
 const campSiegeN = (st, city, uid) => st.siege[city] && st.siege[city].uid === uid ? st.siege[city].n : 0;
@@ -372,7 +374,7 @@ function campPersuadeChance(st, u, city) {
   const lead = campLead(st).name;
   const charm = Math.max(campStat(lead)[3], ...u.gens.map(n => campStat(n)[3]));
   const lv = { easy: 0, normal: 0.1, hard: 0.2 }[campLevel(st.fac, city)] || 0.1;
-  const p = 0.05 + st.fame * 0.012 + (charm - 70) * 0.01 + campSiegeN(st, city, u.id) * 0.1 - lv - campTier(st) * 0.05 - ((st.alert[city] || 0) > st.turn ? 0.2 : 0) + (campTr(st).persuade || 0);
+  const p = 0.05 + st.fame * 0.012 + (charm - 70) * 0.01 + campSiegeN(st, city, u.id) * 0.1 - lv - campTier(st) * 0.05 - ((st.alert[city] || 0) > st.turn ? 0.2 : 0) + (campTr(st).persuade || 0) + specSum(st, 'persuade');
   return Math.max(0.03, Math.min(0.65, p));
 }
 function campPersuade(st, uid, city, rng) {
@@ -413,6 +415,7 @@ function campYield(st) {
   let g = 0, r = 0, f = 0;
   for (const id of campMine(st)) {
     const e = campIsCap(id) ? CAP_ECON : (CITY_ECON[id] || [1, 1]), b = st.builds[id] || {};
+    const K = coreOf(st, id); if (K) { const y = coreCalc(st, id); g += e[0] + y.gold; r += e[1] + y.grain; f += y.fame; continue; }
     g += e[0] + (b.market || 0); r += e[1] + (b.granary || 0); f += b.academy ? 1 : 0;
   }
   r += (st.tech.farm || 0) * 2;
@@ -524,7 +527,8 @@ function campBattle(st, kind, cityId, byFac, uid) {
   if (TR) { extraMe.push(TR.me); extraOpp.push(TR.opp); rules.push(TR.txt); }
   // 围城 / 戒备
   const sn = kind === 'attack' ? campSiegeN(st, cityId, uid) : 0;
-  if (sn) { extraOpp.push(sn >= 2 ? { draw: -2, heroPlus: -1 } : { draw: -1 }); rules.push(`围城 ${sn} 回合：守军粮尽，对手开局少抽 ${sn >= 2 ? 2 : 1} 张${sn >= 2 ? '、名将 −1' : ''}`); }
+  if (sn) { const S = st.siege[cityId]; extraOpp.push(siegeMods(S)); rules.push(...siegeText(S)); }
+  city5Mods(st, kind, cityId, U, extraMe, extraOpp, rules);
   if (kind === 'attack' && (st.alert[cityId] || 0) > st.turn) { extraOpp.push({ heroPlus: 1 }); rules.push('守军戒备（劝降失败）：对手名将 +1'); }
   // 军团兵力
   if (U && U.hp < UNIT_HP) { extraMe.push(U.hp === 2 ? { draw: -1 } : { draw: -1, heroPlus: -1 }); rules.push(`我军${U.hp === 2 ? '折损' : '残部'}：你开局少抽 1 张${U.hp === 1 ? '、名将 −1' : ''}`); }
@@ -564,7 +568,7 @@ function campPerkLines(st, gens) {
   if (st.buff) out.push(`临时：${st.buff.t}`);
   return out;
 }
-function campBuildCost(st, id, key) { const lv = ((st.builds[id] || {})[key]) || 0, B = BUILDS[key]; return lv >= B.max ? null : Math.max(1, B.cost[lv] - (campTr(st).build || 0)); }
+function campBuildCost(st, id, key) { if (key !== 'wall' && coreOf(st, id)) return null; const lv = ((st.builds[id] || {})[key]) || 0, B = BUILDS[key]; return lv >= B.max ? null : Math.max(1, B.cost[lv] - (campTr(st).build || 0)); }
 function campBuild(st, id, key) {
   const cost = campBuildCost(st, id, key);
   if (cost == null || st.gold < cost || st.acts.orders <= 0 || st.owner[id] !== 'me') return false;
@@ -680,7 +684,7 @@ function campScholarReward(st, S, how) {
   campLog(st, `${S.n}赐教：${r}`); return r;
 }
 // ---------- 阵前单挑 / 献计（出战前各一次）----------
-function campDuelChance(st, n, B) { const a = campStat(n)[0], b = campStat(B.boss)[0]; return Math.max(0.1, Math.min(0.9, 0.5 + (a - b) / 40 + ((st.sworn || []).includes(n) ? 0.05 : 0) + (campTr(st).duel || 0))); }
+function campDuelChance(st, n, B) { const a = campStat(n)[0], b = campStat(B.boss)[0]; return Math.max(0.1, Math.min(0.9, 0.5 + (a - b) / 40 + ((st.sworn || []).includes(n) ? 0.05 : 0) + (campTr(st).duel || 0) + specSum(st, 'duel'))); }
 function campDuel(st, B, n, rng) {
   if (B.duelDone || !B.gens.includes(n)) return null;
   B.duelDone = 1; const p = campDuelChance(st, n, B), win = (rng || Math.random)() < p;
@@ -695,7 +699,7 @@ const SCHEMES = [
   { n: '釜底抽薪', opp: { noLeader: true }, t: '对手主公技失效' },
   { n: '草船借箭', me: { draw: 1 }, t: '你开局多抽 1 张' },
 ];
-function campSchemeChance(st, n, B) { const a = campStat(n)[1], b = campStat(B.boss)[1]; return Math.max(0.15, Math.min(0.9, 0.5 + (a - b) / 40 + (campTr(st).scheme || 0))); }
+function campSchemeChance(st, n, B) { const a = campStat(n)[1], b = campStat(B.boss)[1]; return Math.max(0.15, Math.min(0.9, 0.5 + (a - b) / 40 + (campTr(st).scheme || 0) + specSum(st, 'scheme'))); }
 function campScheme(st, B, n, rng) {
   rng = rng || Math.random;
   if (B.schemeDone || !campHas(st, n)) return null;
@@ -718,7 +722,7 @@ function campResolve(st, B, res, rng) {
   // 被击溃的敌军：统帅（不是君主的）被俘
   const rout = ids => { for (const id of ids || []) { const r = campUnitById(st, id); if (!r) continue; st.units = st.units.filter(x => x !== r); if (r.cmd && r.cmd !== campLord(st, r.side).name && !st.gens.includes(r.cmd)) { out.captives.push(r.cmd); st.rg[r.side] = (st.rg[r.side] || []).filter(n => n !== r.cmd); } campLog(st, `${campUnitName(st, r)}被击溃。`); } };
   if (B.kind === 'attack') {
-    st.grain -= 3 - (campTr(st).march || 0); if (U) { U.acted = true; U.mv = 0; }
+    st.grain -= U && (specOn(st, U.at) || {}).free ? 0 : 3 - (campTr(st).march || 0); if (st.prep) delete st.prep[B.cityId]; if (U) { U.acted = true; U.mv = 0; }
     delete st.siege[B.cityId];
     if (res.win) {
       rout(B.ruids); if (U) U.at = B.cityId;
@@ -749,6 +753,7 @@ function campResolve(st, B, res, rng) {
       out.msg = out.msg || `攻城失利，${U ? campUnitName(st, U) + '兵力受损' : '折损粮草'}`;
     }
   } else if (B.kind === 'defense') {
+    if (st.prep) delete st.prep[B.cityId];
     if (res.win) { st.stats.wins++; st.stats.defended++; st.fame += 2; rout(B.ruids); campLog(st, `${FACTIONS[B.byFac].full}来犯${name}，被你击退。`); out.msg = `击退${FACTIONS[B.byFac].full}，守住了${name}`; }
     else {
       out.lost = true; campLose(st, B.cityId, B.byFac); out.msg = `${name}失守`;
@@ -1044,7 +1049,7 @@ function campEndTurn(st, rng) {
   }
   for (const n in st.injured) if (st.injured[n] <= st.turn + 1) delete st.injured[n];
   // 五、我军：围城推进、休整恢复兵力、重置行动
-  for (const c in st.siege) { const S = st.siege[c], u = campUnitById(st, S.uid); if (!u || !campNeighbors(u.at).includes(c) || st.owner[c] === 'me') delete st.siege[c]; else S.n++; }
+  for (const c in st.siege) { const S = st.siege[c], u = campUnitById(st, S.uid); if (!u || !campNeighbors(u.at).includes(c) || st.owner[c] === 'me') delete st.siege[c]; else siegeTurn(st, c, S, u, rng, notes); }
   for (const u of campMyUnits(st)) {
     const sieging = Object.values(st.siege).some(S => S.uid === u.id);
     if (!u.fought && !sieging && st.owner[u.at] === 'me' && u.hp < UNIT_HP) u.hp++;
@@ -1055,7 +1060,7 @@ function campEndTurn(st, rng) {
   const y = campYield(st);
   st.gold += y.gold + (st.flags.refugeeGold === st.turn ? 4 : 0); st.grain += y.grain; st.fame += y.fame;
   if (st.grain < 0) { st.fame = Math.max(0, st.fame - 1); campLog(st, '粮草不济，军心浮动（名望 −1）。'); st.grain = 0; }
-  camp4Turn(st, rng, notes); st.acts = { orders: campOrders(st) };
+  camp4Turn(st, rng, notes); city5Turn(st, rng, notes); st.acts = { orders: campOrders(st) };
   if (campYear(st) > (st.yEnd || CAMP_LAST_YEAR) && !st.over) { st.over = 'time'; campLog(st, `${st.yEnd} 年已过，天下仍未一统。`); }
   let ev = campChainPick(st); if (!ev && !st.over && rng() < 0.42) ev = campPickEvent(st, rng);
   return { notes, ev, income: y, moves };

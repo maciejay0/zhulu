@@ -150,7 +150,7 @@ const FAMED = [
     bar: (g, F) => `吴军 <b>${g.score(1)}</b> 点（目标 ≤ ${famById('xiaoyao').max || 10}）　还剩 <b>${6 - F.n}</b> 手`,
   },
 ];
-const famById = id => FAMED.find(f => f.id === id);
+const famById = id => FAMED.find(f => f.id === id) || (typeof FAM_DYN !== 'undefined' && FAM_DYN && FAM_DYN.id === id ? FAM_DYN : undefined);
 const famByCity = city => FAMED.find(f => f.city === city);
 function famCard(x, own) {
   let c;
@@ -164,8 +164,8 @@ function famState(S) {
     const P = st.players[j]; P.hand = (X.hand || []).map(n => famCard(n, j)); P.deck = (X.deck || []).map(n => famCard(n, j)).reverse();
     for (const r in X.rows || {}) P.rows[r] = X.rows[r].map(n => famCard(n, j));
   });
-  // 敌方脚本里要用的牌直接在出牌时变出来，手牌数只作显示
-  st.players[1].hand = []; st.turn = 0; st.starter = 0; st.assumed = [null, null]; st.mods = [{ noLeader: true }, { noLeader: true }];
+  // 敌方脚本里要用的牌直接在出牌时变出来，手牌数只作显示（酒馆斗牌除外：对手真有手牌）
+  if (!S.dyn) st.players[1].hand = []; st.turn = 0; st.starter = 0; st.assumed = [null, null]; st.mods = [{ noLeader: true }, { noLeader: true }];
   st.fam = { id: S.id, n: 0, k: 0 }; if (S.init) S.init(st.fam);
   return st;
 }
