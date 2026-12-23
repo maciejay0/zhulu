@@ -1067,3 +1067,17 @@ body.dragging{cursor:grabbing}
 #chal.cstart .shead{background:rgba(14,8,5,.8)}
 #chal.cstart .lintro{background:rgba(16,10,6,.74);padding:10px 12px;border-radius:8px;border:1px solid rgba(184,137,62,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1;color:#e8dcc0}
 #chal.cstart .sub{display:inline-block;background:rgba(16,10,6,.7);padding:2px 10px;border-radius:10px;text-shadow:none}
+/* ===== 插画城池（MAP_SPR） ===== */
+.cv svg .city3{cursor:pointer}
+.cv svg .city3 .hit{fill:transparent}
+.cv svg .cshadow{fill:#2a1e12;opacity:.09}
+.cv svg .city3.fog .cspr{filter:saturate(.75)}
+.cv svg .city3.hmove .hl{stroke:#6fe08a}.cv svg .city3.hatk .hl{stroke:#ff5a4a}
+.cv svg .pole{stroke:#3a2a1a;stroke-width:.9}
+.cv svg .cflt{fill:#fff;font-size:5px;text-anchor:middle;font-weight:bold}
+.cv svg .plr{fill:#f6eedb;stroke:#8a7458;stroke-width:.7;filter:drop-shadow(0 .6px .6px rgba(0,0,0,.35))}
+.cv svg .pl.me .plr{stroke-width:1.2}
+.cv svg .pln{fill:#24170c;font-size:8.2px;text-anchor:middle;font-weight:bold;letter-spacing:.4px}
+.cv svg .pl.neu .pln{fill:#4a3a2a}
+.cv svg .plseal{fill:#b8261c}.cv svg .plsealt{fill:#fbe9cf;font-size:6.4px;text-anchor:middle;font-weight:bold}
+.cv svg .mspr{pointer-events:none}

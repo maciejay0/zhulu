@@ -42,6 +42,14 @@ function mrand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 101
 const ptsStr = a => a.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
 let MAP_BASE = null;
 const MAP_SILK_ON = typeof MAP_SILK !== 'undefined' && !!MAP_SILK;
+const MAP_SPR_ON = typeof MAP_SPR !== 'undefined' && !!MAP_SPR.c0;
+// 插画精灵的原始尺寸（像素 = 单位），<use> 时按比例缩放
+// art/spr/*.webp 的尺寸（换图后用 art/spr_cut.py 重新切，并更新这里）
+const SPR_DIM = { c0: [200, 151], c1: [200, 150], c2: [200, 147], c3: [200, 182], c4: [200, 156], c5: [200, 169], t0: [220, 201], t1: [220, 149], t2: [220, 106], t3: [220, 137], t4: [220, 101], t5: [220, 172], t6: [220, 211], t7: [220, 164] };
+function sprUse(k, cx, by, w, cls) { // 底边中点 (cx, by)，宽 w
+  const wh = SPR_DIM[k]; if (!wh) return ''; const s = w / wh[0];
+  return `<use href="#spr_${k}" class="${cls || ''}" transform="translate(${(cx - w / 2).toFixed(1)} ${(by - wh[1] * s).toFixed(1)}) scale(${s.toFixed(4)})"/>`;
+}
 function mapBase() {
   if (MAP_BASE) return MAP_BASE;
   const R = mrand(7);
@@ -57,10 +65,32 @@ function mapBase() {
       }
     }
   }
+  if (MAP_SPR_ON) {
+    // 插画山：沿山脊线摆水墨山峰（高原用雪山），按 y 排序后再画，近的盖住远的
+    const items = [];
+    for (const g of RANGES) {
+      const snow = !g.n || g.n === '祁连山' || g.n === '横断山';
+      for (let i = 0; i < g.pts.length - 1; i++) {
+        const [ax, ay] = g.pts[i], [bx, by] = g.pts[i + 1], len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / (g.h * 1.5)));
+        for (let k = 0; k < n; k++) {
+          const t = (k + 0.2 + R() * 0.6) / n, x = ax + (bx - ax) * t + (R() - 0.5) * 6, y = ay + (by - ay) * t + (R() - 0.5) * 4;
+          const pick = snow ? (R() < 0.6 ? 't3' : 't2') : ['t0', 't1', 't1', 't2', 't2'][Math.floor(R() * 5)];
+          items.push([y + g.h * 0.35, sprUse(pick, x, y + g.h * 0.35, g.h * (pick === 't0' ? 2.9 : pick === 't2' ? 4.2 : 3.6) * (0.85 + R() * 0.3), 'mspr')]);
+        }
+      }
+    }
+    // 丘陵（中原、江淮）、松林（北方山地）、竹林（江南、南中）、芦苇（湖边）
+    const HILLS = [[150, 200], [250, 230], [300, 300], [196, 300], [330, 400], [150, 430], [280, 120], [100, 140]];
+    for (const [x, y] of HILLS) items.push([y, sprUse('t4', x + (R() - 0.5) * 10, y, 26 + R() * 8, 'mspr')]);
+    for (let k = 0; k < 14; k++) { const x = -40 + R() * 300, y = 80 + R() * 120; items.push([y, sprUse('t5', x, y, 13 + R() * 5, 'mspr')]); }
+    for (let k = 0; k < 18; k++) { const x = -30 + R() * 400, y = 410 + R() * 120; if (y > 528 - (x > 300 ? (x - 300) * 0.8 : 0)) continue; items.push([y, sprUse('t6', x, y, 12 + R() * 5, 'mspr')]); }
+    for (const l of LAKES) items.push([l.y + l.ry + 2, sprUse('t7', l.x - l.rx - 2, l.y + l.ry + 2, 16, 'mspr')], [l.y + 4, sprUse('t7', l.x + l.rx + 3, l.y + 4, 13, 'mspr')]);
+    items.sort((p, q) => p[0] - q[0]); mtn = items.map(p => p[1]).join('');
+  }
   const mlab = RANGES.filter(g => g.n).map(g => { const m = g.pts[Math.floor(g.pts.length / 2)]; return `<text class="mlab" x="${m[0]}" y="${m[1] + 9}">${g.n}</text>`; }).join('');
   // 森林（南方）、沙漠（西北）、草原（北方）的点缀
   let flora = '';
-  for (let k = 0; k < 220; k++) { const x = -60 + R() * 420, y = 400 + R() * 140; if (y > 528 - (x > 300 ? (x - 300) * 0.8 : 0)) continue; flora += `<path class="tree" d="M${x.toFixed(1)} ${y.toFixed(1)} l-2.2 4.4 h4.4z"/>`; }
+  if (!MAP_SPR_ON) for (let k = 0; k < 220; k++) { const x = -60 + R() * 420, y = 400 + R() * 140; if (y > 528 - (x > 300 ? (x - 300) * 0.8 : 0)) continue; flora += `<path class="tree" d="M${x.toFixed(1)} ${y.toFixed(1)} l-2.2 4.4 h4.4z"/>`; }
   for (let k = 0; k < 90; k++) { const x = -200 + R() * 270, y = 60 + R() * 110; flora += `<circle class="sand" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + R()).toFixed(1)}"/>`; }
   for (let k = 0; k < 70; k++) { const x = -40 + R() * 380, y = -40 + R() * 60; flora += `<path class="grass" d="M${x.toFixed(1)} ${y.toFixed(1)} q1 -3 2 0 q1 -3 2 0"/>`; }
   // 海浪
@@ -79,6 +109,7 @@ function mapBase() {
       <linearGradient id="westg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2e24"/><stop offset="1" stop-color="#3a2e24" stop-opacity="0"/></linearGradient>
       <radialGradient id="seag" cx=".85" cy=".5" r=".9"><stop offset="0" stop-color="#173038"/><stop offset="1" stop-color="#1f3a40"/></radialGradient>
       <clipPath id="landclip"><path d="${land}"/></clipPath>
+      ${MAP_SPR_ON ? Object.keys(SPR_DIM).map(k => `<image id="spr_${k}" href="${MAP_SPR[k]}" width="${SPR_DIM[k][0]}" height="${SPR_DIM[k][1]}"/>`).join('') : ''}
       ${MAP_SILK_ON ? `<pattern id="silk" patternUnits="userSpaceOnUse" width="240" height="240"><image href="${MAP_SILK}" width="240" height="240"/></pattern>
       <linearGradient id="landt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08a4a" stop-opacity=".22"/><stop offset=".5" stop-color="#9a8a50" stop-opacity=".12"/><stop offset="1" stop-color="#5a7a4a" stop-opacity=".22"/></linearGradient>
       <linearGradient id="westt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5a34" stop-opacity=".3"/><stop offset="1" stop-color="#7a5a34" stop-opacity="0"/></linearGradient>
@@ -178,6 +209,39 @@ function campMapSvg(st) {
     return `<g class="bn ${o === 'me' ? 'me' : ''}"><rect x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w}" height="12" rx="3" fill="${C ? C.color[0] : '#1d1610'}" stroke="${C ? C.accent : '#7a6a4a'}"/>
       ${cap ? `<text x="${(x - w / 2 + 6).toFixed(1)}" y="${y + 9}" class="bcap">都</text>` : ''}<text x="${(x + (cap ? 4 : 0) - (extra ? 3 : 0)).toFixed(1)}" y="${y + 9.2}" class="bname">${name}</text>${extra || ''}</g>`;
   };
+  if (MAP_SPR_ON) {
+    // 插画城池：都城 / 大城 / 郡县 / 关隘 / 水寨 / 山寨；城头插势力旗；名牌是宣纸签条
+    const plate = (x, y, name, o, lv, cap) => {
+      const C = o === 'me' ? F : o ? FACTIONS[o] : null, w = name.length * 8.6 + 8 + (cap ? 9 : 0) + (lv ? 6 : 0), x0 = x - w / 2;
+      return `<g class="pl ${o === 'me' ? 'me' : o ? 'foe' : 'neu'}"><rect x="${x0.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="11.5" rx="1.5" class="plr" ${C ? `stroke="${C.color[0]}"` : ''}/>
+        ${C ? `<rect x="${x0.toFixed(1)}" y="${y}" width="3" height="11.5" fill="${C.color[0]}"/>` : ''}
+        ${cap ? `<rect x="${(x0 + 4.5).toFixed(1)}" y="${y + 1.8}" width="8" height="8" rx="1" class="plseal"/><text x="${(x0 + 8.5).toFixed(1)}" y="${y + 8.6}" class="plsealt">都</text>` : ''}
+        <text x="${(x + (cap ? 4.5 : 0) - (lv ? 3 : 0)).toFixed(1)}" y="${y + 8.7}" class="pln">${name}</text>
+        ${lv ? `<circle cx="${(x0 + w - 5).toFixed(1)}" cy="${y + 5.75}" r="2.3" fill="${LVC[lv]}" class="lvd"/>` : ''}</g>`;
+    };
+    const flag = (x, y, o) => { const C = o === 'me' ? F : FACTIONS[o]; return `<g class="cflag"><path d="M${x} ${y} v-15" class="pole"/><path d="M${x} ${y - 15} q5 -1.5 10 1 v6.5 q-5 -2.5 -10 -1z" fill="${C.color[0]}" stroke="${C.accent}" stroke-width=".6"/><text x="${x + 5}" y="${y - 9.6}" class="cflt">${C.full[0]}</text></g>`; };
+    const sprOf = (id, small) => { const T = CITY_TERRAIN[id]; return campIsCap(id) ? 'c0' : T === 'pass' ? 'c3' : T === 'water' ? 'c4' : T === 'jungle' ? 'c5' : small ? 'c2' : 'c1'; };
+    const ALL = Object.values(CAPITALS).map(C => ({ id: C.id, xy: C.xy, name: C.name, cap: 1 })).concat(CHAL.map(ch => ({ id: ch.id, xy: CITY_XY[ch.id], name: ch.place, small: ch.small, ch })));
+    ALL.sort((p, q) => p.xy[1] - q.xy[1]);
+    for (const c of ALL) {
+      const [x, y] = c.xy, id = c.id, o = st.owner[id], front = fr.has(id), k = sprOf(id, c.small);
+      const w = c.cap ? 42 : k === 'c2' ? 25 : k === 'c1' ? 31 : 29, h = w * SPR_DIM[k][1] / SPR_DIM[k][0], by = y + h * 0.34;
+      const hl = MV.move.includes(id) ? 'hmove' : MV.attack.includes(id) ? 'hatk' : '', sg = st.siege[id], rx = w * 0.56, ry = w * 0.26;
+      const lv = !c.cap && o !== 'me' ? campBattle(st, 'attack', id).level : null;
+      const b = st.builds[id] || {}, pips = ['market', 'granary', 'wall', 'academy'].filter(q => b[q]).map(q => BUILDS[q].icon).join('');
+      nodes += `<g class="city3 ${c.cap ? 'cap' : ''} ${o === 'me' ? 'mine' : front ? 'front' : 'fog'}${threat.has(id) ? ' threat' : ''} ${hl}" data-city="${id}">
+        <ellipse cx="${x}" cy="${y + 2}" rx="${rx + 6}" ry="${ry + 5}" class="hit"/>
+        ${hl ? `<ellipse cx="${x}" cy="${y + 1}" rx="${rx + 3}" ry="${ry + 3}" class="hl"/>` : front ? `<ellipse cx="${x}" cy="${y + 1}" rx="${rx + 2}" ry="${ry + 2}" class="pulse2"/>` : ''}
+        ${threat.has(id) ? `<ellipse cx="${x}" cy="${y + 1}" rx="${rx + 5}" ry="${ry + 4}" class="danger"/>` : ''}${sg ? `<ellipse cx="${x}" cy="${y + 1}" rx="${rx + 2}" ry="${ry + 2}" class="siege"/>` : ''}
+        <ellipse cx="${x}" cy="${y + 1.5}" rx="${rx}" ry="${ry}" class="cshadow"/>
+        ${sprUse(k, x, by, w, 'cspr')}
+        ${o ? flag(x + w * 0.3, y - h * 0.3, o) : ''}
+        ${o === 'me' && pips ? `<text x="${x}" y="${y - h * 0.62}" class="pips">${pips}</text>` : ''}
+        ${scholarAt[id] ? `<text x="${x - w / 2}" y="${y - h * 0.3}" class="sch">贤</text>` : ''}
+        ${c.cap && o && o !== 'me' && st.ally[o] ? `<text x="${x - w / 2}" y="${y - h * 0.3}" class="allyk">盟</text>` : ''}</g>`;
+      labels += `<g data-city="${id}">${plate(x, by + 1, c.name, o, lv, c.cap)}</g>`;
+    }
+  } else {
   for (const f in CAPITALS) {
     const C = CAPITALS[f], [x, y] = C.xy, o = st.owner[C.id], FF = o === 'me' ? F : FACTIONS[o], front = fr.has(C.id), gv = o === 'me' && st.gov[C.id], lord = o !== 'me' ? campLord(st, o).name : null;
     const hl = MV.move.includes(C.id) ? 'hmove' : MV.attack.includes(C.id) ? 'hatk' : '', face = gv || (o !== 'me' && o === f ? lord : null);
@@ -205,6 +269,7 @@ function campMapSvg(st) {
       ${scholarAt[ch.id] ? `<text x="${x - r - 3}" y="${y - r + 3}" class="sch">贤</text>` : ''}</g>`;
     const extra = lv ? `<circle cx="0" cy="0" r="2.6" fill="${LVC[lv]}" class="lvd" transform="translate(${(x + (ch.place.length * 9 + 11) / 2 - 5).toFixed(1)} ${y + r + 8})"/>` : '';
     labels += `<g data-city="${ch.id}">${banner(x, y + r + 2, ch.place + (T ? '' : ''), o, extra)}${T ? `<text x="${(x - (ch.place.length * 9 + 11) / 2 - 1).toFixed(1)}" y="${y + r + 11}" class="tt2 t-${T}">${TERRAIN[T].icon}</text>` : ''}</g>`;
+  }
   }
   // 行军箭头
   let arrows = '';

@@ -8,6 +8,8 @@ for data,art,out,les in [('data_sg.js','art_sg.js','index.html',['lessons_sg.js'
     vp=pathlib.Path(os.environ.get('VOPACK','vo/vo_pack.json'))
     if art=='art_sg.js':
         import base64
+        sp=sorted(pathlib.Path('art/spr').glob('*.webp')) if pathlib.Path('art/spr').exists() else []
+        parts.insert(0,'const MAP_SPR = {'+','.join(f.stem+":'data:image/webp;base64,"+base64.b64encode(f.read_bytes()).decode()+"'" for f in sp)+'};')
         for fn,var in [('menubg','MENU_BG'),('campbg','CAMP_BG'),('campend','CAMP_END'),('silk','MAP_SILK')]:
             mb=pathlib.Path('art/'+fn+'.jpg')
             parts.insert(0,"const "+var+" = '"+('data:image/jpeg;base64,'+base64.b64encode(mb.read_bytes()).decode() if mb.exists() else '')+"';")
