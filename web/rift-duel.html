@@ -1010,6 +1010,10 @@ body.dragging{cursor:grabbing}
 }
 @media (min-width:760px) and (max-height:640px){ #menu .mside{padding:16px 22px;gap:6px} #menu .mhead{flex-direction:row;gap:14px} .theme-sg #menu .logo{width:56px;height:56px;font-size:40px} #menu .title,#menu.haspaint .title{font-size:44px} #menu .mitem{padding:6px 10px} #menu .mlart{width:150px} }
 @media (min-width:1300px){ #menu .mside{width:400px;padding:40px 34px} #menu .mlart{width:260px} #menu .mlinfo{max-width:380px} }
+@media (max-width:759px){
+  #menu.haspaint .mhead::before{content:'';position:absolute;left:50%;top:52%;width:120%;height:150%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(242,235,220,.92) 0%,rgba(242,235,220,.7) 38%,rgba(242,235,220,0) 68%);z-index:-1}
+  #menu.haspaint .mpaint{object-position:40% 50%}
+}
 </style>
 </head>
 <body>
