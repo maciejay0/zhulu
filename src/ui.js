@@ -420,6 +420,7 @@ const hooks = {
   gameOver(w) {
     if (!UI.game) return;
     if (TUT.on) return finishLesson();
+    if (typeof FAM !== 'undefined' && FAM.on) return famOver(w);
     if (UI.chal) return chalOver(w);
     { const g = UI.game, a = g.leaderDef(0).name, b = g.leaderDef(1).name;
       voLeader(a, w === 0 ? 'win' : 'lose', 0, 0); voLeader(b, w === 1 ? 'win' : 'lose', 1, 0); }

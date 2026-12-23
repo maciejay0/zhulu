@@ -316,7 +316,7 @@ class Game {
     while (!this.s.over && guard++ < 2000) {
       const i = this.s.turn, P = this.P(i);
       if (P.passed) { this.s.turn = 1 - i; continue; }
-      if (P.hand.length === 0 && !this.canUseLeader(i)) { await this.doPass(i, true); continue; }
+      if (P.hand.length === 0 && !this.canUseLeader(i) && !(i === 1 && this.h.goal)) { await this.doPass(i, true); continue; }
       this.upd();
       const a = await this.ctrls[i].takeTurn(this, i);
       if (this.s.over) break;
@@ -328,13 +328,23 @@ class Game {
     if (a.type === 'leader') await this.useLeader(i); else await this.playCard(i, a.uid, a.target || {});
     const o = 1 - i; this.s.turn = this.P(o).passed ? i : o;
     this.upd();
+    this.goalChk('act', i, a);
+  }
+  // 名场面：按自定目标判胜负（hooks.goal 返回 {win, why} 就立刻结束）
+  goalChk(when, i, a) {
+    if (this.sim || !this.h.goal || this.s.over) return this.s.over;
+    const r = this.h.goal(this, when, i, a); if (!r) return false;
+    this.s.over = true; this.s.winner = r.win ? 0 : 1; this.s.famWhy = r.why; this.calc(); this.upd();
+    if (this.h.gameOver) this.h.gameOver(this.s.winner);
+    return true;
   }
   async applySim(i, a) { if (a.type === 'leader') await this.useLeader(i); else await this.playCard(i, a.uid, a.target || {}); this.calc(); }
   async doPass(i, auto) {
     this.P(i).passed = true;
     this.fx('pass', { i });
     this.log(`${this.nm(i)}${auto ? '无牌可出，' : ''}放弃了本局`);
-    if (this.P(1 - i).passed) await this.endRound(); else this.s.turn = 1 - i;
+    if (this.goalChk('pass', i)) return;
+    if (this.P(1 - i).passed) { if (this.goalChk('round', i)) return; await this.endRound(); } else this.s.turn = 1 - i;
     this.upd();
   }
   async endRound() {

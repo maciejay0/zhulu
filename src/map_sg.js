@@ -237,7 +237,7 @@ function campMapSvg(st) {
         ${sprUse(k, x, by, w, 'cspr')}
         ${o ? flag(x + w * 0.3, y - h * 0.3, o) : ''}
         ${o === 'me' && pips ? `<text x="${x}" y="${y - h * 0.62}" class="pips">${pips}</text>` : ''}
-        ${scholarAt[id] ? `<text x="${x - w / 2}" y="${y - h * 0.3}" class="sch">贤</text>` : ''}
+        ${scholarAt[id] ? `<text x="${x - w / 2}" y="${y - h * 0.3}" class="sch">贤</text>` : ''}${famAt(st, id) ? `<text x="${x + w / 2}" y="${y - h * 0.3}" class="sch fam">名</text>` : ''}
         ${c.cap && o && o !== 'me' && st.ally[o] ? `<text x="${x - w / 2}" y="${y - h * 0.3}" class="allyk">盟</text>` : ''}</g>`;
       labels += `<g data-city="${id}">${plate(x, by + 1, c.name, o, lv, c.cap)}</g>`;
     }
@@ -266,7 +266,7 @@ function campMapSvg(st) {
       <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="2"/>
       ${face && ART[face] ? `<image href="${ART[face]}" x="${x - r}" y="${y - r - 2}" width="${2 * r}" height="${2.8 * r}" clip-path="url(#cp_${ch.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 4}" class="flag2">${o === 'me' ? F.full[0] : o ? FACTIONS[o].full[0] : ''}</text>`}
       ${o === 'me' && pips ? `<text x="${x}" y="${y - r - 2}" class="pips">${pips}</text>` : ''}
-      ${scholarAt[ch.id] ? `<text x="${x - r - 3}" y="${y - r + 3}" class="sch">贤</text>` : ''}</g>`;
+      ${scholarAt[ch.id] ? `<text x="${x - r - 3}" y="${y - r + 3}" class="sch">贤</text>` : ''}${famAt(st, ch.id) ? `<text x="${x + r + 3}" y="${y - r + 3}" class="sch fam">名</text>` : ''}</g>`;
     const extra = lv ? `<circle cx="0" cy="0" r="2.6" fill="${LVC[lv]}" class="lvd" transform="translate(${(x + (ch.place.length * 9 + 11) / 2 - 5).toFixed(1)} ${y + r + 8})"/>` : '';
     labels += `<g data-city="${ch.id}">${banner(x, y + r + 2, ch.place + (T ? '' : ''), o, extra)}${T ? `<text x="${(x - (ch.place.length * 9 + 11) / 2 - 1).toFixed(1)}" y="${y + r + 11}" class="tt2 t-${T}">${TERRAIN[T].icon}</text>` : ''}</g>`;
   }
@@ -373,3 +373,5 @@ function mapZoom(d) { const box = document.querySelector('#chList .mapwrap'); if
 function mapCenterOn(id) { const xy = CITY_XY[id] || (Object.values(CAPITALS).find(c => c.id === id) || {}).xy; if (!xy || !UI.mapView) return; UI.mapView.cx = xy[0]; UI.mapView.cy = xy[1]; const box = document.querySelector('#chList .mapwrap'); if (box) mapApply(null, box); }
 // 拖动地图后松手不算点击
 document.addEventListener('click', e => { if (UI.mapDragged && Date.now() - UI.mapDragged < 300 && e.target.closest('#chList .mapwrap')) { e.stopPropagation(); e.preventDefault(); UI.mapDragged = 0; } }, true);
+
+function famAt(st, id) { const S = famByCity(id); return S && st.owner[id] !== 'me' && !(st.famed || {})[S.id]; }

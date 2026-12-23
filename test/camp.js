@@ -1,20 +1,26 @@
 // 征战整局自动模拟（v2.8 军团棋子）：简单策略自动玩，看节奏、经济、敌军行军、结局分布（战斗胜负按难度给概率）
 const fs=require('fs'),path=require('path');
 const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
-fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+`
+fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+`
 ;(()=>{
  const N=+process.argv[2]||200, diff=process.argv[3]||'normal', scen=process.argv[4]||'s190', verbose=process.argv[5]==='v';
- const P={easy:0.72,normal:0.58,hard:0.45}; const res={}, A={turns:[],gold:[],gens:[],raids:[],evs:[],units:[],sieges:[],pers:[],lords:[],sw:[],gov:[],left:[]}; const ach={};
+ const P={easy:0.72,normal:0.58,hard:0.45}; const res={}, A={turns:[],gold:[],gens:[],raids:[],evs:[],units:[],sieges:[],pers:[],lords:[],sw:[],gov:[],left:[],bat:[],half:[],after:[],amb:[],hzl:[],cx:[]}, CH={}, AM={}, AN={}, HZS={warn:0,on:0,halfN:0,halfLost:0}; const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1]; const ach={};
  const avg=a=>(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length)).toFixed(1);
  for(let k=0;k<N;k++){
-  const fac=PLAYABLE_FACTIONS[k%5]; const st=campNew(fac,diff,scen); let guard=0, raid=0, sieges=0, pers=0, lords=0;
+  const fac=PLAYABLE_FACTIONS[k%5]; const LL=LEADERS.filter(l=>l.faction===fac); const st=campNew(fac,diff,scen,LL[Math.floor(k/5)%LL.length].id); let half=0,bHalf=0,hz0=0,mass=0,cx=0; let guard=0, raid=0, sieges=0, pers=0, lords=0;
   const fight=(B)=>{ const perks=(B.gens||[]).length*0.025+Object.values(st.tech).reduce((a,b)=>a+b,0)*0.012; const p=Math.min(0.92,P[B.level]+perks-(campTier(st)*0.03)); const win=Math.random()<p; return {win, perfect: win&&Math.random()<0.35}; };
   const fate=(B,out)=>{ for(const n of [out.fate?B.boss:null,...(out.captives||[])].filter(Boolean)){ if(st.fame>=campFateCost(st,n)&&GEN_PERK[n]) campFate(st,n,'recruit'); else campFate(st,n,Math.random()<0.5?'free':'slay'); } };
   while(!st.over && guard++<300){
    while(st.pending.length && !st.over){ const pd=st.pending.shift(); const B=pd.type==='defense'?campBattle(st,'defense',pd.city,pd.by,pd.uid):pd.type==='rebel'?campBattle(st,'rebel',pd.city):campBattle(st,'duel',null,pd.who); if(pd.type==='defense') raid++; const out=campResolve(st,B,fight(B)); fate(B,out); }
    if(st.over) break;
+   if(!half&&campMine(st).length>=18){half=st.turn;bHalf=st.stats.battles;}
+   { const al=Object.keys(st.rivals).filter(f=>st.rivals[f].alive); if(al.length&&al.every(f=>st.ally[f])) campDiplo(st,al[0],'war'); if(st.leader==='qun_wangyun'&&al[0]) campDiplo(st,al[0],'sow'); }
+   for(const f of Object.keys(st.rivals)) if(st.hz&&st.hz.p!=='done'&&Math.random()<0.3) campDiplo(st,f,'split');
+   while(st.acts.orders>0&&cxList(st).length&&campChuanxi(st,cxList(st)[0])) cx++;
+   for(const b of ['recruit','tower','arms','bribe']) if(st.gold>=(BIGS[b].cost(st)+20)&&Math.random()<0.5) campBig(st,b);
+   if(campMine(st).length>=8&&st.gold>=20) for(const b of ['market','granary']) if(campBatch(st,b)) break;
    // 内政
-   for(let o=0;o<3&&st.acts.orders>0;o++){
+   for(let o=0;o<8&&st.acts.orders>0;o++){
      const mine=campMine(st); let done=false;
      const spot=mine.find(id=>campCanRaise(st,id)&&!campIsCap(id)) || (campCanRaise(st,CAPITALS[fac].id)?CAPITALS[fac].id:null);
      if(spot&&Math.random()<0.6) done=!!campRaise(st,spot);
@@ -44,18 +50,20 @@ fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+
        }
        if(!mv.move.length) break;
        // 往离敌最近的己方城走
-       const fr=campFrontier(st); const score=id=>campNeighbors(id).some(n=>fr.has(n))?0:1;
+       const fr=campFrontier(st), dist={}; let q=[...fr].filter(n=>!(st.owner[n]&&(st.truce[st.owner[n]]||0)>st.turn)); q.forEach(n=>dist[n]=0); while(q.length){const x=q.shift(); for(const y of campNeighbors(x)) if(!(y in dist)&&(st.owner[y]==='me'||st.ally[st.owner[y]])){dist[y]=dist[x]+1;q.push(y);}} const score=id=>id in dist?dist[id]:99;
        const to=mv.move.slice().sort((a,b)=>score(a)-score(b))[0]; if(score(to)>=score(u.at)&&step>0) break; campMove(st,u.id,to);
      }
      if(st.over) break;
    }
    if(st.over) break;
-   const t=campEndTurn(st); lords+=t.notes.filter(x=>x.includes('继位')).length;
+   const h0=st.hz&&st.hz.p; const t=campEndTurn(st); if(!h0&&st.hz&&st.hz.p==='warn') HZS.warn++; if(st.hz&&st.hz.p==='on'&&h0!=='on') HZS.on++; if(t.ev&&(t.ev.chain||['lh1','jz1'].includes(t.ev.id))) CH[t.ev.id]=(CH[t.ev.id]||0)+1; if(st.hz&&st.hz.p==='on') hz0++; lords+=t.notes.filter(x=>x.includes('继位')).length;
    if(t.ev){ const ok=t.ev.opts.map((o,i)=>i).filter(i=>!t.ev.opts[i].ok||t.ev.opts[i].ok(st)); if(ok.length) campChoose(st,t.ev,ok[Math.floor(Math.random()*ok.length)]); }
   }
-  res[st.over||'none']=(res[st.over||'none']||0)+1; A.turns.push(st.turn); A.gold.push(st.gold); A.gens.push(st.gens.length); A.raids.push(raid); A.evs.push(st.stats.events); A.units.push(campMyUnits(st).length); A.sieges.push(sieges); A.pers.push(pers); A.lords.push(lords);
+  res[st.over||'none']=(res[st.over||'none']||0)+1; A.turns.push(st.turn); A.bat.push(st.stats.battles); if(half){A.half.push(half);A.after.push(st.stats.battles-bHalf); HZS.halfN++; if(st.over!=='win')HZS.halfLost++;} if(st.amb){A.amb.push(st.amb); AM[st.leader]=(AM[st.leader]||0)+1;} AN[st.leader]=(AN[st.leader]||0)+1; A.hzl.push(hz0); A.cx.push(cx); A.gold.push(st.gold); A.gens.push(st.gens.length); A.raids.push(raid); A.evs.push(st.stats.events); A.units.push(campMyUnits(st).length); A.sieges.push(sieges); A.pers.push(pers); A.lords.push(lords);
   for(const a of campCheckAch(st,{})) ach[a]=(ach[a]||0)+1;
   if(verbose&&k<1){ console.log(st.log.map(l=>l.d+' '+l.text).join('\\n')); }
  }
  console.log(scen,diff,'结局',JSON.stringify(res),'回合',avg(A.turns),'| 结束金',avg(A.gold),'名将',avg(A.gens),'| 来犯',avg(A.raids),'事件',avg(A.evs),'| 军团',avg(A.units),'围城',avg(A.sieges),'劝降成',avg(A.pers),'诸侯更替',avg(A.lords));
+ console.log('  中位回合',med(A.turns),'战斗',med(A.bat),'| 过半城于',med(A.half),'其后战斗',med(A.after),'过半未赢',HZS.halfLost+'/'+HZS.halfN,'| 合纵预告',HZS.warn,'成形',HZS.on,'持续',avg(A.hzl),'传檄',avg(A.cx),'| 志向',A.amb.length+'/'+N,'于',med(A.amb));
+ if(process.argv[5]) console.log('  恩怨',JSON.stringify(CH),'\\n  志向',Object.keys(AN).map(l=>l+' '+(AM[l]||0)+'/'+AN[l]).join(' '));
 })();`);
