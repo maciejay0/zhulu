@@ -11,21 +11,26 @@
 <div id="app">
   <section id="menu" class="screen on">
     <div class="mbg" id="menuBg"></div>
-    <div class="mwrap">
-      <div class="mhead">
-        <div class="logo" id="menuLogo"></div>
-        <div class="title" id="menuTitle"></div>
-        <div class="subtitle" id="menuSub"></div>
-        <div class="mheroes" id="menuHeroes"></div>
-      </div>
-      <div class="mtiles">
-        <button class="tile tchal chalbtn" data-go="chal"><i class="ti">征</i><span class="tt"><b>逐鹿天下</b><span class="tsub">像《文明》一样攻城略地、招揽名将</span></span><em class="tgo">›</em></button>
-        <button class="tile tpri" data-go="setup"><i class="ti">战</i><span class="tt"><b>开始对战</b><span class="tsub">选阵营与主公，和 AI 来一局</span></span><em class="tgo">›</em></button>
-        <button class="tile" data-go="tutorial"><i class="ti">学</i><span class="tt"><b>新手教程</b><span class="tsub">八场经典战役，学会全部玩法</span></span><em class="tgo">›</em></button>
-        <button class="tile" data-go="deck"><i class="ti">组</i><span class="tt"><b>组建牌组</b><span class="tsub">五个阵营，自由搭配卡牌</span></span><em class="tgo">›</em></button>
-      </div>
-      <div class="mtools"><button class="mt" data-go="rules">📜 规则</button><button class="mt" id="voMenu">语音：开</button><button class="mt" id="sfxMenu">音效：开</button></div>
+    <div class="mciv">
+      <aside class="mside">
+        <div class="mhead">
+          <div class="logo" id="menuLogo"></div>
+          <div class="mtit"><div class="title" id="menuTitle"></div><div class="subtitle" id="menuSub"></div></div>
+        </div>
+        <div class="morn"><i></i></div>
+        <nav class="mlist">
+          <button class="mitem tchal chalbtn" data-go="chal"><i class="ti">征</i><span class="tt"><b>逐鹿天下</b><span class="tsub">像《文明》一样攻城略地、招揽名将</span></span><em class="tgo">›</em></button>
+          <button class="mitem tpri" data-go="setup"><i class="ti">战</i><span class="tt"><b>开始对战</b><span class="tsub">选阵营与主公，和 AI 来一局</span></span><em class="tgo">›</em></button>
+          <button class="mitem" data-go="tutorial"><i class="ti">学</i><span class="tt"><b>新手教程</b><span class="tsub">八场经典战役，学会全部玩法</span></span><em class="tgo">›</em></button>
+          <button class="mitem" data-go="deck"><i class="ti">组</i><span class="tt"><b>组建牌组</b><span class="tsub">五个阵营，自由搭配卡牌</span></span><em class="tgo">›</em></button>
+          <button class="mitem" data-go="rules"><i class="ti">典</i><span class="tt"><b>规则</b><span class="tsub">三局两胜、天时、主公技一页看懂</span></span><em class="tgo">›</em></button>
+        </nav>
+        <div class="morn"><i></i></div>
+        <div class="mtools"><button class="mt" id="voMenu">语音：开</button><button class="mt" id="sfxMenu">音效：开</button></div>
+      </aside>
+      <div class="mleader" id="menuLeader"></div>
     </div>
+    <div class="mfoot"><span class="mver">v3.3</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">

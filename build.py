@@ -6,6 +6,9 @@ for data,art,out,les in [('data_sg.js','art_sg.js','index.html',['lessons_sg.js'
     parts=[(s/f).read_text() for f in [art,data,'engine.js']+les+['ui.js']+(['ui_camp.js','map_sg.js'] if 'camp_sg.js' in les else [])+['fx.js','voice.js','sfx.js']]
     if art=='art_sg.js': parts[0]=parts[0].replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+pathlib.Path('art/portraits.json').read_text()+' /*ART_END*/')
     vp=pathlib.Path(os.environ.get('VOPACK','vo/vo_pack.json'))
+    if art=='art_sg.js':
+        import base64; mb=pathlib.Path('art/menubg.jpg')
+        parts.insert(0,"const MENU_BG = '"+('data:image/jpeg;base64,'+base64.b64encode(mb.read_bytes()).decode() if mb.exists() else '')+"';")
     if art=='art_sg.js': parts.insert(0,'const VO_AUDIO = '+(vp.read_text() if vp.exists() else '{}')+';')
     js='\n'.join(parts).replace("if (typeof module !== 'undefined') module.exports = { Game, AI };","")
     html=html.replace('/*__CSS__*/',(s/'style.css').read_text()).replace('/*__JS__*/',js)

@@ -564,33 +564,42 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
   show(go);
 }));
 renderRules();
-// 主菜单背景：水墨远山、云雾、夕阳、江水、飞雁、余烬；五位主公立绘
+// 主菜单（文明式）：水墨长卷背景 + 左侧指令栏 + 右侧主公展示
+function menuTips() { return ['名将不受天时影响，也不会被焚营烧掉。', '第一局输了不要紧，留着好牌，三局两胜。', '让过（放弃本局）也是一种战术：手牌多的一方赢在后面。', '逐鹿天下里，招降守将能让他成为你的名将。', '同名的「同袍」单位放在一起，战力翻倍。', '擂鼓能让一整排的战力翻倍。', '逐鹿天下选「入门」难度，前十二回合不会被偷袭。', '组牌时单位至少要 22 张，计策最多 10 张。']; }
 function menuArt() {
   const bg = $('#menuBg'); if (!bg) return;
-  if (THEME.key !== 'sg') { bg.innerHTML = ''; const d = $('#menu [data-go="deck"]'); if (d) { d.style.gridColumn = '1/-1'; const t = d.querySelector('.tsub'); if (t) t.textContent = PLAYABLE_FACTIONS.length + ' 个阵营，自由搭配卡牌'; } return; }
-  const ridge = (y, amp, seed, n) => { let d = `M-50 600 L-50 ${y}`, s = seed; for (let i = 0; i <= n; i++) { s = (s * 9301 + 49297) % 233280; const x = -50 + i * 1100 / n, h = y - (s / 233280) * amp - Math.sin(i * 1.7 + seed) * amp * 0.35; d += ` Q${(x - 1100 / n / 2).toFixed(0)} ${(h - amp * 0.25).toFixed(0)} ${x.toFixed(0)} ${h.toFixed(0)}`; } return d + ' L1050 600 Z'; };
-  const geese = [0, 1, 2, 3, 4].map(i => `<path d="M${640 + i * 16} ${118 + Math.abs(i - 2) * 7} q5 -5 10 0 q5 -5 10 0" />`).join('');
-  bg.innerHTML = `<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" class="mland">
-    <defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a07"/><stop offset=".55" stop-color="#3a1810"/><stop offset=".8" stop-color="#5a2a16"/><stop offset="1" stop-color="#231009"/></linearGradient>
-      <radialGradient id="msun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a"/><stop offset=".6" stop-color="#e0662c"/><stop offset="1" stop-color="#e0662c" stop-opacity="0"/></radialGradient>
-      <linearGradient id="mfog" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8b48a" stop-opacity="0"/><stop offset=".5" stop-color="#d8b48a" stop-opacity=".22"/><stop offset="1" stop-color="#d8b48a" stop-opacity="0"/></linearGradient></defs>
-    <rect width="1000" height="600" fill="url(#msky)"/>
-    <circle cx="690" cy="250" r="150" fill="url(#msun)" opacity=".55"/><circle cx="690" cy="250" r="58" fill="#d9502a" opacity=".85"/>
-    <g class="geese">${geese}</g>
-    <path d="${ridge(300, 120, 3, 9)}" fill="#2a1410" opacity=".75"/>
-    <rect class="fog f1" x="-400" y="300" width="1400" height="60" fill="url(#mfog)"/>
-    <path d="${ridge(360, 110, 7, 8)}" fill="#1d0e0a" opacity=".9"/>
-    <rect class="fog f2" x="-200" y="370" width="1400" height="70" fill="url(#mfog)"/>
-    <path d="${ridge(430, 90, 11, 7)}" fill="#120806"/>
-    <path d="M-50 520 C200 500 380 540 560 515 S860 500 1050 520 L1050 600 L-50 600Z" fill="#0c0605"/>
-    <path d="M-50 548 C200 538 400 560 600 546 S860 540 1050 552" stroke="#7a3a1a" stroke-width="1.2" fill="none" opacity=".5"/>
-    <g class="pine" fill="#0a0504"><path d="M120 520 l-4 -60 l4 -40 l4 40z"/><path d="M90 470 q30 -14 60 0 q-30 6 -60 0z"/><path d="M96 450 q24 -12 48 0 q-24 5 -48 0z"/><path d="M104 432 q16 -9 32 0 q-16 4 -32 0z"/></g>
-  </svg><div class="embers">${Array.from({ length: 18 }, (_, i) => `<i style="left:${(i * 53) % 100}%;animation-delay:${(i * 0.73) % 9}s;animation-duration:${7 + (i % 5)}s"></i>`).join('')}</div>`;
-  const hs = $('#menuHeroes'); if (!hs || typeof FACTIONS === 'undefined') return;
-  const order = (typeof PLAYABLE_FACTIONS !== 'undefined' ? PLAYABLE_FACTIONS : ['wei', 'shu', 'wu', 'qun']);
-  hs.innerHTML = order.map((f, i) => { const F = FACTIONS[f], L = LEADER_BY_ID[(SAVE.decks[f] || {}).leader] || LEADERS.find(l => l.faction === f); if (!L) return '';
-    return `<span class="mh" style="--c:${F.color[0]};--a:${F.accent};animation-delay:${0.3 + i * 0.06}s">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<b>${F.full}</b></span>`; }).join('');
+  const sg = THEME.key === 'sg';
+  bg.innerHTML = sg && typeof MENU_BG !== 'undefined' && MENU_BG ? `<img class="mpaint" src="${MENU_BG}" alt=""><div class="mshade"></div>` : '<div class="mshade"></div>';
+  $('#menu').classList.toggle('haspaint', !!(sg && typeof MENU_BG !== 'undefined' && MENU_BG));
+  const d = $('#menu [data-go="deck"] .tsub'); if (d && typeof PLAYABLE_FACTIONS !== 'undefined') d.textContent = PLAYABLE_FACTIONS.length + ' 个阵营，自由搭配卡牌';
+  const tip = $('#menuTip'); if (tip && !sg) tip.textContent = '';
+  if (tip && sg) { let k = Math.floor(Math.random() * menuTips().length); const show = () => { tip.innerHTML = '<b>军师小贴士</b>' + menuTips()[k % menuTips().length]; k++; }; show(); clearInterval(UI.tipT); UI.tipT = setInterval(() => { if ($('#menu').classList.contains('on')) { tip.classList.remove('in'); void tip.offsetWidth; show(); tip.classList.add('in'); } }, 9000); }
+  if (sg) menuLeader(UI.menuFac);
 }
+function menuLeader(fac) {
+  const box = $('#menuLeader'); if (!box || typeof FACTIONS === 'undefined') return;
+  const order = typeof PLAYABLE_FACTIONS !== 'undefined' ? PLAYABLE_FACTIONS : Object.keys(FACTIONS);
+  if (!fac || !order.includes(fac)) fac = order[Math.floor(Math.random() * order.length)];
+  UI.menuFac = fac;
+  const F = FACTIONS[fac], L = LEADER_BY_ID[(SAVE.decks[fac] || {}).leader] || LEADERS.find(l => l.faction === fac);
+  if (!L) { box.innerHTML = ''; return; }
+  const m = /【(.+?)】(.*)/.exec(L.desc || '') || [0, '', L.desc || ''];
+  const VL = typeof VO_LEADER !== 'undefined' && VO_LEADER[L.name];
+  const quote = VL ? VL.start : (typeof LEADER_LINES !== 'undefined' && LEADER_LINES[L.name] ? LEADER_LINES[L.name][0] : '');
+  box.style.setProperty('--c', F.color[0]); box.style.setProperty('--a', F.accent);
+  box.innerHTML = `<div class="mlcard">
+    <div class="mlart">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : `<span class="mlglyph">${L.icon || F.emblem}</span>`}<span class="mlban">${F.full}</span>${VL ? '<button class="mlvo" data-mlvo title="听主公说话">🔊</button>' : ''}</div>
+    <div class="mlinfo"><div class="mlname">${L.name}<small>${F.full} · 主公</small></div>
+      ${m[1] ? `<div class="mlskill"><b>【${m[1]}】</b>${m[2]}</div>` : ''}
+      ${quote ? `<div class="mlquote">「${quote}」</div>` : ''}
+      <div class="mldots">${order.map(f => `<button data-mlfac="${f}" class="${f === fac ? 'on' : ''}" style="--d:${FACTIONS[f].accent}" title="${FACTIONS[f].full}">${FACTIONS[f].full[0]}</button>`).join('')}</div>
+    </div></div>`;
+  clearTimeout(UI.mlT); UI.mlT = setTimeout(() => { if ($('#menu').classList.contains('on') && !UI.mlHold) menuLeader(order[(order.indexOf(fac) + 1) % order.length]); else menuLeader(fac); }, 8000);
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-mlfac]'); if (f) { UI.mlHold = true; menuLeader(f.dataset.mlfac); return; }
+  if (e.target.closest('[data-mlvo]') || e.target.closest('.mlart')) { const L = LEADER_BY_ID[(SAVE.decks[UI.menuFac] || {}).leader] || LEADERS.find(l => l.faction === UI.menuFac); if (L && typeof voLeader === 'function') { if (typeof voUnlock === 'function') voUnlock(); voLeader(L.name, 'start', 'opp'); } UI.mlHold = true; }
+});
 function renderRules() {
   $('#menuLogo').textContent = THEME.logo; $('#menuTitle').textContent = THEME.title; $('#menuSub').textContent = THEME.subtitle;
   menuArt();
