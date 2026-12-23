@@ -528,7 +528,9 @@ function markChalButton() {
   const b = document.querySelector('.chalbtn'); if (!b) return;
   if (typeof CHAL === 'undefined' || THEME.key !== 'sg') { b.style.display = 'none'; return; }
   let st = null; try { st = JSON.parse(localStorage.getItem(CAMP_KEY) || 'null'); } catch (e) {}
-  b.innerHTML = '逐鹿天下' + (st && st.fac ? ` <small>${FACTIONS[st.fac].full} · ${campDate(st)} · ${campMine(st).length} 城</small>` : '');
+  const sub = b.querySelector('.tsub'), t = b.querySelector('.tt b');
+  if (sub && t) { t.textContent = st && st.fac ? '继续征战' : '逐鹿天下'; sub.textContent = st && st.fac ? `${FACTIONS[st.fac].full} · ${campDate(st)} · ${campMine(st).length} 城` : '像《文明》一样攻城略地、招揽名将'; }
+  else b.innerHTML = '逐鹿天下' + (st && st.fac ? ` <small>${FACTIONS[st.fac].full} · ${campDate(st)} · ${campMine(st).length} 城</small>` : '');
 }
 markChalButton();
 // 刷新后若有未处理的事件，回到征战地图时重新弹出
