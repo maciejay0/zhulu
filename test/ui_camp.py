@@ -15,7 +15,7 @@ async def main():
         st=await pg.evaluate("campGet()"); print('migrated v', st['v'], [ (u['side'],u['at'],u.get('gens')) for u in st['units'] if u['side']=='me'], 'rival units', len([u for u in st['units'] if u['side']!='me']))
         await pg.evaluate("campPut(null); renderChal()"); await pg.wait_for_timeout(200)
         await pg.click('[data-scen=s208]'); await pg.wait_for_timeout(150); await shot(pg,'start')
-        await pg.click('[data-cf=shu]'); await pg.wait_for_timeout(200); await pg.click('[data-cd=normal]'); await pg.wait_for_timeout(2200); await shot(pg,'map')
+        await pg.click('[data-cf=shu]'); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('#cfGuide').checked=false"); await pg.click('[data-cd=normal]'); await pg.wait_for_timeout(2200); await shot(pg,'map')
         st=await pg.evaluate("campGet()"); print('s208 shu: cities', sum(1 for v in st['owner'].values() if v=='me'), 'gens', st['gens'], 'units', [(u['at'],u['gens']) for u in st['units'] if u['side']=='me'])
         # 选中军团（新开局自动选中），移动到相邻己方城或直接打相邻敌城
         mv=await pg.evaluate("JSON.stringify(campMoves(campGet(), campMyUnits(campGet())[0]))"); print('moves', mv)
