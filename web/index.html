@@ -914,6 +914,11 @@ body.dragging{cursor:grabbing}
 .gtog input{margin-top:3px;width:18px;height:18px}.gtog span{display:flex;flex-direction:column}.gtog small{opacity:.8;font-size:11.5px}
 .cdiff .dl.rec{border-color:#8fd16a}.cdiff .rec{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;margin-left:4px}
 .qdone .wiki.sm{font-size:12px;text-align:left;margin:4px 0 8px}
+.ctip{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;padding:8px 10px;border-radius:9px;background:linear-gradient(120deg,#22361a,#1a1410);border:1.5px solid #8fd16a;box-shadow:0 0 12px #8fd16a33;text-align:left}
+.ctip img,.ctip .noimg{width:40px;height:54px;object-fit:cover;object-position:50% 18%;border-radius:6px;flex:none}
+.ctip b{color:#b8f08a;font-size:13px}.ctip p{margin:3px 0 0;font-size:12.5px;line-height:1.6}.ctip p b{color:#ffe08a;font-size:12.5px}
+.recbtn{box-shadow:0 0 0 2px #8fd16a,0 0 14px #8fd16a!important;position:relative}
+.recbtn::after{content:'推荐';position:absolute;top:-8px;right:-6px;font-size:9.5px;padding:0 5px;border-radius:6px;background:#8fd16a;color:#1a120a;font-weight:bold}
 </style>
 </head>
 <body>
@@ -4992,7 +4997,7 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
       <div class="cdiff">${Object.keys(DIFFS).map(k => `<button class="dl ${k === 'intro' ? 'rec' : ''}" data-cd="${k}"><b>${DIFFS[k].name}${k === 'intro' ? ' <i class="rec">第一次玩选这个</i>' : ''}</b><small>${DIFFS[k].desc}</small></button>`).join('')}</div>
       <p><small>整场征战都用${F.full}的牌组（出战前可换套路和主公）。</small></p><div class="btns"><button class="btn" id="cfN">再想想</button></div>`);
     m.querySelector('#cfN').onclick = closeModal;
-    m.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { const gd = m.querySelector('#cfGuide').checked; UI.campGuide = gd; closeModal(); const st = campNew(f, b.dataset.cd, UI.campScen || 's190'); st.guided = gd; st.q = 0; UI.campSel = campMyUnits(st)[0].id; UI.campMoves = []; campPut(st); sfx('start'); renderChal(); later(150, () => brushTitle(`${F.full}起兵`, `${campDate(st)} · ${CAPITALS[f].name}`)); });
+    m.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { const gd = m.querySelector('#cfGuide').checked; UI.campGuide = gd; closeModal(); const st = campNew(f, b.dataset.cd, UI.campScen || 's190'); st.guided = gd; st.q = 0; st.cid = 'c' + Date.now(); UI.campSel = campMyUnits(st)[0].id; UI.campMoves = []; campPut(st); sfx('start'); renderChal(); later(150, () => brushTitle(`${F.full}起兵`, `${campDate(st)} · ${CAPITALS[f].name}`)); });
     return;
   }
   const st = campGet(); if (!st) return;
@@ -5281,10 +5286,11 @@ function campQuestIntro(st) {
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
   m.querySelector('#qGo').onclick = () => { closeModal(); renderChal(); (QACT[Q.id] || (() => {}))(st); };
 }
+const QTIP = { q1: 'battle', q2: 'fate', q3: 'fate', q4: 'city', q5: 'city', q6: 'units', q7: 'tech', q8: 'dip', q9: 'sch', q10: 'defense' };
 function campQuestDone(st, list) {
   const rw = r => [r.gold ? `金 +${r.gold}` : '', r.grain ? `粮 +${r.grain}` : '', r.fame ? `名望 +${r.fame}` : ''].filter(Boolean).join('　');
   sfx('leader');
-  const m = modal(`<div class="qdone"><div class="qseal">成</div>${list.map(q => `<h3>完成：${q.t}</h3>${rw(q.reward) ? `<p class="qrw">${rw(q.reward)}</p>` : ''}<div class="wiki sm">${q.why}</div>`).join('')}</div>
+  const m = modal(`<div class="qdone"><div class="qseal">成</div>${list.map(q => `<h3>完成：${q.t}</h3>${rw(q.reward) ? `<p class="qrw">${rw(q.reward)}</p>` : ''}${QTIP[q.id] && tipSeen(st, QTIP[q.id]) ? '' : `<div class="wiki sm">${q.why}</div>`}`).join('')}</div>
     <div class="btns"><button class="btn pri" id="mX">${st.q < QUESTS.length ? '下一个目标' : '好'}</button></div>`);
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); if (st.q < QUESTS.length) later(150, () => campQuestIntro(st)); };
 }
@@ -5321,6 +5327,58 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
   const pn = { cArmy: () => campArmyModal(st), cUnits: () => campUnitsModal(st), cDip: () => campDipModal(st), cSch: () => campSchModal(st), cTech: () => campTechModal(st), cFeast: () => campOpsModal(st) };
   for (const id in pn) if (e.target.closest('#' + id)) UI.lastPanel = () => pn[id]();
 }, true);
+// ===== 先讲再做：第一次遇到某个决定时，在那个面板顶部给「军师指点」（v3.2）=====
+const TIPS = {
+  fate: { t: '第一次俘虏守将', b: '三个选择，后果不同：<br><b>招降</b>：花名望，他变成你的名将（会自动编进有空位的军团），以后每一仗都带他的加成——这是变强的主要途径。<br><b>斩首</b>：得 4 金，但帐下名将会不满，刘备、孟获会讨厌你，结局偏「霸道」。<br><b>释放</b>：得 2 名望，仁义，刘备、孟获会有好感。<br>👉 名望够就<b>招降</b>；不够就<b>释放</b>，攒名望下次再招。', rec: () => document.querySelector('#fR:not([disabled])') ? '#fR' : '#fF' },
+  battle: { t: '第一次攻城', b: '上面是守将和他的特殊规则；「我军加成」是这支军团带来的好处。<br><b>单挑</b>、<b>献计</b>是可选的加成，有把握（百分比高）再用。<b>围城</b>、<b>劝降</b>、<b>夜袭</b>是进阶战术，先不用管。<br>👉 新手直接点<b>亲自出战</b>（打一局昆特牌），不想打就点<b>军师代打</b>（按胜率直接出结果）。', rec: () => '#chGo' },
+  defense: { t: '第一次守城', b: '敌军打到城下了。<b>迎战</b>就是打一局守城战：城里有你的军团会带上它的全部加成，城墙、太守也有加成。打输会丢城，城里的军团退到旁边的城。<br><b>弃城</b>直接丢掉这座城和里面的建筑。都城丢了就输掉整个征战。<br>👉 一般都应该<b>迎战</b>；不想打可以点<b>军师代打</b>。', rec: () => '#chGo' },
+  city: { t: '自己的城', b: '这里能做三件事（都花政令）：<br><b>建筑</b>：市集多收金、粮仓多收粮，先修这两个最划算；城墙守城用，修在边境城。<br><b>太守</b>：派一位没出战的名将管城，政治高的增产，还能涨忠诚。<br><b>募兵</b>：在这座城组一支新军团。', rec: () => '[data-build="market"]:not([disabled])' },
+  units: { t: '军团编组', b: '每支军团可以带几位名将，<b>加成只对这支军团的战斗有效</b>。把武将、谋士搭配着放；同一军团凑齐「羁绊」组合还有额外加成。<br>点 ＋ 编入、点头像调出。下方可以<b>募兵</b>组新军团（多一支军团就能多打一仗）。' },
+  army: { t: '名将', b: '这里看名将的四维、加成和<b>忠诚</b>。闲着的名将每回合掉忠诚，忠诚低于 25 可能离开：把他编进军团或派去当太守，或者花金<b>赏赐</b>。忠诚 85 以上可以<b>结义</b>，永不背叛。' },
+  dip: { t: '外交', b: '头像外圈颜色：绿友好、黄中立、红敌视。<br>👉 先挑一个邻居<b>送礼</b>，关系到「友善」他就很少来打你；到 60 可以<b>结盟</b>。别同时得罪所有人。' },
+  sch: { t: '在野名士', b: '「贤」字标出的城附近住着隐士。每拜访一次交情涨 20~35，满 100 后：<b>请其出山</b>（得到一位名将）或<b>求赐教</b>（一个一次性的大好处，看卡片下方说明）。' },
+  tech: { t: '军略', b: '军略是全军永久加成，每一仗都有效。👉 先推行<b>兵法</b>（多抽牌）或你牌组里最多的那一排（近战多就<b>练兵</b>）。' },
+  ops: { t: '调度', b: '花金换一次性好处。<b>犒赏三军</b>适合打硬仗前；<b>急行军</b>适合军团离前线远时；粮不够打仗就<b>购粮</b>。' },
+  event: { t: '第一次遇到事件', b: '事件会给你几个选项，每个都写了后果（灰色的是现在做不到）。没有标准答案，按你缺什么选：缺钱选给金的，缺名将选送人的。' },
+  turn: { t: '回合结束了', b: '每回合结束：收金、粮、名望（看城池和建筑），敌国行动。下面是谋士汇报的天下大势——特别留意「出兵」「兵锋直指」：那是敌军要来打你，赶紧把军团调到那座城。' },
+};
+function tipStore() { try { return JSON.parse(localStorage.getItem('sg_tips') || '{}'); } catch (e) { return {}; } }
+function tipSeen(st, key) { const s = tipStore(); return !!(s[st.cid || st.fac + st.scen] || {})[key]; }
+function tipMark(st, key) { const s = tipStore(), c = st.cid || st.fac + st.scen; (s[c] = s[c] || {})[key] = 1; try { localStorage.setItem('sg_tips', JSON.stringify(s)); } catch (e) {} }
+// 判断弹窗属于哪类决定
+function tipKeyOf(b) {
+  if (b.querySelector('#fR')) return 'fate';
+  if (b.querySelector('#chGo')) return b.querySelector('.tacs') ? 'battle' : b.querySelector('#tAuto2') ? 'defense' : null;
+  if (b.querySelector('[data-build]')) return 'city';
+  if (b.querySelector('.units')) return 'units';
+  if (b.querySelector('.gcards')) return 'army';
+  if (b.querySelector('.dips')) return 'dip';
+  if (b.querySelector('.schs')) return 'sch';
+  if (b.querySelector('[data-tech]')) return 'tech';
+  if (b.querySelector('[data-op]')) return 'ops';
+  if (b.querySelector('.cev [data-opt]')) return 'event';
+  if (b.querySelector('.cturn')) return 'turn';
+  return null;
+}
+const _modal1 = modal;
+modal = function (html) {
+  const b = _modal1(html);
+  if (!document.querySelector('#chal.on') && !UI.camp) return b;
+  const st = campGet(); if (!st || !st.guided) return b;
+  const k = tipKeyOf(b); if (!k || !TIPS[k]) return b;
+  // 同一个面板重画时（比如单挑后刷新战前面板）继续显示
+  if (tipSeen(st, k) && UI.tipLive !== k) return b;
+  tipMark(st, k); UI.tipLive = k; clearTimeout(UI.tipLiveT); UI.tipLiveT = setTimeout(() => { UI.tipLive = null; }, 60000);
+  const T = TIPS[k], adv = campAdvisor(st);
+  const box = `<div class="ctip">${pimg(adv)}<div><b>军师指点 · ${T.t}</b><p>${T.b}</p></div></div>`;
+  const anchor = b.querySelector('.mclose');
+  if (anchor) anchor.insertAdjacentHTML('afterend', box); else b.insertAdjacentHTML('afterbegin', box);
+  if (T.rec) { const r = b.querySelector(T.rec()); if (r) r.classList.add('recbtn'); }
+  return b;
+};
+// 关面板时结束「这次的指点」
+const _closeModal1 = closeModal;
+closeModal = function () { UI.tipLive = null; _closeModal1(); };
 
 // ===== 逐鹿天下 · 精细地图（v3.0）=====
 // 地理底图（海岸、山脉、江河湖泊、长城、地貌）只生成一次；领土与州界用 Voronoi 划分，国界画成《文明》式的双色边线。

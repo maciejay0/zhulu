@@ -20,10 +20,11 @@ async def main():
         # 打一仗（代打必胜：改随机）
         tgt=await pg.evaluate("campMoves(campGet(), campMyUnits(campGet())[0]).attack[0]")
         await pg.click(f'[data-city="{tgt}"]', force=True); await pg.wait_for_timeout(300)
-        print('战前有?', await pg.locator('#modal .hbtn').count())
+        print('战前有?', await pg.locator('#modal .hbtn').count(), '战前指点', await pg.locator('#modal .ctip').count(), '推荐', await pg.evaluate("document.querySelector('#modal .recbtn')?.id")); await pg.screenshot(path='/tmp/q8.png')
         await pg.evaluate("Math.random=()=>0.01")
         await pg.locator('#tAuto').scroll_into_view_if_needed(); await pg.click('#tAuto'); await pg.wait_for_timeout(5000); await pg.click('#aGo'); await pg.wait_for_timeout(300)
         await pg.click('#gMap'); await pg.wait_for_timeout(1300)
+        print('俘虏指点', await pg.locator('#modal .ctip').count(), '推荐', await pg.evaluate("document.querySelector('#modal .recbtn')?.id")); await pg.screenshot(path='/tmp/q9.png')
         if await pg.locator('#modal:not(.hidden) #fR:not([disabled])').count(): await pg.click('#fR')
         elif await pg.locator('#modal:not(.hidden) #fF').count(): await pg.click('#fF')
         await pg.wait_for_timeout(1500); await pg.screenshot(path='/tmp/q4.png')
