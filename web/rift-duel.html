@@ -885,6 +885,13 @@ body.dragging{cursor:grabbing}
 .cv svg .tgline{animation:none}
 .cv svg .unit2.sel .shield{animation:none;stroke-width:2.8}
 .cv .mapwrap:not(.zin) .mlab,.cv .mapwrap:not(.zin) .rlab{opacity:.35}
+/* ===== 统一退出 ===== */
+.mbox{position:relative}
+.mclose{position:sticky;top:-6px;float:right;margin:-8px -8px 0 6px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a3420,#1d140b);border:1.5px solid #a07c45;color:#f1c66d;font-size:16px;line-height:28px;z-index:3;box-shadow:0 2px 8px #000a}
+.mclose:active{transform:scale(.92)}
+#weatherBar .quitBtn{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid #a07c45;background:rgba(26,16,9,.85);color:#f1c66d;z-index:2}
+.cvback span{display:none}
+@media (min-width:760px){ .cvback{width:auto;padding:0 12px 0 8px;border-radius:16px;display:flex;align-items:center;gap:4px} .cvback span{display:inline;font-size:13px} }
 </style>
 </head>
 <body>
@@ -1959,8 +1966,27 @@ async function runToast() {
 }
 
 // ---------- 弹窗 ----------
-function modal(html) { const m = $('#modal'); const b = m.querySelector('.mbox'); b.innerHTML = html; m.classList.remove('hidden'); b.scrollTop = 0; return b; }
+// 弹窗：只要里面有「关闭 / 返回 / 取消」一类按钮，就在右上角自动加 ✕，点遮罩、按 Esc、手机返回键也能关；
+// 没有这类按钮的（必须做选择的事件、战报、俘虏处置）不加，避免误关。
+const CANCEL_SEL = '#mX,#chX,#cfN,#crN,#pN,#qN,#aX,#mClose,[data-close]';
+function modal(html) {
+  const m = $('#modal'); const b = m.querySelector('.mbox'); b.innerHTML = html;
+  if (b.querySelector(CANCEL_SEL)) b.insertAdjacentHTML('afterbegin', '<button class="mclose" aria-label="关闭" title="关闭（Esc）">✕</button>');
+  m.classList.remove('hidden'); b.scrollTop = 0; return b;
+}
 function closeModal() { $('#modal').classList.add('hidden'); }
+const modalOpen = () => !$('#modal').classList.contains('hidden');
+// 关掉当前弹窗（等同点它自己的关闭按钮）；必须选择的弹窗返回 false
+function modalCancel() {
+  if (!modalOpen()) return false;
+  const c = document.querySelector('#modal .mbox').querySelector(CANCEL_SEL);
+  if (!c) return false;
+  c.click(); return true;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#modal .mclose')) { e.stopPropagation(); modalCancel(); return; }
+  if (e.target.id === 'modal') modalCancel();  // 点遮罩
+}, true);
 
 // ---------- 对战渲染 ----------
 function myTurn() { return !!UI.turnResolve; }
@@ -1972,7 +1998,7 @@ function render() {
   const w = g.s.weather, wsp = { melee: 'frost', ranged: 'fog', siege: 'rain' }, wn = {};
   for (const r of ROWS) { const c = CARD_BY_ID['sp_' + (((g.s.wsrc || {})[r]) || wsp[r])]; wn[r] = (THEME.glyph ? '' : c.icon + ' ') + c.name; }
   const on = ROWS.filter(r => w[r]).filter((r, k, arr) => !(g.s.wsrc && g.s.wsrc[r] === 'storm' && arr.slice(0, k).some(x => g.s.wsrc[x] === 'storm')));
-  $('#weatherBar').innerHTML = (on.length ? on.map(r => `<span>${wn[r]}</span>`).join('') : `<span class="r">第 ${g.s.round} 局 · ${V.weather}晴好</span>`) + `<button class="voBtn" data-act="vo">${VO.on ? '🔊' : '🔇'}</button>`;
+  $('#weatherBar').innerHTML = (on.length ? on.map(r => `<span>${wn[r]}</span>`).join('') : `<span class="r">第 ${g.s.round} 局 · ${V.weather}晴好</span>`) + `<button class="voBtn" data-act="vo">${VO.on ? '🔊' : '🔇'}</button><button class="quitBtn" data-act="gquit">‹ 退出</button>`;
   renderHand(); renderTip(); renderCoach();
   document.querySelectorAll('#game .card[data-uid]').forEach(e => {
     const u = e.dataset.uid; if (!u) return;
@@ -2094,6 +2120,7 @@ $('#game').addEventListener('click', e => {
   }
   if (a === 'tutquit') return tutQuit();
   if (a === 'vo') return voToggle();
+  if (a === 'gquit') return gameQuitMenu();
   if (a === 'leader') { if (TUT.cur && !TUT.cur.leader && +actEl.dataset.side === 0) { tutNag(); return; } return leaderModal(+actEl.dataset.side); }
   if (a === 'grave') return graveModal(+actEl.dataset.side);
   if (a === 'cancel') { UI.sel = null; UI.targets = null; UI.inspect = null; render(); return; }
@@ -2248,12 +2275,14 @@ const hooks = {
   fx(t, d) { if (FXH[t]) FXH[t](d); },
   roundStamp(info) { return fxRound(info); },
   reveal(cards, title) {  // 曹丕：看对手手牌
+    if (!UI.game) return Promise.resolve();
     return new Promise(res => {
       const b = modal(`<h3>${title}</h3><div class="pick">${cards.map(c => cardHTML(c, 'big')).join('')}</div><p><small>只有你能看到，对手不知道你看了哪几张。</small></p><div class="btns"><button class="btn pri" id="rvOk">记住了</button></div>`);
       b.querySelector('#rvOk').onclick = () => { closeModal(); res(); };
     });
   },
   roundEnd(info) {
+    if (!UI.game) return Promise.resolve();
     return new Promise(res => {
       const g = UI.game;
       const title = info.winner === 0 ? '🏆 你赢下了这一局' : info.winner === 1 ? '💀 你输掉了这一局' : '⚖️ 平局，双方各失一颗宝石';
@@ -2282,6 +2311,38 @@ const hooks = {
   roundStart() {},
 };
 
+// 对战中退出：普通对战 = 认输回主菜单；征战 = 撤退（算这一仗打输）；教程 = 退出本课
+function gameQuitMenu() {
+  const g = UI.game; if (!g) return show('menu');
+  if (TUT.on) { const q = document.querySelector('[data-act="tutquit"]'); if (q) q.click(); return; }
+  const B = UI.chal;
+  const lose = B ? (B.kind === 'attack' ? `算作攻城失败：名望 −1，${B.uid ? '这支军团兵力 −1' : '折损粮草'}。` : B.kind === 'defense' ? `算作守城失败：${campCityName(B.cityId)}会丢掉。` : B.kind === 'rebel' ? `算作平叛失败：${campCityName(B.cityId)}会脱离。` : '算作比试落败。') : '';
+  const m = modal(`<h3>${B ? '撤出这一战？' : '退出对战？'}</h3><p>${B ? lose : '这一局不会记录，直接回到主菜单。'}</p>
+    <div class="btns">${B ? '<button class="btn warn" id="qRet">撤退（算输）</button>' : '<button class="btn warn" id="qMenu">认输，回主菜单</button><button class="btn" id="qRe">重开一局</button>'}<button class="btn" id="qN">继续作战</button></div>`);
+  m.querySelector('#qN').onclick = closeModal;
+  const stop = () => { g.s.over = true; g.aborted = true; UI.game = null; UI.turnResolve = null; };
+  if (B) m.querySelector('#qRet').onclick = () => { closeModal(); const st = campGet(); stop(); campAfterBattle(st, B, false, false, false); };
+  else {
+    m.querySelector('#qMenu').onclick = () => { closeModal(); stop(); show('menu'); };
+    m.querySelector('#qRe').onclick = () => { closeModal(); stop(); startGame(); };
+  }
+}
+// 统一的「返回」：Esc 键、手机返回手势都走这里 —— 先关弹窗，再一层层往回退
+function goBack() {
+  if (modalOpen()) { modalCancel(); return true; }
+  const on = (document.querySelector('.screen.on') || {}).id;
+  if (on === 'game') { if (UI.game) gameQuitMenu(); else show('menu'); return true; }
+  if (on === 'setup') { const b = $('#suBack'); if (b) b.click(); return true; }
+  if (on === 'chal') { if (UI.campSel) { UI.campSel = null; renderChal(); return true; } if (typeof markChalButton === 'function') markChalButton(); show('menu'); return true; }
+  if (on && on !== 'menu') { const b = document.querySelector(`#${on} .shead [data-go], #${on} [data-go="menu"]`); if (b) b.click(); else show('menu'); return true; }
+  return false;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (goBack()) e.preventDefault(); } });
+// 手机返回键 / 浏览器后退：留一个占位历史，后退时执行 goBack，在主菜单时放行
+try {
+  history.pushState({ zl: 1 }, '');
+  window.addEventListener('popstate', () => { if (goBack()) { try { history.pushState({ zl: 1 }, ''); } catch (e) {} } });
+} catch (e) {}
 function chosenDeck(fac, choice) {
   if (choice && choice !== 'custom') { const p = PRESETS.find(x => x.id === choice); if (p && p.faction === fac) { const d = presetDeck(p); const ov = UI.setup.leadOv && UI.setup.leadOv[p.id]; if (ov) d.leader = ov; return { deck: d, name: p.name }; } }
   return { deck: JSON.parse(JSON.stringify(SAVE.decks[fac])), name: '我的牌组' };
@@ -2657,6 +2718,7 @@ markTutButton();
 const LEVELS = [['easy', '新手', '偶尔失误，适合熟悉规则'], ['normal', '普通', '会算牌、懂得让局和抢节奏'], ['hard', '困难', '推演更深，很少失误']];
 UI.setup.level = SAVE.level || 'normal'; UI.setup.deck = 'custom';
 function renderSetup() {
+  if ($('#suBack')) $('#suBack').textContent = UI.setup.chal ? '‹ 返回地图' : '‹ 返回';
   UI.setup.leadOv = UI.setup.leadOv || {};
   const me = UI.setup.me, rnd = me === 'random';
   const fcard = (f, sel, opp) => {

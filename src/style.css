@@ -878,3 +878,10 @@ body.dragging{cursor:grabbing}
 .cv svg .tgline{animation:none}
 .cv svg .unit2.sel .shield{animation:none;stroke-width:2.8}
 .cv .mapwrap:not(.zin) .mlab,.cv .mapwrap:not(.zin) .rlab{opacity:.35}
+/* ===== 统一退出 ===== */
+.mbox{position:relative}
+.mclose{position:sticky;top:-6px;float:right;margin:-8px -8px 0 6px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a3420,#1d140b);border:1.5px solid #a07c45;color:#f1c66d;font-size:16px;line-height:28px;z-index:3;box-shadow:0 2px 8px #000a}
+.mclose:active{transform:scale(.92)}
+#weatherBar .quitBtn{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid #a07c45;background:rgba(26,16,9,.85);color:#f1c66d;z-index:2}
+.cvback span{display:none}
+@media (min-width:760px){ .cvback{width:auto;padding:0 12px 0 8px;border-radius:16px;display:flex;align-items:center;gap:4px} .cvback span{display:inline;font-size:13px} }
