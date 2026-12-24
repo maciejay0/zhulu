@@ -130,6 +130,7 @@ function render() {
   });
   requestAnimationFrame(() => { layoutRows(); fxAfterRender(); });
 }
+const LEAD_FY = { 张角: 0.51, 孙权: 0.39, 王允: 0.37, 司马懿: 0.29, 诸葛亮: 0.29, 孟节: 0.29, 朵思大王: 0.29, 孟获: 0.3, 曹丕: 0.32, 曹植: 0.32, 袁绍: 0.32 };  // 脸在立绘里的高度，两边都对到同一条线上
 function renderBar(i) {
   const g = UI.game, P = g.P(i), F = FACTIONS[P.faction], L = g.leaderDef(i);
   const sc = g.score(i), os = g.score(1 - i);
@@ -138,7 +139,7 @@ function renderBar(i) {
   const gems = [...Array(Math.max(UI.chal && UI.chal.quick ? 1 : 2, P.lives)).keys()].map(k => k < P.lives ? '<b>♦</b>' : '<i>♦</i>').join('');
   const el = i ? $('#oppBar') : $('#myBar');
   el.classList.toggle('active', !g.s.over && g.s.turn === i && !P.passed);
-  el.innerHTML = `<button class="leader ${used ? 'used' : ''} ${ready ? 'ready' : ''}" data-act="leader" data-side="${i}" style="border-color:${F.accent};background:${ART[L.name] ? '#efe3c8' : `linear-gradient(160deg,${F.color[0]},${F.color[1]})`}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : THEME.glyph ? L.icon : F.emblem}</button>
+  el.innerHTML = `<button class="leader ${used ? 'used' : ''} ${ready ? 'ready' : ''}" data-act="leader" data-side="${i}" style="border-color:${F.accent};background:${ART[L.name] ? '#efe3c8' : `linear-gradient(160deg,${F.color[0]},${F.color[1]})`}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="" style="--fy:${LEAD_FY[L.name] || 0.35}">` : THEME.glyph ? L.icon : F.emblem}</button>
     <div class="pinfo"><div class="pname">${i ? '对手' : '你'} · ${THEME.glyph ? F.full + ' · ' + L.name : F.name}</div>
     <div><span class="gems">${gems}</span>手牌 ${P.hand.length} · 牌组 ${P.deck.length} · <span class="gy" data-act="grave" data-side="${i}">弃牌 ${P.grave.length}</span></div></div>
     <span class="lst ${ready ? 'on' : ''}">${L.name ? `${THEME.glyph ? '主公技' : '技能'} · ${g.leadersBlocked() ? '被封住' : L_PASSIVE[L.act] ? '被动' : used ? '已用过' : ready ? '点立绘发动' : '可用'}` : ''}</span>${P.passed ? '<span class="passtag">已放弃</span>' : ''}

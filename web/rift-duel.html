@@ -1311,21 +1311,27 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 @media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
   .theme-sg #game{--col:clamp(206px,19vw,280px);--pad:max(0px,calc((100vw - 1640px)/2));--hh:158px;padding:0 var(--pad);background:linear-gradient(rgba(38,20,11,.78),rgba(20,11,6,.88)),var(--campbg,none) center/cover #1a100a}
   .theme-sg #game.on{display:grid;grid-template-columns:var(--col) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto auto;column-gap:4px}
-  .theme-sg #oppBar{grid-area:1/1/4/2}.theme-sg #myBar{grid-area:4/1/7/2}
+  /* 两位主公一样大：左列对半分，我方多出一个「放弃」按钮的高度 */
+  .theme-sg #oppBar{grid-area:1/1/7/2;align-self:start}.theme-sg #myBar{grid-area:1/1/7/2;align-self:end}.theme-sg #game #oppBar{height:calc(50% - 25px)}.theme-sg #game #myBar{height:calc(50% + 25px)}
   .theme-sg #oppRows{grid-area:2/2/3/3}.theme-sg #weatherBar{grid-area:3/2/4/3}.theme-sg #myRows{grid-area:4/2/5/3}
   .theme-sg #tip{grid-area:5/2/6/3;background:none;border:0;min-height:38px;font-size:14px;justify-content:center}.theme-sg #tip .txt{flex:0 1 auto}
   .theme-sg #hand{grid-area:6/2/7/3;height:var(--hh);background:none;box-shadow:none;justify-content:safe center;padding:18px 10px 10px}
   .theme-sg #coach.fam{grid-area:1/2/2/3}
-  .theme-sg #game .pbar{position:relative;height:auto;min-height:0;flex-direction:column;align-items:stretch;gap:6px;padding:8px;overflow:hidden;border:0;border-right:1px solid rgba(201,162,39,.3);background:linear-gradient(180deg,rgba(38,24,14,.75),rgba(16,10,6,.9))}
+  .theme-sg #game .pbar{position:relative;box-sizing:border-box;min-height:0;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:8px;overflow:hidden;border:0;border-right:1px solid rgba(201,162,39,.3);background:linear-gradient(180deg,rgba(38,24,14,.75),rgba(16,10,6,.9))}
   .theme-sg #game #oppBar{border-bottom:1px solid rgba(201,162,39,.3)}
   .theme-sg #game .pbar.active{background:linear-gradient(180deg,rgba(201,162,39,.34),rgba(30,18,10,.92))}
   .theme-sg #game .leader{width:100%;height:auto;flex:1 1 0;min-height:0;border-radius:10px;border-width:2px;overflow:hidden}
   .theme-sg #game .leader img,.theme-sg #game .leader img.na{width:100%;height:100%;object-fit:cover;object-position:50% 12%;transform:none!important}
+  @supports (container-type:size){
+    .theme-sg #game .leader{container-type:size;position:relative;max-height:calc((var(--col) - 16px)/.728)}
+    .theme-sg #game .leader img,.theme-sg #game .leader img.na{position:absolute;left:0;--ih:max(100cqw/.728,100cqh);height:var(--ih);top:clamp(100cqh - var(--ih),44cqh - var(--fy,.35)*var(--ih),0px);object-position:50% 0}
+    html:not(.st-new) .theme-sg #game .leader img{--fy:.38!important}
+  }
   .theme-sg #game .leader.used{filter:saturate(.7) brightness(.82);opacity:1}
   .theme-sg #game .pinfo{flex:none;font-size:13px;text-align:center;line-height:1.55}.theme-sg #game .pname{font-size:17px}.theme-sg #game .gems{font-size:20px;display:block;letter-spacing:6px;line-height:1.1}
-  .theme-sg #game .total{position:absolute;right:14px;top:14px;width:64px;height:64px;border-radius:50%;padding:0;font-size:28px;z-index:2;box-shadow:0 3px 10px rgba(0,0,0,.7)}
+  .theme-sg #game .total{position:absolute;right:12px;top:12px;width:54px;height:54px;border-radius:50%;padding:0;font-size:25px;z-index:2;box-shadow:0 3px 10px rgba(0,0,0,.7)}
   .theme-sg #game .passtag{position:absolute;left:14px;top:14px;font-size:14px;padding:4px 10px;z-index:2}
-  .theme-sg #game .passbtn{order:9;width:100%;font-size:18px;padding:9px;letter-spacing:4px}
+  .theme-sg #game .passbtn{order:9;flex:none;box-sizing:border-box;width:100%;height:44px;font-size:18px;padding:0;letter-spacing:4px}
   .theme-sg #game .lst{display:block;flex:none;text-align:center;font-size:12.5px;color:#c8b48a}.theme-sg #game .lst.on{color:#ffd257}
   .theme-sg #game .half{padding:4px 10px 4px 4px;gap:5px}
   .theme-sg #game .row{min-height:0;gap:8px;padding:2px 8px;background:linear-gradient(180deg,rgba(243,226,190,.13),rgba(243,226,190,.06))}
@@ -1409,7 +1415,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.3</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.3.1</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -2531,6 +2537,7 @@ function render() {
   });
   requestAnimationFrame(() => { layoutRows(); fxAfterRender(); });
 }
+const LEAD_FY = { 张角: 0.51, 孙权: 0.39, 王允: 0.37, 司马懿: 0.29, 诸葛亮: 0.29, 孟节: 0.29, 朵思大王: 0.29, 孟获: 0.3, 曹丕: 0.32, 曹植: 0.32, 袁绍: 0.32 };  // 脸在立绘里的高度，两边都对到同一条线上
 function renderBar(i) {
   const g = UI.game, P = g.P(i), F = FACTIONS[P.faction], L = g.leaderDef(i);
   const sc = g.score(i), os = g.score(1 - i);
@@ -2539,7 +2546,7 @@ function renderBar(i) {
   const gems = [...Array(Math.max(UI.chal && UI.chal.quick ? 1 : 2, P.lives)).keys()].map(k => k < P.lives ? '<b>♦</b>' : '<i>♦</i>').join('');
   const el = i ? $('#oppBar') : $('#myBar');
   el.classList.toggle('active', !g.s.over && g.s.turn === i && !P.passed);
-  el.innerHTML = `<button class="leader ${used ? 'used' : ''} ${ready ? 'ready' : ''}" data-act="leader" data-side="${i}" style="border-color:${F.accent};background:${ART[L.name] ? '#efe3c8' : `linear-gradient(160deg,${F.color[0]},${F.color[1]})`}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : THEME.glyph ? L.icon : F.emblem}</button>
+  el.innerHTML = `<button class="leader ${used ? 'used' : ''} ${ready ? 'ready' : ''}" data-act="leader" data-side="${i}" style="border-color:${F.accent};background:${ART[L.name] ? '#efe3c8' : `linear-gradient(160deg,${F.color[0]},${F.color[1]})`}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="" style="--fy:${LEAD_FY[L.name] || 0.35}">` : THEME.glyph ? L.icon : F.emblem}</button>
     <div class="pinfo"><div class="pname">${i ? '对手' : '你'} · ${THEME.glyph ? F.full + ' · ' + L.name : F.name}</div>
     <div><span class="gems">${gems}</span>手牌 ${P.hand.length} · 牌组 ${P.deck.length} · <span class="gy" data-act="grave" data-side="${i}">弃牌 ${P.grave.length}</span></div></div>
     <span class="lst ${ready ? 'on' : ''}">${L.name ? `${THEME.glyph ? '主公技' : '技能'} · ${g.leadersBlocked() ? '被封住' : L_PASSIVE[L.act] ? '被动' : used ? '已用过' : ready ? '点立绘发动' : '可用'}` : ''}</span>${P.passed ? '<span class="passtag">已放弃</span>' : ''}
