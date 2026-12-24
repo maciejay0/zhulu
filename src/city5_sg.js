@@ -70,7 +70,7 @@ function coreLand(id) {  // 地形按城固定：0 平地 1 水 2 山 3 沃土 4
   return (LANDC[id] = T);
 }
 const coreHall = id => { const P = CPLAN[id] || {}, at = P.at || [10, 7]; return { x: at[0], y: at[1], w: 4, h: 3 }; };
-const bSize = k => k === 'hall' ? [4, 3] : k === 'special' ? [3, 3] : [COREB[k].w, COREB[k].h];
+const bSize = k => k === 'hall' ? [4, 3] : k === 'field' ? [1, 1] : k === 'special' ? [3, 3] : [COREB[k].w, COREB[k].h];
 function coreMake(st, id) {
   if (st.owner[id] !== 'me' || coreIds(st).length >= coreMax(st) || coreOf(st, id)) return false;
   st.core = st.core || {}; const b = st.builds[id] || {}, H = coreHall(id), C = st.core[id] = { v: 2, lv: 0, b: [{ i: 1, k: 'hall', x: H.x, y: H.y, l: 1 }], r: [], d: [], ppl: [], n: 2, u: 0, q: null, w: [], log: [] };
@@ -89,7 +89,7 @@ function coreMigrate(st, id) {  // v4.2 的九宫格 → 大城：建筑按等�
 const coreN = (st, id, key) => { const C = coreOf(st, id); return C ? C.b.filter(c => c.k === key).length : 0; };
 const coreHas = (st, id, key) => coreN(st, id, key) > 0;
 function coreSync(st, id) { const C = coreOf(st, id); if (!C) return; const s = k => C.b.filter(c => c.k === k).reduce((t, c) => t + c.l, 0), o = st.builds[id] = st.builds[id] || {}; o.market = s('market'); o.granary = s('farm'); o.academy = s('academy'); }
-const coreOcc = (C, skip) => { const m = new Map(); for (const b of C.b) { if (b.i === skip) continue; const [w, h] = bSize(b.k); for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) m.set((b.y + c) * CN + b.x + a, b); } return m; };
+const coreOcc = (C, skip) => { const m = new Map(); for (const b of C.b) { if (b.i === skip) continue; const [w, h] = bSize(b.k); for (let a = 0; a < w; a++) for (let c = 0; c < h; c++) m.set((b.y + c) * CN + b.x + a, b); } if (C.f && C.f.length) { const F = fieldB(C); for (const c of C.f) m.set(c.q, F); } return m; };
 function coreCan(st, id, k, x, y, skip, occ) {  // 能不能放
   const C = st.core[id], R = coreRect(id, C.lv), T = coreLand(id), [w, h] = bSize(k), rd = coreCan.rd && coreCan.rdC === C.r ? coreCan.rd : (coreCan.rdC = C.r, coreCan.rd = new Set(C.r)); occ = occ || coreOcc(C, skip);
   if (rd.size !== C.r.length) { coreCan.rd = new Set(C.r); return coreCan(st, id, k, x, y, skip, occ); }
@@ -109,12 +109,13 @@ function corePlot(C, b, id) {  // 一座建筑满员时的产出
 }
 const siteOf = id => (CPLAN[id] || {}).site || null;
 const onSite = (id, b) => { const s = siteOf(id); return !!s && b.k === 'special' && Math.abs(b.x - s[0]) <= 1 && Math.abs(b.y - s[1]) <= 1; };
-const bJobs = b => b.k === 'special' ? SPEC_JOBS : b.k === 'hall' ? 0 : COREB[b.k].jobs ? COREB[b.k].jobs + b.l - 1 : 0;
+const bJobs = b => b.k === 'field' ? b.n : b.k === 'special' ? SPEC_JOBS : b.k === 'hall' ? 0 : COREB[b.k].jobs ? COREB[b.k].jobs + b.l - 1 : 0;
 const bBeds = b => b.k === 'house' ? BEDS + (b.l - 1) * 2 : 0;
 const coreBeds = C => C.b.reduce((t, b) => t + bBeds(b), 0);
+const coreB = (C, i) => i === -1 ? (C.f && C.f.length ? fieldB(C) : undefined) : C.b.find(b => b.i === i);
 const adults = C => C.ppl.filter(p => p.a && !p.away);
 function coreJobs(C) {  // 分派活计：先把每处至少补一个人，再补满
-  const J = C.b.filter(b => bJobs(b)), has = new Map(J.map(b => [b.i, 0])); for (const p of C.ppl) if (p.j) { if (p.a && has.has(p.j) && has.get(p.j) < bJobs(C.b.find(b => b.i === p.j))) has.set(p.j, has.get(p.j) + 1); else p.j = 0; }
+  const J = (C.fp ? [] : C.b).concat(C.f && C.f.length ? fieldB(C) : [], C.fp ? C.b : []).filter(b => bJobs(b)), has = new Map(J.map(b => [b.i, 0])); for (const p of C.ppl) if (p.j) { if (p.a && has.has(p.j) && has.get(p.j) < bJobs(coreB(C, p.j))) has.set(p.j, has.get(p.j) + 1); else p.j = 0; }
   const homes = C.b.filter(b => b.k === 'house'), cnt = new Map(homes.map(h => [h.i, 0])); for (const p of C.ppl) if (cnt.has(p.h) && cnt.get(p.h) < bBeds(homes.find(h => h.i === p.h))) cnt.set(p.h, cnt.get(p.h) + 1); else p.h = 0;
   for (const p of C.ppl) if (!p.h) { const h = homes.find(q => cnt.get(q.i) < bBeds(q)); if (h) { p.h = h.i; cnt.set(h.i, cnt.get(h.i) + 1); } }
   for (const full of [0, 1]) for (const b of J) while (has.get(b.i) < (full ? bJobs(b) : 1)) { const fr = C.ppl.filter(q => q.a && !q.j && !q.away), p = fr.find(q => q.tal && TAL[q.tal].job.includes(b.k)) || fr.find(q => !q.tal || q.ms || !J.some(o => TAL[q.tal].job.includes(o.k) && has.get(o.i) < bJobs(o))) || fr[0]; if (!p) return; p.j = b.i; has.set(b.i, has.get(b.i) + 1); }
@@ -153,6 +154,37 @@ function coreBest(st, id, k, mv) {  // 找最好的一块地：产出 → 民居
     else { const p = corePlot({ b: C.b.filter(b => !mv || b.i !== mv.i).concat(nb) }, nb, id); v = p.v * 3 + (onSite(id, nb) ? 4 : 0); for (const b of C.b) if (b.k === 'house') { const g = bGap(nb, b); if (COREB[k] && COREB[k].svc) v += Math.max(0, 6 - g) * 0.15; if ((k === 'barracks' || k === 'workshop') && g <= 2) v -= 1.5; } }
     if (k !== 'farm' && bAround(id, k, x, y).field) v -= 0.8; v -= (Math.abs(mx - hx) + Math.abs(my - hy)) * 0.04; if (!best || v > best.v) best = { x, y, v }; }
   return best;
+}
+// ---------- 良田（只有都城有）：一格一格开垦，春种秋收，一年收一次 ----------
+// C.f = [{ q 格子, s 长了几季 0–2 }]，fm 种法，fb 年景加减（护田、引水），fw 天时，fo 本季已开几格，fa 自动开垦，fp 先顾田里
+const FMODE = [{ n: '精耕', d: '每 3 格要 1 人，收成 ×1.35', per: 3, k: 1.35 }, { n: '平作', d: '每 4 格要 1 人，收成正常', per: 4, k: 1 }, { n: '粗放', d: '每 7 格要 1 人，收成 ×0.65', per: 7, k: 0.65 }];
+const FWX = { good: { n: '风调雨顺', k: 1.25, i: 'fame' }, mid: { n: '平年', k: 1, i: 'peace' }, dry: { n: '大旱', k: 0.6, i: 'fire' } }, FIELD_OPEN = 6, FIELD_K = 0.95;
+const fieldCap = C => 12 + C.lv * 6, fieldMode = C => FMODE[C.fm == null ? 1 : C.fm], fieldNeed = C => Math.ceil((C.f || []).length / fieldMode(C).per);
+const fieldB = C => { const c = C.f[Math.floor(C.f.length / 2)]; return { i: -1, k: 'field', x: c.q % CN, y: Math.floor(c.q / CN), l: 1, n: fieldNeed(C) }; };
+const fieldLeft = (st, id) => Math.max(0, FIELD_OPEN + (folkKinds(st.core[id]).includes('farm') ? 3 : 0) - (st.core[id].fo || 0));
+const fieldWet = (id, q) => { const T = coreLand(id), x = q % CN, y = Math.floor(q / CN); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < CN && Y < CN && T[Y * CN + X] === 1) return true; } return false; };
+function fieldCan(st, id, x, y) { const C = coreOf(st, id); if (!C || !campIsCap(id)) return false; const R = coreRect(id, C.lv), T = coreLand(id), q = y * CN + x; return x >= R.x0 && y >= R.y0 && x <= R.x1 && y <= R.y1 && T[q] !== 1 && T[q] !== 2 && !C.r.includes(q) && !coreOcc(C).has(q); }
+function fieldSet(st, id, x, y) {  // 点一下开垦，再点一下还荒
+  const C = coreOf(st, id), q = y * CN + x; if (!C) return false; C.f = C.f || []; const o = C.f.find(c => c.q === q); if (o) { C.f = C.f.filter(c => c !== o); if (o.o === st.turn) C.fo = Math.max(0, (C.fo || 0) - 1); coreJobs(C); return 'off'; }
+  if (C.f.length >= fieldCap(C) || fieldLeft(st, id) <= 0 || !fieldCan(st, id, x, y)) return false; C.f.push({ q, s: 0, o: st.turn }); C.fo = (C.fo || 0) + 1; C.d = C.d.filter(d => d.x !== x || d.y !== y); coreJobs(C); return 'on';
+}
+function fieldBest(st, id) {  // 下一格开在哪最好：沃土、近水、连成片、离宫城远
+  const C = coreOf(st, id), R = coreRect(id, C.lv), T = coreLand(id), H = C.b[0], occ = coreOcc(C), rd = new Set(C.r), F = new Set((C.f || []).map(c => c.q)), s = siteOf(id), hs = coreHas(st, id, 'special'); let best = null;
+  for (let y = R.y0; y <= R.y1; y++) for (let x = R.x0; x <= R.x1; x++) { const q = y * CN + x; if (occ.has(q) || rd.has(q) || T[q] === 1 || T[q] === 2) continue; if (s && !hs && x >= s[0] && x < s[0] + 3 && y >= s[1] && y < s[1] + 3) continue; let v = (T[q] === 3 ? 2.6 : T[q] === 4 ? -0.6 : 0) + (fieldWet(id, q) ? 0.9 : 0); for (const d of [1, -1, CN, -CN]) if (F.has(q + d)) v += 1.1; v += (Math.abs(x - H.x - 2) + Math.abs(y - H.y - 1)) * 0.1; v += x === R.x0 || x === R.x1 || y === R.y0 || y === R.y1 ? 0.5 : 0; if (!best || v > best.v) best = { x, y, v }; } return best;
+}
+function fieldAuto(st, id, max) { let n = 0; while (n < (max || 99) && fieldLeft(st, id) > 0 && (coreOf(st, id).f || []).length < fieldCap(st.core[id])) { const b = fieldBest(st, id); if (!b || fieldSet(st, id, b.x, b.y) !== 'on') break; n++; } return n; }
+function fieldEst(st, id, now) {  // 秋收能得多少粮；now：按眼下的长势（抢收）
+  const C = coreOf(st, id); if (!C || !(C.f || []).length) return 0; const T = coreLand(id), sea = st.turn % 4, need = fieldNeed(C), have = C.ppl.filter(p => p.j === -1).length, M = fieldMode(C), w = FWX[C.fw || 'mid']; let v = 0;
+  for (const c of C.f) { const s = now ? c.s : Math.min(2, sea === 0 ? c.s + 2 : sea === 1 ? c.s + 1 : 2); v += (T[c.q] === 3 ? 1.5 : 1) * s / 2 * (C.fw === 'dry' && fieldWet(id, c.q) ? 1 : w.k); }
+  return Math.round(v * FIELD_K * M.k * (need ? Math.min(1, have / need) : 1) * (0.75 + coreMood(st, id) / 200) * (1 + (C.fb || 0) + (st.tech.farm || 0) * 0.1 + (folkKinds(C).includes('farm') ? 0.15 : 0)));
+}
+function fieldEarly(st, id) { const C = coreOf(st, id); if (!C || st.turn % 4 !== 1 || !(C.f || []).some(c => c.s)) return 0; const v = fieldEst(st, id, true); for (const c of C.f) c.s = 0; C.fcut = st.turn; st.grain += v; clog(st, C, `青苗没熟就抢收了，粮 +${v}`); campLog(st, `${campCityName(id)}抢收青苗，粮 +${v}。`); return v; }
+function fieldTurn(st, id, rng, notes) {  // 进入新的一季之后
+  const C = st.core[id]; C.fo = 0; if (!C.f || !C.f.length) { if (C.fa) fieldAuto(st, id); return; } const sea = st.turn % 4, nm = campCityName(id);
+  if ((sea === 1 || sea === 2) && C.fcut !== st.turn - 1) for (const c of C.f) c.s = Math.min(2, c.s + 1);
+  if (sea === 1) { const r = rng(); C.fw = r < 0.25 ? 'good' : r < 0.75 ? 'mid' : 'dry'; if (C.fw === 'dry') notes.push(`${nm}大旱：离水远的良田收成只有六成，去城外引水能补一些`); }
+  if (sea === 2) { const v = fieldEst(st, id, true); st.grain += v; C.fh = v; if (v) { notes.push(`${nm}秋收：良田入仓，粮 +${v}`); clog(st, C, `秋收，${C.f.length} 格良田打了 ${v} 粮`); campLog(st, `${nm}秋收，良田入仓粮 ${v}。`); if (C.fw === 'good') for (const p of C.ppl) p.m = Math.min(40, (p.m || 0) + 6); } st.stats.field = (st.stats.field || 0) + v; for (const c of C.f) c.s = 0; C.fb = 0; C.fw = null; }
+  if (C.fa) fieldAuto(st, id);
 }
 const specOn = (st, id) => { const C = coreOf(st, id), b = C && C.b.find(q => q.k === 'special'); return b && bStaff(C, b) ? SPEC[id].e : null; };
 const specSum = (st, key) => coreIds(st).reduce((t, id) => { const e = specOn(st, id); return t + (e && e[key] || 0) + fxSum(st, id, key); }, 0);
@@ -329,15 +361,15 @@ const escP = (st, w, k) => Math.max(0.03, ESC[k].p - (campStat(w)[0] - 60) / 400
 function city5Turn(st, rng, notes) {
   for (const id in st.core) if (st.owner[id] !== 'me') delete st.core[id];
   for (const id in st.prep || {}) if (!st.pending.some(p => p.city === id)) delete st.prep[id];
-  for (const id of coreIds(st)) { coreLife(st, id, rng, notes); storyTurn(st, id, rng, notes); outTurn(st, id, rng, notes); const L = cityGens(st, id); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) grAdd(st, L[i], L[j], 3); }
+  for (const id of coreIds(st)) { fieldTurn(st, id, rng, notes); coreLife(st, id, rng, notes); storyTurn(st, id, rng, notes); outTurn(st, id, rng, notes); const L = cityGens(st, id); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) grAdd(st, L[i], L[j], 3); }
   for (const u of campMyUnits(st)) for (let i = 0; i < u.gens.length; i++) for (let j = i + 1; j < u.gens.length; j++) grAdd(st, u.gens[i], u.gens[j], 3);
   for (const id of coreIds(st)) { const r = coreCalc(st, id), u = campUnitAt(st, id, 'me'); if (r.heal && u && u.hp < UNIT_HP) u.hp++; const e = specOn(st, id); if (e && e.mv && u) u.mv += e.mv; }
   if (coreIds(st).some(id => coreCalc(st, id).loy)) for (const n of st.gens) st.loy[n] = Math.min(100, st.loy[n] + 1);
   if (coreIds(st).some(id => coreCalc(st, id).cure)) for (const n in st.injured) if (st.injured[n] > st.turn) st.injured[n]--;  // 医馆、神医：伤将早一回合好
   coreSpawn(st, rng);
   // 小城交给太守：留 20 金不动，每回合最多修两座，不花政令
-  if (st.auto !== false) { let k = 0; for (const id of Object.keys(st.gov)) { if (k >= 2) break; if (st.owner[id] !== 'me' || coreOf(st, id)) continue;
-    const L = ['market', 'granary', 'academy'].map(b => ({ b, c: campBuildCost(st, id, b) })).filter(x => x.c != null && st.gold - x.c >= 20).sort((a, b) => a.c - b.c); if (!L.length) continue;
+  if (st.auto !== false) { let k = 0; const lowG = campYield(st).grain < 6 && st.grain < 40; for (const id of Object.keys(st.gov)) { if (k >= 2) break; if (st.owner[id] !== 'me' || coreOf(st, id)) continue;
+    const L = ['market', 'granary', 'academy'].map(b => ({ b, c: campBuildCost(st, id, b) })).filter(x => x.c != null && st.gold - x.c >= 20).sort((a, b) => a.c - b.c + (lowG ? (b.b === 'granary' ? 99 : 0) - (a.b === 'granary' ? 99 : 0) : 0)); if (!L.length) continue;
     st.gold -= L[0].c; const o = st.builds[id] = st.builds[id] || {}; o[L[0].b] = (o[L[0].b] || 0) + 1; k++; campLog(st, `太守${st.gov[id]}在${campCityName(id)}修了${BUILDS[L[0].b].name}（金 −${L[0].c}）。`); } }
   if (!st.flags.coreTip && coreIds(st).length < coreMax(st)) { st.flags.coreTip = 1; notes.push('可以再定一座重镇：点自己的城 →「定为重镇」'); }
   if (coreIds(st).length >= coreMax(st)) st.flags.coreTip = 0;

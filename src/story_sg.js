@@ -4,7 +4,7 @@ const TAL = {
   wu: { n: '武艺', i: 'sword', m: '教头', job: ['barracks'], d: '从这座城出击，近战 +1', e: { atk: { me: { rowPlus: { melee: 1 } } } } },
   craft: { n: '手艺', i: 'hammer', m: '大匠', job: ['workshop'], d: '每回合多一队工匠', e: { crew: 1 } },
   trade: { n: '生意', i: 'gold', m: '富商', job: ['market'], d: '每回合金 +2', e: { gold: 2 } },
-  farm: { n: '农事', i: 'grain', m: '农师', job: ['farm'], d: '每回合粮 +2', e: { grain: 2 } },
+  farm: { n: '农事', i: 'grain', m: '农师', job: ['farm', 'field'], d: '每回合粮 +2', e: { grain: 2 } },
   med: { n: '医术', i: 'hurt', m: '神医', job: ['clinic'], d: '全城民心 +5，伤将早一回合好', e: { mood: 5, cure: 1 } },
   book: { n: '学问', i: 'book', m: '名士', job: ['academy'], d: '每回合名望 +1', e: { fame: 1 } },
   art: { n: '唱曲', i: 'horn', m: '名角', job: ['stage', 'tavern'], d: '全城民心 +6', e: { mood: 6 } },
@@ -188,7 +188,7 @@ const fxSum = (st, id, key) => cityFx(st, id).reduce((t, f) => t + (f.e[key] || 
 const inEv = C => { const s = new Set(); for (const e of C.ev) for (const k of ['A', 'B', 'C']) if (e.r[k]) s.add(e.r[k]); return s; };
 function castOk(st, id, C, p, tk, r) {
   const by = i => C.ppl.find(q => q.i === i), ag = ageOf(p, st);
-  for (const t of tk.split(' ')) { if (!t) continue; const [k, v] = t.split(':'); const ok = k === 'a' ? p.a : k === 'k' ? !p.a : k === 'm' ? !p.s : k === 'w' ? p.s : k === 'one' ? !p.w && ag < 75 : k === 'wed' ? !!(p.w && by(p.w)) : k === 'nj' ? p.a && !p.j : k === 'j' ? (b => b && b.k === v)(C.b.find(b => b.i === p.j)) : k === 't' ? p.t === +v : k === 'tal' ? p.tal && !p.ms : k === 'book' ? p.tal === 'book' : k === 'ms' ? p.ms : k === 'old' ? p.a && ag >= 42 : k === 'old2' ? p.a && ag >= 60 : k === 'opp' ? p.s !== by(r.A).s && p.n[0] !== by(r.A).n[0] : k === 'foe' ? (r.A ? by(r.A).foe === p.i : p.foe && by(p.foe)) : k === 'sad' ? moodOf(st, id, p) < 62 : k === 'help' ? p.help && st.turn - p.help >= 4 : true; if (!ok) return false; }
+  for (const t of tk.split(' ')) { if (!t) continue; const [k, v] = t.split(':'); const ok = k === 'a' ? p.a : k === 'k' ? !p.a : k === 'm' ? !p.s : k === 'w' ? p.s : k === 'one' ? !p.w && ag < 75 : k === 'wed' ? !!(p.w && by(p.w)) : k === 'nj' ? p.a && !p.j : k === 'j' ? (b => b && (b.k === v || v === 'farm' && b.k === 'field'))(coreB(C, p.j)) : k === 't' ? p.t === +v : k === 'tal' ? p.tal && !p.ms : k === 'book' ? p.tal === 'book' : k === 'ms' ? p.ms : k === 'old' ? p.a && ag >= 42 : k === 'old2' ? p.a && ag >= 60 : k === 'opp' ? p.s !== by(r.A).s && p.n[0] !== by(r.A).n[0] : k === 'foe' ? (r.A ? by(r.A).foe === p.i : p.foe && by(p.foe)) : k === 'sad' ? moodOf(st, id, p) < 62 : k === 'help' ? p.help && st.turn - p.help >= 4 : true; if (!ok) return false; }
   return true;
 }
 function castOf(st, id, s, rng) {  // 给故事挑人；挑不出返回 null
@@ -251,7 +251,7 @@ function storyExpire(st, id, rng) {  // 没空管的：有太守就替你办一�
 }
 function storyTurn(st, id, rng, notes) {
   const C = stFix(st.core[id], st), acad = coreHas(st, id, 'academy') ? 1 : 0, k = 1 + fxSum(st, id, 'xp');
-  for (const p of C.ppl) { if (p.away) { if (p.away <= st.turn) p.away = 0; else { xpAdd(C, p, p.tal ? 4 : 0); continue; } } if (!p.tal || p.ms) continue; const b = C.b.find(q => q.i === p.j), fit = b && TAL[p.tal].job.includes(b.k); xpAdd(C, p, Math.round(((p.a ? 3 : 2) + (fit ? 5 : 0) + acad + (p.t === 0 || p.t === 4 ? 1 : 0)) * k)); if (p.foe && !C.ppl.some(q => q.i === p.foe)) p.foe = 0; }
+  for (const p of C.ppl) { if (p.away) { if (p.away <= st.turn) p.away = 0; else { xpAdd(C, p, p.tal ? 4 : 0); continue; } } if (!p.tal || p.ms) continue; const b = coreB(C, p.j), fit = b && TAL[p.tal].job.includes(b.k); xpAdd(C, p, Math.round(((p.a ? 3 : 2) + (fit ? 5 : 0) + acad + (p.t === 0 || p.t === 4 ? 1 : 0)) * k)); if (p.foe && !C.ppl.some(q => q.i === p.foe)) p.foe = 0; }
   storyExpire(st, id, rng); storySpawn(st, id, rng); if (rankReady(st, id) && C.rkT !== C.rank) { C.rkT = C.rank; notes.push(`${campCityName(id)}可以升为「${RANKS[C.rank + 1].n}」了，进城挑一项城风`); }
 }
 // ---------- 城格 ----------
@@ -262,9 +262,9 @@ const rankReady = (st, id) => { const g = rankGoals(st, id); return !!g && g.eve
 function rankOffer(st, id) { const C = coreOf(st, id); if (C.off && C.off.r === C.rank) return C.off.k; const L = Object.keys(POLS).filter(k => !C.pol.includes(k)), R = crnd(id + st.cid + C.rank + st.fac), k = []; while (k.length < 3 && L.length) k.push(L.splice(Math.floor(R() * L.length), 1)[0]); C.off = { r: C.rank, k }; return k; }
 function rankUp(st, id, pol) { const C = coreOf(st, id); if (!rankReady(st, id) || !rankOffer(st, id).includes(pol)) return null; C.rank++; C.pol.push(pol); const g = 4 * C.rank, f = C.rank; st.gold += g; st.fame += f; for (const p of C.ppl) p.m = Math.min(40, (p.m || 0) + 15); st.stats.rank = Math.max(st.stats.rank || 0, C.rank); clog(st, C, `🏯 升为${RANKS[C.rank].n}，立下城风「${POLS[pol].n}」`); campLog(st, `${campCityName(id)}升为${RANKS[C.rank].n}，城风「${POLS[pol].n}」。`); return { gold: g, fame: f }; }
 // ---------- 派活：有天分的人放对地方，学得快 ----------
-const bName = (id, b) => b.k === 'special' ? SPEC[id].n : COREB[b.k].n;
+const bName = (id, b) => b.k === 'field' ? '良田' : b.k === 'special' ? SPEC[id].n : COREB[b.k].n;
 function coreAssign(st, id, pi, bi) {
-  const C = coreOf(st, id), p = C && C.ppl.find(q => q.i === pi), b = C && C.b.find(q => q.i === bi); if (!p || !p.a || !b || !bJobs(b) || p.j === bi) return false; const L = C.ppl.filter(q => q.j === bi);
+  const C = coreOf(st, id), p = C && C.ppl.find(q => q.i === pi), b = C && coreB(C, bi); if (!p || !p.a || !b || !bJobs(b) || p.j === bi) return false; const L = C.ppl.filter(q => q.j === bi);
   if (L.length >= bJobs(b)) { const o = L.sort((x, y) => (TAL[x.tal] && TAL[x.tal].job.includes(b.k) ? 1 : 0) - (TAL[y.tal] && TAL[y.tal].job.includes(b.k) ? 1 : 0))[0]; o.j = p.j; } p.j = bi; coreJobs(C); return true;
 }
 // ---------- 街头小事 ----------

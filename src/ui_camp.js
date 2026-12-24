@@ -168,11 +168,12 @@ function campBattleModal(st, B) {
     tac = `${siegeBtns(st, B, U)}<div class="sub">战术</div><div class="tacs">
       <button class="tac" id="tPers" ${neu && !U.acted && st.acts.orders > 0 ? '' : 'disabled'}><b>${ico('talk')}劝降 ${neu ? Math.round(pc * 100) + '%' : ''}</b><small>${neu ? '1 道政令。看名望、魅力、围城回合；成功则不战而下、守将归顺；失败守军戒备 4 回合' : '只能劝降无主的城'}</small></button>
       <button class="tac ${B.night ? 'on' : ''}" id="tNight" ${campCanNight(st, B) ? '' : 'disabled'}><b>${ico('moon')}夜袭${B.night ? ' ✓' : ''}</b><small>${B.night ? '已定计' : '需要军中有智力 85 以上的谋士，1 道政令：你每局先手，对手不能调度'}</small></button>
+      <button class="tac ${B.fed ? 'on' : ''}" id="tFeed" ${campCanFeed(st, B) ? '' : 'disabled'}><b>${ico('grain')}饱食出战${B.fed ? ' ✓' : ''}</b><small>粮 −${FEED_COST}：让将士吃饱再打，开局多抽 1 张</small></button>
       <button class="tac" id="tAuto" ${can ? '' : 'disabled'}><b>${ico('dice')}军师代打</b><small>不亲自打这一仗：军师推演几局估算胜率，再掷骰定胜负（没有全胜奖励）</small></button></div>`;
   }
-  const cost = B.kind === 'attack' ? `<p><small>进攻耗粮 ${3 - (campTr(st).march || 0)}。打赢军团入城、占城${campIsCap(B.cityId) ? '，并吞并该国全部城池' : ''}；打输名望 −1、军团兵力 −1（兵力耗尽全军覆没）。${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
+  const cost = B.kind === 'attack' ? `<p><small>进攻耗粮 ${marchCost(st)}。打赢军团入城、占城${campIsCap(B.cityId) ? '，并吞并该国全部城池' : ''}；打输名望 −1、军团兵力 −1（兵力耗尽全军覆没）。${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
   const m = modal(`<h3 style="text-align:center">${B.kind === 'attack' ? '进攻 ' : ''}${B.title}</h3>${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面</small><b>${FS.title}</b><small>${FS.goal}。固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}${B.hist ? histHead(B) : ''}${battleCard(B, st)}${B.kind === 'defense' ? defBtns(st, B) : ''}${pre}${tac}${cost}
-    <div class="btns"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${B.kind === 'duel' ? '比试' : B.kind === 'attack' ? (B.hist ? '用史实牌组出战' : '亲自出战') : '迎战'}</button>${B.kind !== 'attack' && B.kind !== 'duel' ? '<button class="btn" id="tAuto2">军师代打</button>' : ''}<button class="btn" id="chX">暂缓</button></div>`);
+    <div class="btns"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${B.kind === 'duel' ? '比试' : B.kind === 'attack' ? (B.hist ? '用史实牌组出战' : '亲自出战') : '迎战'}</button>${B.kind !== 'attack' && B.kind !== 'duel' ? `<button class="btn ${B.fed ? 'on' : ''}" id="tFeed" ${campCanFeed(st, B) ? '' : 'disabled'}>饱食出战 粮 ${FEED_COST}</button><button class="btn" id="tAuto2">军师代打</button>` : ''}<button class="btn" id="chX">暂缓</button></div>`);
   m.querySelector('#chX').onclick = () => { closeModal(); renderChal(); };
   m.querySelector('#chGo').onclick = () => { closeModal(); campGo(B); };
   m.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const n = b.dataset.duel, r = campDuel(st, B, n); campPut(st); campClash(n, B.boss, r.win, '单挑', () => campBattleModal(st, B)); });
@@ -183,6 +184,7 @@ function campBattleModal(st, B) {
   m.querySelectorAll('[data-df5]').forEach(b => b.onclick = () => { const k = b.dataset.df5, P = DEFP[k]; if (!defPrep(st, B.cityId, k)) return; if (P.me) B.mods[0] = mergeMods(B.mods[0], P.me); if (P.opp) B.mods[1] = mergeMods(B.mods[1], P.opp); B.rules = B.rules.concat(`${P.n}：${P.d.replace(/（.*）/, '')}`); campPut(st); sfx('siege'); campBattleModal(st, B); });
   if (q('#tPers')) q('#tPers').onclick = () => { const r = campPersuade(st, U.id, B.cityId); if (!r) return; campPut(st); const ch = CHAL.find(c => c.id === B.cityId);
     campClash(U.gens[0] || campLead(st).name, ch.boss, r.ok, '劝降', () => { UI.campSel = null; renderChal(); if (r.ok) { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const rr = rectOf(el); stamp(FACTIONS[st.fac].full[0], rr.x + rr.w / 2, rr.y + rr.h / 2 - 6, 30, { ms: 1400 }); } } }, r.msg); };
+  if (q('#tFeed')) q('#tFeed').onclick = () => { if (campFeed(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
   if (q('#tNight')) q('#tNight').onclick = () => { if (campNight(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
   const auto = q('#tAuto') || q('#tAuto2'); if (auto) auto.onclick = () => campAutoBattle(st, B);
 }
@@ -317,13 +319,13 @@ function campTechModal(st) {
 function campOpsModal(st) {
   const ops = [['feast', '犒赏三军', `金 ${FEAST_COST}`, '下一战名将 +1、开局多抽 1 张', !st.buff && st.gold >= FEAST_COST, st.buff ? `已有临时加成：${st.buff.t}` : ''],
     ['levy', '征发民夫', `金 ${LEVY_COST}`, '本回合多出征一次（每回合限一次）', !st.acts.levied && st.gold >= LEVY_COST, st.acts.levied ? '本回合已征发' : ''],
-    ['grain', '向豪商购粮', `金 ${BUYGRAIN_COST}`, '粮 +6', st.gold >= BUYGRAIN_COST, '']];
+    ['grain', '向豪商购粮', `金 ${BUYGRAIN_COST}`, '粮 +6', st.gold >= BUYGRAIN_COST, ''], ['sell', '开仓粜粮', `粮 ${SELL_G}`, `金 +${SELL_V}`, st.grain >= SELL_G, st.grain > foodCap(st) ? '仓里堆不下了，正好卖掉' : '']];
   const m = modal(`<h3>调度</h3><p><small>除「人事」外，每项花 1 道政令（剩 ${st.acts.orders}），现有金 ${st.gold}。</small></p>
     <div class="blds">${ops.map(([k, n, c, d, ok, why]) => { ok = ok && st.acts.orders > 0; return `<div class="bld"><span class="bi">${ico(OPS_ICO[k])}</span><span class="bt2"><b>${n}</b><small>${d}${why ? '<br>' + why : ''}</small></span><button class="btn sm ${ok ? 'pri' : ''}" data-op="${k}" ${ok ? '' : 'disabled'}>${c}</button></div>`; }).join('')}</div>${camp4Ops(st)}
     <div class="btns"><button class="btn" id="mX">关闭</button></div>`);
   camp4OpsBind(st, m);
   m.querySelector('#mX').onclick = () => { closeModal(); renderChal(); };
-  m.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { const k = b.dataset.op, ok = k === 'feast' ? campFeast(st) : k === 'levy' ? campLevy(st) : campBuyGrain(st); if (ok) { sfx('leader'); campPut(st); renderChal(); campOpsModal(st); } });
+  m.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { const k = b.dataset.op, ok = k === 'feast' ? campFeast(st) : k === 'levy' ? campLevy(st) : k === 'sell' ? campSellGrain(st) : campBuyGrain(st); if (ok) { sfx('leader'); campPut(st); renderChal(); campOpsModal(st); } });
 }
 function campLogModal(st) {
   const S = st.stats, rows = st.log.slice().reverse().map(l => `<li><i>${l.d}</i>${l.text}</li>`).join('');
@@ -363,7 +365,7 @@ function campMenuModal(st) {
   m.querySelector('#cmHome').onclick = () => { closeModal(); UI.campSel = null; markChalButton(); show('menu'); };
   m.querySelector('#cmRule').onclick = () => { const r = modal(`<h3>玩法说明</h3><ul class="crule">
     <li><b>回合</b>：每回合一个季节，四季为一年。回合开始时收金、粮、名望（看城池、建筑和太守）；出战名将每人吃 1 粮；城池超过 6 座要付官吏俸禄。</li>
-    <li><b>军团</b>：你的军团是地图上的棋子。点选后绿圈可移动、红圈可进攻；每回合走 1 步（军中有快马名将 2 步）、进攻一次，耗粮 3。打赢入城占城，打输兵力 −1，兵力耗尽全军覆没。在己方城里休整每回合恢复 1 点兵力。在城里「募兵」组新军团，上限 2 支起、每 6 城 +1。</li>
+    <li><b>军团</b>：你的军团是地图上的棋子。点选后绿圈可移动、红圈可进攻；每回合走 1 步（军中有快马名将 2 步）、进攻一次，耗粮 3 起，城越多粮道越长、耗得越多。打赢入城占城，打输兵力 −1，兵力耗尽全军覆没。在己方城里休整每回合恢复 1 点兵力。在城里「募兵」组新军团，上限 2 支起、每 6 城 +1。</li>
     <li><b>重镇</b>：都城和你指定的几座城（每 5 座城多 1 座，最多 5 座）可以进城：修房铺路、跟百姓和名将来往、接委托。其余城有太守就自动打理。</li>
     <li><b>战术</b>：围城（断粮、撞门、策反内应三选一）、劝降（无主城，看名望与魅力）、夜袭（需要谋士）、军师代打（推演胜率后掷骰）。</li>
     <li><b>地形</b>：水战（远程 +1、近战 −1，东吴不减）、关隘（进攻方攻城 −1）、瘴地（非南蛮远程 −1）、平原（近战 +1）。</li>
@@ -405,7 +407,7 @@ function campEndTurnFlow(st) {
   const news = r.notes.length ? r.notes.map(t => `<li>${ico(noteIco(t))}<span>${t.replace(/^[⚔⚠🏳🏆]\s*/u, '')}</span></li>`).join('') : '<li>四方暂无大事</li>';
   const low = st.gens.filter(n => !st.sworn.includes(n) && st.loy[n] < 40);
   const m = modal(`<div class="cturn"><div class="cdate">${campDate(st)}</div>
-    <div class="inc">${chip('gold', sg(yy.gold))}${chip('grain', sg(yy.grain))}${chip('fame', sg(yy.fame))}${chip('order', String(st.acts.orders))}</div>${yy.upkeep || yy.admin || yy.gov ? `<p><small>${[yy.gov ? `太守 金 +${yy.gov}` : '', yy.upkeep ? `军饷 粮 −${yy.upkeep}` : '', yy.admin ? `俸禄 金 −${yy.admin}` : ''].filter(Boolean).join('　')}</small></p>` : ''}
+    <div class="inc">${chip('gold', sg(yy.gold))}${chip('grain', sg(yy.grain))}${chip('fame', sg(yy.fame))}${chip('order', String(st.acts.orders))}</div>${yy.upkeep || yy.admin || yy.gov ? `<p><small>${[yy.gov ? `太守 金 +${yy.gov}` : '', yy.upkeep ? `军粮口粮 粮 −${yy.upkeep}` : '', yy.admin ? `俸禄 金 −${yy.admin}` : ''].filter(Boolean).join('　')}</small></p>` : ''}
     <div class="advisor">${pimg(adv)}<div><ul class="news">${news}</ul>${low.length ? `<small>⚠ ${low.join('、')} 似有怨言。</small>` : ''}</div></div></div>
     <div class="btns"><button class="btn pri" id="mX">${r.ev ? '继续' : '好'}</button></div>`);
   m.querySelector('#mX').onclick = () => { closeModal(); if (st.over) return campEnd(st); if (r.ev) campEventModal(st, r.ev); };
@@ -670,6 +672,7 @@ const WIKI = {
   gens: { t: '名将', b: '每位名将有<b>武、智、政、魅</b>四项和一个战斗加成。来源：攻城后招降、事件、拜访名士。<br><b>忠诚</b>：闲着每回合 −1，当太守 +1，打赢 +3 打输 −3；低于 25 可能出走。可以<b>赏赐</b>（金 4）或<b>大宴群臣</b>。<br><b>结义</b>：忠诚 85 以上，最多 3 人，永不背叛、出战时名将 +1。<br><b>羁绊</b>：同一支军团里凑齐特定组合（五虎上将、卧龙凤雏……）额外加成。' },
   gov: { t: '太守', b: '点自己的城可以任命太守。政治 ≥80 金 +1，政治 ≥65 粮 +1，智力 ≥92 名望 +1，武力 ≥85 守城时近战 +1。太守每回合忠诚 +1。地图上城里会显示太守头像。' },
   build: { t: '重镇与城里的日子', b: `<b>重镇</b>：都城一定是，另外每 5 座城可以再定 1 座（最多 5），点进去就是一座活的城。<br><b>人</b>：民居住人，人去各处干活，建筑才有产出。百姓看五样：吃饭、解闷、安心、看病、环境，离家越近越好。民心 50 时产出不变，100 时 +25%，0 时 −25%。民心高会有人搬来，太低会走人。他们会交朋友、成亲、生孩子。<br><b>你</b>：戴冠的小人，每回合 5 个时辰，可以跟百姓闲聊、接济，跟名将对饮、切磋、论道、撮合。<br><b>名将交情</b>：同城、同军团每回合 +3，满 100 成知己，同阵时名将 +1。<div class="icl one">${Object.values(COREB).map(B => `<div>${ico(B.i)}<span><b>${B.n}</b>${B.d}。每城最多 ${B.cap} 座</span></div>`).join('')}</div><b>工匠</b>：每回合能动工几处（都城 3，有工坊 +1），不花政令。<b>外扩城墙</b>花粮，只能往没有山水挡着的方向扩。<br><b>独有建筑</b>：36 座城各有一个，都城和洛阳、许昌标了史上原址，修在原址名望 +1。<br><b>小城</b>：市集、粮仓、城墙、书院；派了太守就自动修。城丢了建筑全毁。` },
+  food: { t: '粮草与良田', b: `<b>粮草去哪了</b>：名将和军团每季要吃，守军要吃（头 3 座城自给），重镇百姓每 5 人吃 1。出征一次 3 粮起，城越多粮道越长、越贵。点顶上的粮可以看明细。<br><b>断粮</b>：名望 −1，名将忠诚 −2，民心下降。<br><b>仓容</b>：堆不下的部分每季霉掉四分之一。粮多了可以<b>饱食出战</b>（开局多抽 1 张）或<b>开仓粜粮</b>换金。<br><b>良田</b>：只有都城能开，每季最多开 ${FIELD_OPEN} 格，扩城墙上限更高。春种秋收，一年收一次；春天开的当年全收，夏天开的收一半。沃土多收一半，近水不怕旱。<br><b>怎么取舍</b>：田占盖房子的地，也占人手。<b>精耕</b>费人收成高，<b>粗放</b>省人收成低。急用粮时夏天可以抢收，但不到一半。城外的护田、引水办好了，秋收还能多一到两成。` },
   tale: { t: '百姓故事与城格', b: `<b>百姓故事</b>：头上跳金色泡泡的人有事找你，点他拿主意。右边能看到花费、把握和好处；有的事过几季才有下文。帮过的人会报恩，结了仇的会打架。放着不管三季后就淡了，派了太守的城他会替你办。<br><b>街头小事</b>：在城里逛，偶尔有人冒浅金泡泡，点一下就有小收获，每季最多 ${STREET_MAX} 件。<br><b>天分与名人</b>：约三分之一的人有天分。点人「派活」，派到标着「对口」的地方学得最快，满 100% 出师，留下来就是名人：<div class="icl one">${Object.values(TAL).map(T => `<div>${ico(T.i)}<span><b>${T.m}</b>${T.d}</span></div>`).join('')}</div><b>城格</b>：${RANKS.map(r => r.n).join(' → ')}。凑齐人口、民心、名人、故事就升一级，从三项城风里挑一项，一直有效。<br><b>方志</b>：经手的故事会记进方志，换一局也不丢。` },
   out: { t: '城外与小游戏', b: `<b>城外的事</b>：重镇城墙外插着旗标的地方出了事，都城每季 2 件，其他重镇 1 件上下；逛城时还可能当场冒出来。红旗的放着不管会吃亏，派了太守就不怕。<br><b>怎么办</b>：亲自去玩一局小游戏，按星级拿奖励；带上相关能力 80 以上的名将会容易些，两星以上他忠诚 +2。不想玩就「派人去办」，看派去的人能力，最多两星。<br><b>奖励</b>：每季前 ${OUT_FULL} 件全额，之后减半。同一种小游戏办得好，下次会难一点。<div class="icl one">${Object.keys(MG).map(k => `<div>${ico(MG[k].i)}<span><b>${MG[k].n}</b>${MG[k].how}</span></div>`).join('')}</div>在「城中事 → 小游戏」里可以随便练手。` },
   tech: { t: '军略', b: '全局加成，以后每一场仗都有效：<b>练兵/强弩/器械</b>近战/远程/攻城排 +1/级；<b>屯田</b>粮 +2/级；<b>斥候</b>对手不能调度、再升级少抽 1 张；<b>兵法</b>多抽 1 张、主公技用两次；<b>将台</b>每支军团多带名将。' },
