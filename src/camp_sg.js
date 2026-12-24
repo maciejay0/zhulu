@@ -57,8 +57,10 @@ const SCENARIOS = [
     own: { wei: ['c20', 'c07', 'c06', 'c01', 'c03', 'k01', 'k02', 'c04', 'k07', 'c12', 'c17', 'c05', 'c02', 'k05', 'c18', 'k03'], shu: ['c11', 'k06', 'c16', 'c10', 'c13', 'c19', 'c08'], wu: ['k09', 'k08', 'k10', 'c09', 'k11'], qun: ['k04'], man: ['c14', 'c15'] },
     gens: { wei: ['曹仁', '张辽', '司马懿', '夏侯惇', '乐进'], shu: ['关羽', '张飞', '赵云', '黄忠', '诸葛亮', '法正', '马良'], wu: ['吕蒙', '陆逊', '甘宁', '周泰'], qun: ['于吉'], man: ['祝融夫人', '兀突骨'] }, feud: [['shu', 'wei', 8], ['wu', 'shu', 8]] },
 ];
-const DIFFS = { intro: { name: '入门', grow: 0.07, raid: 0.07, gold: 14, grain: 16, lvShift: -1, raidStart: 12, desc: '给第一次玩的人：钱粮最多，敌国扩张最慢，第 12 回合后才会来打你，守军弱一档' }, easy: { name: '从容', grow: 0.10, raid: 0.10, gold: 10, grain: 12, lvShift: -1 }, normal: { name: '群雄', grow: 0.15, raid: 0.16, gold: 8, grain: 10, lvShift: 0 }, hard: { name: '乱世', grow: 0.21, raid: 0.24, gold: 6, grain: 8, lvShift: 1 } };
-DIFFS.easy.desc = '起手钱粮多，敌国扩张慢、少来犯，守军弱一档'; DIFFS.normal.desc = '标准体验'; DIFFS.hard.desc = '钱粮紧，敌国扩张快、常来犯，守军强一档';
+const DIFFS = { intro: { name: '入门', grow: 0.07, raid: 0.07, gold: 14, grain: 16, lvShift: -3, draw: 2, raidStart: 12, desc: '给第一次玩的人：对手全是新兵，你每仗多 2 张牌；钱粮最多，敌国扩张最慢，头三年不会来打你' }, easy: { name: '从容', grow: 0.10, raid: 0.10, gold: 10, grain: 12, lvShift: -2, draw: 1 }, normal: { name: '群雄', grow: 0.15, raid: 0.16, gold: 8, grain: 10, lvShift: -1 }, hard: { name: '乱世', grow: 0.21, raid: 0.24, gold: 6, grain: 8, lvShift: 0 } };
+DIFFS.easy.desc = '对手多是新兵，只有都城难一点，你每仗多 1 张牌；钱粮多，敌国少来犯'; DIFFS.normal.desc = '先易后难：身边的城好打，越远越会算牌'; DIFFS.hard.desc = '对手个个会算牌，都城最难；钱粮紧，敌国常来犯，连败也不帮你';
+// 连败相助：输了就 +1，赢了就 −1（最多 3）。对手每级弱一档，你开局多抽 1 张（最多 2 张）。乱世不帮
+const slumpOf = st => st.diff === 'hard' ? 0 : Math.min(3, st.slump || 0), LV_ORD = ['rookie', 'easy', 'normal', 'hard'];
 const TITLES = [[0, '太守'], [4, '州牧'], [9, '公'], [15, '王'], [22, '霸主'], [30, '天子']];
 // 建筑（每城各自升级，等级 0–2）
 const BUILDS = {
@@ -197,7 +199,7 @@ const ACHS = [
   { id: 'unify', t: '天下归一', d: '完成一次统一', ok: st => st.over === 'win' },
   { id: 'ren', t: '仁德之君', d: '以「仁德之君」统一天下', ok: st => st.over === 'win' && st.align >= 3 },
   { id: 'ba', t: '乱世霸王', d: '以「乱世霸王」统一天下', ok: st => st.over === 'win' && st.align <= -3 },
-  { id: 'hard', t: '乱世英雄', d: '在「乱世」难度统一天下', ok: st => st.over === 'win' && st.diff === 'hard' },
+  { id: 'hard', t: '乱世英雄', d: '在「乱世」难度统一天下', ok: st => st.over === 'win' && st.diff === 'hard' && !st.eased },
   { id: 'fast', t: '兵贵神速', d: '十年内统一天下', ok: st => st.over === 'win' && st.turn < 40 },
 ];
 function campCheckAch(st, have) { return ACHS.filter(a => !have[a.id] && a.ok(st)).map(a => a.id); }
@@ -491,7 +493,7 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   const tm = campTechMods(st), am = campArmyMods(st, gens);
   const buff = st.buff || {}, C4 = camp4Mods(st, kind, CITY_TERRAIN[cityId]);
   let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '', extraFlip = [];
-  const lvl = l => { const order = ['easy', 'normal', 'hard'], k = Math.max(0, Math.min(2, order.indexOf(l) + D.lvShift)); return order[k]; };
+  const slump = slumpOf(st), lvl = l => LV_ORD[Math.max(0, Math.min(3, LV_ORD.indexOf(l) + D.lvShift - slump))];
   const ch = CHAL.find(c => c.id === cityId), role = kind === 'attack' ? histRole(st, cityId) : null, H = kind === 'attack' && (role || replay) ? histOf(st, cityId) : null, flip = role === 'def' ? HDEF[cityId] : null, RS = kind === 'attack' && !H && !campIsCap(cityId) ? resOf(st, cityId) : null, meFac = H && !role ? LEADER_BY_ID[H.leader].faction : st.fac;
   // 牌局讲历史，地图讲你这一局，两边分开：守将在不在你帐下，都照样去救他（只有守将就是你自己时例外）。join：地图上他还没有主，赢了就归队
   const saveN = (flip || RS) && ch.boss !== campLead(st).name ? ch.boss : null, joinN = !!saveN && !st.rivals[genFac(saveN)] && canJoin(st, saveN, st.owner[cityId]), sideN = flip ? saveN ? flip.side : `${campLead(st).name}军` : '';
@@ -501,13 +503,16 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
     level = lvl('normal'); title = `与${boss}比试`; rules = [`打赢了，${boss}就心服口服地加入你`]; style = '单挑比武，不涉城池';
   } else if (kind === 'rebel') {
     boss = campLead(st).name === '张角' ? '于吉' : '张角'; faction = 'qun'; deck = presetDeck(PRESETS.find(p => p.id === 'qun_huangjin')); deck.leader = 'qun_zhangjiao';
-    level = 'easy'; title = `${campCityName(cityId)} · 黄巾余党作乱`; rules = ['黄巾余党：打赢就能平定叛乱，输了这座城会脱离你'];
+    level = lvl('easy'); title = `${campCityName(cityId)} · 黄巾余党作乱`; rules = ['黄巾余党：打赢就能平定叛乱，输了这座城会脱离你'];
     style = '流寇成群，人多势众';
+  } else if (kind === 'defense' && campIsCap(cityId)) {  // 自家都城被攻打：对手是来犯的那一国，不是你自己
+    const R = campLord(st, byFac), pl = campCityName(cityId); faction = byFac; boss = R.name; deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader; oppMods = tier ? { heroPlus: tier } : {};
+    level = lvl('easy'); extraFlip = [{ draw: 1 }]; title = `守卫都城${pl} · ${FACTIONS[byFac].full}来犯`; rules = [`${FACTIONS[byFac].full}大军压境，都城丢了，征战就结束了！`, '背城死战：你开局多抽 1 张']; if (tier) rules.push(`乱世渐深：敌军名将 +${tier}`); style = `${FACTIONS[byFac].full}主力`;
   } else if (campIsCap(cityId)) {
     const f = campCapFac(cityId), R = campLord(st, f); boss = R.name; faction = f;
     deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader;
-    oppMods = { heroPlus: 1 + tier, draw: 1 }; level = lvl('hard');
-    title = `${CAPITALS[f].name} · ${FACTIONS[f].full}都城决战`; rules = [`都城守军：对手名将 +${1 + tier}、开局多抽 1 张`, '攻下都城，该国所有城池一并归你'];
+    const top = st.diff === 'hard'; oppMods = top ? { heroPlus: 1 + tier, draw: 1 } : { heroPlus: 1 + tier }; level = lvl(top ? 'hard' : 'normal');
+    title = `${CAPITALS[f].name} · ${FACTIONS[f].full}都城决战`; rules = [`都城守军：对手名将 +${1 + tier}${top ? '、开局多抽 1 张' : ''}`, '攻下都城，该国所有城池一并归你'];
     style = `${FACTIONS[f].full}的全部精锐`;
   } else {
     const o = st.owner[cityId];
@@ -564,8 +569,11 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   rules.push(...C4.rules); extraMe.push(...C4.me); extraOpp.push(...C4.opp);
   if (H && H.me && !flip) { extraMe.push(H.me); rules.push(histAdv(H)); } if (flip && flip.opp) rules.push(`来势汹汹：对手${flip.opp.draw ? `开局多抽 ${flip.opp.draw} 张` : `名将 +${flip.opp.heroPlus}`}`); if (flip && flip.me) rules.push(`以守待攻：你开局多抽 ${flip.me.draw} 张`);
   if (rus[0] && rus[0].rev) rules.push(`复仇军：${rus[0].cmd}要为${rus[0].rev}讨还血债`);
+  if (D.draw) { extraMe.push({ draw: D.draw }); rules.push(`${D.name}难度：你开局多抽 ${D.draw} 张`); }
+  if (slump) { extraMe.push({ draw: Math.min(2, slump) }); rules.push(`哀兵必胜：连吃败仗，将士憋着一口气。你开局多抽 ${Math.min(2, slump)} 张，对手也轻敌了`); }
   const meMods = mergeMods(tm.me, am.me, buff.me, wall ? { rowPlus: { melee: wall, ranged: wall } } : null, st.flags.chitu ? { heroPlus: 1 } : null,
     gvB ? { rowPlus: { melee: 1 } } : null, st.loan ? st.loan.me : null, ...extraMe);
+  if (meMods.draw > 5) meMods.draw = 5;  // 各种照顾加起来最多多抽 5 张
   const opp = mergeMods(oppMods, tm.opp, am.opp, buff.opp, ...extraOpp);
   return { kind, cityId, byFac, boss, faction, deck, mods: [meMods, opp], persona, level, title, rules, style, owner: cityId ? st.owner[cityId] : null,
     uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), hist: H ? cityId : null, meDeck: !H ? null : flip ? histMine(st, chalDeck(ch)) : role ? histMine(st, histDeck(H)) : histDeck(H),
@@ -737,7 +745,7 @@ function campScheme(st, B, n, rng) {
 function campResolve(st, B, res, rng) {
   if (B.quick) res.perfect = false;
   rng = rng || Math.random;
-  st.stats.battles++; st.buff = null; st.loan = null;
+  st.stats.battles++; st.buff = null; st.loan = null; if (B.kind !== 'duel') st.slump = Math.max(0, Math.min(3, (st.slump || 0) + (res.win ? -1 : 1)));
   if (st.flags.taiping > 0) st.flags.taiping--;
   for (const n of B.gens || []) st.loy[n] = Math.max(0, Math.min(100, (st.loy[n] || 60) + (res.win ? 1 : -1) * (B.quick ? 1 : 3)));
   const U = B.uid ? campUnitById(st, B.uid) : null;

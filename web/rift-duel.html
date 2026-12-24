@@ -483,7 +483,7 @@ body.dragging{cursor:grabbing}
 .cmap .cn2{fill:#f3e6cc;font-size:11px;text-anchor:middle;paint-order:stroke;stroke:#140e09;stroke-width:3px}
 .cmap .flag,.cmap .capg{fill:#fff;font-size:14px;text-anchor:middle;font-weight:bold}
 .cmap .lv{font-size:9.5px;text-anchor:middle;paint-order:stroke;stroke:#140e09;stroke-width:3px}
-.cmap .lv-easy{fill:#9fe0a8}.cmap .lv-normal{fill:#ffd257}.cmap .lv-hard{fill:#ff8a7a}
+.cmap .lv-rookie{fill:#cfe8d2}.cmap .lv-easy{fill:#9fe0a8}.cmap .lv-normal{fill:#ffd257}.cmap .lv-hard{fill:#ff8a7a}
 .cmap .city{cursor:pointer}
 .cmap .city.fog{opacity:.5}.cmap .city.fog image{filter:grayscale(1)}
 .cmap .pulse{fill:none;stroke:#ffd257;stroke-width:2;animation:cpulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -1264,7 +1264,7 @@ body.dragging{cursor:grabbing}
 .bbrief{display:flex;gap:12px;align-items:center;padding:9px;border-radius:12px;background:linear-gradient(135deg,var(--c1),var(--c2));border:1px solid var(--ac);color:#f6ead0;text-align:left}
 .bbrief .bimg{flex:none;width:76px;height:96px;border-radius:8px;overflow:hidden;border:2px solid var(--ac);background:#111}.bbrief .bimg img{width:100%;height:100%;object-fit:cover;object-position:50% 16%}
 .bbrief .bin{flex:1;min-width:0}.bbrief .bt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bbrief .bt b{font-size:20px;color:#fff3d6}.bbrief small{color:#f6ead0cc;font-size:12px}
-.bbrief .lv{font-style:normal;font-size:12px;padding:1px 8px;border-radius:8px;background:#8a6a2a;color:#fff}.bbrief .lv.easy{background:#3f7a3a}.bbrief .lv.hard{background:#a83224}.bbrief .ter{display:inline-flex;align-items:center;gap:3px;font-size:12px}.bbrief .ter .ico{width:15px;height:15px}
+.bbrief .lv{font-style:normal;font-size:12px;padding:1px 8px;border-radius:8px;background:#8a6a2a;color:#fff}.bbrief .lv.rookie{background:#4a6a72}.bbrief .lv.easy{background:#3f7a3a}.bbrief .lv.hard{background:#a83224}.bbrief .ter{display:inline-flex;align-items:center;gap:3px;font-size:12px}.bbrief .ter .ico{width:15px;height:15px}
 .bkey{margin:5px 0 0!important;font-size:13px;line-height:1.45;color:#ffe9b8}.bkey b{color:#ffd257}.bkey .ico{width:15px;height:15px;vertical-align:-3px;margin-right:4px}
 .bvs{margin:8px 0;border-radius:10px;overflow:hidden;border:1px solid #6a5636;background:#1c1610}.bvs>div{display:flex;align-items:center;gap:8px;padding:6px 10px;color:#f3e6cc}.bvs>div+div{border-top:1px solid #4a3c26}.bvs b{font-size:13px}.bvs>div>b{width:30px;flex:none;color:#9fd68a}.bvs .op>b{color:#ff9a84}
 .bvs .hd{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:15px;flex:none;width:44px}.bvs .hd .ico{width:18px;height:18px}.bvs .cs{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center;min-width:0}.bvs .ichip{display:inline-flex;align-items:center;gap:3px}.bvs .ichip em{font-style:normal;font-size:11.5px;opacity:.8}.bvs .ichip .ico{width:15px;height:15px}.bvs .tx{font-size:12px;color:#ffe08a}.bvs .tx.neg{color:#ffab98}
@@ -1413,6 +1413,26 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 @media(min-width:760px){.rmact{display:flex;justify-content:center}.rmact .btn{min-width:150px}.rmcap{justify-content:center;font-size:15px}.rmd{text-align:center}.rb{font-size:19px;padding:10px 15px 11px}#rmTop{padding-left:16px;padding-right:16px}}
 @media(max-width:759px){.rmcap{min-height:40px}.rmd{min-height:35px}#rmTop .cyhave{display:none}}
 @media(max-height:480px){.rmd{display:none}.rmact .btn{flex-direction:row;padding:5px 10px;gap:6px;min-width:0}#rmBar{padding-top:5px}}
+/* ===== v5.4.3 出战页重排：征战里一屏看全，左敌右我 ===== */
+.mestrip{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:10px;border:1.5px solid var(--ac);background:linear-gradient(90deg,var(--c1),#1c1610 85%);color:#f6ecd6}.mestrip img{width:58px;height:70px;border-radius:7px;object-fit:cover;object-position:50% 10%;background:#efe3c8;flex:none}.mestrip span{display:flex;flex-direction:column;gap:3px;min-width:0}.mestrip b{font-family:var(--kai,serif);font-size:19px;letter-spacing:2px}.mestrip small{font-size:12.5px;line-height:1.4;opacity:.92}
+#setup.camp #suMe{display:block}#setup.camp #suMeInfo>.sp{display:none}#setup.camp #suMeInfo .sub:first-of-type{margin-top:0}
+@media(min-width:760px){.decks{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){
+  #setup.camp .shead,#setup.camp .dfoot{padding-left:max(18px,calc((100% - 1260px)/2));padding-right:max(18px,calc((100% - 1260px)/2))}
+  #setup.camp .sbody{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;column-gap:26px;align-content:start;padding:4px max(18px,calc((100% - 1260px)/2)) 14px}
+  #setup.camp .sbody>.stitle,#setup.camp #suMe,#setup.camp #suMeInfo{grid-column:2}#setup.camp #suBoss{grid-column:1;grid-row:1/4}
+  #setup.camp .stitle{margin:8px 0 8px}
+  #setup.camp .decks{grid-template-columns:1fr}#setup.camp .sleaders{grid-template-columns:1fr 1fr!important}
+  #setup.camp .dk{padding:7px 11px}#setup.camp .dk small{font-size:12px}#setup.camp .sl small{font-size:11.5px}#setup.camp .sl b{font-size:14px}
+  #setup.camp .boss{margin:0;padding:14px;gap:16px}#setup.camp .boss .bimg{width:min(38%,200px);height:auto;aspect-ratio:3/4;align-self:flex-start}
+  #setup.camp .boss .bt b{font-size:25px;display:block}#setup.camp .boss .bt span{font-size:13px}#setup.camp .boss .bq{font-size:15px;margin:8px 0}#setup.camp .boss .bs{font-size:14px}#setup.camp .boss li{font-size:14px;margin:5px 0;line-height:1.45}#setup.camp .myperks{margin-top:12px;font-size:13px;gap:6px}#setup.camp .myperks b{font-size:14px}
+}
+#setup.camp .sbody{display:flex;flex-direction:column}#setup.camp .sbody>*{flex:none}#setup.camp #suBoss{order:-1}#setup.camp #suBoss .stitle{margin-top:4px}
+@media(min-width:900px) and (min-aspect-ratio:1/1){#setup.camp .sbody{display:grid}#setup.camp #suMeInfo{align-self:start}}
+@media(min-width:900px) and (min-aspect-ratio:1/1) and (max-height:760px){#setup.camp .shead{padding-top:7px;padding-bottom:4px}#setup.camp .dfoot{padding-top:6px;padding-bottom:6px}#setup.camp .gobtn{padding:8px!important}#setup.camp .stitle{margin:2px 0 6px}#setup.camp .mestrip{padding:5px 10px 5px 6px}#setup.camp .mestrip img{width:46px;height:54px}#setup.camp #suMeInfo{margin-top:7px;padding:6px 8px}#setup.camp .dk{padding:5px 10px}#setup.camp #suMeInfo .sub{margin:5px 0 3px}#setup.camp .sdeck{margin-top:5px}#setup.camp .sbody{padding-bottom:6px}}
+.losscard{text-align:left;margin:8px 0;padding:10px 12px;border-radius:9px;background:rgba(120,40,30,.22);border:1px solid rgba(255,140,110,.35)}.losscard b{color:#ffb79a;font-size:15px}.losscard p{margin:5px 0;font-size:13.5px;line-height:1.5}.losscard .up{color:#ffe08a}.losscard .btn{margin-top:4px}
+#suDiff.diffs{grid-template-columns:repeat(2,1fr)}@media(min-width:760px){#suDiff.diffs{grid-template-columns:repeat(4,1fr)}}
+.dk{grid-template-columns:auto auto 1fr}.dk small{grid-column:1/-1}.dk .rec{justify-self:start;font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -1438,7 +1458,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.4.2</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.4.3</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -2103,7 +2123,7 @@ class Game {
       if (sol.length === 1) { w = sol[0]; notes.push(`${FACTIONS[this.P(w).faction].name}被动：平局算${this.nm(w)}赢`); }
     }
     for (const i of [0, 1]) if (w !== i) this.P(i).lives--;
-    s.history.push({ round: s.round, s: sc, w });
+    s.history.push({ round: s.round, s: sc, w, p: [this.P(0).played, this.P(1).played], h: [this.P(0).hand.length, this.P(1).hand.length] });
     this.upd();
     if (!this.sim && this.h.roundStamp) await this.h.roundStamp({ winner: w, scores: sc });
     if (w >= 0 && pk(this.P(w).faction) === 'draw' && this.draw(w, 1)) notes.push(`${FACTIONS[this.P(w).faction].name}被动：${this.nm(w)}额外抽 1 张牌`);
@@ -2251,7 +2271,7 @@ const AI = {
 
 // ===== 推演式 AI：不看对手手牌，按对手阵营推测，推演本局走势 =====
 const AIP = {
-  LV: { easy: { K: 5, noise: 0.09, top: 6, think: [500, 1100] }, normal: { K: 12, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 26, noise: 0, top: 10, think: [900, 2300] } },
+  LV: { rookie: { rookie: 1, think: [500, 1000] }, easy: { K: 5, noise: 0.09, top: 6, think: [500, 1100] }, normal: { K: 12, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 26, noise: 0, top: 10, think: [900, 2300] } },
   worth(c) {
     if (c.type === 'special') return 1.15;
     let w = 1 + Math.min(c.str, 15) * 0.035;
@@ -2341,6 +2361,18 @@ const AIP = {
     if (ev[0].v < -3 && me.played >= 1 && !(mustWin && diff <= 0)) return PASS;
     return ev[0].a;
   },
+  // 新兵：只看眼前点数，不往后推演；领先了舍不得停，落后多了就泄气
+  rookie(g, i) {
+    const me = g.P(i), op = g.P(1 - i), PASS = { type: 'pass' }, acts = g.legalActions(i); if (!acts.length) return PASS;
+    g.calc();
+    const diff = g.score(i) - g.score(1 - i), must = me.lives === 1, pe = (g.s.persona && g.s.persona[i]) || {};
+    if (op.passed && (diff > 0 || (diff === 0 && AIP.tieWin(g, i)))) return PASS;
+    if (!must && me.played >= 2) { if (diff <= -14 && Math.random() < 0.6) return PASS; if (diff >= 20 && me.played >= 5) return PASS; }
+    const ev = acts.map(a => { const q = AIP.quick(g, i, a), c = a.type === 'play' ? me.hand.find(x => x.uid === a.uid) : null; let v = Math.min(q.v, 8) + q.c * 2 + (Math.random() - 0.5) * 18;  // 看不出集结、同袍、擂鼓的连带收益
+      if (a.type === 'leader') v += (pe.leader || 0) * 20 - 3; if (c) { if (WROWS[c.sp]) v += (pe.weather || 0) * 20; if (has(c, 'spy')) v += (pe.spy || 0) * 20; if (has(c, 'hero')) v += (pe.hero || 0) * 20; if (has(c, 'muster')) v += (pe.muster || 0) * 20; } return { a, v, g: q.v }; }).sort((x, y) => y.v - x.v);
+    if (ev[0].g <= 0 && me.played >= 1 && !(must && diff <= 0)) return PASS;
+    return ev[0].a;
+  },
   matchValue(Lm, Lo, hd) {
     if (Lm <= 0 && Lo <= 0) return 0.5;
     if (Lo <= 0) return 1;
@@ -2383,6 +2415,7 @@ const AIP = {
   },
   async decide(g, i) {
     const lv = AIP.LV[g.s.aiLevel || 'normal'] || AIP.LV.normal;
+    if (lv.rookie) return { act: AIP.rookie(g, i), gap: 1 };
     const me = g.P(i), acts = g.legalActions(i);
     if (!acts.length) return { act: { type: 'pass' }, gap: 1 };
     g.calc();
@@ -2899,6 +2932,12 @@ try {
   history.pushState({ zl: 1 }, '');
   window.addEventListener('popstate', () => { if (goBack()) { try { history.pushState({ zl: 1 }, ''); } catch (e) {} } });
 } catch (e) {}
+// 每国最稳的一套；没动过「我的牌组」的人默认用它（均衡牌组实测胜率低一成）
+const REC_DECK = { wei: 'wei_hubao', shu: 'shu_wuhu', wu: 'wu_chibi', qun: 'qun_xiliang', man: 'man_qiqin' };
+function bestDeck(f) {
+  if (!REC_DECK[f] || typeof PRESETS === 'undefined' || !PRESETS.some(p => p.id === REC_DECK[f])) return 'custom';
+  const key = d => Object.keys(d).filter(k => d[k]).sort().map(k => k + d[k]).join(); return key(SAVE.decks[f].cards) === key(defaultDeck(f).cards) ? REC_DECK[f] : 'custom';
+}
 function chosenDeck(fac, choice) {
   if (choice && choice !== 'custom') { const p = PRESETS.find(x => x.id === choice); if (p && p.faction === fac) { const d = presetDeck(p); const ov = UI.setup.leadOv && UI.setup.leadOv[p.id]; if (ov) d.leader = ov; return { deck: d, name: p.name }; } }
   return { deck: JSON.parse(JSON.stringify(SAVE.decks[fac])), name: '我的牌组' };
@@ -3287,7 +3326,7 @@ function finishLesson() {
   else b.querySelector('#lF').onclick = () => { closeModal(); startGraduation(); };
   b.querySelector('#lL').onclick = () => { closeModal(); renderLessons(); show('lessons'); };
 }
-function startGraduation() { UI.setup.me = 'shu'; UI.setup.opp = 'wei'; UI.setup.level = 'easy'; startGame(); toast('出师之战：对手为新手难度'); }
+function startGraduation() { UI.setup.me = 'shu'; UI.setup.opp = 'wei'; UI.setup.level = 'rookie'; startGame(); toast('出师之战：对手为新兵难度'); }
 function renderLessons() {
   const done = lessonDone();
   $('#lList').innerHTML = LESSONS.map((L, k) => `<button class="lcard ${done.includes(L.id) ? 'done' : ''}" data-lesson="${k}" style="--c1:${FACTIONS[L.me.fac].color[0]}">
@@ -3311,8 +3350,8 @@ function markTutButton() {
 markTutButton();
 
 // ===== 开战界面 =====
-const LEVELS = [['easy', '新手', '偶尔失误，适合熟悉规则'], ['normal', '普通', '会算牌、懂得让局和抢节奏'], ['hard', '困难', '推演更深，很少失误']];
-UI.setup.level = SAVE.level || 'normal'; UI.setup.deck = 'custom';
+const LEVELS = [['rookie', '新兵', '只看眼前点数，刚学就能赢'], ['easy', '新手', '会往后想，偶尔失误'], ['normal', '普通', '会算牌、懂得让局和抢节奏'], ['hard', '困难', '推演更深，很少失误']];
+UI.setup.level = SAVE.level || 'normal'; UI.setup.deck = bestDeck(UI.setup.me);
 function renderSetup() {
   if ($('#suBack')) $('#suBack').textContent = UI.setup.chal ? '‹ 返回地图' : '‹ 返回';
   UI.setup.leadOv = UI.setup.leadOv || {};
@@ -3324,8 +3363,9 @@ function renderSetup() {
       <span class="fimg">${img}</span><span class="fname">${F.full}</span></button>`;
   };
   const rcard = (attr, sel) => `<button class="fcard rnd ${sel ? 'on' : ''}" data-${attr}="random" style="--c1:#4a4440;--c2:#1a1614;--ac:#d6cfc4"><span class="fimg"><span class="fe">？</span></span><span class="fname">随机</span></button>`;
-  if (UI.setup.chal) { const cs = campGet(), cf = cs && cs.fac; if (cf && UI.setup.me !== cf) { UI.setup.me = cf; UI.setup.deck = 'custom'; return renderSetup(); } }
-  $('#suMe').innerHTML = UI.setup.chal ? fcard(me, true) : rcard('me', rnd) + PLAYABLE_FACTIONS.map(f => fcard(f, f === me)).join('');
+  if (UI.setup.chal) { const cs = campGet(), cf = cs && cs.fac; if (cf && UI.setup.me !== cf) { UI.setup.me = cf; UI.setup.deck = bestDeck(cf); return renderSetup(); } }
+  $('#setup').classList.toggle('camp', !!UI.setup.chal); $('#setup .stitle span').textContent = UI.setup.chal ? '我军' : '我方阵营';
+  $('#suMe').innerHTML = UI.setup.chal ? (() => { const L = LEADER_BY_ID[chosenDeck(me, UI.setup.deck || 'custom').deck.leader], F = FACTIONS[me]; return `<div class="mestrip" style="--c1:${F.color[0]};--ac:${F.accent}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<span><b>${F.full} · ${L.name}</b><small>${F.passive}</small></span></div>`; })() : rcard('me', rnd) + PLAYABLE_FACTIONS.map(f => fcard(f, f === me)).join('');
   let ok = true;
   if (rnd) {
     $('#suMeInfo').innerHTML = `<div class="sp">开战时随机抽一个阵营，再从它的「我的牌组」和现成套路里随机选一套。想换换口味就选这个。</div>`;
@@ -3334,7 +3374,7 @@ function renderSetup() {
     if (UI.setup.deck !== 'custom' && !presets.some(p => p.id === UI.setup.deck)) UI.setup.deck = 'custom';
     const choice = UI.setup.deck, cd = chosenDeck(me, choice).deck, st = deckStats(cd);
     ok = st.ok;
-    const dcard = (id, name, tag, desc) => `<button class="dk ${choice === id ? 'on' : ''}" data-deck="${id}"><b>${name}</b><i>${tag}</i><small>${desc}</small></button>`;
+    const dcard = (id, name, tag, desc) => `<button class="dk ${choice === id ? 'on' : ''}" data-deck="${id}"><b>${name}</b><i>${tag}</i>${id === REC_DECK[me] ? '<em class="rec">推荐</em>' : ''}<small>${desc}</small></button>`;
     $('#suMeInfo').innerHTML = `<div class="sp">${F.passive}</div>
       <div class="sub">牌组套路</div>
       <div class="decks">${dcard('custom', '我的牌组', '可自由编辑', '在「组建牌组」里自己挑的牌，默认是均衡配置。')}${presets.map(p => dcard(p.id, p.name, p.tag, p.desc)).join('')}</div>
@@ -3344,7 +3384,7 @@ function renderSetup() {
       ${st.ok ? '' : '<div class="bad">牌组不合规：单位需至少 22 张、计策最多 10 张</div>'}`;
   }
   const CH = UI.setup.chal && UI.camp ? UI.camp : null;
-  $('#suOppWrap').style.display = CH ? 'none' : ''; $('#suBoss').innerHTML = CH ? `<div class="stitle"><span>${CH.kind === 'duel' ? '对手' : CH.kind === 'attack' ? '守将' : '来敌'}</span></div>` + battleCard(CH, campGet()) : '';
+  $('#suOppWrap').style.display = CH ? 'none' : ''; $('#suBoss').innerHTML = CH ? `<div class="stitle"><span>${CH.kind === 'duel' ? '对手' : CH.hv && CH.hv.def ? '围城的敌军' : CH.kind === 'attack' ? '守将' : '来敌'}</span></div>` + battleCard(CH, campGet()) : '';
   $('#suTitle').textContent = CH ? CH.title : '点将出征';
   $('#suGo').textContent = CH ? '出　战' : '出　征';
   $('#suOpp').innerHTML = rcard('opp', UI.setup.opp === 'random') + PLAYABLE_FACTIONS.map(f => fcard(f, UI.setup.opp === f, true)).join('');
@@ -3353,7 +3393,7 @@ function renderSetup() {
 }
 if ($('#setup')) $('#setup').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.me) { UI.setup.me = b.dataset.me; UI.setup.deck = 'custom'; }
+  if (b.dataset.me) { UI.setup.me = b.dataset.me; UI.setup.deck = b.dataset.me === 'random' ? 'custom' : bestDeck(b.dataset.me); }
   else if (b.dataset.opp) UI.setup.opp = b.dataset.opp;
   else if (b.dataset.deck) UI.setup.deck = b.dataset.deck;
   else if (b.dataset.level) { UI.setup.level = b.dataset.level; SAVE.level = b.dataset.level; persist(); }

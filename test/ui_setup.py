@@ -1,40 +1,18 @@
-import asyncio, pathlib
+# 出战页：征战里左敌右我、一屏看全；平时的点将页不留空洞。各种屏幕
+import asyncio,os
 from playwright.async_api import async_playwright
-URL='file://'+str(pathlib.Path('dist/sanguo-zhulu.html').resolve())
+URL='file://'+os.environ.get('HTML','/home/claude/rift/dist/sanguo-zhulu.html')
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-        pg=await b.new_page(viewport={'width':390,'height':780},device_scale_factor=2)
-        errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(500)
-        await pg.click('text=开始对战'); await pg.wait_for_timeout(300); await pg.screenshot(path='shots/s_setup.png')
-        await pg.click('[data-me=wu]'); await pg.click('[data-opp=qun]'); await pg.click('[data-level=hard]'); await pg.wait_for_timeout(200)
-        await pg.screenshot(path='shots/s_setup2.png')
-        await pg.click('#suEdit'); await pg.wait_for_timeout(200); await pg.screenshot(path='shots/s_deck.png')
-        await pg.click('#deck [data-go=menu]'); await pg.wait_for_timeout(200)
-        print('back to setup:', await pg.locator('#setup.on').count())
-        await pg.click('#suGo'); await pg.wait_for_timeout(400); await pg.click('#mDone')
-        says=set(); turns=0
-        for _ in range(400):
-            await pg.wait_for_timeout(250)
-            s=await pg.evaluate("document.querySelector('#say.on')?document.querySelector('#say').innerText:''")
-            if s: says.add(s.replace('\n',':'))
-            if await pg.locator('#gAgain').count(): break
-            if await pg.locator('#modal:not(.hidden)').count():
-                for sel in ['#rNext','#pOk','[data-r]','#f1']:
-                    if await pg.locator(sel).count():
-                        if sel=='#pOk': await pg.locator('#modal .card').first.click()
-                        await pg.locator(sel).first.click(); break
-                continue
-            if not await pg.evaluate('!!UI.turnResolve'): continue
-            turns+=1
-            if turns==4: await pg.screenshot(path='shots/s_game.png')
-            c=pg.locator('#hand .card:not(.special)')
-            if await c.count()==0 or await pg.evaluate('UI.game.P(1).passed && UI.game.score(0)>UI.game.score(1)') or await pg.evaluate('UI.game.score(0)-UI.game.score(1)>25'):
-                await pg.click('[data-act=pass]',force=True); await pg.click('[data-act=pass]',force=True); continue
-            await c.first.click(); await pg.wait_for_timeout(60)
-            if await pg.locator('[data-act=one]').count(): await pg.click('[data-act=one]')
-            else: await pg.locator('.row.target').first.click()
-        print('over',await pg.locator('#gAgain').count(),'turns',turns,'says',says,'errors',errs)
+        for n,(w,h) in {'phone':(390,780),'ipadP':(820,1180),'ipadF':(1148,720),'ipadS':(1148,676),'pc':(1440,900),'big':(1920,1080)}.items():
+            pg=await b.new_page(viewport={'width':w,'height':h},device_scale_factor=2 if w<1200 else 1); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:150])); await pg.goto(URL); ev=pg.evaluate; R={}
+            await pg.click('[data-go=setup]'); await pg.wait_for_timeout(300); await pg.screenshot(path=f'/tmp/su_{n}_normal.png'); await pg.click('#suBack')
+            for f,L,c in [('shu','shu_liubei','c15'),('wei','wei_caocao','c13'),('qun','qun_yuanshao','c19'),('shu','shu_liubei','c19')]:
+                await ev("""([f,L,c])=>{localStorage.setItem('sg_camp_tut','1');const s=campNew(f,'normal','s208',L);s.owner[c]=null;for(const g of ['张飞','关羽','甘宁'])if(!s.gens.includes(g))s.gens.push(g);const u=campMyUnits(s)[0];u.gens=s.gens.slice(0,2);campPut(s);campGo(campBattle(s,'attack',c,null,u.id),1)}""",[f,L,c]); await pg.wait_for_timeout(250)
+                R[c+f]=await ev("""()=>{const B=document.querySelector('#setup .sbody'),q=s=>document.querySelector(s).getBoundingClientRect(),o=q('#suBoss .boss'),m=q('#suMeInfo'),k=[...document.querySelectorAll('#setup *')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).length;return {side:o.right<=m.left+1,over:B.scrollHeight-B.clientHeight,wide:k,bossSeen:o.top<q('#suGo').top}}""")
+                await pg.screenshot(path=f'/tmp/su_{n}_{c}{f}.png')
+            bad=[k for k,r in R.items() if r['wide'] or w>=900 and (not r['side'] or r['over']>4) or not r['bossSeen']]
+            print('✓' if not bad and not errs else '✗',n,{k:r['over'] for k,r in R.items()},bad,errs); await pg.close()
         await b.close()
 asyncio.run(main())

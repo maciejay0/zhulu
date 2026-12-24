@@ -27,7 +27,7 @@ function campBestTac(st, B) {
 }
 // 速战：不进点将页，用上一次的牌组直接开打
 function quickGo(B) {
-  const st = campGet(); if (!st) return false; UI.setup.chal = B.cityId || 'duel'; if (UI.setup.me !== st.fac) { UI.setup.me = st.fac; UI.setup.deck = 'custom'; } if (UI.setup.deck !== 'custom' && !PRESETS.some(p => p.faction === st.fac && p.id === UI.setup.deck)) UI.setup.deck = 'custom';
+  const st = campGet(); if (!st) return false; UI.setup.chal = B.cityId || 'duel'; if (UI.setup.me !== st.fac) { UI.setup.me = st.fac; UI.setup.deck = bestDeck(st.fac); } if (UI.setup.deck !== 'custom' && !PRESETS.some(p => p.faction === st.fac && p.id === UI.setup.deck)) UI.setup.deck = 'custom';
   if (!deckStats(chosenDeck(st.fac, UI.setup.deck).deck).ok) return false; startGame(); later(200, () => brushTitle('速战', '一局定胜负')); return true;
 }
 // ---------- 本季要事 ----------
