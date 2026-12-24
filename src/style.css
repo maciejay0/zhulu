@@ -1233,3 +1233,16 @@ body.dragging{cursor:grabbing}
 .mgcd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}.mgcd b{font:900 110px/1 var(--kai,serif);color:#ffe08a;text-shadow:0 4px 0 #20160e,0 0 24px #000}.mgcd small{max-width:310px;text-align:center;font-size:17px;line-height:1.5;padding:9px 15px;border-radius:12px;background:#1d140be8;color:#fff0cc}
 .mgask{display:none;position:absolute;inset:0;background:#000a;flex-direction:column;align-items:center;justify-content:center;color:#f3e6cc;font-size:17px;z-index:3}.mgask.on{display:flex}
 @media (min-width:760px){#cyOut{top:252px;left:18px}}
+
+/* ===== v4.6 良田与粮草 ===== */
+#cyGoalW{position:absolute;left:12px;top:158px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:7px}#cyGoalW #cyGoal,#cyGoalW #cyOut{position:static}
+#cyFld{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:16px;background:#4a3812ec;border:1.5px solid #d8b04a;color:#fff0c4;font-size:14px}#cyFld .ico{width:18px;height:18px}#cyFld em{font-style:normal;font-size:12px;color:#ffe08a}#cyFld.sh{border-color:#ff9a7a}#cyFld.sh em{color:#ffb09a}
+.gsw,.bsw{display:inline-block;width:11px;height:11px;border-radius:3px;background:#5abe3c;vertical-align:-1px;margin:0 3px}.bsw{border-radius:50%;background:#3f8fb0}
+.fwx{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.fwx span{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:3px 9px;border-radius:10px;background:#0005}.fwx .ico{width:15px;height:15px}.fwx .good{color:#a8e07a}.fwx .dry{color:#ffb09a}
+.fmd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.fmd button{padding:6px 5px;border-radius:9px;background:#1d1610;border:1.5px solid #5a4a30;color:#f3e6cc;text-align:center}.fmd b{display:block;font-size:14px;color:#ffe08a}.fmd small{font-size:11px;line-height:1.3;opacity:.85}.fmd .on{border-color:#ffd257;background:#3a2a10}
+#cyPan .md small{display:block;font-size:11px;opacity:.85}.mgok{display:flex;align-items:center;justify-content:center;gap:5px;color:#a8e07a;font-size:13px;margin:4px 0}.mgok .ico{width:17px;height:17px}
+.fdt{display:flex;align-items:center;gap:10px;margin:6px 0}.fdt b{font-size:26px;color:#ffe08a}.fdt i{flex:1;height:11px;border-radius:6px;background:#0007;overflow:hidden}.fdt u{display:block;height:100%;background:#9fc24a}.fdt u.b{background:#e0503a}.fdt span{font-size:13px;opacity:.85}
+.fd2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fd2 section{padding:7px 10px;border-radius:10px;background:#120b0688;border:1px solid #5a4a30}.fd2 h4{margin:0 0 5px;color:#ffe08a;font-size:14px}.fd2 section>div{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:14px;padding:2px 0}.fd2 span{display:flex;align-items:center;gap:5px}.fd2 .ico{width:16px;height:16px}.fd2 small{grid-column:1/3;font-size:11px;opacity:.7;padding-left:21px}
+.fdt .g,.fd2 .g,.fds .g{color:#a8e07a}.fd2 .b,.fds .b{color:#ff9a86}.fds{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:10px 0 4px}.fds span{display:inline-flex;align-items:center;gap:5px;font-size:14px}.fds .ico{width:17px;height:17px}.fds b{font-size:17px}
+#chal .r-grain,#city .cyhave{cursor:pointer}
+@media (min-width:760px){#cyGoalW{top:140px;left:18px}}

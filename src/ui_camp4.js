@@ -1,6 +1,6 @@
 // ===== 逐鹿天下 v4.x 界面：图标 / 史实大战 / 名场面 / 志向 / 合纵 / 大手笔 =====
 const BLD_ICO = { market: 'market', granary: 'granary', wall: 'wall', academy: 'book' }, TECH_ICO = { drill: 'sword', bow: 'bow', engine: 'siege', farm: 'grain', scout: 'eye', art: 'card', stage: 'gen' };
-const OPS_ICO = { feast: 'cup', levy: 'army', grain: 'grain' }, BIG_ICO = { tower: 'tower', recruit: 'join', arms: 'hammer', bribe: 'city' };
+const OPS_ICO = { feast: 'cup', levy: 'army', grain: 'grain', sell: 'gold' }, BIG_ICO = { tower: 'tower', recruit: 'join', arms: 'hammer', bribe: 'city' };
 const DIP_ICO = { gift: 'letter', wed: 'ring', ally: 'rel', loan: 'army', sow: 'split', tribute: 'gold', war: 'war', split: 'split' };
 const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v);
 const noteIco = t => /志向|达成/.test(t) ? 'medal' : /归附|献/.test(t) ? 'city' : /合纵|盟/.test(t) ? 'flag' : /直指|城下|来犯|共讨/.test(t) ? 'war' : /继位/.test(t) ? 'crown' : /离你而去|出走/.test(t) ? 'leave' : /攻占|夺下|攻下/.test(t) ? 'city' : 'roll';

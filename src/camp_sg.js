@@ -349,11 +349,11 @@ function campRaise(st, id) {
 function campDisband(st, uid) { const u = campUnitById(st, uid); if (!u || campMyUnits(st).length <= 1) return false; st.units = st.units.filter(x => x !== u); for (const c in st.siege) if (st.siege[c].uid === uid) delete st.siege[c]; return true; }
 // 军团能去哪：move 移动（己方或盟友的城，且没有自己的军团）、attack 进攻
 function campMoves(st, u) {
-  const out = { move: [], attack: [] }; if (!u || u.side !== 'me' || st.over) return out;
+  const out = { move: [], attack: [] }, mc = marchCost(st); if (!u || u.side !== 'me' || st.over) return out;
   for (const n of campNeighbors(u.at)) {
     const o = st.owner[n];
     if (o === 'me' || (o && st.ally[o])) { if (u.mv > 0 && !campUnitAt(st, n, 'me')) out.move.push(n); }
-    else if (!u.acted && u.mv > 0 && st.grain >= 3 && !(o && (st.truce[o] || 0) > st.turn)) out.attack.push(n);
+    else if (!u.acted && u.mv > 0 && (st.grain >= mc || (specOn(st, u.at) || {}).free) && !(o && (st.truce[o] || 0) > st.turn)) out.attack.push(n);
   }
   return out;
 }
@@ -412,6 +412,14 @@ function campPath(st, f, a, target, maxLen) {
   return null;
 }
 function campSlots(st) { const n = campMine(st).length - 1; return 2 + (n >= 6 ? 1 : 0) + (n >= 12 ? 1 : 0) + (st.tech.stage || 0); }
+// 粮草开支：名将和军团要吃，守军要吃（头 3 座城自给），重镇百姓每 5 人吃 1；疆土越大，粮道越长，出征越费粮
+const FOOD_K = { intro: 0.5, easy: 0.8 };
+function campFood(st) {
+  const k = FOOD_K[st.diff] || 1, n = campMine(st).length, army = campAllArmy(st).length + Math.max(0, campMyUnits(st).length - 1);
+  const garr = Math.round(Math.max(0, n - 3) * 1.4 * k), folk = Math.floor(coreIds(st).reduce((t, id) => t + (st.core[id].ppl || []).length, 0) / 5 * k); return { army, garr, folk, sum: army + garr + folk };
+}
+const foodCap = st => 40 + campMine(st).length * 3 + coreIds(st).reduce((t, id) => t + st.core[id].b.reduce((a, b) => a + (b.k === 'farm' ? 6 + b.l * 4 : 0), 0), 0);  // 仓容：超出的粮每回合霉掉四分之一
+const marchCost = st => Math.max(1, 3 + Math.min(6, Math.floor(campMine(st).length / 4 * (FOOD_K[st.diff] || 1))) - (campTr(st).march || 0));
 function campYield(st) {
   let g = 0, r = 0, f = 0;
   for (const id of campMine(st)) {
@@ -426,8 +434,8 @@ function campYield(st) {
   if (campTr(st).gov) gg += Object.keys(st.gov || {}).filter(id => st.owner[id] === 'me').length;
   g += gg; f += (st.flags.tower ? 1 : 0) + (st.flags.xd === 'keep' && st.owner.c17 === 'me' ? 1 : 0) + (campTr(st).fame2 && st.turn % 2 === 0 ? 1 : 0);
   // 军饷：出战名将每人吃 1 粮；城多了要养官吏（超过 6 城，每 2 城 1 金）
-  const upkeep = campAllArmy(st).length, admin = Math.max(0, Math.floor((campMine(st).length - 6) / 2));
-  return { gold: g - admin, grain: r - upkeep, fame: f, upkeep, admin, gov: gg };
+  const F = campFood(st), upkeep = F.sum, admin = Math.max(0, Math.floor((campMine(st).length - 6) / 2));
+  return { gold: g - admin, grain: r - upkeep, fame: f, upkeep, admin, gov: gg, food: F, grainIn: r };
 }
 // 与我方接壤、可以进攻的城（含敌国都城；有停战协议的敌国不能打）
 function campFrontier(st) {
@@ -558,6 +566,9 @@ function campNight(st, B) {
   const who = B.gens.filter(n => campStat(n)[1] >= 85).sort((a, b) => campStat(b)[1] - campStat(a)[1])[0];
   B.rules = B.rules.concat([`${who}定下夜袭之计：你每局先手，对手不能调度手牌`]); return true;
 }
+// 饱食出战：多花粮，开局多抽 1 张
+const FEED_COST = 6, campCanFeed = (st, B) => B.kind !== 'duel' && !B.fed && st.grain >= FEED_COST + (B.kind === 'attack' ? marchCost(st) : 0);
+function campFeed(st, B) { if (!campCanFeed(st, B)) return false; st.grain -= FEED_COST; B.fed = 1; B.mods[0] = mergeMods(B.mods[0], { draw: 1 }); B.rules = B.rules.concat(['饱食出战：你开局多抽 1 张']); return true; }
 // 你方本场加成的文字说明（给界面用）
 function campPerkLines(st, gens) {
   const out = []; gens = gens || [];
@@ -723,7 +734,7 @@ function campResolve(st, B, res, rng) {
   // 被击溃的敌军：统帅（不是君主的）被俘
   const rout = ids => { for (const id of ids || []) { const r = campUnitById(st, id); if (!r) continue; st.units = st.units.filter(x => x !== r); if (r.cmd && r.cmd !== campLord(st, r.side).name && !st.gens.includes(r.cmd)) { out.captives.push(r.cmd); st.rg[r.side] = (st.rg[r.side] || []).filter(n => n !== r.cmd); } campLog(st, `${campUnitName(st, r)}被击溃。`); } };
   if (B.kind === 'attack') {
-    st.grain -= U && (specOn(st, U.at) || {}).free ? 0 : 3 - (campTr(st).march || 0); if (st.prep) delete st.prep[B.cityId]; if (U) { U.acted = true; U.mv = 0; }
+    st.grain -= U && (specOn(st, U.at) || {}).free ? 0 : Math.min(st.grain, marchCost(st)); if (st.prep) delete st.prep[B.cityId]; if (U) { U.acted = true; U.mv = 0; }
     delete st.siege[B.cityId];
     if (res.win) {
       rout(B.ruids); if (U) U.at = B.cityId;
@@ -797,6 +808,8 @@ function campBuyGrain(st) {
   if (st.gold < BUYGRAIN_COST || st.acts.orders <= 0) return false;
   st.gold -= BUYGRAIN_COST; st.acts.orders--; st.grain += 6; campLog(st, '向豪商购粮 6 车。'); return true;
 }
+const SELL_G = 10, SELL_V = 5;
+function campSellGrain(st) { if (st.grain < SELL_G || st.acts.orders <= 0) return false; st.grain -= SELL_G; st.acts.orders--; st.gold += SELL_V; campLog(st, `开仓粜粮，粮 −${SELL_G}，金 +${SELL_V}。`); return true; }
 function campFeast(st) {
   if (st.gold < FEAST_COST || st.acts.orders <= 0) return false;
   st.gold -= FEAST_COST; st.acts.orders--; st.buff = { t: '犒赏三军：名将 +1，开局多抽 1 张', me: { heroPlus: 1, draw: 1 } };
@@ -1060,7 +1073,8 @@ function campEndTurn(st, rng) {
   // 收入
   const y = campYield(st);
   st.gold += y.gold + (st.flags.refugeeGold === st.turn ? 4 : 0); st.grain += y.grain; st.fame += y.fame;
-  if (st.grain < 0) { st.fame = Math.max(0, st.fame - 1); campLog(st, '粮草不济，军心浮动（名望 −1）。'); st.grain = 0; }
+  { const c = foodCap(st); if (st.grain > c) { const v = Math.ceil((st.grain - c) / 4); st.grain -= v; if (v >= 3) notes.push(`仓里堆不下（仓容 ${c}），霉掉 ${v} 粮：多出征、饱食出战或开仓粜粮`); } }
+  if (st.grain < 0) { st.fame = Math.max(0, st.fame - 1); for (const n of st.gens) if (!st.sworn.includes(n)) st.loy[n] = Math.max(0, st.loy[n] - 2); for (const id of coreIds(st)) for (const p of st.core[id].ppl) p.m = Math.max(-40, (p.m || 0) - 6); campLog(st, '断粮了：名望 −1，名将忠诚 −2，百姓怨声载道。'); notes.push('断粮了：名望 −1，名将忠诚 −2，民心下降。少养兵，或多种田、买粮'); st.grain = 0; }
   camp4Turn(st, rng, notes); city5Turn(st, rng, notes); st.acts = { orders: campOrders(st) };
   if (campYear(st) > (st.yEnd || CAMP_LAST_YEAR) && !st.over) { st.over = 'time'; campLog(st, `${st.yEnd} 年已过，天下仍未一统。`); }
   let ev = campChainPick(st); if (!ev && !st.over && rng() < 0.42) ev = campPickEvent(st, rng);
