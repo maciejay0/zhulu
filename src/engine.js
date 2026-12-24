@@ -356,7 +356,7 @@ class Game {
       if (sol.length === 1) { w = sol[0]; notes.push(`${FACTIONS[this.P(w).faction].name}被动：平局算${this.nm(w)}赢`); }
     }
     for (const i of [0, 1]) if (w !== i) this.P(i).lives--;
-    s.history.push({ round: s.round, s: sc, w });
+    s.history.push({ round: s.round, s: sc, w, p: [this.P(0).played, this.P(1).played], h: [this.P(0).hand.length, this.P(1).hand.length] });
     this.upd();
     if (!this.sim && this.h.roundStamp) await this.h.roundStamp({ winner: w, scores: sc });
     if (w >= 0 && pk(this.P(w).faction) === 'draw' && this.draw(w, 1)) notes.push(`${FACTIONS[this.P(w).faction].name}被动：${this.nm(w)}额外抽 1 张牌`);
@@ -504,7 +504,7 @@ const AI = {
 
 // ===== 推演式 AI：不看对手手牌，按对手阵营推测，推演本局走势 =====
 const AIP = {
-  LV: { easy: { K: 5, noise: 0.09, top: 6, think: [500, 1100] }, normal: { K: 12, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 26, noise: 0, top: 10, think: [900, 2300] } },
+  LV: { rookie: { rookie: 1, think: [500, 1000] }, easy: { K: 5, noise: 0.09, top: 6, think: [500, 1100] }, normal: { K: 12, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 26, noise: 0, top: 10, think: [900, 2300] } },
   worth(c) {
     if (c.type === 'special') return 1.15;
     let w = 1 + Math.min(c.str, 15) * 0.035;
@@ -594,6 +594,18 @@ const AIP = {
     if (ev[0].v < -3 && me.played >= 1 && !(mustWin && diff <= 0)) return PASS;
     return ev[0].a;
   },
+  // 新兵：只看眼前点数，不往后推演；领先了舍不得停，落后多了就泄气
+  rookie(g, i) {
+    const me = g.P(i), op = g.P(1 - i), PASS = { type: 'pass' }, acts = g.legalActions(i); if (!acts.length) return PASS;
+    g.calc();
+    const diff = g.score(i) - g.score(1 - i), must = me.lives === 1, pe = (g.s.persona && g.s.persona[i]) || {};
+    if (op.passed && (diff > 0 || (diff === 0 && AIP.tieWin(g, i)))) return PASS;
+    if (!must && me.played >= 2) { if (diff <= -14 && Math.random() < 0.6) return PASS; if (diff >= 20 && me.played >= 5) return PASS; }
+    const ev = acts.map(a => { const q = AIP.quick(g, i, a), c = a.type === 'play' ? me.hand.find(x => x.uid === a.uid) : null; let v = Math.min(q.v, 8) + q.c * 2 + (Math.random() - 0.5) * 18;  // 看不出集结、同袍、擂鼓的连带收益
+      if (a.type === 'leader') v += (pe.leader || 0) * 20 - 3; if (c) { if (WROWS[c.sp]) v += (pe.weather || 0) * 20; if (has(c, 'spy')) v += (pe.spy || 0) * 20; if (has(c, 'hero')) v += (pe.hero || 0) * 20; if (has(c, 'muster')) v += (pe.muster || 0) * 20; } return { a, v, g: q.v }; }).sort((x, y) => y.v - x.v);
+    if (ev[0].g <= 0 && me.played >= 1 && !(must && diff <= 0)) return PASS;
+    return ev[0].a;
+  },
   matchValue(Lm, Lo, hd) {
     if (Lm <= 0 && Lo <= 0) return 0.5;
     if (Lo <= 0) return 1;
@@ -636,6 +648,7 @@ const AIP = {
   },
   async decide(g, i) {
     const lv = AIP.LV[g.s.aiLevel || 'normal'] || AIP.LV.normal;
+    if (lv.rookie) return { act: AIP.rookie(g, i), gap: 1 };
     const me = g.P(i), acts = g.legalActions(i);
     if (!acts.length) return { act: { type: 'pass' }, gap: 1 };
     g.calc();

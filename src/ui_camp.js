@@ -1,6 +1,6 @@
 // ===== 逐鹿天下：完整征战界面（v2.7）=====
 // 回合 / 经济 / 建筑 / 军略 / 名将（四维、忠诚、结义、太守、羁绊）/ 外交 / 寻访名士 / 单挑献计 / 事件 / 人物志 / 成就
-const LV_CN = { easy: '易', normal: '中', hard: '难' };
+const LV_CN = { rookie: '新兵', easy: '易', normal: '中', hard: '难' };
 const CAMP_KEY = 'sg_camp2';
 function campGet() {
   try { const s = localStorage.getItem(CAMP_KEY); if (s) { const st = JSON.parse(s); if (st.v !== CAMP_VER) { const m = campMigrate(st); campPut(m); return m; } if (st.sv !== CAMP_SAVE) { campFix(st); campPut(st); } return st; }
@@ -229,7 +229,7 @@ function campClash(a, b, win, what, after, msg) {
   later(350, () => { sfx(win ? 'leader' : 'close'); });
   m.querySelector('#mX').onclick = () => { closeModal(); after && after(); };
 }
-function campGo(B, pick) { UI.camp = B; UI.bMore = false; if (B.quick && !pick && quickGo(B)) return; if (B.meDeck) { UI.setup.chal = B.cityId; UI.setup.me = campGet().fac; UI.setup.deck = 'custom'; startGame(); later(200, () => brushTitle(HIST[B.hist].name, B.hv.save ? `${B.hv.save}，援军来了！` : B.hv.def ? '援军来了！' : B.hv.side)); return; } UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
+function campGo(B, pick) { UI.camp = B; UI.bMore = false; if (B.quick && !pick && quickGo(B)) return; if (B.meDeck) { UI.setup.chal = B.cityId; { const f = campGet().fac; if (UI.setup.me !== f) { UI.setup.me = f; UI.setup.deck = bestDeck(f); } } startGame(); later(200, () => brushTitle(HIST[B.hist].name, B.hv.save ? `${B.hv.save}，援军来了！` : B.hv.def ? '援军来了！' : B.hv.side)); return; } UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
 // ---------- 名将 ----------
 function campArmyModal(st) {
   const order = st.gens.slice().sort((a, b) => (!!campUnitOf(st, b) - !!campUnitOf(st, a)) || (campStat(b)[0] + campStat(b)[1]) - (campStat(a)[0] + campStat(a)[1]));
@@ -369,9 +369,9 @@ function campAchModal(st) {
 }
 function campMenuModal(st) {
   const m = modal(`<h3>征战</h3><p><small>${FACTIONS[st.fac].full} · ${DIFFS[st.diff].name} · ${campDate(st)}　时限 ${st.yEnd} 年</small></p>
-    <div class="btns col"><button class="btn pri" id="cmHome">返回主菜单</button><button class="btn" id="cmTut">新手引导（重看）</button><button class="btn" id="cmFam">名场面 ${FAMED.filter(S => famDone()[S.id]).length}/${FAMED.length}</button><button class="btn" id="cmLife">名将生死：${st.life ? '史实' : '演义'}</button><button class="btn" id="cmRule">玩法说明</button><button class="btn" id="cAch">成就</button><button class="btn warn" id="cmReset">放弃征战，重新开局</button><button class="btn" id="mX">关闭</button></div>`);
+    <div class="btns col"><button class="btn pri" id="cmHome">返回主菜单</button><button class="btn" id="cmTut">新手引导（重看）</button><button class="btn" id="cmFam">名场面 ${FAMED.filter(S => famDone()[S.id]).length}/${FAMED.length}</button><button class="btn" id="cmDiff">换难度：${DIFFS[st.diff].name}</button><button class="btn" id="cmLife">名将生死：${st.life ? '史实' : '演义'}</button><button class="btn" id="cmRule">玩法说明</button><button class="btn" id="cAch">成就</button><button class="btn warn" id="cmReset">放弃征战，重新开局</button><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = closeModal;
-  m.querySelector('#cmLife').onclick = () => lifeModeModal(st); m.querySelector('#cAch').onclick = () => campAchModal(st); m.querySelector('#cmFam').onclick = () => famGallery(() => campMenuModal(st));
+  m.querySelector('#cmDiff').onclick = () => diffModal(st, x => { renderChal(); if (!x) toast(`难度改为「${DIFFS[st.diff].name}」，下一仗生效`); }); m.querySelector('#cmLife').onclick = () => lifeModeModal(st); m.querySelector('#cAch').onclick = () => campAchModal(st); m.querySelector('#cmFam').onclick = () => famGallery(() => campMenuModal(st));
   m.querySelector('#cmTut').onclick = () => { closeModal(); campTutStart(true); };
   m.querySelector('#cmHome').onclick = () => { closeModal(); UI.campSel = null; markChalButton(); show('menu'); };
   m.querySelector('#cmRule').onclick = () => { const r = modal(`<h3>玩法说明</h3><ul class="crule">
@@ -541,7 +541,8 @@ function campAfterBattle(st, B, win, perfect, auto) {
   const b = modal(`<div class="big-result" style="color:${win ? '#ffd257' : '#ff7a7a'}">${head}</div>
     <div class="endcast">${pimg(B.boss)}${out.captives.map(n => pimg(n)).join('')}</div>
     <p style="text-align:center"><small>${auto ? '军师代打 · ' : ''}${out.msg}${perfect && !B.quick && B.kind === 'attack' ? '。一局未失：金 +2、名望 +1' : ''}${(B.gens || []).length ? `<br>参战名将忠诚 ${win ? '+' : '−'}${B.quick ? 1 : 3}` : ''}${out.captives.length ? `<br>俘获敌将：${out.captives.join('、')}` : ''}</small></p>
-    ${loreCard(B)}<div class="btns"><button class="btn pri" id="gMap">返回地图</button></div>`);
+    ${win || auto ? '' : lossCard(st, B)}${loreCard(B)}<div class="btns"><button class="btn pri" id="gMap">返回地图</button></div>`);
+  if (b.querySelector('#lsDiff')) b.querySelector('#lsDiff').onclick = () => diffModal(st, x => { if (!x) toast(`难度改为「${DIFFS[st.diff].name}」，下一仗生效`); UI.game = null; UI.chal = null; UI.camp = null; UI.setup.chal = null; UI.campSel = null; renderChal(); show('chal'); if (st.over) later(300, () => campEnd(st)); });
   b.querySelector('#gMap').onclick = () => {
     closeModal(); UI.game = null; UI.chal = null; UI.camp = null; UI.setup.chal = null; UI.campSel = null; renderChal(); show('chal');
     const done = () => { if (st.over) later(300, () => campEnd(st)); else if (campTitle(st) !== before) later(200, () => brushTitle(campTitle(st), `${F.full}版图 ${campMine(st).length} 城`)); };
@@ -550,6 +551,28 @@ function campAfterBattle(st, B, win, perfect, auto) {
     const next = () => { const n = q.shift(); if (!n) return done(); campFateModal(st, Object.assign({}, B, { boss: n }), () => later(250, next)); };
     later(out.captured ? 900 : 100, next);
   };
+}
+// 打输了告诉你输在哪：从每一局的点数和用牌里看
+function lossWhy(B, g) {
+  const o = [], H = g ? g.s.history : []; if (!H.length || g.aborted) return o;
+  if (B.quick) { const h = H[0], d = h.s[1] - h.s[0]; o.push(d <= 12 ? `只差 ${d || 0} 点。速战一局定胜负，主公技、擂鼓别留在手里` : `差了 ${d} 点。速战手牌少，先出间谍（多抽 2 张）和集结（一张带出一群）`); return o; }
+  const w = H.find(h => h.p && h.w === 0 && h.p[0] - h.p[1] >= 3), l = H.find(h => h.p && h.w === 1 && h.p[0] - h.p[1] >= 2 && h.s[1] > h.s[0]), last = H[H.length - 1], big = H.find(h => h.w === 0 && h.s[0] - h.s[1] >= 25);
+  if (l) o.push(`第 ${l.round} 局你出了 ${l.p[0]} 张、对手 ${l.p[1]} 张，还是没追上。落后太多就早点让掉，把牌留给下一局`);
+  if (w) o.push(`第 ${w.round} 局赢了，但多用了 ${w.p[0] - w.p[1]} 张牌，后面不够打。领先十来点就可以停手`);
+  else if (big) o.push(`第 ${big.round} 局赢了 ${big.s[0] - big.s[1]} 点，赢太多也是浪费。领先十来点就停手，省下的牌留给后面`);
+  if (last.w === 1 && last.h && last.h[0] === 0 && o.length < 2) o.push('最后一局手牌打空了。间谍和医官能多拿牌，尽量第一局就用');
+  if (!o.length) { const d = last.s[1] - last.s[0]; o.push(d <= 12 ? `最后一局只差 ${d} 点，就差一口气` : `最后一局差 ${d} 点。擂鼓、同袍、名将留到决胜局再出`); }
+  return o.slice(0, 2);
+}
+function lossCard(st, B) {
+  const L = lossWhy(B, UI.game), n = slumpOf(st), tip = B.hv && B.hv.tip; if (UI.game && UI.game.aborted) return '';
+  return `<div class="losscard"><b>输在哪</b>${L.map(t => `<p>${t}</p>`).join('')}${tip ? `<p>这套牌的打法：${tip}</p>` : ''}${n ? `<p class="up">哀兵必胜：下一仗你开局多抽 ${Math.min(2, n)} 张，对手也弱一些</p>` : ''}${st.over ? '' : `<button class="btn sm" id="lsDiff">觉得太难？换难度（现在：${DIFFS[st.diff].name}）</button>`}</div>`;
+}
+// 中途换难度：只影响之后的仗和钱粮，地盘名将都不动
+function diffModal(st, done) {
+  const m = modal(`<h3>换难度</h3><p><small>随时可以换，城池、名将、钱粮都不变，下一仗就生效。</small></p><div class="cdiff">${Object.keys(DIFFS).map(k => `<button class="dl ${k === st.diff ? 'on' : ''}" data-df="${k}"><b>${DIFFS[k].name}${k === st.diff ? ' <i class="rec">现在</i>' : ''}</b><small>${DIFFS[k].desc}</small></button>`).join('')}</div><div class="btns"><button class="btn" id="mX">返回地图</button></div>`);
+  m.querySelectorAll('[data-df]').forEach(b => b.onclick = () => { st.diff = b.dataset.df; if (st.diff !== 'hard') st.eased = 1; campPut(st); sfx('pick'); closeModal(); done(); });
+  m.querySelector('#mX').onclick = () => { closeModal(); done(1); };
 }
 function markChalButton() {
   const b = document.querySelector('.chalbtn'); if (!b) return;
@@ -565,7 +588,7 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-go="chal"
 // ===== 征战新手引导（v2.9）=====
 // 一、军师提示条：随时告诉你「现在该做什么」，点一下直接帮你定位
 function campAdvice(st) {
-  const lv = { easy: 0, normal: 1, hard: 2 }, out = [];
+  const lv = { rookie: -1, easy: 0, normal: 1, hard: 2 }, out = [];
   if (st.over) return { t: '征战已结束，点「…」可以重新开局。' };
   if (st.pending.length) { const p = st.pending[0]; return { t: p.type === 'defense' ? `敌军兵临${campCityName(p.city)}！点上方的「迎战」守城，或「弃城」。` : p.type === 'rebel' ? `${campCityName(p.city)}有黄巾作乱，点上方「迎战」平叛。` : `${p.who}要和你比试，点上方「比试」或「作罢」。`, warn: 1 }; }
   if (st.hz && st.hz.p !== 'done' && st.acts.orders > 0) { const f = st.hz.f.find(x => DIPLO.split.ok(st, x)); if (f) return { t: `${campLord(st, f).name}还有得谈：去「外交」里拆盟（金 ${HZ.split}），让他退出合纵。`, act: () => campDipModal(st, f), warn: 1 }; }

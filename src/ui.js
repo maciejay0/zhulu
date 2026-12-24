@@ -469,6 +469,12 @@ try {
   history.pushState({ zl: 1 }, '');
   window.addEventListener('popstate', () => { if (goBack()) { try { history.pushState({ zl: 1 }, ''); } catch (e) {} } });
 } catch (e) {}
+// 每国最稳的一套；没动过「我的牌组」的人默认用它（均衡牌组实测胜率低一成）
+const REC_DECK = { wei: 'wei_hubao', shu: 'shu_wuhu', wu: 'wu_chibi', qun: 'qun_xiliang', man: 'man_qiqin' };
+function bestDeck(f) {
+  if (!REC_DECK[f] || typeof PRESETS === 'undefined' || !PRESETS.some(p => p.id === REC_DECK[f])) return 'custom';
+  const key = d => Object.keys(d).filter(k => d[k]).sort().map(k => k + d[k]).join(); return key(SAVE.decks[f].cards) === key(defaultDeck(f).cards) ? REC_DECK[f] : 'custom';
+}
 function chosenDeck(fac, choice) {
   if (choice && choice !== 'custom') { const p = PRESETS.find(x => x.id === choice); if (p && p.faction === fac) { const d = presetDeck(p); const ov = UI.setup.leadOv && UI.setup.leadOv[p.id]; if (ov) d.leader = ov; return { deck: d, name: p.name }; } }
   return { deck: JSON.parse(JSON.stringify(SAVE.decks[fac])), name: '我的牌组' };
@@ -857,7 +863,7 @@ function finishLesson() {
   else b.querySelector('#lF').onclick = () => { closeModal(); startGraduation(); };
   b.querySelector('#lL').onclick = () => { closeModal(); renderLessons(); show('lessons'); };
 }
-function startGraduation() { UI.setup.me = 'shu'; UI.setup.opp = 'wei'; UI.setup.level = 'easy'; startGame(); toast('出师之战：对手为新手难度'); }
+function startGraduation() { UI.setup.me = 'shu'; UI.setup.opp = 'wei'; UI.setup.level = 'rookie'; startGame(); toast('出师之战：对手为新兵难度'); }
 function renderLessons() {
   const done = lessonDone();
   $('#lList').innerHTML = LESSONS.map((L, k) => `<button class="lcard ${done.includes(L.id) ? 'done' : ''}" data-lesson="${k}" style="--c1:${FACTIONS[L.me.fac].color[0]}">
@@ -881,8 +887,8 @@ function markTutButton() {
 markTutButton();
 
 // ===== 开战界面 =====
-const LEVELS = [['easy', '新手', '偶尔失误，适合熟悉规则'], ['normal', '普通', '会算牌、懂得让局和抢节奏'], ['hard', '困难', '推演更深，很少失误']];
-UI.setup.level = SAVE.level || 'normal'; UI.setup.deck = 'custom';
+const LEVELS = [['rookie', '新兵', '只看眼前点数，刚学就能赢'], ['easy', '新手', '会往后想，偶尔失误'], ['normal', '普通', '会算牌、懂得让局和抢节奏'], ['hard', '困难', '推演更深，很少失误']];
+UI.setup.level = SAVE.level || 'normal'; UI.setup.deck = bestDeck(UI.setup.me);
 function renderSetup() {
   if ($('#suBack')) $('#suBack').textContent = UI.setup.chal ? '‹ 返回地图' : '‹ 返回';
   UI.setup.leadOv = UI.setup.leadOv || {};
@@ -894,8 +900,9 @@ function renderSetup() {
       <span class="fimg">${img}</span><span class="fname">${F.full}</span></button>`;
   };
   const rcard = (attr, sel) => `<button class="fcard rnd ${sel ? 'on' : ''}" data-${attr}="random" style="--c1:#4a4440;--c2:#1a1614;--ac:#d6cfc4"><span class="fimg"><span class="fe">？</span></span><span class="fname">随机</span></button>`;
-  if (UI.setup.chal) { const cs = campGet(), cf = cs && cs.fac; if (cf && UI.setup.me !== cf) { UI.setup.me = cf; UI.setup.deck = 'custom'; return renderSetup(); } }
-  $('#suMe').innerHTML = UI.setup.chal ? fcard(me, true) : rcard('me', rnd) + PLAYABLE_FACTIONS.map(f => fcard(f, f === me)).join('');
+  if (UI.setup.chal) { const cs = campGet(), cf = cs && cs.fac; if (cf && UI.setup.me !== cf) { UI.setup.me = cf; UI.setup.deck = bestDeck(cf); return renderSetup(); } }
+  $('#setup').classList.toggle('camp', !!UI.setup.chal); $('#setup .stitle span').textContent = UI.setup.chal ? '我军' : '我方阵营';
+  $('#suMe').innerHTML = UI.setup.chal ? (() => { const L = LEADER_BY_ID[chosenDeck(me, UI.setup.deck || 'custom').deck.leader], F = FACTIONS[me]; return `<div class="mestrip" style="--c1:${F.color[0]};--ac:${F.accent}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<span><b>${F.full} · ${L.name}</b><small>${F.passive}</small></span></div>`; })() : rcard('me', rnd) + PLAYABLE_FACTIONS.map(f => fcard(f, f === me)).join('');
   let ok = true;
   if (rnd) {
     $('#suMeInfo').innerHTML = `<div class="sp">开战时随机抽一个阵营，再从它的「我的牌组」和现成套路里随机选一套。想换换口味就选这个。</div>`;
@@ -904,7 +911,7 @@ function renderSetup() {
     if (UI.setup.deck !== 'custom' && !presets.some(p => p.id === UI.setup.deck)) UI.setup.deck = 'custom';
     const choice = UI.setup.deck, cd = chosenDeck(me, choice).deck, st = deckStats(cd);
     ok = st.ok;
-    const dcard = (id, name, tag, desc) => `<button class="dk ${choice === id ? 'on' : ''}" data-deck="${id}"><b>${name}</b><i>${tag}</i><small>${desc}</small></button>`;
+    const dcard = (id, name, tag, desc) => `<button class="dk ${choice === id ? 'on' : ''}" data-deck="${id}"><b>${name}</b><i>${tag}</i>${id === REC_DECK[me] ? '<em class="rec">推荐</em>' : ''}<small>${desc}</small></button>`;
     $('#suMeInfo').innerHTML = `<div class="sp">${F.passive}</div>
       <div class="sub">牌组套路</div>
       <div class="decks">${dcard('custom', '我的牌组', '可自由编辑', '在「组建牌组」里自己挑的牌，默认是均衡配置。')}${presets.map(p => dcard(p.id, p.name, p.tag, p.desc)).join('')}</div>
@@ -914,7 +921,7 @@ function renderSetup() {
       ${st.ok ? '' : '<div class="bad">牌组不合规：单位需至少 22 张、计策最多 10 张</div>'}`;
   }
   const CH = UI.setup.chal && UI.camp ? UI.camp : null;
-  $('#suOppWrap').style.display = CH ? 'none' : ''; $('#suBoss').innerHTML = CH ? `<div class="stitle"><span>${CH.kind === 'duel' ? '对手' : CH.kind === 'attack' ? '守将' : '来敌'}</span></div>` + battleCard(CH, campGet()) : '';
+  $('#suOppWrap').style.display = CH ? 'none' : ''; $('#suBoss').innerHTML = CH ? `<div class="stitle"><span>${CH.kind === 'duel' ? '对手' : CH.hv && CH.hv.def ? '围城的敌军' : CH.kind === 'attack' ? '守将' : '来敌'}</span></div>` + battleCard(CH, campGet()) : '';
   $('#suTitle').textContent = CH ? CH.title : '点将出征';
   $('#suGo').textContent = CH ? '出　战' : '出　征';
   $('#suOpp').innerHTML = rcard('opp', UI.setup.opp === 'random') + PLAYABLE_FACTIONS.map(f => fcard(f, UI.setup.opp === f, true)).join('');
@@ -923,7 +930,7 @@ function renderSetup() {
 }
 if ($('#setup')) $('#setup').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.me) { UI.setup.me = b.dataset.me; UI.setup.deck = 'custom'; }
+  if (b.dataset.me) { UI.setup.me = b.dataset.me; UI.setup.deck = b.dataset.me === 'random' ? 'custom' : bestDeck(b.dataset.me); }
   else if (b.dataset.opp) UI.setup.opp = b.dataset.opp;
   else if (b.dataset.deck) UI.setup.deck = b.dataset.deck;
   else if (b.dataset.level) { UI.setup.level = b.dataset.level; SAVE.level = b.dataset.level; persist(); }
