@@ -1253,6 +1253,10 @@ body.dragging{cursor:grabbing}
 .fdt .g,.fd2 .g,.fds .g{color:#a8e07a}.fd2 .b,.fds .b{color:#ff9a86}.fds{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:10px 0 4px}.fds span{display:inline-flex;align-items:center;gap:5px;font-size:14px}.fds .ico{width:17px;height:17px}.fds b{font-size:17px}
 #chal .r-grain,#city .cyhave{cursor:pointer}
 @media (min-width:760px){#cyGoalW{top:140px;left:18px}}
+
+/* 主菜单：窗口矮的时候改紧凑版，再矮就能滚动，不会切掉上下 */
+@media (min-width:760px){ #menu .mside,#menu.haspaint .mside{justify-content:safe center;overflow-y:auto;scrollbar-width:thin} #menu .mside>*{flex:none} }
+@media (min-width:760px) and (max-height:760px){ #menu .mside,#menu.haspaint .mside{padding:16px 24px;gap:8px} #menu .mhead{flex-direction:row;justify-content:center;gap:14px;margin-bottom:2px} .theme-sg #menu .logo{width:56px;height:56px;font-size:40px} #menu .title,#menu.haspaint .title{font-size:44px;letter-spacing:14px;margin-left:14px} #menu .mitem{padding:7px 10px} #menu .ti{width:38px;height:38px;font-size:22px} #menu .subtitle,#menu.haspaint .subtitle{letter-spacing:1px;white-space:nowrap} #menu .mlart{width:170px} #menu .mleader{padding:18px 24px} }
 </style>
 </head>
 <body>
@@ -1278,7 +1282,7 @@ body.dragging{cursor:grabbing}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v3.3</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v4.6.1</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">

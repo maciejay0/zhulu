@@ -1253,6 +1253,10 @@ body.dragging{cursor:grabbing}
 .fdt .g,.fd2 .g,.fds .g{color:#a8e07a}.fd2 .b,.fds .b{color:#ff9a86}.fds{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:10px 0 4px}.fds span{display:inline-flex;align-items:center;gap:5px;font-size:14px}.fds .ico{width:17px;height:17px}.fds b{font-size:17px}
 #chal .r-grain,#city .cyhave{cursor:pointer}
 @media (min-width:760px){#cyGoalW{top:140px;left:18px}}
+
+/* 主菜单：窗口矮的时候改紧凑版，再矮就能滚动，不会切掉上下 */
+@media (min-width:760px){ #menu .mside,#menu.haspaint .mside{justify-content:safe center;overflow-y:auto;scrollbar-width:thin} #menu .mside>*{flex:none} }
+@media (min-width:760px) and (max-height:760px){ #menu .mside,#menu.haspaint .mside{padding:16px 24px;gap:8px} #menu .mhead{flex-direction:row;justify-content:center;gap:14px;margin-bottom:2px} .theme-sg #menu .logo{width:56px;height:56px;font-size:40px} #menu .title,#menu.haspaint .title{font-size:44px;letter-spacing:14px;margin-left:14px} #menu .mitem{padding:7px 10px} #menu .ti{width:38px;height:38px;font-size:22px} #menu .subtitle,#menu.haspaint .subtitle{letter-spacing:1px;white-space:nowrap} #menu .mlart{width:170px} #menu .mleader{padding:18px 24px} }
 </style>
 </head>
 <body>
@@ -1278,7 +1282,7 @@ body.dragging{cursor:grabbing}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v3.3</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v4.6.1</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -3177,6 +3181,7 @@ function campNew(fac, diff, scen, leader) {
   return st;
 }
 // v2.7 新字段：忠诚 loy、结义 sworn、太守 gov、伤员 injured、外交 rel/ally/feud、名士交情 friend、借兵 loan
+const CAMP_SAVE = 46;  // 存档小版本：存档结构一变就加一，读档时不等于它就整理一遍（campFix 可以重复跑）
 function campFix(st) {
   st.loy = st.loy || {}; st.sworn = st.sworn || []; st.gov = st.gov || {}; st.injured = st.injured || {};
   st.rel = st.rel || {}; st.ally = st.ally || {}; st.feud = st.feud || {}; st.friend = st.friend || {}; st.wed = st.wed || {};
@@ -3192,11 +3197,11 @@ function campFix(st) {
   for (const n of st.gens) if (st.loy[n] == null) st.loy[n] = 70;
   for (const f in CAPITALS) if (f !== st.fac && st.rel[f] == null) st.rel[f] = 0;
   for (const c of CHAL) if (!(c.id in st.owner)) st.owner[c.id] = null;
-  st.core = st.core || {}; for (const id in st.core) if (st.core[id].v !== 2 && st.owner[id] === 'me') coreMigrate(st, id);
+  st.core = st.core || {}; for (const id in st.core) if (st.core[id].v !== 2) { if (st.owner[id] === 'me') coreMigrate(st, id); else delete st.core[id]; }
   if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
   st.ch = st.ch || []; st.famed = st.famed || {}; if (!AMB[st.leader]) st.leader = campLeadId(st);
   if (st.gov) for (const id in st.gov) if (st.owner[id] !== 'me') delete st.gov[id];
-  st.v = CAMP_VER; return st;
+  st.v = CAMP_VER; st.sv = CAMP_SAVE; return st;
 }
 function campMigrate(old) {  // 旧存档升级
   if (!old || !old.fac) return null;
@@ -6446,8 +6451,8 @@ if (typeof CHAL === 'undefined') { const b = document.querySelector('.chalbtn');
 const LV_CN = { easy: '易', normal: '中', hard: '难' };
 const CAMP_KEY = 'sg_camp2';
 function campGet() {
-  try { const s = localStorage.getItem(CAMP_KEY); if (s) { const st = JSON.parse(s); if (st.v !== CAMP_VER) { const m = campMigrate(st); campPut(m); return m; } if (!st.ch || !st.leader) campFix(st); return st; }
-    const old = JSON.parse(localStorage.getItem('sg_camp') || 'null'); const m = campMigrate(old); if (m) { campPut(m); return m; } } catch (e) {}
+  try { const s = localStorage.getItem(CAMP_KEY); if (s) { const st = JSON.parse(s); if (st.v !== CAMP_VER) { const m = campMigrate(st); campPut(m); return m; } if (st.sv !== CAMP_SAVE) { campFix(st); campPut(st); } return st; }
+    const old = JSON.parse(localStorage.getItem('sg_camp') || 'null'); const m = campMigrate(old); if (m) { campPut(m); return m; } } catch (e) { console.error('读档失败', e); try { const s = localStorage.getItem(CAMP_KEY); if (s) localStorage.setItem('sg_camp2_bak', s); } catch (x) {} }  // 读不了也留一份备份
   return null;
 }
 function campPut(st) {

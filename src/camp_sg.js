@@ -232,6 +232,7 @@ function campNew(fac, diff, scen, leader) {
   return st;
 }
 // v2.7 新字段：忠诚 loy、结义 sworn、太守 gov、伤员 injured、外交 rel/ally/feud、名士交情 friend、借兵 loan
+const CAMP_SAVE = 46;  // 存档小版本：存档结构一变就加一，读档时不等于它就整理一遍（campFix 可以重复跑）
 function campFix(st) {
   st.loy = st.loy || {}; st.sworn = st.sworn || []; st.gov = st.gov || {}; st.injured = st.injured || {};
   st.rel = st.rel || {}; st.ally = st.ally || {}; st.feud = st.feud || {}; st.friend = st.friend || {}; st.wed = st.wed || {};
@@ -247,11 +248,11 @@ function campFix(st) {
   for (const n of st.gens) if (st.loy[n] == null) st.loy[n] = 70;
   for (const f in CAPITALS) if (f !== st.fac && st.rel[f] == null) st.rel[f] = 0;
   for (const c of CHAL) if (!(c.id in st.owner)) st.owner[c.id] = null;
-  st.core = st.core || {}; for (const id in st.core) if (st.core[id].v !== 2 && st.owner[id] === 'me') coreMigrate(st, id);
+  st.core = st.core || {}; for (const id in st.core) if (st.core[id].v !== 2) { if (st.owner[id] === 'me') coreMigrate(st, id); else delete st.core[id]; }
   if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
   st.ch = st.ch || []; st.famed = st.famed || {}; if (!AMB[st.leader]) st.leader = campLeadId(st);
   if (st.gov) for (const id in st.gov) if (st.owner[id] !== 'me') delete st.gov[id];
-  st.v = CAMP_VER; return st;
+  st.v = CAMP_VER; st.sv = CAMP_SAVE; return st;
 }
 function campMigrate(old) {  // 旧存档升级
   if (!old || !old.fac) return null;

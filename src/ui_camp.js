@@ -3,8 +3,8 @@
 const LV_CN = { easy: '易', normal: '中', hard: '难' };
 const CAMP_KEY = 'sg_camp2';
 function campGet() {
-  try { const s = localStorage.getItem(CAMP_KEY); if (s) { const st = JSON.parse(s); if (st.v !== CAMP_VER) { const m = campMigrate(st); campPut(m); return m; } if (!st.ch || !st.leader) campFix(st); return st; }
-    const old = JSON.parse(localStorage.getItem('sg_camp') || 'null'); const m = campMigrate(old); if (m) { campPut(m); return m; } } catch (e) {}
+  try { const s = localStorage.getItem(CAMP_KEY); if (s) { const st = JSON.parse(s); if (st.v !== CAMP_VER) { const m = campMigrate(st); campPut(m); return m; } if (st.sv !== CAMP_SAVE) { campFix(st); campPut(st); } return st; }
+    const old = JSON.parse(localStorage.getItem('sg_camp') || 'null'); const m = campMigrate(old); if (m) { campPut(m); return m; } } catch (e) { console.error('读档失败', e); try { const s = localStorage.getItem(CAMP_KEY); if (s) localStorage.setItem('sg_camp2_bak', s); } catch (x) {} }  // 读不了也留一份备份
   return null;
 }
 function campPut(st) {
