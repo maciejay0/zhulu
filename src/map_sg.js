@@ -258,7 +258,7 @@ function campMapSvg(st) {
     nodes += `<g class="cap2 ${hl}" data-city="${C.id}">${hl ? `<rect x="${x - 17}" y="${y - 17}" width="34" height="34" rx="6" class="hl"/>` : front ? `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" rx="6" class="pulse2"/>` : ''}
       <path d="M${x - 13} ${y - 9} h4 v-4 h4 v4 h4 v-4 h4 v4 h4 v-4 h4 v4 v20 h-26z" fill="${FF.color[0]}" stroke="${threat.has(C.id) ? '#ff5a4a' : FF.accent}" stroke-width="1.6" class="wallc"/>
       <clipPath id="cp_${C.id}"><rect x="${x - 10}" y="${y - 8}" width="20" height="17" rx="2"/></clipPath>
-      ${face && ART[face] ? `<image href="${ART[face]}" x="${x - 10}" y="${y - 10}" width="20" height="28" clip-path="url(#cp_${C.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 5}" class="capg">${FF.full[0]}</text>`}
+      ${face && ART[face] ? `<image href="${styleFace(face)}" x="${x - 10}" y="${y - 10}" width="20" height="28" clip-path="url(#cp_${C.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 5}" class="capg">${FF.full[0]}</text>`}
       ${o && o !== 'me' && st.ally[o] ? `<text x="${x + 15}" y="${y - 10}" class="allyk">盟</text>` : ''}</g>`;
     labels += `<g data-city="${C.id}">${banner(x, y + 13, C.name, o, '', true)}</g>`;
   }
@@ -274,7 +274,7 @@ function campMapSvg(st) {
       ${sg ? `<circle cx="${x}" cy="${y}" r="${r + 3}" class="siege"/>` : ''}
       <clipPath id="cp_${ch.id}"><circle cx="${x}" cy="${y}" r="${r - 1.2}"/></clipPath>
       <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${ring}" stroke-width="2"/>
-      ${face && ART[face] ? `<image href="${ART[face]}" x="${x - r}" y="${y - r - 2}" width="${2 * r}" height="${2.8 * r}" clip-path="url(#cp_${ch.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 4}" class="flag2">${o === 'me' ? F.full[0] : o ? FACTIONS[o].full[0] : ''}</text>`}
+      ${face && ART[face] ? `<image href="${styleFace(face)}" x="${x - r}" y="${y - r - 2}" width="${2 * r}" height="${2.8 * r}" clip-path="url(#cp_${ch.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 4}" class="flag2">${o === 'me' ? F.full[0] : o ? FACTIONS[o].full[0] : ''}</text>`}
       ${o === 'me' && pips ? `<text x="${x}" y="${y - r - 2}" class="pips">${pips}</text>` : ''}
       ${scholarAt[ch.id] ? `<text x="${x - r - 3}" y="${y - r + 3}" class="sch">贤</text>` : ''}${famAt(st, ch.id) ? `<text x="${x + r + 3}" y="${y - r + 3}" class="sch fam">名</text>` : ''}</g>`;
     const extra = lv ? `<circle cx="0" cy="0" r="2.6" fill="${LVC[lv]}" class="lvd" transform="translate(${(x + (ch.place.length * 9 + 11) / 2 - 5).toFixed(1)} ${y + r + 8})"/>` : '';
@@ -295,7 +295,7 @@ function campMapSvg(st) {
     tokens += `<g class="unit2 ${me ? 'my' : 'foe'} ${sel ? 'sel' : ''} ${idle ? 'ready' : ''}" data-unit="${u.id}">
       <path d="M${x - 9} ${y - 10} h18 v9 q0 8 -9 12 q-9 -4 -9 -12z" fill="${col.color[0]}" stroke="${sel ? '#fff' : me ? '#ffd257' : col.accent}" stroke-width="${sel ? 2.4 : 1.6}" class="shield"/>
       <clipPath id="cu_${u.id}"><path d="M${x - 7.5} ${y - 8.5} h15 v7.5 q0 6.8 -7.5 10.2 q-7.5 -3.4 -7.5 -10.2z"/></clipPath>
-      ${ART[face] ? `<image href="${ART[face]}" x="${x - 8}" y="${y - 10}" width="16" height="22" clip-path="url(#cu_${u.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 1}" class="utx">${col.full[0]}</text>`}
+      ${ART[face] ? `<image href="${styleFace(face)}" x="${x - 8}" y="${y - 10}" width="16" height="22" clip-path="url(#cu_${u.id})" preserveAspectRatio="xMidYMin slice"/>` : `<text x="${x}" y="${y + 1}" class="utx">${col.full[0]}</text>`}
       <path d="M${x - 7} ${y + 14} h14" class="hpbg"/><path d="M${x - 7} ${y + 14} h${14 * u.hp / UNIT_HP}" class="hp hp${u.hp}"/>
       ${me && idle ? `<circle cx="${x + 8}" cy="${y - 9}" r="2.6" class="rdy"/>` : ''}</g>`;
   }

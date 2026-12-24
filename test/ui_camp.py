@@ -22,7 +22,7 @@ async def main():
         tgt=await pg.evaluate("campMoves(campGet(), campMyUnits(campGet())[0]).attack[0]")
         await pg.click(f'[data-city={tgt}]', force=True); await pg.wait_for_timeout(300); await shot(pg,'brief')
         # 夜袭 + 代打
-        if await pg.locator('#tNight:not([disabled])').count(): await pg.click('#tNight'); await pg.wait_for_timeout(200)
+        if await pg.locator('#tNight:not([disabled])').count(): await pg.click('#bMore summary') if not await pg.evaluate("document.querySelector('#bMore').open") else None; await pg.click('#tNight'); await pg.wait_for_timeout(200)
         await pg.click('#tAuto'); await pg.wait_for_timeout(5000); await shot(pg,'auto')
         await pg.click('#aGo'); await pg.wait_for_timeout(300); await shot(pg,'autores')
         await pg.click('#gMap'); await pg.wait_for_timeout(1300)
@@ -50,7 +50,7 @@ async def main():
             await pg.click('.pend [data-pend]'); await pg.wait_for_timeout(300); await shot(pg,'def')
             await pg.click('#chGo'); await pg.wait_for_timeout(300)
             print('setup', await pg.inner_text('#suTitle'))
-            await pg.click('#suGo'); await pg.wait_for_timeout(300)
+            if await pg.locator('#setup.on #suGo').count(): await pg.click('#suGo'); await pg.wait_for_timeout(300)
             if await pg.locator('#mDone').count(): await pg.click('#mDone')
             await pg.wait_for_timeout(2500); print('mods', await pg.evaluate('JSON.stringify(UI.game.s.mods)'))
             await pg.evaluate("UI.game.s.history=[{w:0},{w:0}]; UI.game.s.over=true; hooks.gameOver(0)"); await pg.wait_for_timeout(300)
@@ -65,7 +65,7 @@ async def main():
         print('siege target', tgt2)
         if tgt2:
             await pg.click(f'[data-city={tgt2}]', force=True); await pg.wait_for_timeout(300); await shot(pg,'tac')
-            await pg.click('#tSiege'); await pg.wait_for_timeout(300); await shot(pg,'siege')
+            await pg.evaluate("document.querySelector('#bMore').open=true"); await pg.click('#tSiege'); await pg.wait_for_timeout(300); await shot(pg,'siege')
             print('siege', await pg.evaluate("JSON.stringify(campGet().siege)"))
         # 多回合
         for t in range(8):

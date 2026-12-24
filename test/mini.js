@@ -1,6 +1,6 @@
 // 小游戏自检：用「高手」「一般人」「乱点」三种机器人各玩很多局，看星级分布；再查城外事件的地点和结算
 const fs=require('fs'),path=require('path'); const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
-fs.writeFileSync('/tmp/mini_run.js',['data_sg.js','engine.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js','story_sg.js','mini_sg.js'].map(rd).join('\n')+`
+fs.writeFileSync('/tmp/mini_run.js',['data_sg.js','engine.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js','story_sg.js','mini_sg.js','lite_sg.js','lore_sg.js'].map(rd).join('\n')+`
 ;(()=>{ const R=Math.random, N=+process.argv[2]||120;
  // sk：反应延迟 re、失误率 er、瞄准误差 am
  const SK={高手:{re:.28,er:.03,am:5},一般:{re:.5,er:.12,am:13},乱点:null};

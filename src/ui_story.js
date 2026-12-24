@@ -35,7 +35,7 @@ function cyGoal(st, id) {  // 左上角的小卡片
 }
 function rankModal(st, id) {
   const C = st.core[id], g = rankGoals(st, id), rd = rankReady(st, id), F = folkOf(C), kinds = folkKinds(C), nx = RANKS[C.rank + 1];
-  const m = modal(`<h3>${campCityName(id)} · ${RANKS[C.rank].n}</h3><div class="rkl">${RANKS.map((r, i) => `<span class="${i < C.rank ? 'on' : i === C.rank ? 'now' : ''}">${r.n}</span>`).join('')}</div>
+  const m = modal(`<h3>${campCityName(id)} · ${RANKS[C.rank].n}</h3><div class="rkl">${RANKS.map((r, i) => `<span class="${i < C.rank ? 'on' : i === C.rank ? 'now' : ''}">${r.n}</span>`).join('')}</div>${rankArm(id, C)}
     ${nx ? `<div class="sub">${rd ? `升为「${nx.n}」：挑一项城风，一直有效` : `升为「${nx.n}」还差`}</div>` : '<p class="evtx" style="text-align:center">四海之内，再没有比这更好的城。</p>'}
     ${nx && !rd ? `<div class="rkg">${g.map(x => `<div class="${x[2] >= x[3] ? 'ok' : ''}">${ico(x[0])}<b>${x[1]}</b><i><u style="width:${Math.min(100, x[2] / x[3] * 100)}%"></u></i><span>${x[2] >= x[3] ? '✓' : `${x[2]}/${x[3]}`}</span></div>`).join('')}</div>` : ''}
     ${rd ? `<div class="pol3">${rankOffer(st, id).map(k => `<button class="btn" data-pol="${k}">${ico(POLS[k].i)}<b>${POLS[k].n}</b><small>${POLS[k].d}</small></button>`).join('')}</div>` : ''}
@@ -43,7 +43,7 @@ function rankModal(st, id) {
     <div class="sub">名人 ${F.length} 位 · ${kinds.length}/10 种</div><div class="folk">${Object.keys(TAL).map(k => { const p = F.find(q => q.tal === k), q = p || C.ppl.filter(x => x.tal === k && !x.ms).sort((a, b) => b.xp - a.xp)[0]; return `<button class="${p ? 'on' : ''}" ${q ? `data-pp="${q.i}"` : 'disabled'} title="${TAL[k].d}">${ico(TAL[k].i)}<b>${TAL[k].m}</b><small>${p ? p.n : q ? `${q.n} ${Math.round(q.xp)}%` : '还没有苗子'}</small><em>${TAL[k].d.replace('从这座城出击，', '出击').replace('守这座城时，', '守城')}</em></button>`; }).join('')}</div>
     <p><small>有天分的人干对口的活学得快，满 100% 就能出师。点人可以看他。</small></p><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = cyBack; m.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { closeModal(); pplShow(+b.dataset.pp); });
-  m.querySelectorAll('[data-pol]').forEach(b => b.onclick = () => { const k = b.dataset.pol, r = rankUp(st, id, k); if (!r) return; campPut(st); closeModal(); sfx('win'); cyRe(); brushTitle(RANKS[C.rank].n, `${campCityName(id)} · 城风「${POLS[k].n}」`); toast(`升为${RANKS[C.rank].n}：金 +${r.gold}，名望 +${r.fame}`); for (const e of CY.ents) if (e.p && Math.random() < 0.7) e.bub = { i: 'loy', t: 2 + Math.random() * 3 }; });
+  m.querySelectorAll('[data-pol]').forEach(b => b.onclick = () => { const k = b.dataset.pol, r = rankUp(st, id, k); if (!r) return; campPut(st); closeModal(); sfx('win'); cyRe(); brushTitle(RANKS[C.rank].n, `${campCityName(id)} · 城风「${POLS[k].n}」`); toast(`升为${RANKS[C.rank].n}：金 +${r.gold}，名望 +${r.fame}${campIsCap(id) ? `，全军${RANKB[C.rank].d}` : ''}`); for (const e of CY.ents) if (e.p && Math.random() < 0.7) e.bub = { i: 'loy', t: 2 + Math.random() * 3 }; });
 }
 function pplShow(i) { const e = CY.ents.find(q => q.key === 'p' + i); if (!e) return toast('他出门在外'); e.in = null; cySel({ e }, true); }
 // ---------- 派活 ----------

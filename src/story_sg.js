@@ -15,11 +15,11 @@ const TAL = {
 // ---------- 城格：六级，每升一级从三项里挑一项「城风」 ----------
 const RANKS = [
   { n: '土城' },
-  { n: '县城', pop: 11, bld: 6, tale: 2 },
-  { n: '郡城', pop: 17, mood: 60, tale: 6 },
-  { n: '州城', pop: 24, folk: 1, tale: 11 },
-  { n: '名都', pop: 31, mood: 70, folk: 3 },
-  { n: '天下名都', pop: 38, folk: 5, tale: 24 },
+  { n: '县城', pop: 10, bld: 5, tale: 1 },
+  { n: '郡城', pop: 14, mood: 55, tale: 3 },
+  { n: '州城', pop: 19, folk: 1, tale: 6 },
+  { n: '名都', pop: 25, mood: 62, folk: 2 },
+  { n: '天下名都', pop: 31, folk: 4, tale: 12 },
 ];
 const POLS = {
   trade: { n: '通商', i: 'gold', d: '每回合金 +3', e: { gold: 3 } }, grain: { n: '劝农', i: 'grain', d: '每回合粮 +3', e: { grain: 3 } }, wen: { n: '文脉', i: 'book', d: '每回合名望 +1，学艺快三成', e: { fame: 1, xp: 0.3 } },
@@ -179,7 +179,7 @@ const STREET = [
 ];
 // ---------- 机制 ----------
 const stFix = (C, st) => { C.ev = C.ev || []; C.ch = C.ch || []; st.sl = st.sl || []; C.pol = C.pol || []; C.rank = C.rank || 0; C.tale = C.tale || 0; for (const p of C.ppl) if (p.ag == null) pplBorn(p, st, Math.random); return C; };
-function pplBorn(p, st, R) { const h = (p.i * 7919 + p.n.charCodeAt(1) * 31) % 100; p.ag = p.a ? 17 + Math.floor(R() * (R() < 0.18 ? 48 : 24)) : 5; p.xp = 0; if (h < 34) p.tal = Object.keys(TAL)[(p.i * 13 + h) % 10]; }
+function pplBorn(p, st, R) { const h = (p.i * 7919 + p.n.charCodeAt(1) * 31) % 100; p.ag = p.a ? 17 + Math.floor(R() * (R() < 0.18 ? 48 : 24)) : 5; p.xp = 0; if (h < 45) p.tal = Object.keys(TAL)[(p.i * 13 + h) % 10]; }
 const ageOf = (p, st) => p.ag + Math.floor((st.turn - (p.b || 0)) * (p.a || p.ag > 10 ? 0.25 : 1.1));
 const folkOf = C => ((C && C.ppl) || []).filter(p => p.ms);
 const folkKinds = C => [...new Set(folkOf(C).map(p => p.tal))];
@@ -204,16 +204,16 @@ function stText(st, id, e, t, o) {  // 填名字；派人的选项里 {G} 是派
 }
 const stProb = (st, id, o) => typeof o[2] === 'string' ? sendP(st, stBest(st, id, o[2]), +o[2][1]) : o[2];
 const stCan = (st, o) => { const c = o[1] || {}; return st.gold >= (c.gold || 0) && st.grain >= (c.grain || 0) && hrLeft(st) >= (c.hr || 0); };
-const EV_CAP = 5, EV_TTL = 3;
-const stN = (st, id, rng) => { const C = st.core[id]; return (campIsCap(id) ? 2 : (rng || Math.random)() < 0.6 ? 1 : 0) + (C.ppl.length >= 22 && campIsCap(id) ? 1 : 0) + fxSum(st, id, 'tale'); };
+const EV_CAP = 3, EV_TTL = 3, XPK = 1.6;
+const stN = (st, id, rng) => { const C = st.core[id]; return 1 + ((rng || Math.random)() < (C.ppl.length >= 22 ? 0.6 : 0.35) ? 1 : 0) + fxSum(st, id, 'tale'); };
 function stPush(st, id, s, r) { const C = st.core[id], nm = {}; for (const k of ['A', 'B', 'C']) if (r[k]) { const p = C.ppl.find(q => q.i === r[k]); nm[k] = { n: p.n, s: p.s }; } const e = { i: C.n++, id: s.id, r, nm, till: st.turn + (s.ch || s.sys ? EV_TTL + 2 : EV_TTL) }; C.ev.push(e); return e; }
-function storySpawn(st, id, rng) {
+function storySpawn(st, id, rng, force) {  // 太守代管的城平时不冒故事，force = 太守报上来的那一件
   const C = stFix(st.core[id], st), sea = st.turn % 4, by = i => C.ppl.find(p => p.i === i);
   // 出师：一回合一个
   const g = C.ppl.find(p => p.a && p.tal && !p.ms && p.xp >= 100 && !p.away && !inEv(C).has(p.i)); if (g && !C.ev.some(e => e.id === 'grad')) stPush(st, id, SB.grad, { A: g.i });
   // 到期的后续
   for (const c of C.ch.slice()) if (c.at <= st.turn) { C.ch.splice(C.ch.indexOf(c), 1); const s = SB[c.id], r = {}; let ok = true; for (const k of ['A', 'B', 'C']) if (s.cast[k] != null) { if (!by(c.r[k])) ok = false; r[k] = c.r[k]; } if (stNeedG(s) && c.r.G && campHas(st, c.r.G)) r.G = c.r.G; if (ok) stPush(st, id, s, r); }
-  let n = stN(st, id, rng); const pool = STORY.filter(s => !s.ch && !s.sys && (s.sea == null || s.sea === sea) && !st.sl.includes(s.id) && !C.ev.some(e => e.id === s.id) && !(s.late && st.turn < s.late));
+  let n = force || (coreFull(st, id) ? stN(st, id, rng) : 0); const pool = STORY.filter(s => !s.ch && !s.sys && (s.sea == null || s.sea === sea) && !st.sl.includes(s.id) && !C.ev.some(e => e.id === s.id) && !(s.late && st.turn < s.late));
   for (let g2 = 0; g2 < 60 && n > 0 && C.ev.length < EV_CAP && pool.length; g2++) { let w = pool.reduce((t, s) => t + (s.w || 1), 0) * rng(), s = pool[0]; for (const q of pool) { w -= q.w || 1; if (w <= 0) { s = q; break; } } pool.splice(pool.indexOf(s), 1); const r = castOf(st, id, s, rng); if (!r) continue; stPush(st, id, s, r); st.sl.push(s.id); if (st.sl.length > 95) st.sl.shift(); n--; }
 }
 function xpAdd(C, p, v) { if (!p || p.ms) return; p.xp = Math.max(0, Math.min(100, (p.xp || 0) + v)); }
@@ -246,13 +246,13 @@ function storyDo(st, id, ei, oi, rng) {  // 选一项，返回 { win, txt, out, 
 }
 function storyExpire(st, id, rng) {  // 没空管的：有太守就替你办一件稳妥的，没有就自己扛过去
   const C = st.core[id]; for (const e of C.ev.slice()) { const by = k => !e.r[k] || C.ppl.some(p => p.i === e.r[k]); if (!by('A') || !by('B') || !by('C')) { C.ev = C.ev.filter(x => x !== e); continue; } if (e.till > st.turn) continue; const s = SB[e.id];
-    if (e.id === 'grad' || e.id === 'elder' || st.gov[id]) { const L = s.o.map((o, i) => [i, o]).filter(([i, o]) => e.id === 'elder' || stCan(st, o) && !(o[1] || {}).hr && (o[1] ? (o[1].gold || 0) <= 2 && st.gold > 12 : true)).sort((x, y) => stProb(st, id, y[1]) - stProb(st, id, x[1])); if (L.length && (e.id !== 'elder' || stCan(st, L[0][1]))) { storyDo(st, id, e.i, L[0][0], rng); continue; } }
+    if (e.id === 'grad' || e.id === 'elder' || st.gov[id] || !coreFull(st, id)) { const L = s.o.map((o, i) => [i, o]).filter(([i, o]) => e.id === 'elder' || stCan(st, o) && !(o[1] || {}).hr && (o[1] ? (o[1].gold || 0) <= 2 && st.gold > 12 : true)).sort((x, y) => stProb(st, id, y[1]) - stProb(st, id, x[1])); if (L.length && (e.id !== 'elder' || stCan(st, L[0][1]))) { storyDo(st, id, e.i, L[0][0], rng); continue; } }
     C.ev = C.ev.filter(x => x !== e); const a = C.ppl.find(p => p.i === e.r.A); if (a) { a.m = Math.max(-40, (a.m || 0) - 10); if (e.id === 'elder') C.ppl = C.ppl.filter(p => p !== a); } clog(st, C, `${s.t}：没人过问，慢慢淡了`); }
 }
 function storyTurn(st, id, rng, notes) {
   const C = stFix(st.core[id], st), acad = coreHas(st, id, 'academy') ? 1 : 0, k = 1 + fxSum(st, id, 'xp');
-  for (const p of C.ppl) { if (p.away) { if (p.away <= st.turn) p.away = 0; else { xpAdd(C, p, p.tal ? 4 : 0); continue; } } if (!p.tal || p.ms) continue; const b = coreB(C, p.j), fit = b && TAL[p.tal].job.includes(b.k); xpAdd(C, p, Math.round(((p.a ? 3 : 2) + (fit ? 5 : 0) + acad + (p.t === 0 || p.t === 4 ? 1 : 0)) * k)); if (p.foe && !C.ppl.some(q => q.i === p.foe)) p.foe = 0; }
-  storyExpire(st, id, rng); storySpawn(st, id, rng); if (rankReady(st, id) && C.rkT !== C.rank) { C.rkT = C.rank; notes.push(`${campCityName(id)}可以升为「${RANKS[C.rank + 1].n}」了，进城挑一项城风`); }
+  for (const p of C.ppl) { if (p.away) { if (p.away <= st.turn) p.away = 0; else { xpAdd(C, p, p.tal ? 4 : 0); continue; } } if (!p.tal || p.ms) continue; const b = coreB(C, p.j), fit = b && TAL[p.tal].job.includes(b.k); xpAdd(C, p, Math.round(((p.a ? 3 : 2) + (fit ? 5 : 0) + acad + (p.t === 0 || p.t === 4 ? 1 : 0)) * k * XPK)); if (p.foe && !C.ppl.some(q => q.i === p.foe)) p.foe = 0; }
+  storyExpire(st, id, rng); storySpawn(st, id, rng); if (coreFull(st, id) && rankReady(st, id) && C.rkT !== C.rank) { C.rkT = C.rank; notes.push(`${campCityName(id)}可以升为「${RANKS[C.rank + 1].n}」了，进城挑一项城风`); }
 }
 // ---------- 城格 ----------
 function rankGoals(st, id) {  // 下一级的条件：[图标, 名, 现在, 要]

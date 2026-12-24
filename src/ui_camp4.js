@@ -59,7 +59,7 @@ function famOver(w) {
   if (win) m.querySelector('#fmOk').onclick = () => {
     closeModal(); if (!B) return famLeave();
     const st = campGet(); FAM.on = false; FAM.B = null; endGameView(); if (!st) return show('menu');
-    campFamedWin(st, S); campAfterBattle(st, B, true, false, false);
+    campFamedWin(st, S); UI.loreFam = S.id; campAfterBattle(st, B, true, false, false);
   };
   else { m.querySelector('#fmRe').onclick = () => { closeModal(); famStart(S, B); }; m.querySelector('#fmQ').onclick = () => { closeModal(); famLeave(); }; }
 }

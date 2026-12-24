@@ -117,7 +117,7 @@ const OUT = [
   ['dig1', 'dig', 'hill', '塌了的古墓', '一场大雨冲塌了山坡，露出半块刻字的石头。', { gold: 1 }, { gold: 4 }, { gold: 7 }], ['dig2', 'dig', 'field', '田里的陶片', '农夫一锄头下去，刨出一片带花纹的陶。', { fame: 1 }, { fame: 1, gold: 2 }, { fame: 3, gold: 2 }], ['dig3', 'dig', 'wood', '半张藏宝图', '酒客拿半张图抵酒钱，图上画着城外那棵歪脖子树。', { gold: 1 }, { gold: 3 }, { gold: 5, xp: 1 }],
   ['drum1', 'drum', 'field', '新兵操练', '新兵走步像一群鸭子，教头请你来敲鼓。', { loy: 1 }, { loy: 2 }, { loy: 2, arms: 2 }], ['drum2', 'drum', 'road', '社火进城', '十里八乡的社火队到了城门口，就缺一个鼓手。', { all: 4 }, { all: 7 }, { all: 10, fame: 1 }], ['drum3', 'drum', 'road', '边军换防', '换防的队伍要从城下过，鼓点要稳，士气要高。', { loy: 1 }, { loy: 2 }, { loy: 3, fame: 1 }],
 ].map(([id, g, at, t, x, r1, r2, r3, z]) => Object.assign({ id, g, at, t, x, r: [null, r1, r2, r3] }, z)), OB = Object.fromEntries(OUT.map(o => [o.id, o]));
-const OUT_TTL = 2, OUT_FULL = 3, outCap = id => campIsCap(id) ? 3 : 2;
+const OUT_TTL = 2, OUT_FULL = 3, outCap = () => 2;
 const outDone = st => st.outs && st.outs.t === st.turn ? st.outs.n : 0, outRate = st => outDone(st) < OUT_FULL ? 1 : 0.5;
 function outSpot(st, id, at, rng) {  // 城墙外、离城近、好认的一格
   const C = st.core[id], T = coreLand(id), R = coreRect(id, C.lv), L = [], ax = coreHall(id).x + 1, ry = coreHall(id).y + 3, t = (x, y) => x < 0 || y < 0 || x >= CN || y >= CN ? -1 : T[y * CN + x];
@@ -130,8 +130,8 @@ function outAdd(st, id, rng) {  // 冒出一件城外的事：最近玩过的小
   const o = L[Math.floor(rng() * L.length)], p = outSpot(st, id, o.at, rng); if (!p) return null; const e = { i: C.n++, id: o.id, x: p[0], y: p[1], till: st.turn + OUT_TTL }; C.out.push(e); st.og.push(o.id); if (st.og.length > 18) st.og.shift(); return e;
 }
 function outTurn(st, id, rng, notes) {
-  const C = st.core[id]; C.out = C.out || []; for (const e of C.out.slice()) if (e.till <= st.turn || !OB[e.id]) { C.out.splice(C.out.indexOf(e), 1); const o = OB[e.id]; if (o && o.th && !st.gov[id]) { const w = stGive(st, id, { r: {} }, o.th, rng); if ((o.g === 'locust' || o.g === 'water') && (C.f || []).length && st.turn % 4 < 3) C.fb = Math.max(-0.4, (C.fb || 0) - 0.15); clog(st, C, `${o.t}：没人去管`); if (w.length) notes.push(`${campCityName(id)}城外「${o.t}」没人管，${w.map(x => `${{ gold: '金', grain: '粮', fame: '名望', loy: '忠诚', face: '民心' }[x[0]] || ''} ${x[1]}`).join('，')}`); } }
-  let n = campIsCap(id) ? 2 : rng() < 0.75 ? 1 : 0; while (n-- > 0) outAdd(st, id, rng);
+  const C = st.core[id]; if (!coreFull(st, id)) { C.out = []; return; } C.out = C.out || []; for (const e of C.out.slice()) if (e.till <= st.turn || !OB[e.id]) { C.out.splice(C.out.indexOf(e), 1); const o = OB[e.id]; if (o && o.th && !st.gov[id]) { const w = stGive(st, id, { r: {} }, o.th, rng); if ((o.g === 'locust' || o.g === 'water') && (C.f || []).length && st.turn % 4 < 3) C.fb = Math.max(-0.4, (C.fb || 0) - 0.15); clog(st, C, `${o.t}：没人去管`); if (w.length) notes.push(`${campCityName(id)}城外「${o.t}」没人管，${w.map(x => `${{ gold: '金', grain: '粮', fame: '名望', loy: '忠诚', face: '民心' }[x[0]] || ''} ${x[1]}`).join('，')}`); } }
+  let n = 1; while (n-- > 0) outAdd(st, id, rng);
 }
 const outText = (id, t) => t.replace('{R}', ((CGEO[id] || {}).r || ['河'])[0]);
 const outWho = (st, id, g) => cityGens(st, id).sort((a, b) => campStat(b)[MG[g].stat] - campStat(a)[MG[g].stat]);
