@@ -310,7 +310,7 @@ const QUESTS = [
     ok: st => campMine(st).length >= 8 },
   { id: 'q12', t: '灭国之战', goal: '攻破一国都城', feat: null, topic: 'goal', reward: { fame: 5 },
     why: '都城（地图上的城垛方块）守军最强，但打下来那个国家就灭亡了，它所有的城一并归你。',
-    ok: st => Object.values(st.rivals).some(r => !r.alive) },
+    ok: st => Object.keys(st.rivals).some(f => !st.rivals[f].alive || (st.vas && st.vas[f])) },
   { id: 'q13', t: '天下归一', goal: '攻破其余四国的都城', feat: null, topic: 'goal', reward: {},
     why: '这就是最终目标。30 年为限，越快结局评价越高；斩杀多还是释放多，决定你是「乱世霸王」还是「仁德之君」。',
     ok: st => st.over === 'win' },
@@ -759,7 +759,7 @@ function campResolve(st, B, res, rng) {
       if (HIST[B.cityId]) (st.hist = st.hist || {})[B.cityId] = 1;
       out.captured = true; st.stats.captured++;
       for (const f in st.rivals) if (st.rivals[f].alive && RIVAL_LORD[f].like === 'strong') addRel(st, f, 2);
-      if (Object.values(st.rivals).every(r => !r.alive)) { st.over = 'win'; campLog(st, '四方诸侯尽灭，天下归一！'); }
+      if (Object.keys(st.rivals).every(f => !st.rivals[f].alive)) { st.over = 'win'; campLog(st, '四方诸侯尽灭，天下归一！'); }
     } else {
       if (!campTr(st).stubborn) st.fame = Math.max(0, st.fame - 1);
       if (U && !B.quick) { U.hp--; if (U.hp <= 0) { campUnitDie(st, U); out.msg = `进攻${name}失利，${campUnitName(st, U)}全军覆没`; } }
@@ -997,7 +997,7 @@ function campEndTurn(st, rng) {
       campLog(st, `${who}攻占了${campCityName(id)}。`); notes.push(`${fname(f)}攻占${campCityName(id)}`); continue;
     }
     const fd = st.feud[f] && st.feud[f].until > st.turn && st.rivals[st.feud[f].with] && st.rivals[st.feud[f].with].alive ? st.feud[f].with : null;
-    const foes = nb.filter(n => { const o = st.owner[n]; return o && o !== 'me' && o !== f && !campIsCap(n) && (fd ? o === fd : true) && !(HZF && hzIn(st, o)); });
+    const foes = nb.filter(n => { const o = st.owner[n]; return o && o !== 'me' && o !== f && !campIsCap(n) && (fd ? o === fd : true) && !(HZF && hzIn(st, o)) && !(st.rp && st.rp[f < o ? f + '|' + o : o + '|' + f]) && !(st.vas && st.vas[o]); });
     if (foes.length && rng() < (fd ? 0.4 : 0.08)) {
       const id = foes[Math.floor(rng() * foes.length)], o = st.owner[id], def = st.units.some(r => r.side === o && r.at === id);
       moves.push({ from, to: id, f, war: 1 });
@@ -1006,9 +1006,9 @@ function campEndTurn(st, rng) {
       continue;
     }
     // 向你进军：开局 6 回合后；盟友、停战不来；关系好的少来
-    const r = st.rel[f] || 0, rf = r >= 60 ? 0.25 : r >= 25 ? 0.5 : r <= -50 ? 1.4 : 1;
+    const r = st.rel[f] || 0, rf = r >= 60 ? 0.25 : r >= 25 ? 0.5 : r <= -50 ? 1.4 : 1, hf = st.host && st.host[f] > st.turn ? 0.3 : 1;
     const busy = st.units.filter(x => x.side !== 'me' && x.target).length + st.pending.length >= (HZF ? 2 : 1);
-    const p = (D.raid + (st.flags.alarm || 0) + (st.flags['hate_' + f] ? 0.08 : 0) + Math.min(0.12, campMine(st).length * 0.008)) * rf + (HZF ? 0.12 : 0);
+    const p = (D.raid + (st.flags.alarm || 0) + (st.flags['hate_' + f] ? 0.08 : 0) + Math.min(0.12, campMine(st).length * 0.008)) * rf * hf + (HZF ? 0.12 : 0);
     if (st.turn >= (D.raidStart || 6) && !st.ally[f] && !((st.truce[f] || 0) > st.turn) && st.turn - st.lastRaid >= (HZF ? 1 : 2) && !busy && rng() < p) {
       let best = null;
       for (const id of campMine(st)) { const path = campNeighbors(u.at).includes(id) ? [] : campPath(st, f, u.at, id, 4); if (path && (!best || path.length < best.path.length || (path.length === best.path.length && !campIsCap(id)))) best = { id, path }; }
@@ -1027,7 +1027,7 @@ function campEndTurn(st, rng) {
     if (!st.ally[f] && st.rel[f]) st.rel[f] += st.rel[f] > 0 ? -1 : 1;
     if (st.ally[f]) {
       st.rel[f] -= 1;
-      if (st.rel[f] < 30 || (!st.wed[f] && !campTr(st).faithful && rng() < RIVAL_LORD[f].betray)) {
+      if (!(st.vas && st.vas[f]) && (st.rel[f] < 30 || (!st.wed[f] && !campTr(st).faithful && rng() < RIVAL_LORD[f].betray))) {
         st.ally[f] = 0; addRel(st, f, -40); st.lastRaid = -9; st.flags['hate_' + f] = 1;
         campLog(st, `${campLord(st, f).name}背弃盟约！`); notes.push(`${campLord(st, f).name}背弃盟约`);
       } else if (rng() < 0.15) {

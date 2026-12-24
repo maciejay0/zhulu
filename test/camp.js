@@ -1,11 +1,12 @@
 // 征战整局自动模拟（v2.8 军团棋子）：简单策略自动玩，看节奏、经济、敌军行军、结局分布（战斗胜负按难度给概率）
 const fs=require('fs'),path=require('path');
 const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
-fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+'\n'+rd('city5_sg.js')+'\n'+rd('story_sg.js')+'\n'+rd('mini_sg.js')+'\n'+rd('lite_sg.js')+'\n'+rd('lore_sg.js')+'\n'+rd('life_sg.js')+`
+fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+'\n'+rd('city5_sg.js')+'\n'+rd('story_sg.js')+'\n'+rd('mini_sg.js')+'\n'+rd('lite_sg.js')+'\n'+rd('lore_sg.js')+'\n'+rd('life_sg.js')+'\n'+rd('pact_sg.js')+`
 ;(()=>{
  const N=+process.argv[2]||200, diff=process.argv[3]||'normal', scen=process.argv[4]||'s190', verbose=process.argv[5]==='v';
  const P={easy:0.72,normal:0.58,hard:0.45}; const res={}, A={turns:[],gold:[],gens:[],raids:[],evs:[],units:[],sieges:[],pers:[],lords:[],sw:[],gov:[],left:[],bat:[],half:[],after:[],amb:[],hzl:[],cx:[]}, CH={}, AM={}, AN={}, HZS={warn:0,on:0,halfN:0,halfLost:0}; const LT=[], QK=[0,0], QKK={}, CR=[]; const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1]; const ach={}, BL={}, QN={}, CORE_ANY=false, FD={n:0,v:0,feed:0}, GR=[0,0], GT=[], OT={n:0,g:0,r:0}, TL={n:0,g:0,f:0,r:0,ids:{},rk:[],fk:[]}, POP=[0,0,0,0], WED=[0,0];
  const avg=a=>(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length)).toFixed(1);
+ const PC={env:{},yes:{},vas:0,city:0,spy:0,r:{},end:0,ev:{}};
  const LV={sick:0,n:0,v:0,who:{},leg:{}};
  for(let k=0;k<N;k++){
   const fac=PLAYABLE_FACTIONS[k%5]; const LL=LEADERS.filter(l=>l.faction===fac); const st=campNew(fac,diff,scen,LL[Math.floor(k/5)%LL.length].id); let half=0,bHalf=0,hz0=0,mass=0,cx=0; let guard=0, raid=0, sieges=0, pers=0, lords=0;
@@ -75,6 +76,10 @@ fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+
      if(st.over) break;
    }
    if(st.over) break;
+   if(!process.env.NOPACT&&!st.over){ pactFix(st);
+     if(st.env){ const e=st.env; PC.env[e.k]=(PC.env[e.k]||0)+1; const I=e.D.it; let yes=e.k==='submit'||(e.k==='sue'&&(I.city||I.gold))||e.k==='trade'||(e.k==='aid'&&st.gold>14&&st.grain>20)||(e.k==='demand'&&campMine(st).length<8&&!e.D.me.city&&st.gold>12)||e.k==='joint'; if(dealBad(st,e.f,e.D)) yes=false; envoyEnd(st,yes?'yes':'no'); if(yes) PC.yes[e.k]=(PC.yes[e.k]||0)+1; if(yes&&I.city) PC.city++; }
+     for(const f of pactLive(st)){ if(st.over) break; if(!vasWhy(st,f)&&!dealTalk(st,f)&&st.acts.orders>0){ const D=dealNew(); D.it.vas=1; if(dealScore(st,f,D)>=0){ const r=dealTry(st,f,D); if(r&&r.ok) PC.vas++; } } }
+     if(!st.over&&!st.spy&&!st.cap&&st.gold>16&&(st.acts.orders=Math.max(1,st.acts.orders))&&Math.random()<.5){ const m=spyMen(st)[spyMen(st).length-1], k=['rumor','aid','forge','bribe'][Math.floor(Math.random()*4)], T=k==='bribe'?spyCities(st):spyPairs(st,k); if(m&&T.length&&spySend(st,k,m,T[Math.floor(Math.random()*T.length)])) PC.spy++; } while(st.pq.length){ const q=st.pq.shift(); PC.r[q.r]=(PC.r[q.r]||0)+1; } if(st.over) break; }
    if(process.env.LIFE){ st.life=1; for(const n of (st.sick||[]).slice()){ LV.sick++; const q=lifeOf(st,n); lifeCare(st,n,q.k>=2?(Math.random()<.5?'work':'leave'):st.gold>lifeDoc(st)+6?'doc':'rest'); } while((st.bye||[]).length){ const e=st.bye[0],o=lifeLegs(st,e); LV[e.how]++; LV.who[e.n]=(LV.who[e.n]||0)+1; const k=o[0]; LV.leg[k]=(LV.leg[k]||0)+1; lifeLeg(st,0,k); } }
    const h0=st.hz&&st.hz.p; const t=campEndTurn(st); if(!h0&&st.hz&&st.hz.p==='warn') HZS.warn++; if(st.hz&&st.hz.p==='on'&&h0!=='on') HZS.on++; if(t.ev&&(t.ev.chain||['lh1','jz1'].includes(t.ev.id))) CH[t.ev.id]=(CH[t.ev.id]||0)+1; if(st.hz&&st.hz.p==='on') hz0++; lords+=t.notes.filter(x=>x.includes('继位')).length;
    if(t.ev){ const ok=t.ev.opts.map((o,i)=>i).filter(i=>!t.ev.opts[i].ok||t.ev.opts[i].ok(st)); if(ok.length) campChoose(st,t.ev,ok[Math.floor(Math.random()*ok.length)]); }
@@ -90,4 +95,5 @@ fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+
  console.log('  要事/季（每3回合）',LT.map(a=>avg(a)).join(' '),'| 大战',(QK[0]/N).toFixed(1),'速战',(QK[1]/N).toFixed(1),JSON.stringify(QKK));
  if(process.argv[5]) console.log('  建筑',JSON.stringify(BL),'委托',JSON.stringify(QN),'\\n  平均人口',(POP[0]/POP[1]).toFixed(1),'最多',POP[3],'心情',(POP[2]/POP[1]).toFixed(0),'成亲',WED[0],'生子',WED[1]); if(process.argv[5]) console.log('  恩怨',JSON.stringify(CH),'\\n  志向',Object.keys(AN).map(l=>l+' '+(AM[l]||0)+'/'+AN[l]).join(' '));
  if(process.env.LIFE) console.log('生死：每局病倒',(LV.sick/N).toFixed(2),'病故',(LV.n/N).toFixed(2),'战死',(LV.v/N).toFixed(2),JSON.stringify(LV.leg),JSON.stringify(Object.entries(LV.who).sort((a,b)=>b[1]-a[1]).slice(0,12)));
+ console.log('纵横：来使/局',JSON.stringify(Object.fromEntries(Object.entries(PC.env).map(([k,v])=>[k,+(v/N).toFixed(2)]))),'答应',JSON.stringify(Object.fromEntries(Object.entries(PC.yes).map(([k,v])=>[k,+(v/N).toFixed(2)]))),'我提称臣',(PC.vas/N).toFixed(2),'割城',(PC.city/N).toFixed(2),'密使',(PC.spy/N).toFixed(2),JSON.stringify(PC.r));
 })();`);
