@@ -1392,6 +1392,29 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 }
 @media(min-width:640px) and (max-height:480px){.mtui{padding:12px 56px 12px 56px}.mtsay{font-size:17px;padding:8px 12px;min-height:0}.mtnm>b,.ft-brush .mtnm>b{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.mtart,.mtart img,.mtui,.meet.shake .mtart{animation:none}.mtsay.typing i{animation:none;opacity:1}}
+/* ===== v5.4 进屋 ===== */
+#room{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;background:#17100a;color:#f3e6cc;overflow:hidden}#room.on{display:flex}
+#rmSt{position:relative;flex:1;min-height:0;overflow:hidden}#rmIn{position:absolute}#rmIn[data-l="1"]>:is(img,.rmp){filter:saturate(.9) brightness(.92)}#rmIn[data-l="0"]>:is(img,.rmp){filter:saturate(.6) brightness(.9)}#rmIn[data-l="4"]>:is(img,.rmp){filter:saturate(1.1) brightness(1.04)}
+.rmbg,.rmfg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.rmfg{z-index:3}.rmli{position:absolute;inset:0;background:#1a2438;mix-blend-mode:multiply;z-index:4;pointer-events:none;opacity:0;transition:opacity .6s}
+.rmp{position:absolute;width:0;height:0;cursor:pointer;animation:rmin .5s ease-out both}.rmp.rmf{z-index:2}.rmp canvas{position:absolute;left:0;bottom:0;transform:translateX(-50%);transform-origin:50% 100%;display:block}.rmp u{position:absolute;left:-52px;top:-9px;width:104px;height:20px;border-radius:50%;background:#1a100855;filter:blur(3px)}
+@keyframes rmin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rmp canvas{animation:rmb 3.4s ease-in-out infinite}@keyframes rmb{50%{transform:translateX(-50%) scaleY(1.012)}}
+.rmp.sp canvas{filter:drop-shadow(0 0 9px #ffe08aaa)}.rmp[data-m=joy] canvas,.rmp[data-m=proud] canvas{animation:rmj .5s ease-in-out infinite alternate}@keyframes rmj{from{transform:translateX(-50%) rotate(-1.4deg)}to{transform:translateX(-50%) translateY(-7px) rotate(1.4deg)}}
+.rmp[data-m=angry] canvas{animation:rma .16s linear infinite alternate}@keyframes rma{from{transform:translateX(calc(-50% - 1.6px))}to{transform:translateX(calc(-50% + 1.6px))}}.rmp[data-m=sad] canvas,.rmp[data-m=worry] canvas{animation:rms 2.4s ease-in-out infinite}@keyframes rms{0%,100%{transform:translateX(-50%) scaleY(.985) rotate(-.8deg)}50%{transform:translateX(-50%) scaleY(.97) rotate(.8deg)}}
+.rmp.hop canvas{animation:rmh .42s ease-out infinite alternate}@keyframes rmh{to{transform:translateX(-50%) translateY(-20px)}}
+#rmBub{position:absolute;inset:0;z-index:6;pointer-events:none}.rb{position:absolute;padding:8px 12px 9px;border-radius:14px;background:#fbf2dc;color:#2a1c10;font-family:var(--kai,serif);font-size:17px;line-height:1.42;box-shadow:0 4px 14px #0007;border:2px solid #7a5a34;transition:opacity .3s;animation:rbi .22s ease-out both}.rb b{display:flex;align-items:center;gap:4px;font:700 12px/1.3 var(--kai,serif);color:#8a5a24}.rb b .mkv{width:15px;height:15px}.rb b .ico{width:14px;height:14px;color:#b83424!important}.rb::after{content:'';position:absolute;left:calc(var(--tx,50%) - 7px);bottom:-9px;width:13px;height:13px;background:#fbf2dc;border:solid #7a5a34;border-width:0 2px 2px 0;transform:rotate(45deg)}.rb.old{opacity:.55}.rb.old::after{display:none}
+@keyframes rbi{from{opacity:0;transform:translateY(8px) scale(.94)}}.rb.joy,.rb.proud{border-color:#d09a2a}.rb.worry{border-color:#4a7a9a}.rb.sad{border-color:#6a7488}.rb.angry{border-color:#c03a24}.rb.angry::after{border-color:#c03a24}.rb.joy::after,.rb.proud::after{border-color:#d09a2a}.rb.worry::after{border-color:#4a7a9a}.rb.sad::after{border-color:#6a7488}
+#rmTop{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:linear-gradient(#1d120af0,#1d120aa8)}
+.rmmor{display:flex;flex-direction:column;gap:3px;padding:4px 10px 6px;border-radius:12px;background:#120b06c8;border:1.5px solid var(--c);color:#f3e6cc;min-width:112px}.rmmor span{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rmmor b{font-size:13px;color:var(--c)}.rmmor em{font-style:normal;font-size:13px;font-weight:700}.rmmor i,.mrt i{display:block;height:6px;border-radius:3px;background:#0008;overflow:hidden;position:relative}.rmmor u,.mrt u{display:block;height:100%;background:var(--c)}
+#rmBar{position:relative;z-index:5;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#2c2014,#1c140c);border-top:1.5px solid #a07c45}.rmcap{display:flex;align-items:center;gap:8px;min-height:24px;font-size:13.5px}.rmcap span{display:flex;align-items:center;gap:5px}.rmcap .hi{color:#ffe9b8}.rmcap .ico{width:16px;height:16px}.mk{font-style:normal;font-size:12px;padding:2px 9px;border-radius:9px;background:#4a3a24;flex:none}.mk.joy,.mk.proud{background:#7a5a14;color:#ffe9a0}.mk.worry{background:#24465c}.mk.sad{background:#3c4456}.mk.angry{background:#7a2414}
+.rmact{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}.rmact .btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px}.rmact .ico{width:22px;height:22px}.rmact .btn.pri>.ico{color:#3a2408!important}.rmact b{font-size:14px}.rmact small{font-size:11px;opacity:.85;font-weight:normal}.rmact .btn:disabled{opacity:.5}.rmd{margin:7px 0 0;font-size:12px;opacity:.75;line-height:1.45}
+.rmdoor{position:absolute;inset:0;z-index:9;background:#0c0704;opacity:0;pointer-events:none}#room.in .rmdoor{animation:rmd .7s ease-out both}@keyframes rmd{from{opacity:1}to{opacity:0}}#room.in #rmSt{animation:rmz .7s ease-out both}@keyframes rmz{from{transform:scale(1.14)}to{transform:none}}
+.rmls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:6px 0 10px}.rmls button{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:1.5px solid #a07c45;background:#1d1610;color:#f3e6cc;text-align:left;padding:0;cursor:pointer}.rmls img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.rmls span{display:flex;flex-direction:column;padding:6px 10px 8px}.rmls b{font-size:16px;color:#ffe08a}.rmls small{font-size:12px;line-height:1.35;opacity:.85}.rmls .no img{filter:grayscale(1) brightness(.6)}
+.mrt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:4px 0 10px}.mrt>b{font-size:34px;color:var(--c)}.mrt i{height:12px;border-radius:6px}.mrt s{position:absolute;top:0;bottom:0;width:2px;background:#fff9}.mrt span{color:var(--c);font-weight:700}.fd2.mrl{grid-template-columns:1fr}.mrl .g{color:#a6e68a}.mrl .b{color:#ff9a86}
+.rmbook{text-align:center}.rmbook h3{font-size:26px;margin:4px 0}.rmbook p{text-align:left}
+@media(min-width:760px){.rmact{display:flex;justify-content:center}.rmact .btn{min-width:150px}.rmcap{justify-content:center;font-size:15px}.rmd{text-align:center}.rb{font-size:19px;padding:10px 15px 11px}#rmTop{padding-left:16px;padding-right:16px}}
+@media(max-width:759px){.rmcap{min-height:40px}.rmd{min-height:35px}#rmTop .cyhave{display:none}}
+@media(max-height:480px){.rmd{display:none}.rmact .btn{flex-direction:row;padding:5px 10px;gap:6px;min-width:0}#rmBar{padding-top:5px}}
 </style>
 </head>
 <body>
@@ -1417,7 +1440,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.3.1</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.4.2</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -1544,6 +1567,7 @@ const PEOPLE_ART = {"丹阳兵": "a/69668b9f6975.webp", "丹阳兵_f": "a/bba5d7
 const CITY_SPR = {"academy": "a/3e898f27b87b.webp", "arch": "a/4affe81e87e9.webp", "barracks": "a/ba6b9ebae9d8.webp", "clinic": "a/db6b6ed650c2.webp", "f0": "a/c76524ddd4b0.webp", "f1": "a/6bf40ce362a4.webp", "f2": "a/d3fbad349dac.webp", "f3": "a/921f10bd705a.webp", "farm": "a/8d70c00b7bed.webp", "gate": "a/078e3c453a43.webp", "hall": "a/38d64f8f3ded.webp", "house1": "a/8f1d33940f71.webp", "house2": "a/025797e0d90a.webp", "house3": "a/f3ff32e54286.webp", "market1": "a/a4928d04d7fc.webp", "market2": "a/34a962735ec4.webp", "p_farmer": "a/3f65c6e75229.webp", "p_kid": "a/a12d3ffe6870.webp", "p_merchant": "a/51d7cf78feb9.webp", "p_old": "a/aa9c954903ca.webp", "p_scholar": "a/57a3675f4d47.webp", "p_smith": "a/ef4bb17c43dc.webp", "p_soldier": "a/63862d23f998.webp", "p_woman": "a/bba102fd4580.webp", "stage": "a/6f01ac935bba.webp", "tavern": "a/d13d014a4be9.webp", "temple": "a/73bdc2be40f6.webp", "tower": "a/dff756ec5858.webp", "wallface": "a/ef90db6b97fc.webp", "wallseg": "a/d514164fa4e4.webp", "workshop": "a/606254d7c766.webp"};
 const MINI_SPR = {"angler": "a/467a4aa95050.webp", "archer": "a/408280dbd0b4.webp", "b0": "a/4b369225adf8.webp", "b1": "a/2f4b2069360c.webp", "b2": "a/5ee06ace5665.webp", "barrel": "a/7ec3e08b4a19.webp", "berry": "a/bb4a579a197c.webp", "bi": "a/b680b7bc1a58.webp", "boar": "a/b3310f06c3bc.webp", "boat": "a/09afe3a23540.webp", "carp": "a/e2f388d79105.webp", "cart": "a/3b22e7022902.webp", "chest": "a/7efa61d80c6b.webp", "coin": "a/82c447e63594.webp", "crane": "a/a27e45f9333b.webp", "crate": "a/5e79dbb19943.webp", "deer": "a/20095fbeeedb.webp", "ding": "a/12cf4a3ad91d.webp", "drum": "a/9e6d616448d9.webp", "f0": "a/a9224f411e86.webp", "f1": "a/6034e82024c4.webp", "f2": "a/ff5a8a465a48.webp", "f3": "a/8f3b42e1d46b.webp", "frog": "a/1c6c218381b4.webp", "gong": "a/122782f7a4a9.webp", "hare": "a/23380aa57cff.webp", "leaf0": "a/d63a12d81e06.webp", "leaf1": "a/cd4cc212c8aa.webp", "leaf2": "a/dd05561ded21.webp", "locust": "a/823c5e299680.webp", "rider": "a/a676f71d1f0f.webp", "rock": "a/cc2fba092afa.webp", "u0": "a/ed357c08fc8f.webp", "u1": "a/2181646d56d3.webp", "u2": "a/9378d404b81f.webp", "wheat": "a/4d8d66a6f968.webp"};
 const LORD_ART = {"刘备": "a/84bfddc84ff2.webp", "刘备_o": "a/8cc37377c860.webp", "司马懿": "a/4abc618335e1.webp", "司马懿_o": "a/4f8b40027364.webp", "姜维": "a/49f97927d05e.webp", "姜维_o": "a/e2e22609c59b.webp", "孙坚": "a/c9270a9c9a05.webp", "孙坚_o": "a/dfe65bb01562.webp", "孙权": "a/d3e84e2682b9.webp", "孙权_o": "a/165c9855b28b.webp", "孙策": "a/0fa061e3b77a.webp", "孙策_o": "a/0f8b91450053.webp", "孟获": "a/62a41b6889d5.webp", "孟获_o": "a/878d769f1747.webp", "曹丕": "a/46adeae64c87.webp", "曹丕_o": "a/0e83604b3e13.webp", "曹操": "a/c26e6aa7bdeb.webp", "曹操_o": "a/34ce7615877e.webp", "王允": "a/9c25b4e1b972.webp", "王允_o": "a/bd11204ed2c3.webp", "董卓": "a/fa7b5b1311f4.webp", "董卓_o": "a/54116a369fc7.webp", "袁绍": "a/ef6bee97ded8.webp", "袁绍_o": "a/72a4d9947693.webp", "诸葛亮": "a/32c5edb568fb.webp", "诸葛亮_o": "a/c897db8b8838.webp", "马超": "a/497bd01bded6.webp", "马超_o": "a/f3510f8695d7.webp"};
+const ROOM_ART = {"barracks": "a/67684346cd7f.webp", "barracks_f": "a/674e0e4ef078.webp", "hall": "a/21cd9fc0af9d.webp", "hall_f": "a/5e70658ac769.webp", "market": "a/fbbc6c38d141.webp", "market_f": "a/8b44f64a8cc8.webp", "tavern": "a/e65fd1e8d7ed.webp", "tavern_f": "a/85490fae1a7a.webp"};
 const BRUSH_FONT = 1;
 // ===== 立绘提示词 =====
 const SRC_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -3115,6 +3139,7 @@ const campLord = (st, f) => { const L = LORD_LINE[f]; return L[Math.min(L.length
 function campLordIdx(st, f, year) {
   const L = LORD_LINE[f]; let i = 0;
   while (i < L.length - 1 && (year > L[i].until || (st.gens || []).includes(L[i].name) || ['slain', 'dead'].includes((st.boss || {})[L[i].name]))) i++;
+  if ((st.gens || []).includes(L[i].name)) { for (let k = i - 1; k >= 0; k--) if (!(st.gens || []).includes(L[k].name) && !['slain', 'dead'].includes((st.boss || {})[L[k].name])) return k; }  // 下一任已在你帐下：上一任接着当
   return i;
 }
 // 战场地形
@@ -3375,7 +3400,7 @@ const QUESTS = [
     ok: st => campMyUnits(st).some(u => u.gens.length > 0) },
   { id: 'q4', t: '修建城池', goal: '在都城里修一座建筑（点都城 → 建造）', feat: 'ops', topic: 'build', reward: { gold: 4 },
     why: '都城是一座活的城：<b>民居</b>住人，人去<b>市集</b>、<b>农田</b>干活，城里才有产出。点「建造」，选建筑，会自动停在最好的一块地上。每回合有几队工匠，不花政令。',
-    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].b.length > 4) },
+    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].b.filter(b => b.i !== st.core[id].gift).length > 4) },
   { id: 'q5', t: '任命太守', goal: '任命一位太守（点自己的城 → 太守）', feat: null, topic: 'gov', reward: { gold: 4 },
     why: '没去打仗的名将可以当<b>太守</b>：政治高的多收金粮，智力高的涨名望，武力高的守城更稳。闲着的名将会掉忠诚，当太守反而会涨。',
     ok: st => Object.keys(st.gov).length >= 1 },
@@ -3475,10 +3500,12 @@ function campPersuade(st, uid, city, rng) {
   const ch = CHAL.find(c => c.id === city), p = campPersuadeChance(st, u, city), ok = rng() < p;
   if (ok) {
     st.owner[city] = 'me'; u.at = city; delete st.siege[city]; st.stats.captured++;
+    const ow = ownGuard(st, ch) && !(st.saved || {})[city], self = ch.boss === campLead(st).name; if (ow) { (st.saved = st.saved || {})[city] = 1; const r = !self && !st.rivals[genFac(ch.boss)] && campFree(st, ch.boss) ? gainGen(st, ch.boss, '率部归队', 75) : ''; campLog(st, `${ch.place}守军里应外合，围城的敌军退了。`); return { ok, p, msg: `${self ? '守军' : ch.boss}里应外合，${ch.place}不战解围。${r}` }; }
     const r = (st.gens.includes(ch.boss) || ['slain', 'left', 'dead'].includes(st.boss[ch.boss])) ? '' : gainGen(st, ch.boss, '开城归顺', 65);
     campLog(st, `${ch.boss}被说动，献出${ch.place}。`); return { ok, p, msg: `${ch.boss}开城归顺，${ch.place}不战而下。${r}` };
   }
-  st.alert[city] = st.turn + 4; campLog(st, `劝降${ch.place}不成，守军加强戒备。`);
+  st.alert[city] = st.turn + 4; if (ownGuard(st, ch) && !(st.saved || {})[city]) { campLog(st, `往${ch.place}城里送信不成，围城的敌军加强戒备。`); return { ok, p, msg: `信使没能混进${ch.place}，围城的敌军加强戒备（4 回合内名将 +1）。` }; }
+  campLog(st, `劝降${ch.place}不成，守军加强戒备。`);
   return { ok, p, msg: `${ch.boss}斩了来使，守军加强戒备（4 回合内名将 +1，劝降更难）。` };
 }
 // 敌国军团
@@ -3570,21 +3597,23 @@ function campArmyMods(st, gens) {
   return { me: mergeMods(...me), opp: mergeMods(...opp) };
 }
 // 一场战斗的全部参数：attack（攻城）/ defense（守城）/ rebel（平叛）
-function campBattle(st, kind, cityId, byFac, uid) {
+function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上没你的事，也想扮当年攻城的人
   const D = DIFFS[st.diff] || DIFFS.normal, tier = campTier(st);
   const U = kind === 'attack' ? campUnitById(st, uid) : (kind === 'defense' || kind === 'rebel') ? campUnitAt(st, cityId, 'me') : campUnitById(st, uid) || campMyUnits(st)[0];
   const gens = U ? U.gens.slice() : [];
   const tm = campTechMods(st), am = campArmyMods(st, gens);
   const buff = st.buff || {}, C4 = camp4Mods(st, kind, CITY_TERRAIN[cityId]);
-  let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '';
+  let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '', extraFlip = [];
   const lvl = l => { const order = ['easy', 'normal', 'hard'], k = Math.max(0, Math.min(2, order.indexOf(l) + D.lvShift)); return order[k]; };
-  const ch = CHAL.find(c => c.id === cityId), H = kind === 'attack' ? histOf(st, cityId) : null, meFac = H ? LEADER_BY_ID[H.leader].faction : st.fac;
+  const ch = CHAL.find(c => c.id === cityId), role = kind === 'attack' ? histRole(st, cityId) : null, H = kind === 'attack' && (role || replay) ? histOf(st, cityId) : null, flip = role === 'def' ? HDEF[cityId] : null, RS = kind === 'attack' && !H && !campIsCap(cityId) ? resOf(st, cityId) : null, meFac = H && !role ? LEADER_BY_ID[H.leader].faction : st.fac;
+  // 牌局讲历史，地图讲你这一局，两边分开：守将在不在你帐下，都照样去救他（只有守将就是你自己时例外）。join：地图上他还没有主，赢了就归队
+  const saveN = (flip || RS) && ch.boss !== campLead(st).name ? ch.boss : null, joinN = !!saveN && !st.rivals[genFac(saveN)] && canJoin(st, saveN, st.owner[cityId]), sideN = flip ? saveN ? flip.side : `${campLead(st).name}军` : '';
   if (kind === 'duel') {
     boss = byFac; const pc = CARDS.find(c => c.name === boss && c.copies > 0); faction = pc ? pc.faction : 'shu';
     const pr = PRESETS.find(p => p.faction === faction); deck = pr ? presetDeck(pr) : defaultDeck(faction);
     level = lvl('normal'); title = `与${boss}比试`; rules = [`打赢了，${boss}就心服口服地加入你`]; style = '单挑比武，不涉城池';
   } else if (kind === 'rebel') {
-    boss = '张角'; faction = 'qun'; deck = presetDeck(PRESETS.find(p => p.id === 'qun_huangjin')); deck.leader = 'qun_zhangjiao';
+    boss = campLead(st).name === '张角' ? '于吉' : '张角'; faction = 'qun'; deck = presetDeck(PRESETS.find(p => p.id === 'qun_huangjin')); deck.leader = 'qun_zhangjiao';
     level = 'easy'; title = `${campCityName(cityId)} · 黄巾余党作乱`; rules = ['黄巾余党：打赢就能平定叛乱，输了这座城会脱离你'];
     style = '流寇成群，人多势众';
   } else if (campIsCap(cityId)) {
@@ -3596,12 +3625,18 @@ function campBattle(st, kind, cityId, byFac, uid) {
   } else {
     const o = st.owner[cityId];
     boss = ch.boss; level = lvl(campLevel(st.fac, cityId));
-    if (!o || o === 'me' || H) {  // 中立城、史实大战：原守将、原牌组和特殊规则
+    if (flip) {  // 解围：守将是自己人，对手是史上来攻的那一方
+      const hd = histDeck(H); boss = flip.foe; faction = hd.faction; deck = hd; oppMods = mergeMods(ch.mods[0], flip.opp); extraFlip = [ch.mods[1] || {}, flip.me || {}];
+      rules = [!saveN ? `${H.side}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${H.side}围在${ch.place}，去救他！${joinN ? '打赢了他就归队' : campHas(st, saveN) ? '打赢了他忠诚 +15，名望 +3、金 +4' : '打赢了名望 +3、金 +4'}`].concat(ch.rules.filter(t => !/以逸待劳|坚壁/.test(t)).map(swapRule)); style = `${H.side}：${H.cast.join('、')}`; title = `${ch.place} · ${H.name}`;
+    } else if (RS) {  // 自家守将，史上没有名战：一样是解围，用你自己的牌组
+      deck = presetDeck(PRESETS.find(p => p.id === RS.preset)); if (RS.leader) deck.leader = RS.leader; faction = deck.faction || LEADER_BY_ID[deck.leader].faction; boss = RS.foe; const gm = Object.assign({}, RS.me || ch.mods[1] || {}); delete gm.lives; extraFlip = [gm]; const more = mergeMods(RS.opp, RS.held && !ch.small ? { draw: 1 } : null); oppMods = mergeMods(RS.me ? null : ch.mods[0], more);
+      rules = [`${!saveN ? `${RS.host}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${RS.host}${RS.held ? '困' : '围'}在${ch.place}，去救他！${joinN ? '打赢了他就归队' : campHas(st, saveN) ? '打赢了他忠诚 +15，名望 +3、金 +4' : '打赢了名望 +3、金 +4'}`}`].concat(RS.rules || ch.rules.map(swapRule)); if (more.draw || more.heroPlus) rules.push(`来势汹汹：对手${[more.draw ? `开局多抽 ${more.draw} 张` : '', more.heroPlus ? `名将 +${more.heroPlus}` : ''].filter(Boolean).join('、')}`); style = RS.host; title = `${ch.place} · 解围`;
+    } else if (!o || o === 'me' || H) {  // 中立城、史实大战：原守将、原牌组和特殊规则
       faction = ch.faction; deck = chalDeck(ch); oppMods = JSON.parse(JSON.stringify(ch.mods[1] || {})); persona = ch.persona || {};
       rules = ch.rules.slice(); style = ch.style; title = `${ch.place} · ${ch.title}`;
     } else {  // 被敌国占了：守将不变，但换成那个国家的兵
       const R = campLord(st, o); faction = o; deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader;
-      oppMods = {}; title = `${ch.place} · ${FACTIONS[o].full}驻军`; rules = [`此城已归${FACTIONS[o].full}，${ch.boss}率${FACTIONS[o].full}兵马驻守`]; style = `${FACTIONS[o].full}的${PRESETS.find(p => p.id === R.preset).name}`;
+      oppMods = {}; title = `${ch.place} · ${FACTIONS[o].full}驻军`; boss = garrison(st, o, ch); rules = [`此城已归${FACTIONS[o].full}，${boss}率兵驻守`]; style = `${FACTIONS[o].full}的${PRESETS.find(p => p.id === R.preset).name}`;
     }
     if (tier) { oppMods = mergeMods(oppMods, { heroPlus: tier }); rules.push(`乱世渐深：守军名将 +${tier}`); }
     if (kind === 'defense') {
@@ -3614,7 +3649,7 @@ function campBattle(st, kind, cityId, byFac, uid) {
   // 敌军军团：进攻方的统帅，或驻在城里的守军
   let ru = kind === 'defense' ? campUnitById(st, uid) : (kind === 'attack' && cityId) ? st.units.filter(u => u.side !== 'me' && u.at === cityId) : null;
   const rus = Array.isArray(ru) ? ru : ru ? [ru] : [];
-  const extraMe = [], extraOpp = [];
+  const extraMe = extraFlip.slice(), extraOpp = [];
   for (const r of rus) {
     if (r.cmd && GEN_PERK[r.cmd]) { extraOpp.push(GEN_PERK[r.cmd].me); extraMe.push(GEN_PERK[r.cmd].opp); }
     if (kind === 'defense' && r.cmd) boss = r.cmd;
@@ -3622,13 +3657,13 @@ function campBattle(st, kind, cityId, byFac, uid) {
   if (kind === 'attack' && rus.length) { extraOpp.push({ heroPlus: rus.length }); rules.push(`城中驻有${rus.map(r => campUnitName(st, r)).join('、')}：守军名将 +${rus.length}${rus.some(r => r.cmd && GEN_PERK[r.cmd]) ? '，并带统帅加成' : ''}`); }
   if (kind === 'defense' && rus[0] && rus[0].cmd && GEN_PERK[rus[0].cmd]) rules.push(`敌军统帅${rus[0].cmd}：${GEN_PERK[rus[0].cmd].t}`);
   // 地形
-  const oppFacT = faction, TR = cityId ? campTerrain(cityId, meFac, oppFacT, kind !== 'attack') : null;
+  const oppFacT = faction, TR = cityId ? campTerrain(cityId, meFac, oppFacT, kind !== 'attack' || !!flip) : null;
   if (TR) { extraMe.push(TR.me); extraOpp.push(TR.opp); rules.push(TR.txt); }
   // 围城 / 戒备
   const sn = kind === 'attack' ? campSiegeN(st, cityId, uid) : 0;
   if (sn) { const S = st.siege[cityId]; extraOpp.push(siegeMods(S)); rules.push(...siegeText(S)); }
   city5Mods(st, kind, cityId, U, extraMe, extraOpp, rules);
-  if (kind === 'attack' && (st.alert[cityId] || 0) > st.turn) { extraOpp.push({ heroPlus: 1 }); rules.push('守军戒备（劝降失败）：对手名将 +1'); }
+  if (kind === 'attack' && (st.alert[cityId] || 0) > st.turn) { extraOpp.push({ heroPlus: 1 }); rules.push(`${flip || RS ? '敌军戒备（送信失败）' : '守军戒备（劝降失败）'}：对手名将 +1`); }
   // 军团兵力
   if (U && U.hp < UNIT_HP) { extraMe.push(U.hp === 2 ? { draw: -1 } : { draw: -1, heroPlus: -1 }); rules.push(`我军${U.hp === 2 ? '折损' : '残部'}：你开局少抽 1 张${U.hp === 1 ? '、名将 −1' : ''}`); }
   if (kind === 'defense' && U) rules.push(`${campUnitName(st, U)}驻守城中，带上全军加成`);
@@ -3640,13 +3675,14 @@ function campBattle(st, kind, cityId, byFac, uid) {
   const gv = (kind === 'defense' || kind === 'rebel') && st.gov && st.gov[cityId], gvB = gv && campStat(gv)[0] >= 85;
   if (gv) rules.push(gvB ? `太守${gv}亲自守城：你的近战排非名将 +1` : `太守${gv}协守`);
   rules.push(...C4.rules); extraMe.push(...C4.me); extraOpp.push(...C4.opp);
-  if (H && H.me) { extraMe.push(H.me); rules.push(histAdv(H)); }
+  if (H && H.me && !flip) { extraMe.push(H.me); rules.push(histAdv(H)); } if (flip && flip.opp) rules.push(`来势汹汹：对手${flip.opp.draw ? `开局多抽 ${flip.opp.draw} 张` : `名将 +${flip.opp.heroPlus}`}`); if (flip && flip.me) rules.push(`以守待攻：你开局多抽 ${flip.me.draw} 张`);
   if (rus[0] && rus[0].rev) rules.push(`复仇军：${rus[0].cmd}要为${rus[0].rev}讨还血债`);
   const meMods = mergeMods(tm.me, am.me, buff.me, wall ? { rowPlus: { melee: wall, ranged: wall } } : null, st.flags.chitu ? { heroPlus: 1 } : null,
     gvB ? { rowPlus: { melee: 1 } } : null, st.loan ? st.loan.me : null, ...extraMe);
   const opp = mergeMods(oppMods, tm.opp, am.opp, buff.opp, ...extraOpp);
   return { kind, cityId, byFac, boss, faction, deck, mods: [meMods, opp], persona, level, title, rules, style, owner: cityId ? st.owner[cityId] : null,
-    uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), hist: H ? cityId : null, meDeck: H ? histDeck(H) : null, rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
+    uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), hist: H ? cityId : null, meDeck: !H ? null : flip ? histMine(st, chalDeck(ch)) : role ? histMine(st, histDeck(H)) : histDeck(H),
+    hv: RS ? { role: 'def', side: RS.host, tip: '', cast: [saveN || campLead(st).name], def: 1, save: saveN } : H ? { role: role || 'replay', side: flip ? sideN : H.side, tip: flip ? flip.tip : H.tip, cast: flip ? [saveN || campLead(st).name] : H.cast, def: flip ? 1 : 0, save: saveN } : null, rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
 }
 // 夜袭：军中有智力 85 以上的谋士，花 1 道政令：你先手、对手不能调度
 function campCanNight(st, B) { return B.kind === 'attack' && !B.night && st.acts.orders > 0 && B.gens.some(n => campStat(n)[1] >= 85); }
@@ -3841,9 +3877,12 @@ function campResolve(st, B, res, rng) {
         out.fate = !st.gens.includes(B.boss);
       } else {
         st.owner[B.cityId] = 'me'; st.fame += 1;
-        campLog(st, `攻下${name}${prev ? `（夺自${FACTIONS[prev].full}）` : ''}，${B.boss}兵败被擒。${res.perfect ? '一局未失。' : ''}`);
+        const df = B.hv && B.hv.def, sv = df && B.hv.save; campLog(st, df ? `${name}解围，${B.boss}退兵。${res.perfect ? '一局未失。' : ''}` : `攻下${name}${prev ? `（夺自${FACTIONS[prev].full}）` : ''}，${B.boss}兵败被擒。${res.perfect ? '一局未失。' : ''}`);
         out.msg = `${name}插上了你的旗号`;
-        out.fate = !st.gens.includes(B.boss) && !['slain', 'dead'].includes(st.boss[B.boss]);
+        if (df) { if (sv && !st.rivals[genFac(sv)] && canJoin(st, sv, prev)) { for (const f in st.rg) st.rg[f] = st.rg[f].filter(n => n !== sv); gainGen(st, sv, `${name}解围，率部归队`, 80); out.msg = `${name}解围，${sv}率部归队`; } else { st.fame += 3; st.gold += 4; out.msg = `${name}解围${sv ? `，${sv}脱险` : ''}：名望 +3、金 +4`; if (sv && campHas(st, sv) && !st.sworn.includes(sv)) { st.loy[sv] = Math.min(100, (st.loy[sv] || 60) + 15); out.msg += `，${sv}忠诚 +15`; } } }
+        if (B.hv && B.hv.role === 'replay') { st.fame += 2; st.gold += 3; out.msg += '。重演史实：名望 +2、金 +3'; }
+        if (df) (st.saved = st.saved || {})[B.cityId] = 1; const lr = !df && lordOfRival(st, B.boss); if (lr) out.msg += `，${B.boss}突围，回${FACTIONS[lr].full}去了`;
+        out.fate = !df && !lr && B.boss !== campLead(st).name && !st.gens.includes(B.boss) && !['slain', 'dead'].includes(st.boss[B.boss]);
       }
       if (HIST[B.cityId]) (st.hist = st.hist || {})[B.cityId] = 1;
       out.captured = true; st.stats.captured++;
@@ -3931,7 +3970,7 @@ function campFate(st, boss, how, from) {
 // ---------- 事件（典故 + 随机）----------
 // 每个：id, t 标题, when(st) 条件, text(st), opts: [{ l 按钮, d 说明, ok(st) 可选条件, go(st, rng) → 结果文字 }]，once 只出一次
 const campHas = (st, n) => st.gens.includes(n);
-const gainGen = (st, n, how, loy) => { if (campHas(st, n)) return `${n}已在你帐下。`; st.gens.push(n); st.stats.recruited++; st.boss[n] = 'joined'; st.loy[n] = loy || 75; { const u = campMyUnits(st).find(x => x.gens.length < campSlots(st)); if (u) u.gens.push(n); } campLog(st, `${n}${how || '前来投奔'}。`); return `${n}加入了你的军团（${GEN_PERK[n] ? GEN_PERK[n].t : ''}）。`; };
+const gainGen = (st, n, how, loy) => { if (campHas(st, n)) return `${n}已在你帐下。`; if (n === campLead(st).name) { st.fame += 2; return '你的名声又传远了：名望 +2。'; } { const f = lordOfRival(st, n); if (f) { st.fame += 2; return `${n}已是${FACTIONS[f].full}之主，只送来厚礼：名望 +2。`; } } st.gens.push(n); st.stats.recruited++; st.boss[n] = 'joined'; st.loy[n] = loy || 75; { const u = campMyUnits(st).find(x => x.gens.length < campSlots(st)); if (u) u.gens.push(n); } if (typeof whoFix !== 'undefined') whoFix(st); campLog(st, `${n}${how || '前来投奔'}。`); return `${n}加入了你的军团（${GEN_PERK[n] ? GEN_PERK[n].t : ''}）。`; };
 const EVENTS = [
   { id: 'taoyuan', once: 1, t: '桃园之誓', when: st => st.turn <= 3, text: () => '城外桃园，三位豪杰焚香结义，听闻你招贤纳士，特来相投。为首一人红脸长髯，手提青龙偃月刀。',
     opts: [{ l: '倒履相迎', d: '名望 −2，关羽加入', ok: st => st.fame >= 2, go: st => { st.fame -= 2; return gainGen(st, '关羽', '于桃园结义后来投'); } }, { l: '赠金送行', d: '金 −3，名望 +2', ok: st => st.gold >= 3, go: st => { st.gold -= 3; st.fame += 2; return '三人拜谢而去，此事传为美谈。'; } }] },
@@ -4028,7 +4067,7 @@ const EVENT_WHO = { taoyuan: '关羽', zhuojiu: '曹操', plague: '华佗', huat
   chitu: '吕布', yueying: '黄月英', taishici: '太史慈', tongque: '曹植', zuoci: '左慈', volunteers: '张飞', tavern: '张飞', assassin: '貂蝉', mayor: '曹操',
   truce: st => campLord(st, st._truceFac).name, civilwar: st => campLord(st, st._cwFac).name, caravan: '鲁肃', meteor: '于吉', refugee: '刘备', rumor: '蒋干', robbed: '张角', harvest: '荀彧', locust: '荀彧', snow: '姜维', spring: '荀彧' };
 for (const e of EVENTS) if (!e.who && EVENT_WHO[e.id]) e.who = EVENT_WHO[e.id];
-const campEventWho = (st, e) => typeof e.who === 'function' ? e.who(st) : e.who;
+const campEventWho = (st, e) => { const w = typeof e.who === 'function' ? e.who(st) : e.who; return w === campLead(st).name ? null : w; };  // 画上的人是你自己，就换军师来说
 function campLoseGen(st, n) {
   st.gens = st.gens.filter(x => x !== n); for (const u of campMyUnits(st)) u.gens = u.gens.filter(x => x !== n); st.sworn = st.sworn.filter(x => x !== n);
   for (const k in st.gov) if (st.gov[k] === n) delete st.gov[k];
@@ -4036,7 +4075,7 @@ function campLoseGen(st, n) {
 }
 // 会送来名将的事件：那人若已在别的诸侯帐下（或已死、已离去），就不会发生
 const EVENT_GEN = { taoyuan: '关羽', huatuo: '华佗', guojia: '郭嘉', pangtong: '庞统', diaochan: '貂蝉', zhaoyun: '赵云', yueying: '黄月英', taishici: '太史慈', sangu: '诸葛亮' };
-const campFree = (st, n) => !campHas(st, n) && (typeof lifeGone === 'undefined' || !lifeGone(st, n)) && !Object.values(st.rg || {}).some(a => a.includes(n)) && !['slain', 'left', 'away'].includes(st.boss[n]) && !Object.keys(st.rivals).some(f => st.rivals[f].alive && campLord(st, f).name === n);
+const campFree = (st, n) => !campHas(st, n) && n !== campLead(st).name && (typeof lifeGone === 'undefined' || !lifeGone(st, n)) && !Object.values(st.rg || {}).some(a => a.includes(n)) && !['slain', 'left', 'away'].includes(st.boss[n]) && !Object.keys(st.rivals).some(f => st.rivals[f].alive && campLord(st, f).name === n);
 function campPickEvent(st, rng) {
   rng = rng || Math.random;
   const seen = st.flags.seen || (st.flags.seen = {});
@@ -4638,7 +4677,8 @@ const CHAIN_LABEL = { gr_revenge: c => `${c.n}要为${c.d}报仇`, gr_mourn: c =
 const campGrudges = st => (st.ch || []).filter(x => CHAIN_LABEL[x.id]).map(x => CHAIN_LABEL[x.id](x.c));
 
 // ---------- 五、名场面：在征战里打一次就能拿下那座城 ----------
-const campFamed = (st, B) => { if (!B || B.kind !== 'attack' || typeof famByCity !== 'function') return null; const S = famByCity(B.cityId); return S && !(st.famed || {})[S.id] ? S : null; };
+const campFamed = (st, B) => { if (!B || B.kind !== 'attack' || typeof famByCity !== 'function') return null; const S = famByCity(B.cityId); return S && !(st.famed || {})[S.id] && S.vs !== campLead(st).name && famSide(S.vs) !== st.fac ? S : null; };
+const famSide = n => genFac(n) || (LEADERS.find(l => l.name === n) || {}).faction || null;  // 名场面里挨打的是你这一方，就不拿出来
 function campFamedWin(st, S) { st.famed = st.famed || {}; st.famed[S.id] = st.turn + 1; st.gold += 5; st.fame += 2; campLog(st, `【名场面】${S.title}：${S.who}一战成名（金 +5、名望 +2）。`); }
 
 // ---------- 挂钩 ----------
@@ -4671,7 +4711,9 @@ function camp4Turn(st, rng, notes) {  // 回合开始（收入之后）
 }
 
 // ===== 史实大战（v4.1）：征战里 20 座大城，14 座第一次攻打时只能用固定牌组 =====
-// 你扮演史上攻打此城（或与守将对阵）的那一方，牌组可以跨阵营；守军用这座城原来的牌组和特殊规则。
+// 你永远是你自己（v5.4.1）：史上你这一方是攻方 → 'atk'，用攻方牌组；史上你这一方守在这里 → 'def'，改成解围，你用守军牌组，打史上来攻的人，赢了守将归队；
+// 史上没你的事 → null，用自己的牌组，想扮古人可以自己选「重演史实」（replay）。主公一律是你自己选的那位。
+// HIST 里写的是攻方：牌组可以跨阵营；守方的牌组和特殊规则在 CHAL 里。
 // 军团名将、军略、地形、围城等加成照常生效。st.hist[id]=1 之后再打这座城就用自己的牌组。
 // side：你方称呼；cast：上场的主要人物；me：额外照顾（引擎 mods）；tip：一句话打法
 const HIST = {
@@ -4689,11 +4731,11 @@ const HIST = {
     u: { 颜良: 1, 华雄: 1, 大戟士: 3, 西凉铁骑: 3, 黄巾力士: 3, 乌桓骑射: 2, 霹雳车阵: 3, 井阑: 1, 投石车: 1, 陈宫: 1, 陷阵营: 1, 于吉: 1, 流寇: 3, 火牛阵: 1 }, s: { sp_horn: 2, sp_clear: 2, sp_decoy: 1, sp_fog: 1, sp_scorch: 1 } },
   c08: { me: { draw: 1 }, adv: '日行三百里', name: '长坂之战', year: 208, side: '曹操军', leader: 'wei_caocao', cast: ['曹操', '张辽', '曹仁'], tip: '虎豹骑同袍四连，再擂鼓',
     u: { 张辽: 1, 夏侯惇: 1, 曹仁: 1, 虎豹骑: 4, 乐进: 1, 于禁: 1, 夏侯霸: 1, 荀彧: 1, 程昱: 1, 虎卫强弩: 2, 弓弩营: 3, 军医: 2, 发石车: 1, 云梯: 1, 蒋干: 1 }, s: { sp_horn: 2, sp_clear: 2, sp_frost: 1, sp_decoy: 1, sp_scorch: 1 } },
-  c09: { me: { draw: 1 }, adv: '横槊赋诗', name: '赤壁之战', year: 208, side: '曹操军', leader: 'wei_caocao', cast: ['曹操', '蒋干', '张辽'], tip: '你是曹操：点数别太齐，提防周瑜放火',
+  c09: { me: { draw: 1 }, adv: '横槊赋诗', name: '赤壁之战', year: 208, side: '曹操军', leader: 'wei_caocao', cast: ['曹操', '蒋干', '张辽'], tip: '点数别太齐，提防周瑜放火',
     u: { 张辽: 1, 夏侯惇: 1, 曹仁: 1, 郭嘉: 1, 于禁: 1, 蒋干: 1, 夏侯霸: 1, 荀彧: 1, 程昱: 1, 乐进: 1, 虎豹骑: 3, 虎卫强弩: 1, 弓弩营: 3, 军医: 2, 霹雳车: 1, 发石车: 1, 斗舰: 3 }, s: { sp_clear: 3, sp_horn: 2, sp_decoy: 2, sp_fog: 1 } },
-  c10: { me: { draw: 1, heroPlus: 1 }, adv: '乘胜追击', name: '南郡之战', year: 208, side: '周瑜军', leader: 'wu_zhouyu', cast: ['周瑜', '甘宁', '周泰'], tip: '远程压制，配合周瑜烧掉最高的一排',
+  c10: { me: { draw: 1, heroPlus: 1 }, adv: '乘胜追击', name: '南郡之战', year: 208, side: '周瑜军', leader: 'wu_zhouyu', cast: ['周瑜', '甘宁', '周泰'], tip: '远程压制，再用火攻烧掉他最高的一排',
     u: { 甘宁: 1, 吕蒙: 1, 太史慈: 1, 黄盖: 1, 孙尚香: 1, 鲁肃: 1, 周泰: 1, 江东弓手: 3, 丹阳兵: 3, 山越兵: 3, 锦帆水贼: 3, 解烦营: 2, 斗舰: 3, 医士: 2 }, s: { sp_scorch: 2, sp_horn: 2, sp_rain: 1, sp_clear: 1, sp_decoy: 1 } },
-  c11: { me: { draw: 1 }, adv: '据高临下', name: '定军山之战', year: 219, side: '夏侯军', leader: 'wei_caopi', cast: ['夏侯惇', '曹仁', '夏侯霸'], tip: '守住高地：攻城排慢慢堆，别急着让局',
+  c11: { me: { draw: 1 }, adv: '据高临下', name: '定军山之战', year: 219, side: '夏侯军', leader: 'wei_caocao', cast: ['夏侯惇', '曹仁', '夏侯霸'], tip: '守住高地：攻城排慢慢堆，别急着让局',
     u: { 夏侯惇: 1, 曹仁: 1, 张辽: 1, 郭嘉: 1, 夏侯霸: 1, 于禁: 1, 蒋干: 1, 乐进: 1, 虎豹骑: 4, 虎卫强弩: 2, 弓弩营: 3, 霹雳车: 1, 发石车: 1, 军医: 2, 程昱: 1 }, s: { sp_horn: 2, sp_fog: 2, sp_clear: 1, sp_decoy: 2, sp_scorch: 1 } },
   c12: { me: null, adv: '', name: '合肥之战', year: 215, side: '孙权军', leader: 'wu_sunquan', cast: ['孙权', '甘宁', '太史慈'], tip: '十万大军：集结人海，留一手等第三局',
     u: { 甘宁: 1, 太史慈: 1, 吕蒙: 1, 陆逊: 1, 周泰: 1, 孙尚香: 1, 黄盖: 1, 鲁肃: 1, 江东弓手: 3, 丹阳兵: 3, 山越兵: 3, 锦帆水贼: 3, 解烦营: 2, 斗舰: 2, 医士: 2 }, s: { sp_horn: 3, sp_clear: 2, sp_decoy: 2, sp_scorch: 1 } },
@@ -4707,6 +4749,26 @@ const HIST = {
 const HIST_BIG = 20;  // 大城 c01–c20
 const histAdv = H => H.me ? `${H.adv}：你${H.me.draw ? `开局多抽 ${H.me.draw} 张` : ''}${H.me.draw && H.me.heroPlus ? '、' : ''}${H.me.heroPlus ? `名将 +${H.me.heroPlus}` : ''}` : '';
 const histOf = (st, id) => HIST[id] && !(st.hist || {})[id] ? HIST[id] : null;
+// 解围：side 你方称呼，foe 来攻的主将，tip 打法，opp 给对手的照顾（平衡用），me 给你的照顾；also 也算这一方的阵营
+const HDEF = {
+  c02: { side: '董卓军', foe: '孙坚', tip: '据关死守：近战重甲压阵，名将别一次出完' }, c04: { opp: { draw: 2 }, side: '吕布军', foe: '曹操', tip: '远程、攻城都泡在水里：靠近战排取胜' },
+  c05: { side: '董卓军', foe: '关羽', tip: '吕布无双：名将点数高，专挑对手没天时的排打' }, c06: { opp: { draw: 2 }, side: '袁绍军', foe: '关羽', tip: '近战重甲不怕雪，放心往前压' },
+  c07: { opp: { draw: 1 }, side: '曹操军', foe: '袁绍', tip: '以少胜多：虎豹骑同袍，擂鼓一次打穿' }, c08: { side: '张飞军', foe: '曹操', tip: '断桥据水：近战排天寒地冻，五虎名将不怕冷' },
+  c09: { opp: { draw: 1 }, side: '孙刘联军', foe: '曹操', tip: '等他把兵铺满，再一把火烧过去', also: ['shu'] }, c10: { opp: { draw: 1 }, side: '曹仁军', foe: '周瑜', tip: '固守待援：攻城排厚，慢慢堆' },
+  c11: { opp: { heroPlus: 1 }, side: '黄忠军', foe: '夏侯惇', tip: '黄忠居高临下：连弩和工匠堆攻城，大雾压住他的远程' }, c12: { side: '张辽军', foe: '孙权', tip: '八百破十万：每局都先手，一路猛冲' },
+  c14: { side: '孟获军', foe: '诸葛亮', tip: '七擒七纵：你有三颗宝石，输得起，藤甲兵慢慢磨' }, c16: { side: '陆逊军', foe: '刘备', tip: '以逸待劳：让他先铺，再烧连营' }, c18: { side: '司马懿军', foe: '诸葛亮', tip: '坚壁不出：天时拖住他，等他粮尽' },
+};
+const HATK = { c04: ['shu'], c02: ['shu'] };  // 攻方是联军，这些阵营也在里头
+function histRole(st, id) {  // atk 你是攻方 / def 你去解围 / null 史上没你的事
+  const H = histOf(st, id), ch = CHAL.find(c => c.id === id); if (!H) return null; const af = LEADER_BY_ID[H.leader].faction, df = ch.faction, o = st.owner[id], L = campLeadId(st);
+  let role = st.fac === af || (HATK[id] || []).includes(st.fac) ? 'atk' : HDEF[id] && (st.fac === df || (HDEF[id].also || []).includes(st.fac)) ? 'def' : null;
+  if (st.fac === 'qun') role = L === 'qun_yuanshao' ? { c02: 'atk', c03: 'atk', c05: 'atk', c06: 'def', c07: 'atk' }[id] || null : L === 'qun_dongzhuo' ? { c02: 'def', c05: 'def' }[id] || null : null;  // 群雄各打各的：袁绍讨董、争河北，董卓守关
+  if (role && o && o !== 'me' && o !== (role === 'atk' ? df : af)) return null;  // 已被别家占了，就不是那一仗了
+  return role;
+}
+const histCanReplay = (st, id) => !!histOf(st, id) && !histRole(st, id) && !ownGuard(st, CHAL.find(c => c.id === id));  // 自家守将的城不能改扮敌人去打
+const histSwap = t => t.replace(/对手/g, '\u0001').replace(/你/g, '对手').replace(/\u0001/g, '你');  // 规则换个立场说
+const histMine = (st, d) => { const L = LEADER_BY_ID[campLeadId(st)]; return Object.assign(JSON.parse(JSON.stringify(d)), { faction: L.faction, leader: L.id }); };  // 主公换成你自己
 function histDeck(H) {
   const cards = {}, L = LEADER_BY_ID[H.leader];
   for (const n in H.u) { const L2 = CARDS.filter(x => x.name === n && x.type === 'unit' && x.copies > 0); const c = L2.find(x => x.faction === L.faction) || L2[0]; if (!c) throw new Error('史实牌组缺卡：' + n); cards[c.id] = H.u[n]; }
@@ -5518,14 +5580,14 @@ if (typeof ACHS !== 'undefined') ACHS.push({ id: 'star10', t: '文武双全', d:
 // 大战：都城攻守、史实大战、名场面、有敌军军团驻守的城、大城的守城战；郡县小城、收复过的城、平叛和比试都是速战
 // 手牌按阵营给：一局里群雄集结、东吴先手太占便宜，魏蜀蛮的被动又用不上，AI 对打几千局调出来的
 const QHAND = { wei: 8, shu: 8, man: 8, wu: 6, qun: 5 };
-const quickSide = (m, f) => { const o = mergeMods(m, { lives: 1, draw: (QHAND[f] || 7) - 10 + ((m || {}).roundDraw || 0) }); delete o.roundDraw; return o; };
+const quickSide = (m, f) => { const o = mergeMods(m, { lives: 1, draw: (QHAND[f] || 7) - 10 + ((m || {}).roundDraw || 0) }); delete o.roundDraw; if ((o.draw || 0) < -6) o.draw = -6; return o; };  // 手牌至少 4 张
 function battleQuick(st, B) {
   if (B.hist || B.meDeck) return 0; if (B.kind === 'duel' || B.kind === 'rebel') return 1; if (!B.cityId || campIsCap(B.cityId)) return 0; const small = !!(CHAL.find(c => c.id === B.cityId) || {}).small;
   if (B.kind === 'defense') return small ? 1 : 0; if (small) return 1; return (B.ruids || []).length ? 0 : (st.hist || {})[B.cityId] || B.owner && B.owner !== 'me' ? 1 : 0;
 }
 // 速战出征省一半粮
 const battleMarch = (st, B) => B.quick ? Math.ceil(marchCost(st) / 2) : marchCost(st);
-{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid) { const B = _b(st, kind, cityId, byFac, uid); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + '：对手开局多抽 1 张' : r); } return B; }; }
+{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) { const B = _b(st, kind, cityId, byFac, uid, replay); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + `：${/你第 2、3 局/.test(r) ? '你' : '对手'}开局多抽 1 张` : r); } return B; }; }
 // ---------- 太守代管：只有都城（和你点了「亲自管」的重镇）事事过问 ----------
 const coreFull = (st, id) => campIsCap(id) || !!(st.core[id] && st.core[id].me);
 function deputyTurn(st, rng, notes) {
@@ -5941,6 +6003,206 @@ function mtHello(st, f) {  // 见面第一句：第一次见面、有旧事的�
   const al = Object.assign({}, st.ally), vs = Object.assign({}, st.vas), ld = {}; for (const f in st.rivals) ld[f] = campLord(st, f).name; const r = _e(st, rng); if (!r || st.over || !st.pq) return r;
   for (const f in st.rivals) { if (!rivalAlive(st, f)) continue; if (vs[f] && !isVas(st, f)) st.pq.push({ r: 'rebel', f }); else if (al[f] && !st.ally[f]) st.pq.push({ r: 'betray', f }); if (ld[f] !== campLord(st, f).name && (isVas(st, f) || st.ally[f] || campNeighborsAny(st, f))) st.pq.push({ r: 'heir', f, o: ld[f] }); }
   return r; }; }
+
+// ===== v5.4 进屋：士气，和酒馆、兵营、市集、府衙里大伙聊的话（聊的都是真事） =====
+const ROOMS = {
+  tavern: { n: '酒馆', i: 'cup', d: '听街坊和过路人说话' }, barracks: { n: '兵营', i: 'army', d: '看看将士们的劲头' }, market: { n: '市集', i: 'market', d: '粮价最知道日子好不好过' }, hall: { n: '府衙', i: 'order', d: '名将和主簿在议事' },
+};
+const roomHas = (st, id, k) => k === 'hall' || coreHas(st, id, k);
+// ---------- 士气：战事 + 粮草 + 民心 + 你的关照 ----------
+function morale(st) {
+  const L = [], cap = CAPITALS[st.fac].id, C = coreOf(st, cap), add = (t, v, i) => { v = Math.round(v); if (v) L.push([t, v, i]); }; let w = 0, up = 0, dn = 0;
+  for (const r of st.wr || []) { const a = st.turn - r.t; if (a > 6) continue; const k = 1 - a / 7, v = (r.w ? r.k === 'def' ? 9 : 7 : r.k === 'def' ? -14 : -8) * k; if (v > 0) up += v; else dn += v; }
+  add('近来的胜仗', Math.min(18, up), 'war'); add('近来的败仗', Math.max(-30, dn), 'hurt'); w = grainSt(st);
+  add({ rich: '粮草充足', ok: '粮食够吃', tight: '粮快见底', out: '断粮了' }[w.k], { rich: 12, ok: 4, tight: -10, out: -22 }[w.k], 'grain');
+  const th = roomThreat(st); add(th ? `${campLordOf(st, th.side)}的兵朝${campCityName(th.target)}来了` : '', th ? -6 : 0, 'flag'); if (st.hz && st.hz.p === 'on') add('诸侯合纵来攻', -8, 'flag');
+  if (C) add('都城民心', (coreMood(st, cap) - 50) * 0.25, 'faces'); if ((st.died || {}).t > st.turn - 4) add(`${st.died.n}去世`, -6, 'loy'); add('你的关照', (st.mor || 0), 'crown');
+  const v = Math.max(0, Math.min(100, 45 + L.reduce((t, x) => t + x[1], 0))); return { v, L, ...morLv(v) };
+}
+const morLv = v => v >= 80 ? { k: 4, t: '士气如虹', c: '#ffcf4a' } : v >= 62 ? { k: 3, t: '士气高昂', c: '#a6e68a' } : v >= 45 ? { k: 2, t: '军心安稳', c: '#e8dcb8' } : v >= 30 ? { k: 1, t: '士气低落', c: '#ffb48a' } : { k: 0, t: '军心涣散', c: '#ff7a5a' };
+const campLordOf = (st, f) => campLord(st, f).name;
+function grainSt(st) { const net = campYield(st).grain, cap = foodCap(st), left = net < 0 ? Math.floor(st.grain / -net) : 99; return { net, cap, left, k: st.grain <= 2 && net <= 0 ? 'out' : left < 4 || st.grain < 6 && net < 3 ? 'tight' : st.grain >= Math.min(45, cap * 0.7) ? 'rich' : 'ok', over: st.grain > cap }; }
+const roomThreat = st => st.units.find(u => u.side !== 'me' && u.target && st.owner[u.target] === 'me' && !st.ally[u.side]);
+// 出战：士气 80 以上，近战排 +1
+{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); if (kind !== 'duel' && morale(st).v >= 80) { me.push({ rowPlus: { melee: 1 } }); rules.push('士气如虹：你近战排非名将 +1'); } }; }
+{ const _r = campResolve; campResolve = function (st, B, res, rng) { const r = _r(st, B, res, rng); if (['attack', 'defense', 'rebel'].includes(B.kind)) { st.wr = (st.wr || []).filter(x => st.turn - x.t < 8); st.wr.push({ t: st.turn, k: B.kind === 'attack' ? 'atk' : 'def', c: B.cityId, f: B.kind === 'attack' ? B.owner : B.byFac, w: res.win ? 1 : 0 }); } return r; }; }
+{ const _e = campEndTurn; campEndTurn = function (st, rng) { const r = _e(st, rng); if (!r || st.over) return r; st.mor = Math.round((st.mor || 0) * 0.6); if (morale(st).v < 30) { for (const n of st.gens) if (!st.sworn.includes(n)) st.loy[n] = Math.max(0, (st.loy[n] || 60) - 1); r.notes.push('军心涣散，名将忠诚 −1：去兵营和酒馆看看大伙'); } return r; }; }
+// ---------- 你在屋里能做的事：每间一季一次 ----------
+const RACT = {
+  round: { r: 'tavern', n: '请大伙喝一轮', i: 'cup', g: 3, d: '屋里的人心情 +15，士气 +5' }, book: { r: 'tavern', n: '听一段书', i: 'book', free: 1, d: '说书先生讲一场真打过的仗' },
+  speech: { r: 'barracks', n: '训话', i: 'horn', d: '士气 +5，魅力 85 以上 +7' }, meat: { r: 'barracks', n: '加餐', i: 'grain', f: 5, d: '士气 +6，城里名将忠诚 +2' },
+  gruel: { r: 'market', n: '开棚施粥', i: 'grain', f: 4, d: '最苦的五个人心情 +20，名望 +1，士气 +3' }, food: { r: 'market', n: '看粮账', i: 'granary', free: 1, d: '粮从哪来，花到哪去' },
+  todo: { r: 'hall', n: '案上要事', i: 'roll', free: 1, d: '这一季还有什么没办' }, gov: { r: 'hall', n: '太守与军团', i: 'staff', free: 1, d: '任命太守、募兵、修城墙' },
+};
+const rmDone = (st, k) => !!(st.rm && st.rm.t === st.turn && st.rm.d.includes(k));
+function rmWhy(st, k) { const A = RACT[k]; if (A.free) return ''; if (rmDone(st, k)) return '这一季做过了'; if (hrLeft(st) <= 0) return '时辰用完了'; if (st.gold < (A.g || 0)) return '金不够'; if (st.grain < (A.f || 0)) return '粮不够'; return ''; }
+function rmDo(st, id, k, who) {  // who：屋里居民的编号
+  if (rmWhy(st, k)) return null; const A = RACT[k], C = st.core[id], bump = (p, v) => { p.m = Math.min(40, (p.m || 0) + v); }; st.gold -= A.g || 0; st.grain -= A.f || 0; hrUse(st); if (!st.rm || st.rm.t !== st.turn) st.rm = { t: st.turn, d: [] }; st.rm.d.push(k); let v = 0, t = '';
+  if (k === 'round') { C.ppl.filter(p => who.includes(p.i)).forEach(p => bump(p, 15)); v = 5; t = '满屋子举起了碗：「敬主公！」'; }
+  if (k === 'speech') { v = campStat(campLead(st).name)[3] >= 85 ? 7 : 5; t = '「诸位随我多年，这天下，咱们一起打！」喊声震得帐布直抖。'; }
+  if (k === 'meat') { v = 6; for (const n of cityGens(st, id)) if (!st.sworn.includes(n)) st.loy[n] = Math.min(100, (st.loy[n] || 60) + 2); t = '大锅掀开，肉香飘了半个营，将士们围了上来。'; }
+  if (k === 'gruel') { C.ppl.slice().sort((a, b) => moodOf(st, id, a) - moodOf(st, id, b)).slice(0, 5).forEach(p => bump(p, 20)); st.fame += 1; v = 3; t = '粥棚前排起长队，有个老人捧着碗，半天没舍得喝。'; }
+  st.mor = Math.min(20, (st.mor || 0) + v); return { t, v };
+}
+// ---------- 大伙聊什么 ----------
+// r 哪间屋（T 酒馆 B 兵营 M 市集 H 府衙） m 情绪 joy ok worry angry sad proud  i 是不是有用的消息  w 权重（0 = 这会儿不说）  l 台词 [角色, 话]
+// 角色：a 随便谁 o 老人 y 青壮 w 妇人 m 商人 s 士卒 c 读书人 k 孩子 g 名将
+function talkCtx(st, id) {
+  const mine = campMine(st), wr = (st.wr || []).filter(r => st.turn - r.t <= 3).slice().reverse(), G = grainSt(st), C = coreOf(st, id), F = pactLive(st), nm = f => f ? FACTIONS[f].full : '', here = cityGens(st, id), P = [], Q = [], Z = [];
+  for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) { const a = F[i], b = F[j]; if (feudOf(st, a) === b) P.push([a, b]); else if (pactAt(st, a, b)) Q.push([a, b]); else if (rrOf(st, a, b) <= -30) Z.push([a, b]); }
+  const pk = L => L[Math.floor(Math.random() * L.length)] || null, th = roomThreat(st), n = needsAvg(st, id), low = st.gens.filter(g => (st.loy[g] || 60) < 45 && !st.sworn.includes(g)), hurt = st.gens.filter(g => (st.injured[g] || 0) > st.turn && !spyOut(st, g)), fam = C.ppl.find(p => p.ms), idle = C.ppl.find(p => p.a && !p.j && !p.away);
+  const last = st.log.filter(x => x.t >= st.turn - 2).map(x => x.text), dead = Object.keys(st.rivals).filter(f => !st.rivals[f].alive);
+  return { st, id, C, G, nm, th, hurt, low, fam, idle, need: n, win: wr.find(r => r.w && r.k === 'atk'), lose: wr.find(r => !r.w && r.k === 'atk'), held: wr.find(r => r.w && r.k === 'def'), lost: wr.find(r => !r.w && r.k === 'def'), streak: (() => { let k = 0; for (const r of (st.wr || []).slice().reverse()) { if (!r.w) break; k++; } return k; })(),
+    feud: pk(P), pact: pk(Q), sour: pk(Z), dead, vas: F.length < 9 ? Object.keys(st.vas || {}).find(f => rivalAlive(st, f)) : null, ally: Object.keys(st.rivals).find(f => st.ally[f] && rivalAlive(st, f) && !isVas(st, f)), hz: st.hz && st.hz.p !== 'done' ? st.hz.p : '', sea: st.turn % 4, n: mine.length, mood: coreMood(st, id), here, wise: here.slice().sort((a, b) => campStat(b)[1] - campStat(a)[1])[0], bold: here.slice().sort((a, b) => campStat(b)[0] - campStat(a)[0])[0],
+    cap: campIsCap(id), city: campCityName(id), rank: C.rank || 0, wed: C.wed != null && st.turn - C.wed <= 2, came: last.find(t => /来投|出山|归顺|招降/.test(t)), todo: campTodo(st).length, fw: C.f && C.f.length ? C.fw : '', y: campYield(st), siege: Object.keys(st.siege || {}).filter(c => st.owner[c] !== 'me').length };
+}
+function needsAvg(st, id) { const L = st.core[id].ppl; if (!L.length) return ['food', 99]; const s = {}; for (const p of L) { const n = needsOf(st, id, p); for (const k in n) s[k] = (s[k] || 0) + n[k] / L.length; } return Object.entries(s).sort((a, b) => a[1] - b[1])[0]; }
+const cn_ = c => campCityName(c);
+const TALK = [];
+const K_ = (id, r, m, w, l, i) => TALK.push({ id, r, m, w, l, i });
+// —— 打仗 ——
+K_('win1', 'TM', 'joy', X => X.win ? 9 : 0, X => [['o', `听说没有？${cn_(X.win.c)}打下来了！`], ['y', '满街都在敲锣，聋子也听见了！'], ['o', '来，这碗我请！']]);
+K_('win2', 'T', 'joy', X => X.win ? 6 : 0, X => [['w', '我家那口子捎信回来了，人好好的。'], ['a', '谢天谢地！哪天到家？'], ['w', `说是${cn_(X.win.c)}安顿好了就回。`]]);
+K_('win3', 'B', 'proud', X => X.win ? 9 : 0, X => [['s', `${cn_(X.win.c)}那一仗，我冲在最前头！`], ['s', '吹吧你，你明明在后头推车。'], ['s', '……推车也是冲。']]);
+K_('win4', 'M', 'joy', X => X.win ? 6 : 0, X => [['m', `${cn_(X.win.c)}归了咱们，那边的货能直接运来了。`], ['w', '那布价是不是能降降？'], ['m', '您这消息，比我还快。']]);
+K_('win5', 'H', 'ok', X => X.win ? 7 : 0, X => [['g', `${cn_(X.win.c)}刚归附，先别急着征粮。`], ['c', '已经派人去清点户籍，免一季赋。'], ['g', '好，百姓认谁，城就是谁的。']]);
+K_('streak', 'TB', 'proud', X => X.streak >= 3 ? 7 : 0, X => [['s', `连胜${X.streak > 9 ? '' : ' ' + X.streak + ' '}场了！`], ['a', '照这么打下去，天下该姓什么？'], ['s', '嘘——心里有数就行。']]);
+K_('lose1', 'T', 'sad', X => X.lose ? 9 : 0, X => [['o', `${cn_(X.lose.c)}没打下来……抬回来好些人。`], ['w', '我不敢去看名册。'], ['o', '唉，喝口热的吧。']]);
+K_('lose2', 'B', 'sad', X => X.lose ? 9 : 0, X => [['s', `${cn_(X.lose.c)}城头那阵箭，跟下雨似的。`], ['s', '别说了，能回来就好。'], ['s', '下回，我替老三讨回来。']]);
+K_('lose3', 'H', 'worry', X => X.lose ? 7 : 0, X => [['g', `${cn_(X.lose.c)}失利，是我低估了守军。`], ['c', '不如先围后打，让他们饿一季。'], ['g', '有理。围一围，再攻不迟。']], 1);
+K_('lose4', 'M', 'worry', X => X.lose ? 5 : 0, () => [['w', '药铺的金疮药都卖空了。'], ['m', '都送去营里了。你家要用，我这还留着一包。']]);
+K_('held1', 'TM', 'joy', X => X.held ? 9 : 0, X => [['y', `${cn_(X.held.c)}守住了！敌军连夜撤的！`], ['o', '我就说嘛，咱们的城墙不是纸糊的。'], ['w', '昨晚总算睡了个整觉。']]);
+K_('held2', 'B', 'proud', X => X.held ? 8 : 0, X => [['s', `${cn_(X.held.c)}城下，他们丢了一地的旗。`], ['s', '捡了几面？'], ['s', '三面，正好给娃做件衣裳。']]);
+K_('lost1', 'TM', 'worry', X => X.lost ? 10 : 0, X => [['m', `${cn_(X.lost.c)}丢了！`], ['w', '难怪城门口挤满了逃难的。'], ['o', '匀两间屋子出来吧，都是苦命人。']]);
+K_('lost2', 'B', 'angry', X => X.lost ? 10 : 0, X => [['s', `${cn_(X.lost.c)}就这么丢了，我不服！`], ['s', '急什么，把刀磨快了再说。'], ['s', '主公点兵，我头一个去！']]);
+K_('lost3', 'H', 'worry', X => X.lost ? 9 : 0, X => [['g', `${cn_(X.lost.c)}一失，边上几座城都危险。`], ['c', '城墙要加高，还得有人守着。'], ['g', '边城不能没有军团。']], 1);
+K_('th1', 'TM', 'worry', X => X.th ? 12 : 0, X => [['m', `我从${X.nm(X.th.side)}那边过来，一路都是兵。`], ['a', '冲着哪儿来的？'], ['m', `看方向，是${cn_(X.th.target)}。`]], 1);
+K_('th2', 'B', 'worry', X => X.th ? 12 : 0, X => [['s', `探马回来了，${X.th.cmd || campLordOf(X.st, X.th.side)}带兵往${cn_(X.th.target)}去了。`], ['s', '来了正好，手正痒呢。'], ['s', '你先把甲扣好再说话。']], 1);
+K_('th3', 'H', 'worry', X => X.th ? 12 : 0, X => [['g', `${X.th.cmd || campLordOf(X.st, X.th.side)}的兵离${cn_(X.th.target)}不远了。`], ['c', '要不要调一支军团过去？'], ['g', '等主公拿主意。']], 1);
+K_('hz1', 'TM', 'worry', X => X.hz ? 8 : 0, X => [['m', X.hz === 'warn' ? '外头都在传，几家诸侯要合起来打咱们。' : '几家诸侯合兵了，商路全断了。'], ['o', '枪打出头鸟，谁让咱们地盘大。'], ['a', '他们心不齐，拖一拖就散了。']], 1);
+K_('hz2', 'H', 'worry', X => X.hz ? 8 : 0, () => [['c', '合纵之势，贵在齐心。'], ['g', '他们偏偏最缺这个。'], ['c', '送一份厚礼，总有一家先走。']], 1);
+K_('siege', 'BH', 'ok', X => X.siege ? 5 : 0, () => [['s', '围城的弟兄来信，说里头开始宰马了。'], ['a', '再等等，城门自己会开。']]);
+K_('calm', 'TB', 'ok', X => !X.win && !X.lose && !X.lost && !X.held && !X.th ? 4 : 0, () => [['s', '好些日子没打仗了。'], ['a', '没仗打还不好？'], ['s', '好是好，就是刀都快生锈了。']]);
+K_('dead', 'T', 'proud', X => X.dead.length ? 3 : 0, X => [['o', `谁想得到，${X.nm(X.dead[0])}说没就没了。`], ['c', '天下大势，分久必合嘛。'], ['o', '合到谁手里，我心里清楚。']]);
+// —— 粮草 ——
+K_('rich1', 'TM', 'joy', X => X.G.k === 'rich' ? 8 : 0, () => [['y', '今年的粮仓，满得冒尖！'], ['w', '我婆婆都敢添第二碗饭了。'], ['y', '肚子饱了，看谁都顺眼。']]);
+K_('rich2', 'B', 'joy', X => X.G.k === 'rich' ? 9 : 0, () => [['s', '今儿锅里又有肉！'], ['s', '你慢点，别把碗也吃了。'], ['s', '吃饱了，打仗才有力气。']]);
+K_('rich3', 'M', 'joy', X => X.G.k === 'rich' ? 7 : 0, () => [['m', '粮价又跌了，买的笑，卖的愁。'], ['w', '你愁你的，我先来两斗！']]);
+K_('rich4', 'H', 'ok', X => X.G.k === 'rich' ? 5 : 0, X => [['c', `官仓存粮 ${X.st.grain}，仓容 ${X.G.cap}。`], ['g', '粮足，正是用兵的时候。']], 1);
+K_('over', 'MH', 'worry', X => X.G.over ? 9 : 0, X => [['c', `仓里只装得下 ${X.G.cap}，多的都要霉了。`], ['a', '粜出去，或者让将士吃饱了出征，都比烂掉强。']], 1);
+K_('ok1', 'M', 'ok', X => X.G.k === 'ok' ? 5 : 0, () => [['w', '粮价还是那样，不高不低。'], ['m', '不高不低，就是好日子。']]);
+K_('tight1', 'T', 'worry', X => X.G.k === 'tight' ? 10 : 0, () => [['w', '米缸快见底了，孩子夜里直喊饿。'], ['a', '我家也掺了野菜。'], ['w', '再这么下去，可怎么熬……']]);
+K_('tight2', 'M', 'angry', X => X.G.k === 'tight' ? 10 : 0, () => [['w', '昨天还够买一斗，今天只给半斗？'], ['m', '我进价也是一天一个样啊！'], ['w', '日子没法过了！']]);
+K_('tight3', 'B', 'angry', X => X.G.k === 'tight' ? 10 : 0, () => [['s', '这粥，稀得能照见我的脸。'], ['s', '别照了，照了更没胃口。'], ['s', '空着肚子，怎么举刀？']]);
+K_('tight4', 'H', 'worry', X => X.G.k === 'tight' ? 10 : 0, X => [['c', X.G.left < 9 ? `存粮只够吃 ${Math.max(1, X.G.left)} 季了。` : '官仓里没剩多少粮了。'], ['g', '军团少走动，太守多屯田。'], ['c', '实在不行，只好花钱去买。']], 1);
+K_('out1', 'TMB', 'angry', X => X.G.k === 'out' ? 16 : 0, () => [['a', '断粮了！官仓都扫干净了！'], ['a', '再不想办法，人都要走光了。'], ['a', '主公知不知道啊？']]);
+K_('har1', 'TM', 'ok', X => X.fw === 'good' && X.sea < 2 ? 5 : 0, () => [['y', '今年雨水正好，苗都蹿到膝盖了。'], ['o', '秋天等着扛粮袋吧，累死你！'], ['y', '这种累，我乐意！']], 1);
+K_('har2', 'TM', 'worry', X => X.fw === 'dry' ? 7 : 0, () => [['y', '地裂得能塞进拳头了。'], ['o', '挨着水的田还有救，别处难说。']], 1);
+K_('har3', 'TM', 'joy', X => X.fw && X.sea === 2 ? 6 : 0, () => [['y', '开镰了开镰了！'], ['w', '我家老小全下田了。'], ['y', '今晚喝新米粥！']]);
+// —— 钱 ——
+K_('gold1', 'MH', 'worry', X => X.st.gold < 6 ? 6 : 0, X => [['c', `库里只剩 ${X.st.gold} 金了。`], ['a', '城墙、兵器、赏钱，哪样都要钱。']], 1);
+K_('gold2', 'M', 'joy', X => X.y.gold >= 15 ? 4 : 0, () => [['m', '这条街，夜里比白天还热闹。'], ['m', '我那两间铺面，有人出三倍的价！']]);
+// —— 民心：哪样缺说哪样 ——
+const NEEDT = { food: [['w', '买个米要走半座城。'], ['a', '近处要是有个市集就好了。']], fun: [['y', '天天干活睡觉，闷得慌。'], ['a', '听说别的城有戏台，天天唱。']], pray: [['o', '夜里总睡不踏实。'], ['w', '想拜一拜，城里连座祠庙都难找。']], health: [['o', '老毛病又犯了。'], ['w', '找个大夫要排半天队，再多一家医馆才好。']], env: [['w', '门口光秃秃的，一刮风全是土。'], ['a', '种几棵树，挖口井，多好。']] };
+K_('need', 'TM', 'worry', X => X.need[1] < 50 ? 8 : 0, X => NEEDT[X.need[0]], 1);
+K_('md1', 'TM', 'joy', X => X.mood >= 65 ? 5 : 0, X => [['a', `要我说，还是${X.city}的日子舒坦。`], ['m', '我走南闯北，这话不假。'], ['a', '那你别走了，搬来住！']]);
+K_('md2', 'T', 'sad', X => X.mood < 45 ? 8 : 0, () => [['y', '隔壁老周家，昨晚收拾东西走了。'], ['w', '他也熬不住了？'], ['y', '说是去投亲戚，谁知道呢。']]);
+K_('idle', 'TM', 'worry', X => X.idle ? 4 : 0, X => [['y', `${X.idle.n}又在街口蹲着呢。`], ['a', '有手有脚，就是没活干，多盖几间作坊吧。']], 1);
+K_('fam', 'T', 'proud', X => X.fam ? 5 : 0, X => [['o', `${X.fam.n}如今可是城里的${TAL[X.fam.tal] ? TAL[X.fam.tal].m : '名人'}了。`], ['w', '小时候还偷过我家的枣。'], ['o', '那你这枣，偷得值！']]);
+K_('wed', 'TM', 'joy', X => X.wed ? 8 : 0, () => [['w', '前几天那喜酒，你喝了没？'], ['a', '喝了！新郎官脸红得像关公。'], ['w', '过一年，该抱娃娃了。']]);
+K_('rank', 'T', 'proud', X => X.rank >= 2 ? 4 : 0, X => [['m', `${X.city}都是${RANKS[X.rank].n}了！`], ['o', '我来的时候，这儿还是片菜地。']]);
+// —— 名将 ——
+K_('g1', 'TM', 'joy', X => X.bold && campStat(X.bold)[0] >= 85 ? 4 : 0, X => [['w', `昨天${X.bold}在街上，单手把惊马按住了！`], ['y', '真的假的？'], ['w', '骗你干嘛，我就在边上，篮子都吓掉了。']]);
+K_('g2', 'TH', 'ok', X => X.wise && campStat(X.wise)[1] >= 85 ? 4 : 0, X => [['c', `${X.wise}写的策论，书院里人人在抄。`], ['a', '你看懂了？'], ['c', '……抄完再看。']]);
+K_('g3', 'T', 'worry', X => X.low.length ? 10 : 0, X => [['m', `我看${X.low[0]}最近老是一个人喝闷酒。`], ['a', '心里有事？'], ['m', '怕是嫌这儿待得不痛快。主公该去看看他。']], 1);
+K_('g4', 'B', 'sad', X => X.hurt.length ? 7 : 0, X => [['s', `${X.hurt[0]}的伤怎么样了？`], ['s', '大夫不让见，说要静养。'], ['s', '他不在，心里没底。']]);
+K_('g5', 'TB', 'sad', X => X.st.died && X.st.turn - X.st.died.t <= 3 ? 12 : 0, X => [['o', `${X.st.died.n}走了……`], ['s', '当年是他一手把我带出来的。'], ['o', '敬他一碗吧。']]);
+K_('g6', 'H', 'ok', X => X.here.length > 1 ? 5 : 0, X => [['g', '上回那盘棋，还没下完。'], ['g', '你输了半子，别赖。'], ['g', '谁赖了？再来！']]);
+K_('g7', 'B', 'proud', X => X.bold ? 5 : 0, X => [['s', `今天${X.bold}亲自教枪，我接了三招！`], ['s', '第四招呢？'], ['s', '第四招……我在地上接的。']]);
+K_('came', 'TBH', 'joy', X => X.came ? 6 : 0, () => [['a', '又有能人来投咱们主公了！'], ['a', '这叫什么？良禽择木而栖。'], ['a', '哟，你还会拽这个？']]);
+// —— 天下事 ——
+K_('feud', 'TM', 'ok', X => X.feud ? 7 : 0, X => [['m', `${X.nm(X.feud[0])}和${X.nm(X.feud[1])}打起来了，我的货堵在半道。`], ['o', '让他们打去，咱们过太平日子。'], ['m', '他们两败俱伤，倒是便宜了咱们。']], 1);
+K_('sour', 'TM', 'ok', X => X.sour ? 6 : 0, X => [['m', `${X.nm(X.sour[0])}和${X.nm(X.sour[1])}的边境，连话都不说了。`], ['a', '要打？'], ['m', '就差一根火星子。']], 1);
+K_('pact', 'TMH', 'worry', X => X.pact ? 6 : 0, X => [['m', `${X.nm(X.pact[0])}和${X.nm(X.pact[1])}结了盟，使者来来往往的。`], ['a', '他俩联手，咱们可得留神。']], 1);
+K_('vas', 'TM', 'proud', X => X.vas ? 6 : 0, X => [['o', `连${X.nm(X.vas)}都来称臣了！`], ['y', '我看见进贡的车了，足足十几辆。'], ['o', '这辈子值了。']]);
+K_('ally', 'TM', 'ok', X => X.ally ? 5 : 0, X => [['m', `跟${X.nm(X.ally)}结了盟，关卡都不搜我了。`], ['w', '那边的点心，下回捎些来。']]);
+K_('env', 'H', 'ok', X => X.st.env ? 12 : 0, X => [['c', `${X.nm(X.st.env.f)}的使者还在驿馆等着。`], ['g', '晾了他几天，火候差不多了。']], 1);
+K_('spy', 'H', 'worry', X => X.st.spy ? 7 : 0, X => [['g', `${X.st.spy.n}那边，有消息了吗？`], ['c', '还没有。这种事，没消息就是好消息。']]);
+K_('capd', 'H', 'worry', X => X.st.cap ? 8 : 0, X => [['g', `${X.st.cap.n}还扣在${X.nm(X.st.cap.f)}手里。`], ['c', '主公若肯坐下来谈，或许能换回来。']], 1);
+K_('small', 'TH', 'worry', X => X.n <= 4 ? 4 : 0, X => [['a', `咱们才 ${X.n} 座城，夹在大国中间……`], ['o', '高祖起兵的时候，手里才几个人？']]);
+K_('big', 'TM', 'proud', X => X.n >= 18 ? 5 : 0, X => [['c', `如今 ${X.n} 座城，都插着咱们的旗。`], ['o', '太平日子，怕是真要来了。']]);
+// —— 主公名声 ——
+K_('ren', 'TM', 'joy', X => X.st.align >= 3 ? 5 : 0, () => [['o', '主公进城那天，一粒米都没拿百姓的。'], ['w', '我给他送过一篮鸡蛋，他还硬塞钱给我。'], ['o', '这样的主公，上哪儿找去。']]);
+K_('ba', 'T', 'worry', X => X.st.align <= -3 ? 6 : 0, () => [['y', '听说又斩了一个降将……'], ['w', '小声点！隔墙有耳。'], ['y', '我就说说……喝酒，喝酒。']]);
+K_('todo', 'H', 'ok', X => X.todo >= 4 ? 5 : 0, X => [['c', `案上还压着 ${X.todo} 件要事。`], ['g', '别催，主公这不是来了吗？']], 1);
+// —— 时令、闲话 ——
+K_('s0', 'TM', 'ok', X => X.sea === 0 ? 2 : 0, () => [['w', '桃花都开了，娃娃们漫山跑。'], ['o', '春天一到，我这老腿也不疼了。']]);
+K_('s1', 'TMB', 'ok', X => X.sea === 1 ? 2 : 0, () => [['y', '热死了，这天能把人晒化。'], ['a', '井里镇了瓜，等着！']]);
+K_('s2', 'TM', 'ok', X => X.sea === 2 ? 2 : 0, () => [['o', '一层秋雨一层凉，该添衣裳了。'], ['w', '给你留了块厚布，自己来拿。']]);
+K_('s3', 'TMB', 'ok', X => X.sea === 3 ? 2 : 0, () => [['a', '雪下得，门都推不开。'], ['o', '瑞雪兆丰年，好事，好事。']]);
+K_('kid', 'TM', 'joy', X => X.bold ? 3 : 0, X => [['k', `我长大了，要当${X.bold}那样的大将军！`], ['w', '先把碗里的饭吃完。'], ['k', '将军也要吃完吗？']]);
+K_('b1', 'B', 'ok', () => 3, () => [['s', '今天扎了三百下马步，腿不是我的了。'], ['s', '你那腿，昨天就不是你的了。']]);
+K_('b2', 'B', 'ok', () => 2, () => [['s', '新来的，想家了？'], ['s', '……有一点。'], ['s', '来，烤火。谁头一个月不想家。']]);
+K_('t1', 'T', 'ok', () => 2, () => [['a', '掌柜的，这酒是不是又掺水了？'], ['m', '客官，那是您昨天没喝完的那碗。']]);
+K_('t2', 'T', 'ok', () => 2, () => [['m', '我这趟走了两千里，鞋磨破四双。'], ['o', '坐下说，一双鞋换一个故事。']]);
+K_('m1', 'M', 'ok', () => 3, () => [['w', '这布，再便宜点？'], ['m', '再便宜，我就得穿着它回家了。']]);
+K_('m2', 'M', 'ok', () => 2, () => [['k', '娘，我要糖人！'], ['w', '你昨天不是才吃过？'], ['k', '昨天的那个，已经没了。']]);
+K_('h1', 'H', 'ok', () => 2, () => [['c', '这份户籍，我核了三遍。'], ['g', '那我再核一遍。'], ['c', '……']]);
+const RM_L = { tavern: 'T', barracks: 'B', market: 'M', hall: 'H' };
+function talkPick(st, id, room, heard, rng) {  // 挑一段：没听过的优先，权重大的先说
+  rng = rng || Math.random; const X = talkCtx(st, id), L = TALK.filter(t => t.r.includes(RM_L[room])).map(t => ({ t, w: heard.includes(t.id) ? 0 : t.w(X) })).filter(o => o.w > 0); if (!L.length) { if (!heard.length) return null; heard.length = 0; return talkPick(st, id, room, heard, rng); }
+  const mx = Math.max(...L.map(o => o.w)); let r = rng() * L.reduce((a, o) => a + (o.w >= mx * 0.6 ? o.w * 2 : o.w), 0); const c = L.find(o => (r -= o.w >= mx * 0.6 ? o.w * 2 : o.w) <= 0) || L[0]; heard.push(c.t.id); return { id: c.t.id, m: c.t.m, i: c.t.i, l: c.t.l(X) };
+}
+// 点名将：他对眼下的看法
+function genTalk(st, n) {
+  const G = grainSt(st), th = roomThreat(st), M = morale(st), l = st.loy[n] || 60, me = campStat(n), hot = me[0] >= me[1]; if (l < 45 && !st.sworn.includes(n)) return '「……主公有事？没事的话，我先走了。」'; if (th) return hot ? `「${campCityName(th.target)}有敌情，让我去！」` : `「${campCityName(th.target)}恐有战事，宜早作防备。」`;
+  if (G.k === 'tight' || G.k === 'out') return hot ? '「弟兄们饿着肚子，这仗不好打。」' : '「兵马未动，粮草先行。眼下该先顾粮。」'; if (M.v >= 80) return hot ? '「将士们嗷嗷叫，就等主公一句话！」' : '「军心可用，机不可失。」'; if (M.v < 45) return hot ? '「都打起精神来！……唉，喊也没用。」' : '「士气低迷，不宜再战，先让大伙缓一缓。」';
+  return hot ? '「练兵一日不可废。主公要不要也来两下？」' : '「天下大势，瞬息万变，主公当早定方略。」';
+}
+{ const _d = lifeDie; lifeDie = function (st, n, how) { const r = _d(st, n, how); st.died = { n, t: st.turn }; return r; }; }
+{ const _c = coreMake; coreMake = function (st, id) { const r = _c(st, id); if (r && campIsCap(id) && !coreHas(st, id, 'tavern')) { const C = st.core[id], s = coreBest(st, id, 'tavern'); if (s) { C.gift = C.n; C.b.push({ i: C.n++, k: 'tavern', x: s.x, y: s.y, l: 1 }); coreJobs(C); coreSync(st, id); } } return r; }; }  // 都城一开始就有一家酒馆
+
+// ===== v5.4.2 谁是谁：自家守将一律「解围」，地图上一个人只在一处 =====
+// 史实大战之外的自家城：围城的是谁（foe 主将，fac 阵营，preset 牌组，host 对手称呼）
+const RES = {
+  c01: { foe: '曹操', preset: 'wei_hubao', host: '官军' }, c13: { foe: '关羽', preset: 'shu_wuhu', host: '荆州军', opp: { draw: 1 } }, c15: { foe: '诸葛亮', preset: 'shu_liannu', leader: 'shu_zhuge', host: '蜀军', me: { draw: 1 }, rules: ['飞刀助阵：你开局多抽 1 张'] },
+  c19: { foe: '曹操', preset: 'wei_hubao', host: '曹操军', opp: { draw: 1 }, me: { draw: 1, rowPlus: { ranged: 1 } }, rules: ['卧龙献计：你开局多抽 1 张，远程排非名将 +1'] }, c20: { foe: '关羽', preset: 'shu_wuhu', host: '荆州军', opp: { draw: 1 }, me: { draw: 1, heroPlus: 2 }, rules: ['禁军出城：你名将 +2，开局多抽 1 张'] },
+  k01: { foe: '公孙瓒', preset: 'qun_xiliang', host: '公孙瓒军', opp: { draw: 1 } }, k02: { foe: '袁绍', preset: 'qun_xiliang', leader: 'qun_yuanshao', host: '袁绍军', opp: { draw: 1 } }, k03: { foe: '袁绍', preset: 'qun_xiliang', leader: 'qun_yuanshao', host: '袁绍军' },
+  k05: { foe: '司马懿', preset: 'wei_tianshi', leader: 'wei_simayi', host: '魏军' }, k07: { foe: '孙权', preset: 'wu_shuishi', host: '东吴军' }, k08: { foe: '曹操', preset: 'wei_hubao', host: '曹操军' },
+  k09: { foe: '于吉', preset: 'qun_huangjin', leader: 'qun_zhangjiao', host: '叛军', opp: { draw: 1 } }, k10: { foe: '张角', preset: 'qun_huangjin', leader: 'qun_zhangjiao', host: '黄巾军', opp: { draw: 1 } }, k11: { foe: '孙权', preset: 'wu_shuishi', host: '东吴军' },
+};
+const QOWN = { qun_dongzhuo: ['华雄', '吕布'], qun_yuanshao: ['颜良'] };  // 群雄本来各打各的，只有这些算自家人
+const ownGuard = (st, ch) => !!ch && (ch.boss === campLead(st).name || (st.fac === 'qun' ? (QOWN[campLeadId(st)] || []).includes(ch.boss) : ch.faction === st.fac));
+const lordOfRival = (st, n) => Object.keys(st.rivals).find(f => st.rivals[f].alive && campLord(st, f).name === n) || null;
+const canJoin = (st, n, o) => campFree(st, n) || !!(o && o !== 'me' && !campHas(st, n) && n !== campLead(st).name && !lordOfRival(st, n) && (st.rg[o] || []).includes(n));  // 被扣在占城那一国手里，救出来也算
+function garrison(st, o, ch, not) {  // 被别国占着的城由谁守：原守将归了他就还是他，否则从那国名将里派，再没有就是君主
+  const G = (st.rg[o] || []).filter(n => n !== not && !campHas(st, n) && n !== campLead(st).name), busy = new Set(st.units.map(u => u.cmd)); if (ch && G.includes(ch.boss)) return ch.boss;
+  return G.find(n => !busy.has(n) && genFac(n) === o) || G.find(n => !busy.has(n)) || campLord(st, o).name;
+}
+function resOf(st, id) {  // 自家守将的城，不在史实大战里的打法
+  const ch = CHAL.find(c => c.id === id), o = st.owner[id]; if (!ownGuard(st, ch) || (st.saved || {})[id]) return null; if (o && o !== 'me') { const R = campLord(st, o); return { foe: garrison(st, o, null, ch.boss), preset: R.preset, leader: R.leader, host: `${FACTIONS[o].full}军`, held: 1, me: (RES[id] || {}).me, rules: (RES[id] || {}).rules }; } return RES[id] || null;
+}
+const swapRule = t => histSwap(t.replace(/(曹操|周瑜)主公技/g, '对手主公技').replace(/主公技（[^）]*）/g, '主公技'));
+// ---------- 地图上一个人只在一处：你自己 > 你帐下 > 敌国君主 > 敌军统帅 > 敌国名将池 ----------
+function whoFix(st) {
+  if (!st || !st.rivals || !st.rg) return st; const me = campLead(st).name;
+  if (st.gens.includes(me)) {  // 主公不当自己的部下：换一位同阵营还没有主的来补上
+    const loy = st.loy[me] || 80, U = st.units.find(u => u.side === 'me' && u.gens.includes(me)); st.gens = st.gens.filter(n => n !== me); for (const u of st.units) if (u.gens) u.gens = u.gens.filter(n => n !== me); for (const c in st.gov) if (st.gov[c] === me) delete st.gov[c]; if (st.sworn) st.sworn = st.sworn.filter(n => n !== me); delete st.loy[me]; if (st.boss[me] === 'joined') delete st.boss[me];
+    const r = Object.keys(GEN_PERK).filter(n => genFac(n) === st.fac && campFree(st, n) && !CHAL.some(c => c.boss === n) && !Object.values(LORD_LINE).flat().some(l => l.name === n) && !LEADERS.some(l => l.name === n)).sort((a, b) => campStat(b)[0] + campStat(b)[1] - campStat(a)[0] - campStat(a)[1])[0]; if (r) { st.gens.push(r); st.loy[r] = loy; st.boss[r] = 'joined'; if (U) U.gens.push(r); }
+  }
+  st.gens = [...new Set(st.gens)]; const mine = new Set([...st.gens, me]), L = {}; for (const f in st.rivals) if (st.rivals[f].alive) { const n = campLord(st, f).name; if (mine.has(n)) { const i = campLordIdx(st, f, campYear(st)); st.lord[f] = i; } L[campLord(st, f).name] = f; }
+  const seen = new Set(mine); for (const f in st.rg) st.rg[f] = [...new Set(st.rg[f])].filter(n => !mine.has(n) && !(L[n] && st.rivals[f])); for (const f of Object.keys(st.rg)) st.rg[f] = st.rg[f].filter(n => { if (!seen.has(n) && (genFac(n) === f || !Object.keys(st.rg).some(g => g !== f && st.rg[g].includes(n) && genFac(n) === g))) { seen.add(n); return true; } return false; });
+  const cmd = new Set(); for (const u of st.units) if (u.side !== 'me' && u.cmd) { const n = u.cmd, lord = L[n]; if (mine.has(n) || lord && lord !== u.side || cmd.has(n) || !lord && Object.keys(st.rg).some(g => g !== u.side && st.rg[g].includes(n))) { const p = (st.rg[u.side] || []).find(x => !cmd.has(x) && !st.units.some(v => v.cmd === x)); u.cmd = p || null; if (u.rev) delete u.rev; } if (u.cmd) cmd.add(u.cmd); }
+  return st;
+}
+{ const _n = campNew; campNew = function (...a) { return whoFix(_n(...a)); }; }
+{ const _e = campEndTurn; campEndTurn = function (st, rng) { whoFix(st); const r = _e(st, rng); whoFix(st); return r; }; }
+{ const _r = campResolve; campResolve = function (st, B, res, rng) { const r = _r(st, B, res, rng); whoFix(st); return r; }; }
+{ const _f = campFate; campFate = function (...a) { const r = _f(...a); whoFix(a[0]); return r; }; }
+// 讲的就是你自己的事件，不会找上你
+const NOSELF = { 曹操: ['zhuojiu'], 诸葛亮: ['sangu'], 张角: ['rebels'], 黄月英: ['yueying'] };
+for (const n in NOSELF) for (const id of NOSELF[n]) { const E = EVENTS.find(e => e.id === id); if (E) { const w = E.when; E.when = st => campLead(st).name !== n && (!w || w(st)); } }
+{ const _v = campCanVisit; campCanVisit = function (st, S) { return S.n !== campLead(st).name && _v(st, S); }; }
 
 // ===== 图标（v4.1）：自绘 SVG，24×24，单色随 currentColor，细节用 .k（深色）挖空 =====
 const ICO = {
@@ -7176,8 +7438,8 @@ function campCityModal(st, id) {
 function campBattleModal(st, B) {
   const U = B.uid ? campUnitById(st, B.uid) : null;
   const can = B.kind !== 'attack' || (U && campMoves(st, U).attack.includes(B.cityId));
-  const duelers = (B.gens || []).filter(n => campStat(n)[0] >= 60).sort((a, b) => campStat(b)[0] - campStat(a)[0]);
-  const advisers = st.gens.filter(n => campStat(n)[1] >= 70 && !((st.injured[n] || 0) > st.turn)).sort((a, b) => campStat(b)[1] - campStat(a)[1]).slice(0, 6);
+  const duelers = (B.gens || []).filter(n => n !== B.boss && campStat(n)[0] >= 60).sort((a, b) => campStat(b)[0] - campStat(a)[0]);
+  const advisers = st.gens.filter(n => n !== B.boss && campStat(n)[1] >= 70 && !((st.injured[n] || 0) > st.turn)).sort((a, b) => campStat(b)[1] - campStat(a)[1]).slice(0, 6);
   const pre = B.kind === 'duel' ? '' : `<div class="prebat">
       <div class="sub">阵前单挑 <small>（本军名将比武力；赢了敌军少抽 1 张、名将 −1，输了我军少抽 1 张、此将负伤）</small></div>
       <div class="pbrow">${B.duelDone ? '<small>已单挑过</small>' : duelers.length ? duelers.map(n => `<button class="pb" data-duel="${n}">${pimg(n)}<b>${n}</b><small>${ico('sword')}${campStat(n)[0]} · ${Math.round(campDuelChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>这支军团里没有能单挑的武将</small>'}</div>
@@ -7187,7 +7449,7 @@ function campBattleModal(st, B) {
   if (B.kind === 'attack' && U) {
     const neu = st.owner[B.cityId] === null && !campIsCap(B.cityId), pc = neu ? campPersuadeChance(st, U, B.cityId) : 0, sn = campSiegeN(st, B.cityId, U.id);
     tac = `${siegeBtns(st, B, U)}<div class="sub">战术</div><div class="tacs">
-      <button class="tac" id="tPers" ${neu && !U.acted && st.acts.orders > 0 ? '' : 'disabled'}><b>${ico('talk')}劝降 ${neu ? Math.round(pc * 100) + '%' : ''}</b><small>${neu ? '1 道政令。看名望、魅力、围城回合；成功则不战而下、守将归顺；失败守军戒备 4 回合' : '只能劝降无主的城'}</small></button>
+      <button class="tac" id="tPers" ${neu && !U.acted && st.acts.orders > 0 ? '' : 'disabled'}><b>${ico('talk')}${B.hv && B.hv.def ? '里应外合' : '劝降'} ${neu ? Math.round(pc * 100) + '%' : ''}</b><small>${neu ? `1 道政令。看名望、魅力、围城回合；${B.hv && B.hv.def ? '送信进城，成功则不战解围；失败围城的敌军戒备' : '成功则不战而下、守将归顺；失败守军戒备'} 4 回合` : '只能劝降无主的城'}</small></button>
       <button class="tac ${B.night ? 'on' : ''}" id="tNight" ${campCanNight(st, B) ? '' : 'disabled'}><b>${ico('moon')}夜袭${B.night ? ' ✓' : ''}</b><small>${B.night ? '已定计' : '需要军中有智力 85 以上的谋士，1 道政令：你每局先手，对手不能调度'}</small></button>
       <button class="tac ${B.fed ? 'on' : ''}" id="tFeed" ${campCanFeed(st, B) ? '' : 'disabled'}><b>${ico('grain')}饱食出战${B.fed ? ' ✓' : ''}</b><small>粮 −${FEED_COST}：让将士吃饱再打，开局多抽 1 张</small></button>
       </div>`;
@@ -7196,7 +7458,8 @@ function campBattleModal(st, B) {
   const lose = B.kind === 'attack' ? (B.quick ? '打输只丢 1 名望，军团不减员' : '打输名望 −1、军团兵力 −1') : B.kind === 'defense' ? '打输会丢城' : B.kind === 'rebel' ? '打输这座城会脱离你' : '';
   const cost = B.kind === 'attack' ? `<p><small>出征耗粮 ${battleMarch(st, B)}。${campIsCap(B.cityId) ? '打赢吞并该国全部城池；' : ''}${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
   const m = modal(`<h3 class="bth">${B.quick ? '<i class="bkind q">速战</i>' : '<i class="bkind">大战</i>'}${B.title}</h3>${battleBrief(st, B)}
-    ${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面</small><b>${FS.title}</b><small>固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}
+    ${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面 · 残局</small><b>${FS.title}</b><small>${FS.who === campLead(st).name ? '' : `改扮${FS.who}，`}固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}
+    ${B.kind === 'attack' && can && !B.hist && histCanReplay(st, B.cityId) ? `<button class="fmbtn" id="tReplay">${pimg(HIST[B.cityId].cast[0])}<span><small>重演史实（不想就不用点）</small><b>${HIST[B.cityId].name}</b><small>改扮${HIST[B.cityId].side}，用固定牌组。赢了多得名望 2、金 3</small></span><em>›</em></button>` : B.hv && B.hv.role === 'replay' ? '<button class="btn sm" id="tOwn">不演了，用我自己的牌组</button>' : ''}
     ${adv ? `<button class="bestt" id="bBest">${pimg(adv.who || campAdvisor(st))}<span>${ico(adv.i)}<b>${adv.t}</b><small>${adv.d}</small></span><em>用</em></button>` : ''}
     <div class="btns bgo"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${ico('war')}${B.kind === 'duel' ? '比试' : '开战'}</button>${auto ? `<button class="btn" id="${auto}" ${can ? '' : 'disabled'}>${ico('dice')}代打</button>` : ''}<button class="btn" id="chX">暂缓</button></div>
     <p class="bfoot"><small>${B.quick ? '一局定胜负' : '三局两胜'}${lose ? `。${lose}` : ''}${B.quick ? '　<button class="lnk" id="bDeck">换牌组</button>' : ''}</small></p>
@@ -7209,11 +7472,12 @@ function campBattleModal(st, B) {
   m.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const n = b.dataset.duel, r = campDuel(st, B, n); campPut(st); campClash(n, B.boss, r.win, '单挑', () => campBattleModal(st, B)); });
   m.querySelectorAll('[data-scheme]').forEach(b => b.onclick = () => { const n = b.dataset.scheme, r = campScheme(st, B, n); campPut(st); campClash(n, B.boss, r.win, r.s.n, () => campBattleModal(st, B)); });
   const q = sel => m.querySelector(sel);
+  if (q('#tReplay')) q('#tReplay').onclick = () => { sfx('pick'); campBattleModal(st, campBattle(st, 'attack', B.cityId, null, B.uid, 1)); }; if (q('#tOwn')) q('#tOwn').onclick = () => { sfx('pick'); campBattleModal(st, campBattle(st, 'attack', B.cityId, null, B.uid)); };
   if (q('#tFamed')) q('#tFamed').onclick = () => famIntro(FS, B, () => campBattleModal(st, B));
   m.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { const k = b.dataset.sg; if (campSiege(st, U.id, B.cityId, k)) { campPut(st); closeModal(); sfx('melee'); UI.campSel = null; renderChal(); toast(`${campUnitName(st, U)}围住${campCityName(B.cityId)}：${SIEGE_ACT[k].n}`); } });
   m.querySelectorAll('[data-df5]').forEach(b => b.onclick = () => { const k = b.dataset.df5, P = DEFP[k]; if (!defPrep(st, B.cityId, k)) return; if (P.me) B.mods[0] = mergeMods(B.mods[0], P.me); if (P.opp) B.mods[1] = mergeMods(B.mods[1], P.opp); B.rules = B.rules.concat(`${P.n}：${P.d.replace(/（.*）/, '')}`); campPut(st); sfx('siege'); campBattleModal(st, B); });
   if (q('#tPers')) q('#tPers').onclick = () => { const r = campPersuade(st, U.id, B.cityId); if (!r) return; campPut(st); const ch = CHAL.find(c => c.id === B.cityId);
-    campClash(U.gens[0] || campLead(st).name, ch.boss, r.ok, '劝降', () => { UI.campSel = null; renderChal(); if (r.ok) { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const rr = rectOf(el); stamp(FACTIONS[st.fac].full[0], rr.x + rr.w / 2, rr.y + rr.h / 2 - 6, 30, { ms: 1400 }); } } }, r.msg); };
+    campClash(U.gens[0] || campLead(st).name, B.boss, r.ok, B.hv && B.hv.def ? '里应外合' : '劝降', () => { UI.campSel = null; renderChal(); if (r.ok) { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const rr = rectOf(el); stamp(FACTIONS[st.fac].full[0], rr.x + rr.w / 2, rr.y + rr.h / 2 - 6, 30, { ms: 1400 }); } } }, r.msg); };
   if (q('#tFeed')) q('#tFeed').onclick = () => { if (campFeed(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
   if (q('#tNight')) q('#tNight').onclick = () => { if (campNight(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
   const ab = q('#tAuto') || q('#tAuto2'); if (ab) ab.onclick = () => campAutoBattle(st, B);
@@ -7248,7 +7512,7 @@ function campClash(a, b, win, what, after, msg) {
   later(350, () => { sfx(win ? 'leader' : 'close'); });
   m.querySelector('#mX').onclick = () => { closeModal(); after && after(); };
 }
-function campGo(B, pick) { UI.camp = B; UI.bMore = false; if (B.quick && !pick && quickGo(B)) return; if (B.meDeck) { UI.setup.chal = B.cityId; UI.setup.me = campGet().fac; UI.setup.deck = 'custom'; startGame(); later(200, () => brushTitle(HIST[B.hist].name, HIST[B.hist].side)); return; } UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
+function campGo(B, pick) { UI.camp = B; UI.bMore = false; if (B.quick && !pick && quickGo(B)) return; if (B.meDeck) { UI.setup.chal = B.cityId; UI.setup.me = campGet().fac; UI.setup.deck = 'custom'; startGame(); later(200, () => brushTitle(HIST[B.hist].name, B.hv.save ? `${B.hv.save}，援军来了！` : B.hv.def ? '援军来了！' : B.hv.side)); return; } UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
 // ---------- 名将 ----------
 function campArmyModal(st) {
   const order = st.gens.slice().sort((a, b) => (!!campUnitOf(st, b) - !!campUnitOf(st, a)) || (campStat(b)[0] + campStat(b)[1]) - (campStat(a)[0] + campStat(a)[1]));
@@ -7403,7 +7667,7 @@ function campMenuModal(st) {
     <li><b>阵前单挑 / 献计</b>：出战前可派出战名将与守将单挑（比武力），或请谋士献计（比智力），各一次。</li>
     <li><b>政令</b>：每回合 2 道起，每 8 座城 +1（最多 +3），志向达成再 +1。用于建筑、军略、调度、外交、寻访、设宴、结义。6 座城起可以在「调度」里<b>大兴土木</b>，一道政令让所有城一起修。</li>
     <li><b>主公志向</b>：开局选主公，每位有一条秉性和一个志向（点左上角头像看进度）。</li>
-    <li><b>史实大战</b>：汜水关、虎牢关、官渡、赤壁、夷陵等 14 座大城，第一次攻打只能用固定的史实牌组（地图上带交叉刀剑）。</li>
+    <li><b>史实大战</b>：14 座大城第一次攻打时，史上有你这一方的，要用固定的史实牌组（地图上带交叉刀剑）；没你的事，就用自己的牌组。</li>
     <li><b>名场面</b>：温酒斩华雄、火烧乌巢、赤壁……打到对应的城，可以改打固定手牌的残局，打赢直接占城。</li>
     <li><b>恩怨</b>：你斩、放、招降过的人会记得你。未了的恩怨在「年表」里能看到。</li>
     <li><b>合纵</b>：你占到 ${HZ.at} 座城时，剩下的诸侯会结盟打你（提前 ${HZ.warn} 回合预告）。守城、攻城、拆盟都能瓦解它；之后无主之城会成片归附，敌方空城可以传檄而定。${ROAD_AT} 城起驿道畅通，军团每回合多走 1 步。</li>
@@ -7556,7 +7820,7 @@ function campAfterBattle(st, B, win, perfect, auto) {
   const before = campTitle(st), out = campResolve(st, B, { win, perfect });
   campPut(st);
   const F = FACTIONS[st.fac];
-  const head = B.kind === 'attack' ? (win ? '攻下' + campCityName(B.cityId) : '攻城失利') : B.kind === 'defense' ? (win ? '守住了' : '城池失守') : B.kind === 'rebel' ? (win ? '叛乱平定' : '平叛失败') : (win ? '比试获胜' : '比试落败');
+  const head = B.kind === 'attack' ? (win ? (B.hv && B.hv.def ? '解围' : '攻下') + campCityName(B.cityId) : '攻城失利') : B.kind === 'defense' ? (win ? '守住了' : '城池失守') : B.kind === 'rebel' ? (win ? '叛乱平定' : '平叛失败') : (win ? '比试获胜' : '比试落败');
   const b = modal(`<div class="big-result" style="color:${win ? '#ffd257' : '#ff7a7a'}">${head}</div>
     <div class="endcast">${pimg(B.boss)}${out.captives.map(n => pimg(n)).join('')}</div>
     <p style="text-align:center"><small>${auto ? '军师代打 · ' : ''}${out.msg}${perfect && !B.quick && B.kind === 'attack' ? '。一局未失：金 +2、名望 +1' : ''}${(B.gens || []).length ? `<br>参战名将忠诚 ${win ? '+' : '−'}${B.quick ? 1 : 3}` : ''}${out.captives.length ? `<br>俘获敌将：${out.captives.join('、')}` : ''}</small></p>
@@ -7694,7 +7958,7 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
 // ===== 新手目标 + 玩法百科（v3.1）=====
 const WIKI = {
   icons: { t: '图标说明', b: `<div class="icl">${['gold', 'grain', 'fame', 'order', 'loy', 'rel', 'army', 'gen', 'card', 'sword', 'bow', 'siege', 'time', 'flag', 'war', 'city', 'join', 'leave', 'peace', 'water', 'pass', 'jungle', 'plain', 'dice'].map(k => `<div>${ico(k)}${ICO[k][2]}</div>`).join('')}</div><p>数字绿色是增加，红色是减少。${ico('card')} −1 是开局少抽 1 张牌，${ico('gen')} +1 是名将每张加 1 点。</p>` },
-  hist: { t: '史实大战', b: '地图上带<b>交叉刀剑</b>的城是历史上的大战：20 座大城里有 14 座，第一次攻打时<b>只能用这一战固定的史实牌组</b>，不用你自己的。比如打虎牢关，你带的是刘关张；打赤壁，你就是曹操。<br>战前面板会把整套牌摆出来。军团里的名将、军略、围城这些加成照常有效。<br>拿下之后，再来打这座城就用你自己的牌组。部分城还有「名场面」残局，一局定胜负。' },
+  hist: { t: '史实大战', b: '地图上带<b>交叉刀剑</b>的城打过历史上的大战，共 14 座。第一次攻打时，<b>你永远是你自己</b>，分三种情况：<br><b>史上你这一方来攻过</b>：用那一战的史实牌组。比如刘备打虎牢关，带的就是关羽、张飞。<br><b>史上你这一方守在这里</b>：变成<b>解围</b>。比如刘备打定军山，是去救被夏侯军围住的黄忠，打赢了他直接归队。<br><b>史上没你的事</b>：用自己的牌组。想过把瘾，可以点「重演史实」改扮当年的人，赢了多得名望和金。<br>拿下以后再打这座城，都用自己的牌组。' },
   goal: { t: '目标与胜利', b: '攻破其余四国的<b>都城</b>（地图上的城垛方块）。打下一国都城，这个国家就灭亡，它的城全部归你。每局 30 年为限，到期没统一就以割据告终。斩杀多还是释放多，决定结局称号（乱世霸王 / 仁德之君）。' },
   turn: { t: '回合与资源', b: '每回合是一个季节，四季一年。<br><b>金</b>：修建筑、募兵、赏赐、外交。<b>粮</b>：每次进攻耗 3，军中名将每人每回合吃 1。<b>名望</b>：招降名将、结盟、结义。<br>每回合有 2 道<b>政令</b>（每 8 座城 +1，最多 +3；志向达成再 +1），修建筑、推行军略、外交、拜访名士都要花一道。资源条旁边的小字是每回合收入。点「结束回合」才会收钱粮，敌国也在这时行动。' },
   units: { t: '军团', b: '军团是地图上的<b>盾牌</b>。点它选中，<b style="color:#8fd16a">绿圈</b>可移动、<b style="color:#ff7a5a">红圈</b>可进攻。每回合走 1 步（军中有赵云、马超、张辽、吕布等快马名将走 2 步），只能进攻一次。<br>打赢就入城；打输兵力 −1，兵力耗尽全军覆没。在自己城里休整一回合恢复 1 点兵力。<br>在「军团」里给每支军团编入名将：加成只对这支军团有效。募兵组新军团（2 支起，每 6 城 +1）。<br>占到 16 座城后驿道畅通，所有军团每回合多走 1 步。' },
@@ -7898,9 +8162,9 @@ const picRow = (a, mid, b, tag) => `<div class="picrow"><span class="pg">${a.map
 // 战前：史实大战
 function histHead(B) {
   const H = HIST[B.hist], d = B.meDeck, cs = Object.keys(d.cards).filter(k => d.cards[k]).map(k => CARD_BY_ID[k]).sort((a, b) => (a.type === 'special') - (b.type === 'special') || has(b, 'hero') - has(a, 'hero') || b.str - a.str);
-  return `<div class="hist"><div class="hh"><small>${H.year} 年 · 史实大战</small><b>${H.name}</b></div>${picRow(H.cast, 'war', [B.boss])}
-    <div class="hside"><span>你扮演 <b>${H.side}</b></span><span>主公 ${LEADER_BY_ID[H.leader].name}</span></div>
-    <div class="htip">${ico('brain')}<span>${H.tip}</span></div>
+  return `<div class="hist"><div class="hh"><small>${H.year} 年 · 史实大战</small><b>${H.name}</b></div>${picRow(B.hv.cast, 'war', [B.boss])}
+    <div class="hside"><span>${B.hv.save ? `你去救 <b>${B.hv.save}</b>` : B.hv.def ? '你去<b>解围</b>' : B.hv.role === 'replay' ? `你扮演 <b>${B.hv.side}</b>` : `你这边 <b>${B.hv.side}</b>`}</span><span>主公 ${LEADER_BY_ID[d.leader].name}</span></div>
+    <div class="htip">${ico('brain')}<span>${B.hv.tip}</span></div>
     <div class="hdeck">${cs.map(c => `<span title="${c.name}">${ART[c.name] ? `<img src="${ART[c.name]}" alt="${c.name}">` : `<i>${c.icon}</i>`}${c.type === 'unit' ? `<b>${c.str}</b>` : ''}${d.cards[c.id] > 1 ? `<em>×${d.cards[c.id]}</em>` : ''}</span>`).join('')}</div>
     <small class="hn">这一战只能用史实牌组，军团名将和军略的加成照常。拿下之后再来，就用你自己的牌组。</small></div>`;
 }
@@ -8717,15 +8981,15 @@ const handOf = m => 10 + (m.draw || 0);
 function battleBrief(st, B) {
   const F = FACTIONS[B.faction], T = B.terrain ? TERRAIN[B.terrain] : null, me = B.mods[0], op = B.mods[1], H = B.hist ? HIST[B.hist] : null, key = B.kind === 'attack' && !H ? B.rules[0] : ''; codexMeet(B.boss);
   return `<div class="bbrief" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}"><div class="bimg">${ART[B.boss] ? `<img src="${ART[B.boss]}" alt="">` : ''}</div>
-    <div class="bin"><div class="bt"><b>${B.boss}</b><i class="lv ${B.level}">${LV_CN[B.level]}</i>${T ? `<span class="ter" title="${T.n}">${ico(B.terrain)}${T.n}</span>` : ''}</div><small>${H ? `${H.year} 年 · 你扮演 ${H.side}，只能用史实牌组` : `${F.full}${EPITHET[B.boss] ? ' · ' + EPITHET[B.boss] : ''}`}</small>${H ? `<p class="bkey">${ico('brain')}${H.tip}</p>` : key ? `<p class="bkey">${key.replace(/^([^：]+)：/, '<b>$1</b>：')}</p>` : ''}</div></div>
+    <div class="bin"><div class="bt"><b>${B.boss}</b><i class="lv ${B.level}">${LV_CN[B.level]}</i>${T ? `<span class="ter" title="${T.n}">${ico(B.terrain)}${T.n}</span>` : ''}</div><small>${H ? `${H.year} 年 · ${B.hv.save ? `你是${campLead(st).name}，去给${B.hv.save}解围` : B.hv.def ? `你是${campLead(st).name}，带兵解围` : B.hv.role === 'replay' ? `你扮演 ${B.hv.side}` : `你是${campLead(st).name}，${B.hv.side}`}。用这一战的史实牌组` : B.hv && B.hv.def ? `${F.full} · ${B.hv.save ? `你是${campLead(st).name}，去给${B.hv.save}解围` : `你是${campLead(st).name}，带兵解围`}` : `${F.full}${EPITHET[B.boss] ? ' · ' + EPITHET[B.boss] : ''}`}</small>${H ? `<p class="bkey">${ico('brain')}${B.hv.tip}</p>` : key ? `<p class="bkey">${key.replace(/^([^：]+)：/, '<b>$1</b>：')}</p>` : ''}</div></div>
     <div class="bvs" data-noico><div><b>你</b><span class="hd">${ico('card')}${handOf(me)}</span><span class="cs">${modChips(me)}</span></div><div class="op"><b>对手</b><span class="hd">${ico('card')}${handOf(op)}</span><span class="cs">${modChips(op, 1)}</span></div></div>`;
 }
 // 眼下最值得做的一手：只挑一个
 function campBestTac(st, B) {
   const pc = p => Math.round(p * 100) + '%', L = [], U = B.uid ? campUnitById(st, B.uid) : null; if (B.kind === 'duel') return null;
-  if (B.kind === 'attack' && U && !U.acted) { const neu = st.owner[B.cityId] === null && !campIsCap(B.cityId); if (neu && st.acts.orders > 0) { const p = campPersuadeChance(st, U, B.cityId); if (p >= 0.5) L.push([p * 1.3, { sel: '#tPers', i: 'talk', t: `劝降 ${pc(p)}`, d: '1 道政令，成功就不用打' }]); } }
-  if (!B.duelDone) for (const n of B.gens || []) if (campStat(n)[0] >= 60) { const p = campDuelChance(st, n, B); if (p >= 0.55) L.push([p, { sel: `[data-duel="${n}"]`, who: n, i: 'sword', t: `${n}单挑 ${pc(p)}`, d: '赢了：对手少抽 1 张、名将 −1' }]); }
-  if (!B.schemeDone) for (const n of st.gens) if (campStat(n)[1] >= 70 && !((st.injured[n] || 0) > st.turn)) { const p = campSchemeChance(st, n, B); if (p >= 0.5) L.push([p * 0.98, { sel: `[data-scheme="${n}"]`, who: n, i: 'brain', t: `${n}献计 ${pc(p)}`, d: '成功随机得一条计策' }]); }
+  if (B.kind === 'attack' && U && !U.acted) { const neu = st.owner[B.cityId] === null && !campIsCap(B.cityId); if (neu && st.acts.orders > 0) { const p = campPersuadeChance(st, U, B.cityId); if (p >= 0.5) L.push([p * 1.3, { sel: '#tPers', i: 'talk', t: `${B.hv && B.hv.def ? '里应外合' : '劝降'} ${pc(p)}`, d: '1 道政令，成功就不用打' }]); } }
+  if (!B.duelDone) for (const n of B.gens || []) if (n !== B.boss && campStat(n)[0] >= 60) { const p = campDuelChance(st, n, B); if (p >= 0.55) L.push([p, { sel: `[data-duel="${n}"]`, who: n, i: 'sword', t: `${n}单挑 ${pc(p)}`, d: '赢了：对手少抽 1 张、名将 −1' }]); }
+  if (!B.schemeDone) for (const n of st.gens) if (n !== B.boss && campStat(n)[1] >= 70 && !((st.injured[n] || 0) > st.turn)) { const p = campSchemeChance(st, n, B); if (p >= 0.5) L.push([p * 0.98, { sel: `[data-scheme="${n}"]`, who: n, i: 'brain', t: `${n}献计 ${pc(p)}`, d: '成功随机得一条计策' }]); }
   if (B.kind === 'defense') for (const k of Object.keys(DEFP)) { const P = DEFP[k], on = defList(st, B.cityId); if (!on.includes(k) && on.length < defSlots(st, B.cityId) && (P.g || 0) <= st.gold - 4 && (P.r || 0) <= st.grain - 4 && (!P.unit || campUnitAt(st, B.cityId, 'me'))) { L.push([1.1, { sel: `[data-df5="${k}"]`, i: P.i, t: P.n, d: P.d }]); break; } }
   if (campCanFeed(st, B) && st.grain >= 20) L.push([0.6, { sel: '#tFeed', i: 'grain', t: '饱食出战', d: `粮 −${FEED_COST}：开局多抽 1 张` }]);
   if (B.kind === 'attack' && U && !U.acted && B.level === 'hard' && !campSiegeN(st, B.cityId, U.id)) L.push([0.58, { sel: '[data-sg="cut"]', i: 'grain', t: '先围城断粮', d: '这回合不打，下回合对手少抽 1 张' }]);
@@ -8996,6 +9260,108 @@ cyFig = function (g, e, wx, wy, hot) {
   g.restore();
 };
 { const _c = campCoreModal; campCoreModal = function (st, id) { caLoad(); return _c(st, id); }; }
+
+// ===== v5.4 进屋：酒馆、兵营、市集、府衙的内景 =====
+const RM = { on: false, k: null, who: [], heard: {}, T: 0 };
+const RMU = {}, rmArt = n => typeof ROOM_ART === 'undefined' ? '' : (RMU[n] = RMU[n] || dataToURL(ROOM_ART[n]));
+// 站位：1600×1000 的画面里脚的位置和身高；手机只看得见中间 700 宽
+const RM_AT = { front: [[610, 985, 470], [990, 985, 470], [800, 985, 470]], back: [[500, 790, 340], [1100, 790, 340], [705, 770, 320], [905, 770, 320]], side: [[275, 960, 450], [1330, 960, 450], [120, 840, 360], [1480, 840, 360]] };
+const RM_JOB = { barracks: ['老兵', '什长', '新兵', '伙夫'], hall: ['主簿', '门吏'], tavern: ['客商', '脚夫'], market: ['货郎', '客商'] };
+function rmCast(st, id, k, wide) {  // 谁在屋里：干这行的、爱来的、名将，再补几个过路人；士气低就冷清
+  const C = st.core[id], E = CY.ents, M = morale(st), n = Math.max(3, (wide ? 8 : 4) - (M.v < 30 ? 3 : M.v < 45 ? 2 : M.v < 62 && wide ? 1 : 0)), sh = L => L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), out = [], add = (e, w) => { if (out.length < n && !out.some(o => o.e.key === e.key)) out.push({ e, w }); };
+  const G = sh(E.filter(e => e.t === 'gen')), P = E.filter(e => e.p && e.p.a), at = e => { const b = e.p.j && cyBy(e.p.j); return b && b.k === k; }, sort = f => sh(P).sort((a, b) => f(b) - f(a));
+  const amb = (j, i) => ({ key: 'rx' + j, t: 'amb', job: j, col: ['#8a3a30', '#5a7a8a', '#7a6a54', '#a8783a'][i % 4], sz: 1, f: 1, ph: 0 }), ro = (j) => ({ 老兵: 's', 什长: 's', 新兵: 's', 门吏: 's', 伙夫: 'y', 主簿: 'c', 客商: 'm', 货郎: 'm', 脚夫: 'y', 说书先生: 'o' }[j]);
+  if (k === 'hall') { G.sort((a, b) => campStat(b.n)[1] - campStat(a.n)[1]).slice(0, wide ? 4 : 2).forEach(e => add(e, 'g')); RM_JOB.hall.forEach((j, i) => add(amb(j, i), ro(j))); add(amb('什长', 0), 's'); }
+  else if (k === 'barracks') { G.sort((a, b) => campStat(b.n)[0] - campStat(a.n)[0]).slice(0, wide ? 2 : 1).forEach(e => add(e, 'g')); P.filter(at).slice(0, 1).forEach(e => add(e, 's')); RM_JOB.barracks.forEach((j, i) => add(amb(j, i), ro(j))); add(amb('哨兵', 2), 's'); add(amb('弓手', 1), 's'); }
+  else { const role = e => { const w = caWho(e)[0]; return { woman: 'w', old: 'o', merchant: 'm', soldier: 's', scholar: 'c' }[w] || 'y'; }, bar = k === 'tavern'; P.filter(at).slice(0, 1).forEach(e => add(e, 'm')); if (bar) add(amb('说书先生', 2), 'o'); const L = sort(e => (bar ? [1, 2].includes(e.p.t) ? 1.5 : 0 : role(e) === 'w' ? 1.5 : e.p.t === 6 ? 1 : 0) + Math.random()), seen = { o: bar ? 1 : 0, m: 1 }; for (const e of L) { const r = role(e); if (!seen[r]) { seen[r] = 1; if (out.length < n - 1) add(e, r); } } if (G.length && bar) add(G[0], 'g'); add(amb(RM_JOB[k][0], 0), 'm'); if (wide) { const kid = E.find(e => e.p && !e.p.a); if (kid) add(kid, 'k'); } add(amb(RM_JOB[k][1], 1), 'y'); while (out.length < n) { const cnt = x => out.filter(o => o.w === x).length, R = L.filter(e => !out.some(o => o.e.key === e.key)).sort((a, b) => cnt(role(a)) - cnt(role(b))); if (!R.length) break; add(R[0], role(R[0])); } }
+  return out;
+}
+function rmDraw(cv, o, h) {  // 把一个人画到自己的小画布上
+  const e = o.e, d = Math.min(2, devicePixelRatio || 1), big = e.t === 'gen', kid = e.p && !e.p.a, H = h * (kid ? 0.66 : 1), W = H * 0.72; cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; const g = cv.getContext('2d'); g.scale(d, d);
+  let [n, t] = caWho(e); if (o.w === 's' && !e.p) n = 'soldier'; if (e.job === '主簿') n = 'scholar'; if (e.job === '伙夫') n = 'smith'; if (e.job === '说书先生') n = 'old'; const im = rmIm('p_' + n); if (!im.complete || !im.width) { cv._t = setTimeout(() => rmDraw(cv, o, h), 200); return; }
+  const ih = H * (big ? 0.97 : 0.985), iw = ih * im.width / im.height, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const q = c.getContext('2d'); q.drawImage(im, 0, 0); if (t) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = t; const y = c.height * (n === 'kid' ? 0.46 : 0.3); q.fillRect(0, y, c.width, c.height * 0.92 - y); }
+  g.imageSmoothingQuality = 'high'; g.save(); g.translate(W / 2, H - ih); if (o.f > 0) g.scale(-1, 1); g.drawImage(c, -iw / 2, 0, iw, ih); g.restore();
+  if (big) { const A = cyArt(e.n), r = H * 0.155, y = H * 0.165; if (!A || !A.ok) { cv._t = setTimeout(() => rmDraw(cv, o, h), 200); } g.save(); g.beginPath(); g.arc(W / 2, y, r, 0, 7); g.fillStyle = '#e8d8b8'; g.fill(); if (A && A.ok) { g.save(); g.clip(); g.drawImage(A.im, W / 2 - r * 1.08, y - r * 1.08, r * 2.16, r * 2.16); g.restore(); } g.lineWidth = Math.max(2, H * 0.012); g.strokeStyle = '#ffd257'; g.stroke(); g.lineWidth = 1; g.strokeStyle = '#2a1c12'; g.beginPath(); g.arc(W / 2, y, r + Math.max(2, H * 0.008), 0, 7); g.stroke(); g.restore(); }
+}
+const RMI = {}, rmIm = k => RMI[k] || (RMI[k] = Object.assign(new Image(), { src: CITY_SPR[k] }));
+const rmName = e => e.n || (e.p ? e.p.n : e.job);
+const MK = {  // 头上的小情绪
+  joy: '<path d="M8 20V6l11-3v13" fill="none" stroke-width="2.4"/><ellipse cx="5.500" cy="20" rx="3.500" ry="2.600"/><ellipse cx="16.500" cy="16.500" rx="3.500" ry="2.600"/>', proud: '<path d="M12 2l2.900 6.500 7 .7-5.300 4.700 1.600 7L12 17.300 5.800 20.900l1.600-7L2.100 9.200l7-.7z"/>', worry: '<path d="M12 3c5 7 6 9.500 6 12.500a6 6 0 0 1-12 0C6 12.500 7 10 12 3z"/>', sad: '<path d="M5 13a4.500 4.500 0 0 1 1-8.800A6 6 0 0 1 17.500 5 4 4 0 0 1 18 13z"/><path d="M7 16l-1.500 4M12 16l-1.500 5M17 16l-1.500 4" fill="none" stroke-width="2.200"/>', angry: '<path d="M4 9c4 0 6-2 6-6M20 9c-4 0-6-2-6-6M4 15c4 0 6 2 6 6M20 15c-4 0-6 2-6 6" fill="none" stroke-width="2.800"/>',
+}, MKC = { joy: '#d08a10', proud: '#d08a10', worry: '#3a86b8', sad: '#66728c', angry: '#d03418' }, MKT = { joy: '高兴', proud: '自豪', worry: '担心', sad: '难过', angry: '恼火', ok: '闲聊' };
+function roomOpen(st, id, k) {
+  if (!coreOf(st, id) || !roomHas(st, id, k)) return; let el = document.querySelector('#room'); if (!el) { el = document.createElement('section'); el.id = 'room'; el.innerHTML = '<div id="rmSt"><div id="rmIn"></div></div><div id="rmTop"></div><div id="rmBar"></div><div class="rmdoor"></div>'; document.querySelector('#app').insertBefore(el, document.querySelector('#modal')); if (RM.ro) RM.ro.observe(el.querySelector('#rmSt')); el.addEventListener('click', rmClick); }
+  Object.assign(RM, { on: true, st, id, k, talk: null, step: 0, sel: null }); RM.heard[k] = RM.ht === st.turn ? RM.heard[k] || [] : []; if (RM.ht !== st.turn) { RM.heard = { [k]: [] }; RM.ht = st.turn; } CY.hold = true; el.className = 'on in'; el.dataset.k = k; setTimeout(() => el.classList.remove('in'), 700); sfx('melee'); rmBuild(); clearTimeout(RM.t); RM.t = setTimeout(rmNext, 900);
+}
+function roomClose() { if (!RM.on) return; RM.on = false; clearTimeout(RM.t); const el = document.querySelector('#room'); el.className = ''; CY.hold = false; CY.last = 0; if (CY.on) cyRe(); }
+function rmBuild() {
+  rmTop(); rmBar(); const { st, id, k } = RM, wide = innerWidth >= 700 && innerWidth > innerHeight * 0.95, L = rmCast(st, id, k, wide && innerHeight >= 480), F = RM_AT.front, B = RM_AT.back, S = RM_AT.side, H = Math.max(260, document.querySelector('#rmSt').clientHeight), hw = innerWidth / 2 / Math.max(innerWidth / 1600, H / 1000), X = v => 800 + v * hw, slot = wide && innerHeight < 480 ? [F[0], F[1], S[0], S[1]].map(q => q.slice()) : wide ? [F[0], F[1], B[2], S[0], S[1], B[3], S[2], S[3]].map(q => q.slice()) : L.length < 4 ? [[X(-0.48), 985, 440], [X(0.48), 985, 440], [800, 765, 330]] : [[X(-0.5), 985, 440], [X(0.5), 985, 440], [X(-0.3), 755, 320], [X(0.34), 755, 320]];
+  if (wide) for (const q of slot) if (Math.abs(q[0] - 800) > hw - 90) q[0] = 800 + Math.sign(q[0] - 800) * (hw - 90);
+  RM.wide = wide; RM.who = L.map((o, i) => { const [x, y, h] = slot[i]; return Object.assign(o, { x, y, h, f: x < 800 ? 1 : -1, i }); }); rmPaint(); rmTop();
+}
+function rmPaint() {
+  const box = document.querySelector('#rmIn'), W = innerWidth, H = document.querySelector('#rmSt').clientHeight, s = Math.max(W / 1600, H / 1000); RM.s = s; RM.h = H; RM.ox = (W - 1600 * s) / 2; RM.oy = H - 1000 * s; box.style.cssText = `width:${1600 * s}px;height:${1000 * s}px;left:${RM.ox}px;top:${RM.oy}px`; const M = morale(RM.st); box.dataset.l = M.k;
+  box.innerHTML = `<img class="rmbg" src="${rmArt(RM.k)}" alt="">${RM.who.slice().sort((a, b) => a.y - b.y).map(o => `<div class="rmp ${o.y > 900 ? 'rmf' : ''}" data-rp="${o.i}" style="left:${o.x * s}px;top:${o.y * s}px;animation-delay:${o.i * 0.09}s"><u></u><canvas></canvas></div>`).join('')}<img class="rmfg" src="${rmArt(RM.k + '_f')}" alt=""><div class="rmli"></div><div id="rmBub"></div>`;
+  for (const o of RM.who) rmDraw(box.querySelector(`[data-rp="${o.i}"] canvas`), o, o.h * s);
+}
+function rmTop() {
+  const { st, id, k } = RM, M = morale(st); document.querySelector('#rmTop').innerHTML = `<button class="cvback" id="rmX">‹<span>出门</span></button><div class="cyn"><b>${k === 'hall' ? (CPLAN[id] || {}).hall || '府衙' : ROOMS[k].n}</b><small>${campCityName(id)} · ${campDate(st)}</small></div><button class="rmmor" id="rmM" style="--c:${M.c}"><span><b>${M.t}</b><em>${M.v}</em></span><i><u style="width:${M.v}%"></u></i></button><div class="cyhave">${chip('gold', String(st.gold))}${chip('grain', String(st.grain))}</div>`;
+  const li = document.querySelector('.rmli'); if (li) li.style.opacity = M.v < 45 ? (45 - M.v) / 130 + 0.08 : 0;
+}
+function rmBar(msg) {
+  const { st, k } = RM, t = RM.talk, A = Object.keys(RACT).filter(a => RACT[a].r === k); document.querySelector('#rmBar').innerHTML = `<div class="rmcap">${msg ? `<span class="hi">${msg}</span>` : t ? `<i class="mk ${t.m}">${MKT[t.m]}</i><span>${t.i ? `${ico('eye')}这是真消息，记在心里` : '点一下人，听他自己怎么说'}</span>` : '<span>屋里的人正小声说着话……</span>'}</div>
+    <div class="rmact">${A.map(a => { const R = RACT[a], w = rmWhy(st, a); return `<button class="btn ${R.free ? '' : 'pri'}" data-ra="${a}" ${w ? 'disabled' : ''}>${ico(R.i)}<b>${R.n}</b><small data-noico>${w || (R.g ? `金 ${R.g} · 1 时辰` : R.f ? `粮 ${R.f} · 1 时辰` : R.free ? '不花时辰' : '1 时辰')}</small></button>`; }).join('')}<button class="btn" data-ra="next">${ico('talk')}<b>换个话头</b><small data-noico>再听听别的</small></button></div><p class="rmd" data-noico>${A.filter(a => !RACT[a].free).map(a => `${RACT[a].n}：${RACT[a].d}。`).join('') || '大伙议的事，多半要你拿主意。'}${A.some(a => !RACT[a].free) ? `还剩 ${hrLeft(st)} 个时辰。` : ''}</p>`;
+}
+// ---------- 说话 ----------
+function rmSpeaker(role, last) {  // 找个合适的人来说这句
+  const L = RM.who, ok = L.filter(o => o !== last && (role === 'a' ? o.w !== 'k' && (o.w !== 'g' || RM.k === 'hall' || RM.k === 'barracks') : o.w === role)); if (ok.length) { const u = ok.filter(o => RM.cast && RM.cast[role] === o); return u[0] || ok[Math.floor(Math.random() * ok.length)]; } const b = L.filter(o => o !== last && o.w !== 'k' && (role === 'g' ? o.w === 'c' || o.w === 's' : o.w !== 'g')); return b[Math.floor(Math.random() * b.length)] || L.find(o => o !== last) || L[0];
+}
+function rmCastTalk(t) {  // 三句话里同一个角色字母：隔一句再说的是同一个人
+  const out = []; for (let i = 0; i < t.l.length; i++) { const [r] = t.l[i]; out.push(i >= 2 && t.l[i - 2][0] === r ? out[i - 2] : rmSpeaker(r, out[i - 1])); } return out;
+}
+function rmNext() {
+  if (!RM.on) return; clearTimeout(RM.t); if (modalOpen()) { RM.t = setTimeout(rmNext, 700); return; }
+  if (!RM.talk || RM.step >= RM.talk.l.length) { const t = talkPick(RM.st, RM.id, RM.k, RM.heard[RM.k]); if (!t) return; RM.talk = t; RM.step = 0; RM.sp = rmCastTalk(t); document.querySelector('#rmBub').innerHTML = ''; rmFeel(null); rmBar(); }
+  const o = RM.sp[RM.step], x = RM.talk.l[RM.step][1]; rmSay(o, x, RM.talk.m, RM.step === 0 && RM.talk.i); RM.step++; const end = RM.step >= RM.talk.l.length; RM.t = setTimeout(rmNext, 1100 + x.length * 95 + (end ? 1900 : 0));
+}
+function rmFeel(m, L) { document.querySelectorAll('.rmp').forEach(d => { const on = m && L && L.some(o => o.i === +d.dataset.rp); d.dataset.m = on ? m : ''; }); }
+function rmSay(o, x, m, info) {  // 气泡：贴在头上，不出画面，新的来了旧的变淡
+  const b = document.querySelector('#rmBub'); b.querySelectorAll('.rb').forEach(e => { if (e.classList.contains('old')) e.remove(); else e.classList.add('old'); }); const s = RM.s, W = innerWidth, kid = o.e.p && !o.e.p.a, hx = o.x * s, hy = (o.y - o.h * (kid ? 0.66 : 1)) * s, w = Math.min(RM.wide ? 280 : 214, W - 24);
+  const d = document.createElement('div'); d.className = `rb ${m}`; d.style.width = 'max-content'; d.style.maxWidth = w + 'px'; d.innerHTML = `<b>${rmName(o.e)}${MK[m] ? `<svg class="mkv" viewBox="0 0 24 24" fill="${MKC[m]}" stroke="${MKC[m]}">${MK[m]}</svg>` : ''}${info ? ico('eye') : ''}</b>${x}`; b.appendChild(d); const bw = d.offsetWidth, bh = d.offsetHeight, l = Math.max(8 - RM.ox, Math.min(W - 8 - bw - RM.ox, hx - bw / 2)), topMin = -RM.oy + (document.querySelector('#rmTop').offsetHeight || 50) + 6; let t = Math.max(topMin, hy - bh - 12);
+  for (const e of b.querySelectorAll('.rb.old')) { const a = e.offsetLeft, c = e.offsetTop; if (l < a + e.offsetWidth + 4 && l + bw + 4 > a && t < c + e.offsetHeight + 4 && t + bh + 4 > c) { if (c - bh - 8 >= topMin) t = Math.min(t, c - bh - 8); else e.remove(); } } d.style.left = l + 'px'; d.style.top = t + 'px'; d.style.setProperty('--tx', Math.max(14, Math.min(bw - 14, hx - l)) + 'px'); d.classList.add('on');
+  RM.lit = o; rmFeel(m, [o]); document.querySelectorAll('.rmp').forEach(e => e.classList.toggle('sp', +e.dataset.rp === o.i));
+}
+function rmClick(e) {
+  const q = s => e.target.closest(s), { st, id, k } = RM; let b; if (q('#rmX')) return roomClose(); if (q('#rmM')) return moraleModal(st);
+  if (b = q('[data-ra]')) { const a = b.dataset.ra; if (a === 'next') { sfx('pick'); RM.talk = null; return rmNext(); } return rmAct(a); }
+  if (b = q('[data-rp]')) { const o = RM.who[+b.dataset.rp]; sfx('pick'); clearTimeout(RM.t); RM.talk = null; document.querySelector('#rmBub').innerHTML = ''; const p = o.e.p, m = p ? moodOf(st, id, p) : 60, x = o.e.n ? genTalk(st, o.e.n) : p ? pplSay(st, id, p) : rmAmb(o.e.job, st); rmSay(o, x.replace(/^「|」$/g, ''), p ? m >= 65 ? 'joy' : m < 45 ? 'worry' : 'ok' : 'ok'); rmBar(p ? `${p.n} · ${ageOf(p, st)} 岁 · ${TRAIT[p.t][0]} · 心情 ${m}` : o.e.n ? `${o.e.n} · 忠诚 ${st.sworn.includes(o.e.n) ? '结义' : st.loy[o.e.n] || 60}` : o.e.job); RM.t = setTimeout(rmNext, 4200); return; }
+  if (q('#rmSt')) rmNext();
+}
+const rmAmb = (j, st) => { const M = morale(st), v = M.v >= 62 ? 0 : M.v >= 45 ? 1 : 2; return ({ 老兵: ['「跟着主公打仗，痛快！」', '「老骨头还顶得住。」', '「当兵这么多年，没见过这么闷的营。」'], 新兵: ['「我也想立个功！」', '「枪好沉啊……」', '「我、我想回家……」'], 什长: ['「弟兄们，精神点！」', '「站直了，别东张西望。」', '「唉，喊也喊不动。」'], 伙夫: ['「今儿管饱！」', '「菜是素了点，将就吃。」', '「巧妇难为无米之炊啊。」'], 主簿: ['「诸事顺遂，难得，难得。」', '「属下正在核账。」', '「主公，账上不好看。」'], 门吏: ['「主公请！」', '「主公小心门槛。」', '「今天来告状的，排到街口了。」'] }[j] || ['「这城好，下回还来！」', '「歇歇脚就走。」', '「听说这边不太平，我办完事就走。」'])[v]; };
+function rmAct(a) {
+  const { st, id, k } = RM; if (a === 'food') return foodModal(st); if (a === 'todo') { roomClose(); cyExit(); return todoModal(st); } if (a === 'gov') { roomClose(); return campCityModal(st, id, true); } if (a === 'book') return rmBook(st);
+  const r = rmDo(st, id, a, RM.who.filter(o => o.e.p).map(o => o.e.p.i)); if (!r) return; campPut(st); sfx({ round: 'leader', speech: 'horn', meat: 'win', gruel: 'win' }[a] || 'win'); clearTimeout(RM.t); RM.talk = null; document.querySelector('#rmBub').innerHTML = ''; rmTop(); rmBar(`${r.t}　士气 +${r.v}`); rmFeel('joy', RM.who); document.querySelectorAll('.rmp').forEach(d => d.classList.add('hop')); setTimeout(() => document.querySelectorAll('.rmp').forEach(d => d.classList.remove('hop')), 1800);
+  const o = RM.who.find(x => x.w === { round: 'o', speech: 's', meat: 's', gruel: 'w' }[a]) || RM.who[0], tx = { round: '主公请的酒，就是香！', speech: '愿随主公，死战不退！', meat: '有肉！是肉！', gruel: '谢谢主公……谢谢……' }[a]; setTimeout(() => { if (RM.on) rmSay(o, tx, 'joy'); }, 500); RM.t = setTimeout(rmNext, 5200);
+}
+function rmBook(st) {  // 说书：优先讲你打过的仗，其次挑没听过的
+  const seen = loreSeen(), K = Object.keys(LORE).filter(k => LORE[k]), w = (st.wr || []).slice().reverse().map(r => r.c).find(c => LORE[c] && RM.bk !== c), L = K.filter(k => !seen[k]), k = w && Math.random() < 0.6 ? w : (L.length ? L : K)[Math.floor(Math.random() * (L.length || K.length))]; RM.bk = k; if (!seen[k]) { seen[k] = 1; metaPut('sg_lore', seen); } sfx('pick');
+  const m = modal(`<div class="rmbook"><small>说书先生一拍醒木</small><h3>${LORE[k][0]}</h3><small>${LORE[k][1]}${/^\d+$/.test(LORE[k][1]) ? ' 年' : ''}</small><div data-noico>${loreBody(k)}</div></div><div class="btns"><button class="btn" id="mX">散场</button><button class="btn pri" id="rbN">再来一段</button></div>`); m.querySelector('#mX').onclick = closeModal; m.querySelector('#rbN').onclick = () => rmBook(st);
+}
+function moraleModal(st) {
+  const M = morale(st), row = ([t, v, i]) => `<div><span>${ico(i)}${t}</span><b class="${v > 0 ? 'g' : 'b'}">${v > 0 ? '+' : '−'}${Math.abs(v)}</b></div>`; const m = modal(`<h3>士气</h3><div class="mrt" style="--c:${M.c}"><b>${M.v}</b><i><u style="width:${M.v}%"></u><s style="left:30%"></s><s style="left:80%"></s></i><span>${M.t}</span></div><div class="fd2 mrl" data-noico><section><div><span>平日</span><b>45</b></div>${M.L.map(row).join('')}</section></div>
+    <p data-noico><small><b>80 以上</b>：每一仗你近战排非名将 +1。<br><b>30 以下</b>：名将忠诚每季 −1。<br>打胜仗、存够粮、民心好，士气就高。「你的关照」每季会淡掉一些，去酒馆请酒、兵营训话、市集施粥都能涨。</small></p><div class="btns"><button class="btn pri" id="mX">知道了</button></div>`); m.querySelector('#mX').onclick = closeModal;
+}
+function roomList(st, id) {  // 「进屋」菜单
+  const M = morale(st), m = modal(`<h3>去哪儿坐坐？</h3><p data-noico><small>${M.t}（${M.v}）。大伙聊的都是真事，能听出不少消息。</small></p><div class="rmls">${Object.keys(ROOMS).map(k => { const R = ROOMS[k], h = roomHas(st, id, k), c = h ? 0 : coreCost(st, id, k, 0); return `<button data-rm="${k}" class="${h ? '' : 'no'}"><img src="${rmArt(k)}" alt=""><span><b>${R.n}</b><small data-noico>${h ? R.d : `还没修，点了去选地方（金 ${c}）`}</small></span></button>`; }).join('')}</div><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
+  m.querySelector('#mX').onclick = closeModal; m.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const k = b.dataset.rm; closeModal(); if (roomHas(st, id, k)) return roomOpen(st, id, k); CY.mode = 'build'; CY.tab = COREB[k].tab; const s = coreBest(st, id, k); if (!s) { cyUI(); return toast('没有地方了：外扩城墙，或搬动别的建筑'); } cyGhost(k, s.x, s.y); const [w, h] = bSize(k), p = iso(s.x + w / 2, s.y + h / 2); CY.to = [p[0], p[1] + 60]; cyUI(); });
+}
+{ const _u = cyUI; cyUI = function () { _u(); if (CY.mode !== 'live') return; const g = document.querySelector('#cySide [data-cy="gov"]'); if (g) { const M = morale(CY.st); g.insertAdjacentHTML('beforebegin', `<button data-cyr="1">${ico('cup')}<span>进屋<small style="color:${M.c};opacity:1">${M.t}</small></span></button>`); } }; }
+{ const _p = cyPanel; cyPanel = function () { _p(); const s = CY.sel, b = s && s.b && cyBy(s.b); if (!b || !ROOMS[b.k]) return; const a = document.querySelector('#cyPan .cyact'); if (a) a.insertAdjacentHTML('afterbegin', `<button class="btn sm pri" data-cyr="${b.k}">${ico('join')}进去看看</button>`); }; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-cyr]'); if (!b || !CY.on) return; e.stopPropagation(); const k = b.dataset.cyr; sfx('pick'); if (k === '1') roomList(CY.st, CY.id); else roomOpen(CY.st, CY.id, k); }, true);
+{ const _g = goBack; goBack = function () { if (RM.on && !modalOpen()) { roomClose(); return true; } return _g(); }; }
+if (typeof ResizeObserver !== 'undefined') RM.ro = new ResizeObserver(() => { if (RM.on && Math.abs(document.querySelector('#rmSt').clientHeight - RM.h) > 1) { const box = document.querySelector('#rmIn'), H = document.querySelector('#rmSt').clientHeight, d = H - RM.h; box.style.top = (RM.oy + d) + 'px'; } });
+addEventListener('resize', () => { if (RM.on) { clearTimeout(RM.rz); RM.rz = setTimeout(() => { if (RM.on) { rmBuild(); } }, 200); } });
+WIKI.room = { t: '进屋与士气', b: '在重镇里点<b>酒馆、兵营、市集、府衙</b>，就能进去坐坐。大伙聊的都是真事：谁带兵来了、粮还够吃多久、哪两国要翻脸、哪位名将闷闷不乐。带眼睛图标的是有用的消息。<br><b>士气</b>看四样：近来的胜败、粮草、民心、你的关照。80 以上每一仗近战排 +1，30 以下名将忠诚每季 −1。<br>请酒、训话、加餐、施粥各要 1 个时辰，每季各一次。' };
+HELP_OF.unshift(['士气', 'room'], ['去哪儿坐坐', 'room']);
 
 // ===== 逐鹿天下 · 精细地图（v3.0）=====
 // 地理底图（海岸、山脉、江河湖泊、长城、地貌）只生成一次；领土与州界用 Voronoi 划分，国界画成《文明》式的双色边线。

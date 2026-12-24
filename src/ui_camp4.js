@@ -16,9 +16,9 @@ const picRow = (a, mid, b, tag) => `<div class="picrow"><span class="pg">${a.map
 // 战前：史实大战
 function histHead(B) {
   const H = HIST[B.hist], d = B.meDeck, cs = Object.keys(d.cards).filter(k => d.cards[k]).map(k => CARD_BY_ID[k]).sort((a, b) => (a.type === 'special') - (b.type === 'special') || has(b, 'hero') - has(a, 'hero') || b.str - a.str);
-  return `<div class="hist"><div class="hh"><small>${H.year} 年 · 史实大战</small><b>${H.name}</b></div>${picRow(H.cast, 'war', [B.boss])}
-    <div class="hside"><span>你扮演 <b>${H.side}</b></span><span>主公 ${LEADER_BY_ID[H.leader].name}</span></div>
-    <div class="htip">${ico('brain')}<span>${H.tip}</span></div>
+  return `<div class="hist"><div class="hh"><small>${H.year} 年 · 史实大战</small><b>${H.name}</b></div>${picRow(B.hv.cast, 'war', [B.boss])}
+    <div class="hside"><span>${B.hv.save ? `你去救 <b>${B.hv.save}</b>` : B.hv.def ? '你去<b>解围</b>' : B.hv.role === 'replay' ? `你扮演 <b>${B.hv.side}</b>` : `你这边 <b>${B.hv.side}</b>`}</span><span>主公 ${LEADER_BY_ID[d.leader].name}</span></div>
+    <div class="htip">${ico('brain')}<span>${B.hv.tip}</span></div>
     <div class="hdeck">${cs.map(c => `<span title="${c.name}">${ART[c.name] ? `<img src="${ART[c.name]}" alt="${c.name}">` : `<i>${c.icon}</i>`}${c.type === 'unit' ? `<b>${c.str}</b>` : ''}${d.cards[c.id] > 1 ? `<em>×${d.cards[c.id]}</em>` : ''}</span>`).join('')}</div>
     <small class="hn">这一战只能用史实牌组，军团名将和军略的加成照常。拿下之后再来，就用你自己的牌组。</small></div>`;
 }

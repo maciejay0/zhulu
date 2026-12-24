@@ -3,14 +3,14 @@
 // 大战：都城攻守、史实大战、名场面、有敌军军团驻守的城、大城的守城战；郡县小城、收复过的城、平叛和比试都是速战
 // 手牌按阵营给：一局里群雄集结、东吴先手太占便宜，魏蜀蛮的被动又用不上，AI 对打几千局调出来的
 const QHAND = { wei: 8, shu: 8, man: 8, wu: 6, qun: 5 };
-const quickSide = (m, f) => { const o = mergeMods(m, { lives: 1, draw: (QHAND[f] || 7) - 10 + ((m || {}).roundDraw || 0) }); delete o.roundDraw; return o; };
+const quickSide = (m, f) => { const o = mergeMods(m, { lives: 1, draw: (QHAND[f] || 7) - 10 + ((m || {}).roundDraw || 0) }); delete o.roundDraw; if ((o.draw || 0) < -6) o.draw = -6; return o; };  // 手牌至少 4 张
 function battleQuick(st, B) {
   if (B.hist || B.meDeck) return 0; if (B.kind === 'duel' || B.kind === 'rebel') return 1; if (!B.cityId || campIsCap(B.cityId)) return 0; const small = !!(CHAL.find(c => c.id === B.cityId) || {}).small;
   if (B.kind === 'defense') return small ? 1 : 0; if (small) return 1; return (B.ruids || []).length ? 0 : (st.hist || {})[B.cityId] || B.owner && B.owner !== 'me' ? 1 : 0;
 }
 // 速战出征省一半粮
 const battleMarch = (st, B) => B.quick ? Math.ceil(marchCost(st) / 2) : marchCost(st);
-{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid) { const B = _b(st, kind, cityId, byFac, uid); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + '：对手开局多抽 1 张' : r); } return B; }; }
+{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) { const B = _b(st, kind, cityId, byFac, uid, replay); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + `：${/你第 2、3 局/.test(r) ? '你' : '对手'}开局多抽 1 张` : r); } return B; }; }
 // ---------- 太守代管：只有都城（和你点了「亲自管」的重镇）事事过问 ----------
 const coreFull = (st, id) => campIsCap(id) || !!(st.core[id] && st.core[id].me);
 function deputyTurn(st, rng, notes) {

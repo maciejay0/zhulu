@@ -47,11 +47,13 @@
   - 城池按类型画成都城、大城、郡县、关隘、水寨、山寨六种插画。
   - 地形分水战、关隘、瘴地、平原，会影响打仗。
 - **军团是地图上的棋子**：沿道路移动和进攻。打仗前可以选围城、劝降、夜袭、阵前单挑、献计，也可以交给军师代打。在城里可以募兵、给军团编组名将。
-- **14 场史实大战**：20 座大城里的 14 座（汜水关、虎牢关、官渡、长坂、赤壁、合肥、夷陵、五丈原……）第一次攻打时只能用固定的史实牌组，你扮演史上与守将对阵的一方。
+- **14 场史实大战**：20 座大城里的 14 座（汜水关、虎牢关、官渡、长坂、赤壁、合肥、夷陵、五丈原……）第一次攻打时用这一战的史实牌组。你永远是你自己：史上你这一方来攻过，就照当年打；史上你这一方守在这里，就变成解围（刘备打定军山是去救黄忠，打当阳是去救张飞；牌局讲历史，和他在不在你帐下无关）；史上没你的事，用自己的牌组，也可以选「重演史实」改扮当年的人。没有名战的城，守将若是自家人，也一样是去解围，不会让你打自己人。
 - **大战和速战**：都城、史实大战和有敌军驻守的大城是三局两胜的大战；郡县小城、收复过的城、平叛和比试是一局定胜负的速战，手牌只有 5 到 8 张，出征省一半粮，打输不减兵力。
 - **史话**：打完一场有名的仗，会讲当年发生了什么，并说明正史和演义差在哪。共 41 篇，收进史话册。
 - **本季要事**：顶上一条只说眼下最要紧的事，点开最多列 5 件，其余可以一键代办。都城你亲自管，其他重镇默认由太守代管。
 - **图标化界面**：资源、花费、得失都用图标表示，百科里有图标说明。
+- **进屋听百姓说话**：酒馆、兵营、市集、府衙都能进去坐坐。屋里是城里真正的居民和名将，聊的都是真事：谁带兵来了、粮够吃多久、哪两国要翻脸。打了胜仗、粮仓满着，满屋子都高兴；打败仗、断了粮，人少灯暗。
+- **士气**：由胜败、粮草、民心和你的关照一起决定。士气如虹，每一仗都更强；军心涣散，名将会离心。
 - **重镇是一座活的城**：都城和你指定的几座城可以全屏进去经营，格子 24×24，带昼夜和四季。
   - 随手摆房子、修街道、种树，城墙能往外扩；摆之前会显示这块地能多产多少。
   - 百姓有名有姓，自己上工、逛市集、串门、成家、生孩子；吃饭、解闷、安心、看病、环境照顾得越好，全城产出越高。
@@ -90,6 +92,7 @@
 
 <p>
 <img src="docs/city.jpg" width="640" alt="都城秋景：成都，城外是锦江">
+<img src="docs/tavern.jpg" width="640" alt="酒馆里听街坊聊战事">
 <img src="docs/city-winter.jpg" width="640" alt="都城冬景">
 </p>
 <p><img src="docs/minigames.jpg" width="760" alt="城外小游戏：钓鱼、射猎、采药、剿匪、装船、护田"></p>
@@ -125,7 +128,7 @@
 
 ```
 src/        源码（data_sg.js 三国数据、engine.js 规则与 AI、ui.js 界面、ui_camp.js 和 ui_camp4.js 征战界面、map_sg.js 征战地图、
-            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、meet_sg.js 会面台词、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
+            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、meet_sg.js 会面台词、room_sg.js 士气与屋内闲谈、who_sg.js 解围与名将归属、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
 art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/、城景插画 city/、工笔卡面 people/、小游戏素材 mini/、字体 font/
 vo/         台词表、配音包 vo_pack.json、处理脚本（v34/ 是主公配音的台词、AI Studio 自动化脚本和切句脚本）
 test/       Node 规则 / AI 模拟和 Playwright 界面测试；shots.py 重拍这里用的截图
@@ -143,6 +146,7 @@ node test/balance.js && node /tmp/balance_run.js 2000   # 五阵营 / 20 位主�
 node test/camp.js && node /tmp/camp_run.js 300 normal     # 征战整局自动模拟（节奏、经济、敌国扩张）
 node test/camp_battles.js && node /tmp/campb_run.js    # 征战每种战斗真打一局
 node test/famed.js && node /tmp/famed_run.js           # 名场面逐关求解：是否有解、乱打过关率
+node test/camp.js && node test/who.js && node /tmp/who_run.js   # 谁是谁：不会打自己人，地图上一个人只在一处
 node test/hist.js && node /tmp/hist_run.js 60          # 史实大战固定牌组的胜率
 node test/quick.js && node /tmp/quick_run.js 60 '{"wei":2,"shu":2,"man":2,"qun":-1}'   # 速战各阵营胜率
 python3 test/ui_v47.py           # 战前面板、速战、要事代办、太守代管、史话
