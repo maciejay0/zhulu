@@ -82,7 +82,8 @@
 <p><img src="docs/lite.jpg" width="640" alt="速战、本季要事、史话"></p>
 <p><img src="docs/field.jpg" width="640" alt="都城秋收：良田"></p>
 <p><img src="docs/outside.jpg" width="760" alt="城外事件与小游戏"></p>
-<p><img src="docs/city.jpg" width="640" alt="重镇城景：洛阳，北靠邙山，南临洛水"></p>
+<p><img src="docs/city.jpg" width="640" alt="重镇城景：邺城，北临漳水"></p>
+<p><img src="docs/city-winter.jpg" width="640" alt="重镇城景：冬天"></p>
 <p><img src="docs/famed-chibi.jpg" width="640" alt="名场面：赤壁火烧连环"> <img src="docs/campaign-hezong.jpg" width="185" alt="诸侯合纵"> <img src="docs/campaign-hist.jpg" width="185" alt="史实大战：虎牢关"></p>
 <p><img src="docs/campaign-start.jpg" width="640" alt="逐鹿天下开局：选剧本与势力"></p>
 
@@ -94,7 +95,7 @@
 ## 美术与声音
 
 - **卡面**：117 张水墨卡面（66 位人物，加上兵种、器械和计策），由 `art/portraits.js` 程序化生成 SVG，再用 Chrome 渲染成 WebP 内嵌进游戏。
-- **场景图**：主菜单长卷、征战开局页和结局页、绢本地图底纹，以及地图上的城池和山水插画，是作者用 Gemini 生成的。地图插画由 `art/spr_cut.py` 自动切图并去掉白底。
+- **场景图**：主菜单长卷、征战开局页和结局页、绢本地图底纹，地图上的城池和山水插画，以及城里的房子、良田和百姓，是作者用 Gemini 生成的。地图插画由 `art/spr_cut.py` 自动切图并去掉白底，城景由 `art/city_cut.py` 切图。
 - **配音**：436 句，用 Google AI Studio 的 Gemini TTS 按人设生成，再按角色做了音色后期（`vo/tools/`）。
   - 20 位主公各用一个独立的声音，每位 17 句。包括开局、主公技、胜负，以及 12 类情境台词：名将登场、让局、一局输赢、领先或落后、决胜局、天时、擂鼓、被火攻。
   - 其余人物每人 2 句，打出这张牌时说。
@@ -105,7 +106,7 @@
 ```
 src/        源码（data_sg.js 三国数据、engine.js 规则与 AI、ui.js 界面、ui_camp.js 和 ui_camp4.js 征战界面、map_sg.js 征战地图、
             camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程）
-art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/
+art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/、城景插画 city/
 vo/         台词表、配音包 vo_pack.json、处理脚本（v34/ 是主公配音的台词、AI Studio 自动化脚本和切句脚本）
 test/       Node 规则 / AI 模拟和 Playwright 界面测试
 web/        构建好的游戏：index.html（逐鹿）、rift-duel.html（早期的原创奇幻版）、voice-audition.html、zhulu-lords-audition.html（配音试听）
