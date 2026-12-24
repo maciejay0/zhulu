@@ -1282,3 +1282,13 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .stl{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:6px 0 12px}.stl button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 6px;border-radius:12px;border:2px solid #6a5636;background:#1c1610;color:#f3e6cc;cursor:pointer;font:inherit;min-width:0}.stl button.on{border-color:#ffd257;background:#3a2c14;box-shadow:0 0 14px #ffd25755}.stl button.on b::before{content:'✓ '}
 .stl span{display:flex;gap:4px;width:100%;justify-content:center}.stl i{flex:1;max-width:74px;aspect-ratio:3/4;border-radius:6px;background-size:cover;background-position:50% 18%}.stl .h{background:#c9b88a;border-radius:8px;padding:6px 4px}.stl .h>*{width:46%;height:74px;object-fit:contain}
 .st-new .card.g.art.troop .gl{display:none!important}
+
+/* ===== v4.9.2 大字字体：楷书 / 行草（逐鹿行草，art/font/brush.py 生成） ===== */
+.stl .f{font-size:44px;line-height:1.25;background:#e9dcbd;color:#17100b;border-radius:8px;padding:6px 0;letter-spacing:0}.stl .f0{font-family:var(--kai);font-weight:900}.stl .f1{font-family:"Zhulu Brush",var(--kai);font-weight:400}
+.fcard .fimg{container-type:inline-size}.fcards .fcard .fe{font-size:58px;font-size:58cqw;line-height:1}
+.ft-brush .fcard .fe,.ft-brush .mlglyph,.ft-brush .leaderfx .lg,.ft-brush .leaderfx .ln,.ft-brush .brushtitle .bt,.ft-brush .seal,.ft-brush .logo,.ft-brush #menu .title,.ft-brush #menu .ti,.ft-brush #menu .mlname,.ft-brush .big-result,.ft-brush .rwm,.ft-brush .hh b,.ft-brush .cyn b{font-family:"Zhulu Brush",var(--kai,serif)!important;font-weight:400;font-synthesis:none}
+.ft-brush .fcards .fcard .fe{font-size:84px;font-size:88cqw}
+.ft-brush .theme-sg .logo,.ft-brush .theme-sg #menu .logo{font-size:58px}.ft-brush #menu .title{font-size:74px;letter-spacing:4px;margin-left:4px;line-height:1}
+.ft-brush #menu .ti{font-size:32px}.ft-brush .brushtitle .bt{font-size:60px;letter-spacing:0;line-height:1.05}.ft-brush .leaderfx .ln{font-size:48px;letter-spacing:0;line-height:1.1}.ft-brush #menu .mlname{font-size:42px;letter-spacing:0;line-height:1}
+.ft-brush #menu .mlname small{font-family:var(--kai,serif);margin-top:8px}
+.ft-brush .big-result{font-size:50px;line-height:1.15}.ft-brush .hh b{font-size:38px;letter-spacing:0;line-height:1.1}.ft-brush .cyn b{font-size:31px;letter-spacing:0;line-height:1}.ft-brush .rwm{font-size:44px}.ft-brush .stampfx .seal,.ft-brush .roundstamp .seal{line-height:1}
