@@ -11,9 +11,10 @@ T={1:{'曹操':(205,212,170,78),'刘备':(585,580,175,80),'孙权':(945,950,185,
 7:{'太史慈':(215,250,165,78),'甘宁':(578,582,150,78),'黄盖':(930,928,192,78),'周泰':(225,212,570,80),'孙尚香':(585,540,590,72),'曹丕':(935,965,570,84)},
 8:{'吕布':(182,215,195,86),'张角':(578,585,225,84),'袁绍':(960,962,155,82),'王允':(210,218,590,84),'华雄':(588,560,580,84),'颜良':(950,968,605,86)},
 9:{'公孙瓒':(212,228,155,82),'陈宫':(585,565,148,76),'于吉':(945,965,145,76),'左慈':(205,185,575,78),'华佗':(592,590,592,80),'司马徽':(945,945,575,84)},
-10:{'貂蝉':(205,185,165,84),'蔡文姬':(585,585,165,82),'祝融夫人':(945,950,160,82),'朵思大王':(205,205,590,82),'孟节':(576,575,560,96),'兀突骨':(955,955,570,88)},
+10:{'貂蝉':(205,185,165,84),'蔡文姬':(585,585,165,82),'祝融夫人':(945,950,160,82),'_a':(205,205,590,82),'孟节':(576,575,560,96),'_b':(955,955,570,88)},
+11:{'木鹿大王':(156,152,140,64),'带来洞主':(437,440,180,68),'孟优':(714,714,160,72),'金环三结':(995,968,175,72),'董荼那':(156,172,572,72),'阿会喃':(437,428,570,68),'朵思大王':(714,728,580,72),'兀突骨':(995,997,545,64)},
 12:{'马良':(200,205,160,80),'黄月英':(570,580,170,84),'乐进':(945,930,165,86),'郭嘉':(205,170,600,82),'孟达':(585,580,570,82),'蒋干':(945,945,580,80)}}
-def panels(im):  # 每格的边：比拼版底色更黄或更深
+def panels(im,nc=3):  # 每格的边：比拼版底色更黄或更深
     d=np.abs(im.astype(int)-np.median(im[2:14].reshape(-1,3),0)).max(2)>5; H,W=d.shape
     def runs(p,n,mn):
         o=[];s=None
@@ -24,15 +25,17 @@ def panels(im):  # 每格的边：比拼版底色更黄或更深
                 s=None
         assert len(o)==n,(o,n); return o
     sm=lambda a:np.convolve(a,np.ones(5)/5,'same')
-    ys=runs(sm(d.mean(1))>.5,2,200); xs=runs(sm(d[ys[0][0]:ys[0][1]].mean(0))>.5,3,150); return xs,ys
+    ys=runs(sm(d.mean(1))>.5,2,200); xs=runs(sm(d[ys[0][0]:ys[0][1]].mean(0))>.5,nc,150); return xs,ys
 R=150/206
 if __name__=='__main__':
     for k,t in T.items():
-        im=cv2.imread(str(here/f'src_people/s{k:02d}.png')); xs,ys=panels(im); print(k,xs,ys)
+        im=cv2.imread(str(here/f'src_people/s{k:02d}.png')); nc=len(t)//2; xs,ys=panels(im,nc); print(k,xs,ys)
         for i,(n,(cx,fx,fy,fr)) in enumerate(t.items()):
-            (x0,x1),(y0,y1)=xs[i%3],ys[i//3]; x0+=4;x1-=4;y0+=4;y1-=4; w,h=x1-x0,y1-y0
+            if n[0]=='_': continue
+            (x0,x1),(y0,y1)=xs[i%nc],ys[i//nc]; x0+=4;x1-=4;y0+=4;y1-=4; w,h=x1-x0,y1-y0
             if w/h>R: tw=round(h*R); a=int(min(max(cx-tw/2,x0),x1-tw)); c=im[y0:y1,a:a+tw]
             else: th=round(w/R); top=max(y0,min(int(fy-fr-26),y1-th)); c=im[top:top+th,x0:x1]
             cv2.imwrite(str(out/f'{n}.webp'),c,[cv2.IMWRITE_WEBP_QUALITY,84])
-            a,b=min(max(fx-fr,x0),x1-2*fr),min(max(fy-fr,y0),y1-2*fr); f=im[b:b+2*fr,a:a+2*fr]; f=cv2.resize(f,(128,128),interpolation=cv2.INTER_AREA if fr>64 else cv2.INTER_CUBIC)
-            cv2.imwrite(str(out/f'{n}_f.webp'),f,[cv2.IMWRITE_WEBP_QUALITY,84])
+            # 头肩版 3:4：方框和圆框都用它（圆框取 18% 处正好是脸）
+            W2,H2=2*fr,round(fr*8/3); a=min(max(fx-fr,x0),x1-W2); b=min(max(round(fy-1.15*fr),y0),y1-H2); f=cv2.resize(im[b:b+H2,a:a+W2],(168,224),interpolation=cv2.INTER_AREA if fr>84 else cv2.INTER_CUBIC)
+            cv2.imwrite(str(out/f'{n}_f.webp'),f,[cv2.IMWRITE_WEBP_QUALITY,80])

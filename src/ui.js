@@ -120,7 +120,7 @@ function render() {
   const w = g.s.weather, wsp = { melee: 'frost', ranged: 'fog', siege: 'rain' }, wn = {};
   for (const r of ROWS) { const c = CARD_BY_ID['sp_' + (((g.s.wsrc || {})[r]) || wsp[r])]; wn[r] = (THEME.glyph ? '' : c.icon + ' ') + c.name; }
   const on = ROWS.filter(r => w[r]).filter((r, k, arr) => !(g.s.wsrc && g.s.wsrc[r] === 'storm' && arr.slice(0, k).some(x => g.s.wsrc[x] === 'storm')));
-  $('#weatherBar').innerHTML = (on.length ? on.map(r => `<span>${wn[r]}</span>`).join('') : `<span class="r">第 ${g.s.round} 局 · ${V.weather}晴好</span>`) + `<button class="voBtn" data-act="vo">${VO.on ? '🔊' : '🔇'}</button><button class="quitBtn" data-act="gquit">‹ 退出</button>`;
+  $('#weatherBar').innerHTML = (on.length ? on.map(r => `<span>${wn[r]}</span>`).join('') : `<span class="r">第 ${g.s.round} 局 · ${V.weather}晴好</span>`) + `<button class="voBtn" data-act="vo">${VO.on ? '🔊' : '🔇'}</button>${typeof ST !== 'undefined' && ST.has ? `<button class="artBtn" data-art="p" title="切换画风">${ST.p ? '工' : '写'}</button>` : ''}<button class="quitBtn" data-act="gquit">‹ 退出</button>`;
   renderHand(); renderTip(); renderCoach();
   document.querySelectorAll('#game .card[data-uid]').forEach(e => {
     const u = e.dataset.uid; if (!u) return;

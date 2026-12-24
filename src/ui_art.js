@@ -1,6 +1,9 @@
 // ===== v4.8 城景换成水墨插画（Gemini 拼版切图，art/city_cut.py）；没有图时退回原来的 SVG =====
-const CA = { im: {}, tint: {}, on: typeof CITY_SPR !== 'undefined' && !!CITY_SPR.hall };
-const caIm = n => CA.im[n];
+const CA = { im: {}, tint: {}, can: typeof CITY_SPR !== 'undefined' && !!CITY_SPR.hall }; CA.on = CA.can;  // can：有图；on：现在用这套（画风开关在 ui_style.js）
+const caIm = n => CA.on ? CA.im[n] : null;
+const SEAS2 = [SEASC.map(o => Object.assign({}, o)), [['#b9bd86', '#a9b076'], ['#adb27a', '#9da46c'], ['#c6b27a', '#b5a068'], ['#dcdacf', '#cfcdc2']]];
+function citySeas(on) { SEASC.forEach((o, i) => { if (on) [o.g, o.g2] = SEAS2[1][i]; else { o.g = SEAS2[0][i].g; o.g2 = SEAS2[0][i].g2; } }); }
+citySeas(CA.on);
 function caLoad() {  // 第一次进城时解码，全部好了重画地面
   if (!CA.on || CA.ld) return; CA.ld = 1; let left = 0; for (const n in CITY_SPR) { const im = new Image(); left++; im.onload = () => { im.ok = true; if (!--left && CY.on) cyGround(); }; im.src = CITY_SPR[n]; CA.im[n] = im; }
 }
