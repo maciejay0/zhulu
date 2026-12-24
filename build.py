@@ -1,25 +1,35 @@
-import os
-import pathlib
-s=pathlib.Path('src')
-for data,art,out,les in [('data_sg.js','art_sg.js','index.html',['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js', 'famed_sg.js', 'camp4_sg.js', 'hist_sg.js', 'city5_sg.js', 'story_sg.js', 'mini_sg.js', 'lite_sg.js', 'lore_sg.js', 'icons_sg.js']),('data_rift.js','art_none.js','rift-duel.html',[])]:
-    html=(s/'index.html').read_text()
-    parts=[(s/f).read_text() for f in [art,data,'engine.js']+les+['ui.js']+(['ui_camp.js','ui_camp4.js','ui_city5.js','ui_story.js','ui_mini.js','ui_field.js','ui_lite.js','ui_art.js','map_sg.js'] if 'camp_sg.js' in les else [])+['fx.js','voice.js','sfx.js']+(['ui_style.js'] if 'camp_sg.js' in les else [])]
-    if art=='art_sg.js': parts[0]=parts[0].replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+pathlib.Path('art/portraits.json').read_text()+' /*ART_END*/')
-    vp=pathlib.Path(os.environ.get('VOPACK','vo/vo_pack.json'))
-    if art=='art_sg.js':
-        import base64
-        sp=sorted(pathlib.Path('art/spr').glob('*.webp')) if pathlib.Path('art/spr').exists() else []
-        parts.insert(0,'const MAP_SPR = {'+','.join(f.stem+":'data:image/webp;base64,"+base64.b64encode(f.read_bytes()).decode()+"'" for f in sp)+'};')
-        pp=sorted(pathlib.Path('art/people').glob('*.webp'))
-        ff='@font-face{font-family:"Zhulu Brush";font-display:swap;src:url(data:font/woff2;base64,'+base64.b64encode(pathlib.Path('art/font/zhulu-brush.woff2').read_bytes()).decode()+') format("woff2")}\n'
-        parts.insert(0,'const BRUSH_FONT = 1;')
-        parts.insert(0,'const PEOPLE_ART = {'+','.join("'"+f.stem+"':'data:image/webp;base64,"+base64.b64encode(f.read_bytes()).decode()+"'" for f in pp)+'};')
-        cp=sorted(pathlib.Path('art/city').glob('*.webp'))
-        parts.insert(0,'const CITY_SPR = {'+','.join(f.stem+":'data:image/webp;base64,"+base64.b64encode(f.read_bytes()).decode()+"'" for f in cp)+'};')
-        for fn,var in [('menubg','MENU_BG'),('campbg','CAMP_BG'),('campend','CAMP_END'),('silk','MAP_SILK')]:
-            mb=pathlib.Path('art/'+fn+'.jpg')
-            parts.insert(0,"const "+var+" = '"+('data:image/jpeg;base64,'+base64.b64encode(mb.read_bytes()).decode() if mb.exists() else '')+"';")
-    if art=='art_sg.js': parts.insert(0,'const VO_AUDIO = '+(vp.read_text() if vp.exists() else '{}')+';')
+# 一次出两种：dist/sanguo-zhulu.html（单文件，什么都在里面，可以直接发人）和 web/（网页版：主页很小，图和语音是单独的文件，按需加载）
+import base64,hashlib,json,pathlib,re,shutil
+s=pathlib.Path('src'); A=pathlib.Path('art')
+LES=['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js','story_sg.js','mini_sg.js','lite_sg.js','lore_sg.js','life_sg.js','icons_sg.js']
+UIS=['ui_camp.js','ui_camp4.js','ui_city5.js','ui_story.js','ui_mini.js','ui_mgart.js','ui_field.js','ui_lite.js','ui_life.js','ui_art.js','map_sg.js']
+MIME={'webp':'image/webp','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','woff2':'font/woff2','mpeg':'audio/mpeg'}; EXT={'mpeg':'mp3','jpeg':'jpg'}
+def page(web):
+    files={}; order=[]
+    def asset(b,ext,pri=5):
+        if not web: return f'data:{MIME.get(ext,"application/octet-stream")};base64,'+base64.b64encode(b).decode()
+        n=hashlib.sha1(b).hexdigest()[:12]+'.'+EXT.get(ext,ext)
+        if n not in files: files[n]=b; order.append((pri,len(order),n))
+        return 'a/'+n
+    def fromdata(d,pri): m=re.match(r'data:[a-z]+/([a-z0-9]+)[^,]*,',d); return asset(base64.b64decode(d[m.end():]),m.group(1),pri)
+    def table(var,folder,pri): return f'const {var} = '+json.dumps({f.stem:asset(f.read_bytes(),'webp',pri(f.stem) if callable(pri) else pri) for f in sorted((A/folder).glob('*.webp'))},ensure_ascii=False)+';'
+    old=json.loads((A/'portraits.json').read_text()); vo=json.loads(pathlib.Path('vo/vo_pack.json').read_text())
+    P=[f"const {v} = '{asset((A/(f+'.jpg')).read_bytes(),'jpg',0)}';" for f,v in [('menubg','MENU_BG'),('campbg','CAMP_BG'),('campend','CAMP_END'),('silk','MAP_SILK')]]
+    P+=[table('MAP_SPR','spr',2),table('PEOPLE_ART','people',lambda n:1 if n.endswith('_f') else 2),table('CITY_SPR','city',3),table('MINI_SPR','mini',3),'const BRUSH_FONT = 1;']
+    P.append((s/'art_sg.js').read_text().replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+json.dumps({k:fromdata(v,6) for k,v in old.items()},ensure_ascii=False)+' /*ART_END*/'))
+    P.insert(0,'const VO_AUDIO = '+json.dumps({k:fromdata(v,8) if isinstance(v,str) else v for k,v in vo.items()},ensure_ascii=False)+';')
+    P+=[(s/f).read_text() for f in ['data_sg.js','engine.js']+LES+['ui.js']+UIS+['fx.js','voice.js','sfx.js','ui_style.js']+(['web_pwa.js'] if web else [])]
+    ff=''.join('@font-face{font-family:"Zhulu Brush";font-display:swap;src:url(%s) format("woff2");unicode-range:%s}\n'%(asset((A/f'font/zhulu-brush-{x}.woff2').read_bytes(),'woff2',0 if x=='a' else 4),(A/f'font/range-{x}.txt').read_text()) for x in 'ab')
+    head='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="逐鹿"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="三国昆特牌：三局两胜的卡牌对决，外加像《文明》一样的征战。">' if web else ''
+    return html(P,ff,head),files,[n for _,_,n in sorted(order)]
+def html(parts,ff='',head=''):
     js='\n'.join(parts).replace("if (typeof module !== 'undefined') module.exports = { Game, AI };","")
-    html=html.replace('/*__CSS__*/',(ff if 'camp_sg.js' in les else '')+(s/'style.css').read_text()).replace('/*__JS__*/',js)
-    pathlib.Path('web').mkdir(exist_ok=True); (pathlib.Path('web')/out).write_text(html); print(out,len(html))
+    return (s/'index.html').read_text().replace('<!--__HEAD__-->',head).replace('/*__CSS__*/',ff+(s/'style.css').read_text()).replace('/*__JS__*/',js)
+def out(p,t): p=pathlib.Path(p); p.parent.mkdir(exist_ok=True); p.write_text(t); print(p,len(t.encode()))
+out('dist/sanguo-zhulu.html',page(False)[0]); rift=html([(s/f).read_text() for f in ['art_none.js','data_rift.js','engine.js','ui.js','fx.js','voice.js','sfx.js']]); out('dist/rift-duel.html',rift); out('web/rift-duel.html',rift)
+h,files,order=page(True); out('web/index.html',h); d=pathlib.Path('web/a'); shutil.rmtree(d,ignore_errors=True); d.mkdir()
+for n,b in files.items(): (d/n).write_bytes(b)
+(d/'list.json').write_text(json.dumps(order)); print('web/a',len(files),'个文件',round(sum(map(len,files.values()))/1e6,2),'MB')
+shutil.copy(s/'web_sw.js','web/sw.js')
+for n in (180,192,512): shutil.copy(A/f'icon-{n}.png',f'web/icon-{n}.png')
+json.dump({'name':'逐鹿 · 三国昆特','short_name':'逐鹿','start_url':'./','scope':'./','display':'standalone','background_color':'#1a120b','theme_color':'#1a120b','lang':'zh-CN','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open('web/manifest.webmanifest','w'),ensure_ascii=False)

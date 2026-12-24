@@ -4,3 +4,4 @@ vo/runs/
 vo/raw/
 shots/
 .DS_Store
+dist/

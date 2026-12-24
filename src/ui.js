@@ -70,7 +70,8 @@ function findCard(uid) {
 function toast(msg) { UI.toastQ.push(msg); if (!UI.toasting) runToast(); }
 async function runToast() {
   UI.toasting = true;
-  const el = $('#toast');
+  const el = $('#toast'), wb = $('#weatherBar');
+  if (wb && wb.offsetWidth) { el.style.top = wb.offsetTop + wb.offsetHeight / 2 + 'px'; el.style.left = wb.offsetLeft + wb.offsetWidth / 2 + 'px'; }  // 压在两军中间那条线上，不挡牌
   while (UI.toastQ.length) {
     if (UI.toastQ.length > 3) UI.toastQ.splice(0, UI.toastQ.length - 3);
     el.textContent = UI.toastQ.shift(); el.classList.add('on');
@@ -140,7 +141,7 @@ function renderBar(i) {
   el.innerHTML = `<button class="leader ${used ? 'used' : ''} ${ready ? 'ready' : ''}" data-act="leader" data-side="${i}" style="border-color:${F.accent};background:${ART[L.name] ? '#efe3c8' : `linear-gradient(160deg,${F.color[0]},${F.color[1]})`}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : THEME.glyph ? L.icon : F.emblem}</button>
     <div class="pinfo"><div class="pname">${i ? '对手' : '你'} · ${THEME.glyph ? F.full + ' · ' + L.name : F.name}</div>
     <div><span class="gems">${gems}</span>手牌 ${P.hand.length} · 牌组 ${P.deck.length} · <span class="gy" data-act="grave" data-side="${i}">弃牌 ${P.grave.length}</span></div></div>
-    ${P.passed ? '<span class="passtag">已放弃</span>' : ''}
+    <span class="lst ${ready ? 'on' : ''}">${L.name ? `${THEME.glyph ? '主公技' : '技能'} · ${g.leadersBlocked() ? '被封住' : L_PASSIVE[L.act] ? '被动' : used ? '已用过' : ready ? '点立绘发动' : '可用'}` : ''}</span>${P.passed ? '<span class="passtag">已放弃</span>' : ''}
     ${i === 0 ? `<button class="btn sm passbtn ${UI.passArm ? 'confirm' : ''} ${TUT.cur && TUT.cur.pass ? 'tutpass' : ''}" data-act="pass" ${myTurn() ? '' : 'disabled'}>${UI.passArm ? '确认放弃' : '放弃'}</button>` : ''}
     <div class="total ${sc > os ? 'lead' : ''}">${sc}</div>`;
 }
@@ -647,6 +648,7 @@ const ArtDB = {
   del(k) { return new Promise(res => { if (!this.db) return res(false); const r = this.tx('readwrite').delete(k); r.onsuccess = () => res(true); r.onerror = () => res(false); }); },
 };
 function dataToURL(d) {
+  if (d.slice(0, 5) !== 'data:') return d;  // 网页版：已经是文件地址
   try {
     const i = d.indexOf(','), mime = d.slice(5, d.indexOf(';')), bin = atob(d.slice(i + 1)), a = new Uint8Array(bin.length);
     for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);

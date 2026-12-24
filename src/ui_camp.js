@@ -367,9 +367,9 @@ function campAchModal(st) {
 }
 function campMenuModal(st) {
   const m = modal(`<h3>征战</h3><p><small>${FACTIONS[st.fac].full} · ${DIFFS[st.diff].name} · ${campDate(st)}　时限 ${st.yEnd} 年</small></p>
-    <div class="btns col"><button class="btn pri" id="cmHome">返回主菜单</button><button class="btn" id="cmTut">新手引导（重看）</button><button class="btn" id="cmFam">名场面 ${FAMED.filter(S => famDone()[S.id]).length}/${FAMED.length}</button><button class="btn" id="cmRule">玩法说明</button><button class="btn" id="cAch">成就</button><button class="btn warn" id="cmReset">放弃征战，重新开局</button><button class="btn" id="mX">关闭</button></div>`);
+    <div class="btns col"><button class="btn pri" id="cmHome">返回主菜单</button><button class="btn" id="cmTut">新手引导（重看）</button><button class="btn" id="cmFam">名场面 ${FAMED.filter(S => famDone()[S.id]).length}/${FAMED.length}</button><button class="btn" id="cmLife">名将生死：${st.life ? '史实' : '演义'}</button><button class="btn" id="cmRule">玩法说明</button><button class="btn" id="cAch">成就</button><button class="btn warn" id="cmReset">放弃征战，重新开局</button><button class="btn" id="mX">关闭</button></div>`);
   m.querySelector('#mX').onclick = closeModal;
-  m.querySelector('#cAch').onclick = () => campAchModal(st); m.querySelector('#cmFam').onclick = () => famGallery(() => campMenuModal(st));
+  m.querySelector('#cmLife').onclick = () => lifeModeModal(st); m.querySelector('#cAch').onclick = () => campAchModal(st); m.querySelector('#cmFam').onclick = () => famGallery(() => campMenuModal(st));
   m.querySelector('#cmTut').onclick = () => { closeModal(); campTutStart(true); };
   m.querySelector('#cmHome').onclick = () => { closeModal(); UI.campSel = null; markChalButton(); show('menu'); };
   m.querySelector('#cmRule').onclick = () => { const r = modal(`<h3>玩法说明</h3><ul class="crule">
@@ -457,11 +457,12 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
     const f = cf.dataset.cf, F = FACTIONS[f]; let lead = AMB[SAVE.decks[f].leader] ? SAVE.decks[f].leader : ambPick(f)[0].id;
     const m = modal(`<h3>以${F.full}起兵？</h3><p>${CAMP_TEXT[f]}</p>${ambPickHtml(f, lead)}<div class="sub">难度</div>
       <label class="gtog"><input type="checkbox" id="cfGuide" ${UI.campGuide === false ? '' : 'checked'}> <span><b>新手指引</b><small>跟着「目标」一步步解锁、讲解各个玩法，完成有奖励（老玩家可以关掉）</small></span></label>
+      <div class="sub">名将生死</div><div class="lfsel">${lifeOpts(0)}</div>
       <div class="cdiff">${Object.keys(DIFFS).map(k => `<button class="dl ${k === 'intro' ? 'rec' : ''}" data-cd="${k}"><b>${DIFFS[k].name}${k === 'intro' ? ' <i class="rec">第一次玩选这个</i>' : ''}</b><small>${DIFFS[k].desc}</small></button>`).join('')}</div>
       <p><small>整场征战都用${F.full}的牌组（出战前可换套路和主公）。</small></p><div class="btns"><button class="btn" id="cfN">再想想</button></div>`);
-    m.querySelector('#cfN').onclick = closeModal;
+    m.querySelector('#cfN').onclick = closeModal; lifeOptBind(m);
     m.querySelectorAll('[data-amb]').forEach(b => b.onclick = () => { lead = b.dataset.amb; sfx('pick'); m.querySelectorAll('[data-amb]').forEach(x => x.classList.toggle('on', x === b)); });
-    m.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { const gd = m.querySelector('#cfGuide').checked; UI.campGuide = gd; closeModal(); const st = campNew(f, b.dataset.cd, UI.campScen || 's190', lead); st.guided = gd; st.q = 0; st.cid = 'c' + Date.now(); UI.campSel = campMyUnits(st)[0].id; UI.campMoves = []; campPut(st); sfx('start'); renderChal(); later(150, () => brushTitle(`${F.full}起兵`, `${campDate(st)} · ${CAPITALS[f].name}`)); });
+    m.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { const gd = m.querySelector('#cfGuide').checked, lf = +m.querySelector('.lfsel .on').dataset.lf; UI.campGuide = gd; closeModal(); const st = campNew(f, b.dataset.cd, UI.campScen || 's190', lead); st.guided = gd; st.life = lf; st.q = 0; st.cid = 'c' + Date.now(); UI.campSel = campMyUnits(st)[0].id; UI.campMoves = []; campPut(st); sfx('start'); renderChal(); later(150, () => brushTitle(`${F.full}起兵`, `${campDate(st)} · ${CAPITALS[f].name}`)); });
     return;
   }
   const st = campGet(); if (!st) return;

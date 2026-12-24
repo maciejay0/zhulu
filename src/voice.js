@@ -42,7 +42,9 @@ function voUnlock() {
 function voBuf(key) {
   VO.buf = VO.buf || {};
   if (!VO.buf[key]) {
-    const d = VO_PACK[key], bin = atob(d.slice(d.indexOf(',') + 1)), u = new Uint8Array(bin.length);
+    const d = VO_PACK[key];
+    if (d.slice(0, 5) !== 'data:') { const p = VO.buf[key] = fetch(d).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(a => new Promise((res, rej) => { const r = voCtx().decodeAudioData(a, res, rej); if (r && r.then) r.then(res, rej); })); p.catch(() => { delete VO.buf[key]; }); return p; }
+    const bin = atob(d.slice(d.indexOf(',') + 1)), u = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     VO.buf[key] = new Promise((res, rej) => { const r = voCtx().decodeAudioData(u.buffer, res, rej); if (r && r.then) r.then(res, rej); });
   }

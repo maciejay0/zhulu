@@ -12,7 +12,7 @@ async def main():
             for n in (1,6):
                 cx=await b.new_context(viewport={'width':1300,'height':700}); pg=await cx.new_page(); await pg.goto(f'file:///tmp/h_{v}.html'); await pg.wait_for_timeout(300)
                 sv=await pg.evaluate("n=>{localStorage.setItem('sg_camp_tut','1');const s=campNew('shu','normal','s190');s.cid='c'+n;for(let i=0;i<n;i++){s.pending=[];campEndTurn(s)}s.pending=[];campPut(s);return JSON.stringify(s)}",n); await cx.close()
-                cx=await b.new_context(viewport={'width':1300,'height':700}); pg=await cx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:120])); await pg.goto('file://'+(sys.argv[1] if len(sys.argv)>1 else ROOT+'/web/index.html')); await pg.evaluate("s=>{localStorage.setItem('sg_camp2',s);localStorage.setItem('sg_camp_tut','1')}",sv); await pg.reload(); await pg.wait_for_timeout(400)
+                cx=await b.new_context(viewport={'width':1300,'height':700}); pg=await cx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:120])); await pg.goto('file://'+(sys.argv[1] if len(sys.argv)>1 else ROOT+'/dist/sanguo-zhulu.html')); await pg.evaluate("s=>{localStorage.setItem('sg_camp2',s);localStorage.setItem('sg_camp_tut','1')}",sv); await pg.reload(); await pg.wait_for_timeout(400)
                 await pg.click('.chalbtn'); await pg.wait_for_timeout(500); r=None
                 try: r=await pg.evaluate("(()=>{const id=CAPITALS.shu.id;campCityModal(campGet(),id);const a=CY.on&&CY.st.core[id].b.length;cyExit();for(let i=0;i<2;i++){const s=campGet();s.pending=[];campEndTurn(s);campPut(s)}renderChal();return [a,campGet().turn]})()")
                 except Exception as e: r=str(e)[:160]

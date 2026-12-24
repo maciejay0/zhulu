@@ -1,6 +1,6 @@
 import asyncio, pathlib, sys
 from playwright.async_api import async_playwright
-URL='file://'+str(pathlib.Path('web/index.html').resolve())
+URL='file://'+str(pathlib.Path('dist/sanguo-zhulu.html').resolve())
 async def run_lesson(pg,k,shots):
     await pg.goto(URL); await pg.wait_for_timeout(300)
     await pg.click('[data-go=tutorial]'); await pg.wait_for_timeout(150)

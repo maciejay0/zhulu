@@ -1,6 +1,6 @@
 import asyncio, pathlib
 from playwright.async_api import async_playwright
-URL='file://'+str(pathlib.Path('web/index.html').resolve())
+URL='file://'+str(pathlib.Path('dist/sanguo-zhulu.html').resolve())
 STEPS=[('马超','melee'),('白毦兵','melee'),('白毦兵','melee'),('拨云见日',None),('孟达','melee'),('擂鼓助威','melee'),(None,None)]
 async def main():
     async with async_playwright() as p:
