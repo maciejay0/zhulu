@@ -26,6 +26,7 @@ const campLord = (st, f) => { const L = LORD_LINE[f]; return L[Math.min(L.length
 function campLordIdx(st, f, year) {
   const L = LORD_LINE[f]; let i = 0;
   while (i < L.length - 1 && (year > L[i].until || (st.gens || []).includes(L[i].name) || ['slain', 'dead'].includes((st.boss || {})[L[i].name]))) i++;
+  if ((st.gens || []).includes(L[i].name)) { for (let k = i - 1; k >= 0; k--) if (!(st.gens || []).includes(L[k].name) && !['slain', 'dead'].includes((st.boss || {})[L[k].name])) return k; }  // 下一任已在你帐下：上一任接着当
   return i;
 }
 // 战场地形
@@ -386,10 +387,12 @@ function campPersuade(st, uid, city, rng) {
   const ch = CHAL.find(c => c.id === city), p = campPersuadeChance(st, u, city), ok = rng() < p;
   if (ok) {
     st.owner[city] = 'me'; u.at = city; delete st.siege[city]; st.stats.captured++;
+    const ow = ownGuard(st, ch) && !(st.saved || {})[city], self = ch.boss === campLead(st).name; if (ow) { (st.saved = st.saved || {})[city] = 1; const r = !self && !st.rivals[genFac(ch.boss)] && campFree(st, ch.boss) ? gainGen(st, ch.boss, '率部归队', 75) : ''; campLog(st, `${ch.place}守军里应外合，围城的敌军退了。`); return { ok, p, msg: `${self ? '守军' : ch.boss}里应外合，${ch.place}不战解围。${r}` }; }
     const r = (st.gens.includes(ch.boss) || ['slain', 'left', 'dead'].includes(st.boss[ch.boss])) ? '' : gainGen(st, ch.boss, '开城归顺', 65);
     campLog(st, `${ch.boss}被说动，献出${ch.place}。`); return { ok, p, msg: `${ch.boss}开城归顺，${ch.place}不战而下。${r}` };
   }
-  st.alert[city] = st.turn + 4; campLog(st, `劝降${ch.place}不成，守军加强戒备。`);
+  st.alert[city] = st.turn + 4; if (ownGuard(st, ch) && !(st.saved || {})[city]) { campLog(st, `往${ch.place}城里送信不成，围城的敌军加强戒备。`); return { ok, p, msg: `信使没能混进${ch.place}，围城的敌军加强戒备（4 回合内名将 +1）。` }; }
+  campLog(st, `劝降${ch.place}不成，守军加强戒备。`);
   return { ok, p, msg: `${ch.boss}斩了来使，守军加强戒备（4 回合内名将 +1，劝降更难）。` };
 }
 // 敌国军团
@@ -489,15 +492,15 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   const buff = st.buff || {}, C4 = camp4Mods(st, kind, CITY_TERRAIN[cityId]);
   let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '', extraFlip = [];
   const lvl = l => { const order = ['easy', 'normal', 'hard'], k = Math.max(0, Math.min(2, order.indexOf(l) + D.lvShift)); return order[k]; };
-  const ch = CHAL.find(c => c.id === cityId), role = kind === 'attack' ? histRole(st, cityId) : null, H = kind === 'attack' && (role || replay) ? histOf(st, cityId) : null, flip = role === 'def' ? HDEF[cityId] : null, meFac = H && !role ? LEADER_BY_ID[H.leader].faction : st.fac;
+  const ch = CHAL.find(c => c.id === cityId), role = kind === 'attack' ? histRole(st, cityId) : null, H = kind === 'attack' && (role || replay) ? histOf(st, cityId) : null, flip = role === 'def' ? HDEF[cityId] : null, RS = kind === 'attack' && !H && !campIsCap(cityId) ? resOf(st, cityId) : null, meFac = H && !role ? LEADER_BY_ID[H.leader].faction : st.fac;
   // 牌局讲历史，地图讲你这一局，两边分开：守将在不在你帐下，都照样去救他（只有守将就是你自己时例外）。join：地图上他还没有主，赢了就归队
-  const saveN = flip && ch.boss !== campLead(st).name ? ch.boss : null, joinN = !!saveN && !st.rivals[genFac(saveN)] && campFree(st, saveN), sideN = flip ? saveN ? flip.side : `${campLead(st).name}军` : '';
+  const saveN = (flip || RS) && ch.boss !== campLead(st).name ? ch.boss : null, joinN = !!saveN && !st.rivals[genFac(saveN)] && canJoin(st, saveN, st.owner[cityId]), sideN = flip ? saveN ? flip.side : `${campLead(st).name}军` : '';
   if (kind === 'duel') {
     boss = byFac; const pc = CARDS.find(c => c.name === boss && c.copies > 0); faction = pc ? pc.faction : 'shu';
     const pr = PRESETS.find(p => p.faction === faction); deck = pr ? presetDeck(pr) : defaultDeck(faction);
     level = lvl('normal'); title = `与${boss}比试`; rules = [`打赢了，${boss}就心服口服地加入你`]; style = '单挑比武，不涉城池';
   } else if (kind === 'rebel') {
-    boss = '张角'; faction = 'qun'; deck = presetDeck(PRESETS.find(p => p.id === 'qun_huangjin')); deck.leader = 'qun_zhangjiao';
+    boss = campLead(st).name === '张角' ? '于吉' : '张角'; faction = 'qun'; deck = presetDeck(PRESETS.find(p => p.id === 'qun_huangjin')); deck.leader = 'qun_zhangjiao';
     level = 'easy'; title = `${campCityName(cityId)} · 黄巾余党作乱`; rules = ['黄巾余党：打赢就能平定叛乱，输了这座城会脱离你'];
     style = '流寇成群，人多势众';
   } else if (campIsCap(cityId)) {
@@ -511,13 +514,16 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
     boss = ch.boss; level = lvl(campLevel(st.fac, cityId));
     if (flip) {  // 解围：守将是自己人，对手是史上来攻的那一方
       const hd = histDeck(H); boss = flip.foe; faction = hd.faction; deck = hd; oppMods = mergeMods(ch.mods[0], flip.opp); extraFlip = [ch.mods[1] || {}, flip.me || {}];
-      rules = [!saveN ? `${H.side}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${H.side}围在${ch.place}，去救他！${joinN ? '打赢了他就归队' : campHas(st, saveN) ? '打赢了他忠诚 +15，名望 +3、金 +4' : '打赢了名望 +3、金 +4'}`].concat(ch.rules.filter(t => !/以逸待劳|坚壁/.test(t)).map(histSwap)); style = `${H.side}：${H.cast.join('、')}`; title = `${ch.place} · ${H.name}`;
+      rules = [!saveN ? `${H.side}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${H.side}围在${ch.place}，去救他！${joinN ? '打赢了他就归队' : campHas(st, saveN) ? '打赢了他忠诚 +15，名望 +3、金 +4' : '打赢了名望 +3、金 +4'}`].concat(ch.rules.filter(t => !/以逸待劳|坚壁/.test(t)).map(swapRule)); style = `${H.side}：${H.cast.join('、')}`; title = `${ch.place} · ${H.name}`;
+    } else if (RS) {  // 自家守将，史上没有名战：一样是解围，用你自己的牌组
+      deck = presetDeck(PRESETS.find(p => p.id === RS.preset)); if (RS.leader) deck.leader = RS.leader; faction = deck.faction || LEADER_BY_ID[deck.leader].faction; boss = RS.foe; const gm = Object.assign({}, RS.me || ch.mods[1] || {}); delete gm.lives; extraFlip = [gm]; const more = mergeMods(RS.opp, RS.held && !ch.small ? { draw: 1 } : null); oppMods = mergeMods(RS.me ? null : ch.mods[0], more);
+      rules = [`${!saveN ? `${RS.host}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${RS.host}${RS.held ? '困' : '围'}在${ch.place}，去救他！${joinN ? '打赢了他就归队' : campHas(st, saveN) ? '打赢了他忠诚 +15，名望 +3、金 +4' : '打赢了名望 +3、金 +4'}`}`].concat(RS.rules || ch.rules.map(swapRule)); if (more.draw || more.heroPlus) rules.push(`来势汹汹：对手${[more.draw ? `开局多抽 ${more.draw} 张` : '', more.heroPlus ? `名将 +${more.heroPlus}` : ''].filter(Boolean).join('、')}`); style = RS.host; title = `${ch.place} · 解围`;
     } else if (!o || o === 'me' || H) {  // 中立城、史实大战：原守将、原牌组和特殊规则
       faction = ch.faction; deck = chalDeck(ch); oppMods = JSON.parse(JSON.stringify(ch.mods[1] || {})); persona = ch.persona || {};
       rules = ch.rules.slice(); style = ch.style; title = `${ch.place} · ${ch.title}`;
     } else {  // 被敌国占了：守将不变，但换成那个国家的兵
       const R = campLord(st, o); faction = o; deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader;
-      oppMods = {}; title = `${ch.place} · ${FACTIONS[o].full}驻军`; rules = [`此城已归${FACTIONS[o].full}，${ch.boss}率${FACTIONS[o].full}兵马驻守`]; style = `${FACTIONS[o].full}的${PRESETS.find(p => p.id === R.preset).name}`;
+      oppMods = {}; title = `${ch.place} · ${FACTIONS[o].full}驻军`; boss = garrison(st, o, ch); rules = [`此城已归${FACTIONS[o].full}，${boss}率兵驻守`]; style = `${FACTIONS[o].full}的${PRESETS.find(p => p.id === R.preset).name}`;
     }
     if (tier) { oppMods = mergeMods(oppMods, { heroPlus: tier }); rules.push(`乱世渐深：守军名将 +${tier}`); }
     if (kind === 'defense') {
@@ -544,7 +550,7 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   const sn = kind === 'attack' ? campSiegeN(st, cityId, uid) : 0;
   if (sn) { const S = st.siege[cityId]; extraOpp.push(siegeMods(S)); rules.push(...siegeText(S)); }
   city5Mods(st, kind, cityId, U, extraMe, extraOpp, rules);
-  if (kind === 'attack' && (st.alert[cityId] || 0) > st.turn) { extraOpp.push({ heroPlus: 1 }); rules.push('守军戒备（劝降失败）：对手名将 +1'); }
+  if (kind === 'attack' && (st.alert[cityId] || 0) > st.turn) { extraOpp.push({ heroPlus: 1 }); rules.push(`${flip || RS ? '敌军戒备（送信失败）' : '守军戒备（劝降失败）'}：对手名将 +1`); }
   // 军团兵力
   if (U && U.hp < UNIT_HP) { extraMe.push(U.hp === 2 ? { draw: -1 } : { draw: -1, heroPlus: -1 }); rules.push(`我军${U.hp === 2 ? '折损' : '残部'}：你开局少抽 1 张${U.hp === 1 ? '、名将 −1' : ''}`); }
   if (kind === 'defense' && U) rules.push(`${campUnitName(st, U)}驻守城中，带上全军加成`);
@@ -563,7 +569,7 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   const opp = mergeMods(oppMods, tm.opp, am.opp, buff.opp, ...extraOpp);
   return { kind, cityId, byFac, boss, faction, deck, mods: [meMods, opp], persona, level, title, rules, style, owner: cityId ? st.owner[cityId] : null,
     uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), hist: H ? cityId : null, meDeck: !H ? null : flip ? histMine(st, chalDeck(ch)) : role ? histMine(st, histDeck(H)) : histDeck(H),
-    hv: H ? { role: role || 'replay', side: flip ? sideN : H.side, tip: flip ? flip.tip : H.tip, cast: flip ? [saveN || campLead(st).name] : H.cast, def: flip ? 1 : 0, save: saveN } : null, rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
+    hv: RS ? { role: 'def', side: RS.host, tip: '', cast: [saveN || campLead(st).name], def: 1, save: saveN } : H ? { role: role || 'replay', side: flip ? sideN : H.side, tip: flip ? flip.tip : H.tip, cast: flip ? [saveN || campLead(st).name] : H.cast, def: flip ? 1 : 0, save: saveN } : null, rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
 }
 // 夜袭：军中有智力 85 以上的谋士，花 1 道政令：你先手、对手不能调度
 function campCanNight(st, B) { return B.kind === 'attack' && !B.night && st.acts.orders > 0 && B.gens.some(n => campStat(n)[1] >= 85); }
@@ -760,9 +766,10 @@ function campResolve(st, B, res, rng) {
         st.owner[B.cityId] = 'me'; st.fame += 1;
         const df = B.hv && B.hv.def, sv = df && B.hv.save; campLog(st, df ? `${name}解围，${B.boss}退兵。${res.perfect ? '一局未失。' : ''}` : `攻下${name}${prev ? `（夺自${FACTIONS[prev].full}）` : ''}，${B.boss}兵败被擒。${res.perfect ? '一局未失。' : ''}`);
         out.msg = `${name}插上了你的旗号`;
-        if (df) { if (sv && !st.rivals[genFac(sv)] && campFree(st, sv)) { gainGen(st, sv, `${name}解围，率部归队`, 80); out.msg = `${name}解围，${sv}率部归队`; } else { st.fame += 3; st.gold += 4; out.msg = `${name}解围${sv ? `，${sv}脱险` : ''}：名望 +3、金 +4`; if (sv && campHas(st, sv) && !st.sworn.includes(sv)) { st.loy[sv] = Math.min(100, (st.loy[sv] || 60) + 15); out.msg += `，${sv}忠诚 +15`; } } }
+        if (df) { if (sv && !st.rivals[genFac(sv)] && canJoin(st, sv, prev)) { for (const f in st.rg) st.rg[f] = st.rg[f].filter(n => n !== sv); gainGen(st, sv, `${name}解围，率部归队`, 80); out.msg = `${name}解围，${sv}率部归队`; } else { st.fame += 3; st.gold += 4; out.msg = `${name}解围${sv ? `，${sv}脱险` : ''}：名望 +3、金 +4`; if (sv && campHas(st, sv) && !st.sworn.includes(sv)) { st.loy[sv] = Math.min(100, (st.loy[sv] || 60) + 15); out.msg += `，${sv}忠诚 +15`; } } }
         if (B.hv && B.hv.role === 'replay') { st.fame += 2; st.gold += 3; out.msg += '。重演史实：名望 +2、金 +3'; }
-        out.fate = !df && !st.gens.includes(B.boss) && !['slain', 'dead'].includes(st.boss[B.boss]);
+        if (df) (st.saved = st.saved || {})[B.cityId] = 1; const lr = !df && lordOfRival(st, B.boss); if (lr) out.msg += `，${B.boss}突围，回${FACTIONS[lr].full}去了`;
+        out.fate = !df && !lr && B.boss !== campLead(st).name && !st.gens.includes(B.boss) && !['slain', 'dead'].includes(st.boss[B.boss]);
       }
       if (HIST[B.cityId]) (st.hist = st.hist || {})[B.cityId] = 1;
       out.captured = true; st.stats.captured++;
@@ -850,7 +857,7 @@ function campFate(st, boss, how, from) {
 // ---------- 事件（典故 + 随机）----------
 // 每个：id, t 标题, when(st) 条件, text(st), opts: [{ l 按钮, d 说明, ok(st) 可选条件, go(st, rng) → 结果文字 }]，once 只出一次
 const campHas = (st, n) => st.gens.includes(n);
-const gainGen = (st, n, how, loy) => { if (campHas(st, n)) return `${n}已在你帐下。`; st.gens.push(n); st.stats.recruited++; st.boss[n] = 'joined'; st.loy[n] = loy || 75; { const u = campMyUnits(st).find(x => x.gens.length < campSlots(st)); if (u) u.gens.push(n); } campLog(st, `${n}${how || '前来投奔'}。`); return `${n}加入了你的军团（${GEN_PERK[n] ? GEN_PERK[n].t : ''}）。`; };
+const gainGen = (st, n, how, loy) => { if (campHas(st, n)) return `${n}已在你帐下。`; if (n === campLead(st).name) { st.fame += 2; return '你的名声又传远了：名望 +2。'; } { const f = lordOfRival(st, n); if (f) { st.fame += 2; return `${n}已是${FACTIONS[f].full}之主，只送来厚礼：名望 +2。`; } } st.gens.push(n); st.stats.recruited++; st.boss[n] = 'joined'; st.loy[n] = loy || 75; { const u = campMyUnits(st).find(x => x.gens.length < campSlots(st)); if (u) u.gens.push(n); } if (typeof whoFix !== 'undefined') whoFix(st); campLog(st, `${n}${how || '前来投奔'}。`); return `${n}加入了你的军团（${GEN_PERK[n] ? GEN_PERK[n].t : ''}）。`; };
 const EVENTS = [
   { id: 'taoyuan', once: 1, t: '桃园之誓', when: st => st.turn <= 3, text: () => '城外桃园，三位豪杰焚香结义，听闻你招贤纳士，特来相投。为首一人红脸长髯，手提青龙偃月刀。',
     opts: [{ l: '倒履相迎', d: '名望 −2，关羽加入', ok: st => st.fame >= 2, go: st => { st.fame -= 2; return gainGen(st, '关羽', '于桃园结义后来投'); } }, { l: '赠金送行', d: '金 −3，名望 +2', ok: st => st.gold >= 3, go: st => { st.gold -= 3; st.fame += 2; return '三人拜谢而去，此事传为美谈。'; } }] },
@@ -947,7 +954,7 @@ const EVENT_WHO = { taoyuan: '关羽', zhuojiu: '曹操', plague: '华佗', huat
   chitu: '吕布', yueying: '黄月英', taishici: '太史慈', tongque: '曹植', zuoci: '左慈', volunteers: '张飞', tavern: '张飞', assassin: '貂蝉', mayor: '曹操',
   truce: st => campLord(st, st._truceFac).name, civilwar: st => campLord(st, st._cwFac).name, caravan: '鲁肃', meteor: '于吉', refugee: '刘备', rumor: '蒋干', robbed: '张角', harvest: '荀彧', locust: '荀彧', snow: '姜维', spring: '荀彧' };
 for (const e of EVENTS) if (!e.who && EVENT_WHO[e.id]) e.who = EVENT_WHO[e.id];
-const campEventWho = (st, e) => typeof e.who === 'function' ? e.who(st) : e.who;
+const campEventWho = (st, e) => { const w = typeof e.who === 'function' ? e.who(st) : e.who; return w === campLead(st).name ? null : w; };  // 画上的人是你自己，就换军师来说
 function campLoseGen(st, n) {
   st.gens = st.gens.filter(x => x !== n); for (const u of campMyUnits(st)) u.gens = u.gens.filter(x => x !== n); st.sworn = st.sworn.filter(x => x !== n);
   for (const k in st.gov) if (st.gov[k] === n) delete st.gov[k];
@@ -955,7 +962,7 @@ function campLoseGen(st, n) {
 }
 // 会送来名将的事件：那人若已在别的诸侯帐下（或已死、已离去），就不会发生
 const EVENT_GEN = { taoyuan: '关羽', huatuo: '华佗', guojia: '郭嘉', pangtong: '庞统', diaochan: '貂蝉', zhaoyun: '赵云', yueying: '黄月英', taishici: '太史慈', sangu: '诸葛亮' };
-const campFree = (st, n) => !campHas(st, n) && (typeof lifeGone === 'undefined' || !lifeGone(st, n)) && !Object.values(st.rg || {}).some(a => a.includes(n)) && !['slain', 'left', 'away'].includes(st.boss[n]) && !Object.keys(st.rivals).some(f => st.rivals[f].alive && campLord(st, f).name === n);
+const campFree = (st, n) => !campHas(st, n) && n !== campLead(st).name && (typeof lifeGone === 'undefined' || !lifeGone(st, n)) && !Object.values(st.rg || {}).some(a => a.includes(n)) && !['slain', 'left', 'away'].includes(st.boss[n]) && !Object.keys(st.rivals).some(f => st.rivals[f].alive && campLord(st, f).name === n);
 function campPickEvent(st, rng) {
   rng = rng || Math.random;
   const seen = st.flags.seen || (st.flags.seen = {});

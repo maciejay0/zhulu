@@ -251,7 +251,8 @@ const CHAIN_LABEL = { gr_revenge: c => `${c.n}要为${c.d}报仇`, gr_mourn: c =
 const campGrudges = st => (st.ch || []).filter(x => CHAIN_LABEL[x.id]).map(x => CHAIN_LABEL[x.id](x.c));
 
 // ---------- 五、名场面：在征战里打一次就能拿下那座城 ----------
-const campFamed = (st, B) => { if (!B || B.kind !== 'attack' || typeof famByCity !== 'function') return null; const S = famByCity(B.cityId); return S && !(st.famed || {})[S.id] ? S : null; };
+const campFamed = (st, B) => { if (!B || B.kind !== 'attack' || typeof famByCity !== 'function') return null; const S = famByCity(B.cityId); return S && !(st.famed || {})[S.id] && S.vs !== campLead(st).name && famSide(S.vs) !== st.fac ? S : null; };
+const famSide = n => genFac(n) || (LEADERS.find(l => l.name === n) || {}).faction || null;  // 名场面里挨打的是你这一方，就不拿出来
 function campFamedWin(st, S) { st.famed = st.famed || {}; st.famed[S.id] = st.turn + 1; st.gold += 5; st.fame += 2; campLog(st, `【名场面】${S.title}：${S.who}一战成名（金 +5、名望 +2）。`); }
 
 // ---------- 挂钩 ----------

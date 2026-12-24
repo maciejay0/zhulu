@@ -155,8 +155,8 @@ function campCityModal(st, id) {
 function campBattleModal(st, B) {
   const U = B.uid ? campUnitById(st, B.uid) : null;
   const can = B.kind !== 'attack' || (U && campMoves(st, U).attack.includes(B.cityId));
-  const duelers = (B.gens || []).filter(n => campStat(n)[0] >= 60).sort((a, b) => campStat(b)[0] - campStat(a)[0]);
-  const advisers = st.gens.filter(n => campStat(n)[1] >= 70 && !((st.injured[n] || 0) > st.turn)).sort((a, b) => campStat(b)[1] - campStat(a)[1]).slice(0, 6);
+  const duelers = (B.gens || []).filter(n => n !== B.boss && campStat(n)[0] >= 60).sort((a, b) => campStat(b)[0] - campStat(a)[0]);
+  const advisers = st.gens.filter(n => n !== B.boss && campStat(n)[1] >= 70 && !((st.injured[n] || 0) > st.turn)).sort((a, b) => campStat(b)[1] - campStat(a)[1]).slice(0, 6);
   const pre = B.kind === 'duel' ? '' : `<div class="prebat">
       <div class="sub">阵前单挑 <small>（本军名将比武力；赢了敌军少抽 1 张、名将 −1，输了我军少抽 1 张、此将负伤）</small></div>
       <div class="pbrow">${B.duelDone ? '<small>已单挑过</small>' : duelers.length ? duelers.map(n => `<button class="pb" data-duel="${n}">${pimg(n)}<b>${n}</b><small>${ico('sword')}${campStat(n)[0]} · ${Math.round(campDuelChance(st, n, B) * 100)}%</small></button>`).join('') : '<small>这支军团里没有能单挑的武将</small>'}</div>
@@ -166,7 +166,7 @@ function campBattleModal(st, B) {
   if (B.kind === 'attack' && U) {
     const neu = st.owner[B.cityId] === null && !campIsCap(B.cityId), pc = neu ? campPersuadeChance(st, U, B.cityId) : 0, sn = campSiegeN(st, B.cityId, U.id);
     tac = `${siegeBtns(st, B, U)}<div class="sub">战术</div><div class="tacs">
-      <button class="tac" id="tPers" ${neu && !U.acted && st.acts.orders > 0 ? '' : 'disabled'}><b>${ico('talk')}劝降 ${neu ? Math.round(pc * 100) + '%' : ''}</b><small>${neu ? '1 道政令。看名望、魅力、围城回合；成功则不战而下、守将归顺；失败守军戒备 4 回合' : '只能劝降无主的城'}</small></button>
+      <button class="tac" id="tPers" ${neu && !U.acted && st.acts.orders > 0 ? '' : 'disabled'}><b>${ico('talk')}${B.hv && B.hv.def ? '里应外合' : '劝降'} ${neu ? Math.round(pc * 100) + '%' : ''}</b><small>${neu ? `1 道政令。看名望、魅力、围城回合；${B.hv && B.hv.def ? '送信进城，成功则不战解围；失败围城的敌军戒备' : '成功则不战而下、守将归顺；失败守军戒备'} 4 回合` : '只能劝降无主的城'}</small></button>
       <button class="tac ${B.night ? 'on' : ''}" id="tNight" ${campCanNight(st, B) ? '' : 'disabled'}><b>${ico('moon')}夜袭${B.night ? ' ✓' : ''}</b><small>${B.night ? '已定计' : '需要军中有智力 85 以上的谋士，1 道政令：你每局先手，对手不能调度'}</small></button>
       <button class="tac ${B.fed ? 'on' : ''}" id="tFeed" ${campCanFeed(st, B) ? '' : 'disabled'}><b>${ico('grain')}饱食出战${B.fed ? ' ✓' : ''}</b><small>粮 −${FEED_COST}：让将士吃饱再打，开局多抽 1 张</small></button>
       </div>`;
@@ -175,7 +175,7 @@ function campBattleModal(st, B) {
   const lose = B.kind === 'attack' ? (B.quick ? '打输只丢 1 名望，军团不减员' : '打输名望 −1、军团兵力 −1') : B.kind === 'defense' ? '打输会丢城' : B.kind === 'rebel' ? '打输这座城会脱离你' : '';
   const cost = B.kind === 'attack' ? `<p><small>出征耗粮 ${battleMarch(st, B)}。${campIsCap(B.cityId) ? '打赢吞并该国全部城池；' : ''}${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
   const m = modal(`<h3 class="bth">${B.quick ? '<i class="bkind q">速战</i>' : '<i class="bkind">大战</i>'}${B.title}</h3>${battleBrief(st, B)}
-    ${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面</small><b>${FS.title}</b><small>固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}
+    ${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面 · 残局</small><b>${FS.title}</b><small>${FS.who === campLead(st).name ? '' : `改扮${FS.who}，`}固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}
     ${B.kind === 'attack' && can && !B.hist && histCanReplay(st, B.cityId) ? `<button class="fmbtn" id="tReplay">${pimg(HIST[B.cityId].cast[0])}<span><small>重演史实（不想就不用点）</small><b>${HIST[B.cityId].name}</b><small>改扮${HIST[B.cityId].side}，用固定牌组。赢了多得名望 2、金 3</small></span><em>›</em></button>` : B.hv && B.hv.role === 'replay' ? '<button class="btn sm" id="tOwn">不演了，用我自己的牌组</button>' : ''}
     ${adv ? `<button class="bestt" id="bBest">${pimg(adv.who || campAdvisor(st))}<span>${ico(adv.i)}<b>${adv.t}</b><small>${adv.d}</small></span><em>用</em></button>` : ''}
     <div class="btns bgo"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${ico('war')}${B.kind === 'duel' ? '比试' : '开战'}</button>${auto ? `<button class="btn" id="${auto}" ${can ? '' : 'disabled'}>${ico('dice')}代打</button>` : ''}<button class="btn" id="chX">暂缓</button></div>
@@ -194,7 +194,7 @@ function campBattleModal(st, B) {
   m.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { const k = b.dataset.sg; if (campSiege(st, U.id, B.cityId, k)) { campPut(st); closeModal(); sfx('melee'); UI.campSel = null; renderChal(); toast(`${campUnitName(st, U)}围住${campCityName(B.cityId)}：${SIEGE_ACT[k].n}`); } });
   m.querySelectorAll('[data-df5]').forEach(b => b.onclick = () => { const k = b.dataset.df5, P = DEFP[k]; if (!defPrep(st, B.cityId, k)) return; if (P.me) B.mods[0] = mergeMods(B.mods[0], P.me); if (P.opp) B.mods[1] = mergeMods(B.mods[1], P.opp); B.rules = B.rules.concat(`${P.n}：${P.d.replace(/（.*）/, '')}`); campPut(st); sfx('siege'); campBattleModal(st, B); });
   if (q('#tPers')) q('#tPers').onclick = () => { const r = campPersuade(st, U.id, B.cityId); if (!r) return; campPut(st); const ch = CHAL.find(c => c.id === B.cityId);
-    campClash(U.gens[0] || campLead(st).name, ch.boss, r.ok, '劝降', () => { UI.campSel = null; renderChal(); if (r.ok) { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const rr = rectOf(el); stamp(FACTIONS[st.fac].full[0], rr.x + rr.w / 2, rr.y + rr.h / 2 - 6, 30, { ms: 1400 }); } } }, r.msg); };
+    campClash(U.gens[0] || campLead(st).name, B.boss, r.ok, B.hv && B.hv.def ? '里应外合' : '劝降', () => { UI.campSel = null; renderChal(); if (r.ok) { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const rr = rectOf(el); stamp(FACTIONS[st.fac].full[0], rr.x + rr.w / 2, rr.y + rr.h / 2 - 6, 30, { ms: 1400 }); } } }, r.msg); };
   if (q('#tFeed')) q('#tFeed').onclick = () => { if (campFeed(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
   if (q('#tNight')) q('#tNight').onclick = () => { if (campNight(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
   const ab = q('#tAuto') || q('#tAuto2'); if (ab) ab.onclick = () => campAutoBattle(st, B);
@@ -537,7 +537,7 @@ function campAfterBattle(st, B, win, perfect, auto) {
   const before = campTitle(st), out = campResolve(st, B, { win, perfect });
   campPut(st);
   const F = FACTIONS[st.fac];
-  const head = B.kind === 'attack' ? (win ? '攻下' + campCityName(B.cityId) : '攻城失利') : B.kind === 'defense' ? (win ? '守住了' : '城池失守') : B.kind === 'rebel' ? (win ? '叛乱平定' : '平叛失败') : (win ? '比试获胜' : '比试落败');
+  const head = B.kind === 'attack' ? (win ? (B.hv && B.hv.def ? '解围' : '攻下') + campCityName(B.cityId) : '攻城失利') : B.kind === 'defense' ? (win ? '守住了' : '城池失守') : B.kind === 'rebel' ? (win ? '叛乱平定' : '平叛失败') : (win ? '比试获胜' : '比试落败');
   const b = modal(`<div class="big-result" style="color:${win ? '#ffd257' : '#ff7a7a'}">${head}</div>
     <div class="endcast">${pimg(B.boss)}${out.captives.map(n => pimg(n)).join('')}</div>
     <p style="text-align:center"><small>${auto ? '军师代打 · ' : ''}${out.msg}${perfect && !B.quick && B.kind === 'attack' ? '。一局未失：金 +2、名望 +1' : ''}${(B.gens || []).length ? `<br>参战名将忠诚 ${win ? '+' : '−'}${B.quick ? 1 : 3}` : ''}${out.captives.length ? `<br>俘获敌将：${out.captives.join('、')}` : ''}</small></p>

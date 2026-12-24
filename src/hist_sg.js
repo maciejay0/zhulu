@@ -50,11 +50,11 @@ const HATK = { c04: ['shu'], c02: ['shu'] };  // 攻方是联军，这些阵营�
 function histRole(st, id) {  // atk 你是攻方 / def 你去解围 / null 史上没你的事
   const H = histOf(st, id), ch = CHAL.find(c => c.id === id); if (!H) return null; const af = LEADER_BY_ID[H.leader].faction, df = ch.faction, o = st.owner[id], L = campLeadId(st);
   let role = st.fac === af || (HATK[id] || []).includes(st.fac) ? 'atk' : HDEF[id] && (st.fac === df || (HDEF[id].also || []).includes(st.fac)) ? 'def' : null;
-  if (st.fac === 'qun' && ['c02', 'c04', 'c05', 'c06'].includes(id)) role = id === 'c06' ? 'def' : L === 'qun_yuanshao' ? (id === 'c04' ? null : 'atk') : L === 'qun_dongzhuo' ? 'def' : null;  // 群雄里袁绍讨董，董卓守关
+  if (st.fac === 'qun') role = L === 'qun_yuanshao' ? { c02: 'atk', c03: 'atk', c05: 'atk', c06: 'def', c07: 'atk' }[id] || null : L === 'qun_dongzhuo' ? { c02: 'def', c05: 'def' }[id] || null : null;  // 群雄各打各的：袁绍讨董、争河北，董卓守关
   if (role && o && o !== 'me' && o !== (role === 'atk' ? df : af)) return null;  // 已被别家占了，就不是那一仗了
   return role;
 }
-const histCanReplay = (st, id) => !!histOf(st, id) && !histRole(st, id);
+const histCanReplay = (st, id) => !!histOf(st, id) && !histRole(st, id) && !ownGuard(st, CHAL.find(c => c.id === id));  // 自家守将的城不能改扮敌人去打
 const histSwap = t => t.replace(/对手/g, '\u0001').replace(/你/g, '对手').replace(/\u0001/g, '你');  // 规则换个立场说
 const histMine = (st, d) => { const L = LEADER_BY_ID[campLeadId(st)]; return Object.assign(JSON.parse(JSON.stringify(d)), { faction: L.faction, leader: L.id }); };  // 主公换成你自己
 function histDeck(H) {
