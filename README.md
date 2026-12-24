@@ -52,6 +52,8 @@
 - **史话**：打完一场有名的仗，会讲当年发生了什么，并说明正史和演义差在哪。共 41 篇，收进史话册。
 - **本季要事**：顶上一条只说眼下最要紧的事，点开最多列 5 件，其余可以一键代办。都城你亲自管，其他重镇默认由太守代管。
 - **图标化界面**：资源、花费、得失都用图标表示，百科里有图标说明。
+- **进屋听百姓说话**：酒馆、兵营、市集、府衙都能进去坐坐。屋里是城里真正的居民和名将，聊的都是真事：谁带兵来了、粮够吃多久、哪两国要翻脸。打了胜仗、粮仓满着，满屋子都高兴；打败仗、断了粮，人少灯暗。
+- **士气**：由胜败、粮草、民心和你的关照一起决定。士气如虹，每一仗都更强；军心涣散，名将会离心。
 - **重镇是一座活的城**：都城和你指定的几座城可以全屏进去经营，格子 24×24，带昼夜和四季。
   - 随手摆房子、修街道、种树，城墙能往外扩；摆之前会显示这块地能多产多少。
   - 百姓有名有姓，自己上工、逛市集、串门、成家、生孩子；吃饭、解闷、安心、看病、环境照顾得越好，全城产出越高。
@@ -90,6 +92,7 @@
 
 <p>
 <img src="docs/city.jpg" width="640" alt="都城秋景：成都，城外是锦江">
+<img src="docs/tavern.jpg" width="640" alt="酒馆里听街坊聊战事">
 <img src="docs/city-winter.jpg" width="640" alt="都城冬景">
 </p>
 <p><img src="docs/minigames.jpg" width="760" alt="城外小游戏：钓鱼、射猎、采药、剿匪、装船、护田"></p>
@@ -125,7 +128,7 @@
 
 ```
 src/        源码（data_sg.js 三国数据、engine.js 规则与 AI、ui.js 界面、ui_camp.js 和 ui_camp4.js 征战界面、map_sg.js 征战地图、
-            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、meet_sg.js 会面台词、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
+            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、meet_sg.js 会面台词、room_sg.js 士气与屋内闲谈、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
 art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/、城景插画 city/、工笔卡面 people/、小游戏素材 mini/、字体 font/
 vo/         台词表、配音包 vo_pack.json、处理脚本（v34/ 是主公配音的台词、AI Studio 自动化脚本和切句脚本）
 test/       Node 规则 / AI 模拟和 Playwright 界面测试；shots.py 重拍这里用的截图

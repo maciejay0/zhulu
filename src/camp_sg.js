@@ -286,7 +286,7 @@ const QUESTS = [
     ok: st => campMyUnits(st).some(u => u.gens.length > 0) },
   { id: 'q4', t: '修建城池', goal: '在都城里修一座建筑（点都城 → 建造）', feat: 'ops', topic: 'build', reward: { gold: 4 },
     why: '都城是一座活的城：<b>民居</b>住人，人去<b>市集</b>、<b>农田</b>干活，城里才有产出。点「建造」，选建筑，会自动停在最好的一块地上。每回合有几队工匠，不花政令。',
-    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].b.length > 4) },
+    ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].b.filter(b => b.i !== st.core[id].gift).length > 4) },
   { id: 'q5', t: '任命太守', goal: '任命一位太守（点自己的城 → 太守）', feat: null, topic: 'gov', reward: { gold: 4 },
     why: '没去打仗的名将可以当<b>太守</b>：政治高的多收金粮，智力高的涨名望，武力高的守城更稳。闲着的名将会掉忠诚，当太守反而会涨。',
     ok: st => Object.keys(st.gov).length >= 1 },

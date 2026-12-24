@@ -24,6 +24,7 @@ async def main():
                 await pg.evaluate("{closeModal();const s=campNew('shu','normal','s190','shu_liubei');s.cid='t8';s.turn=5;s.gold=30;s.grain=40;s.fame=8;['关羽','张飞','赵云'].forEach(g=>gainGen(s,g,'',80));campMyUnits(s)[0].gens=['关羽','张飞'];campPut(s);renderChal();const id='c05',u=campMyUnits(s)[0];u.at=campNeighbors(id)[0];s.owner[u.at]='me';campPut(s);renderChal();campBattleModal(s,campBattle(s,'attack',id,null,u.id))}"); await snap(pg,'campaign-hist',390)
             else:
                 await pg.evaluate("campCoreModal(campGet(),'h_shu')"); await pg.wait_for_timeout(1500); await pg.evaluate("{const C=CY.st.core.h_shu;CY.st.gold=400;CY.st.grain=200;C.lv=1;for(let i=0;i<26;i++){CY.st.acts.orders=3;C.u=0;const g=CY.st.gold;if(!coreAuto(CY.st,'h_shu',0))break}C.ox=CY.st.turn;cyGround&&cyGround();cyUI();CY.hour=10}"); await snap(pg,'city',1280,2500)
+                await pg.evaluate("{const s=CY.st;s.wr=[{t:s.turn,k:'atk',c:'c10',f:'wu',w:1}];s.grain=50;s.units.forEach(u=>u.target=null);roomOpen(s,'h_shu','tavern')}"); await pg.wait_for_selector('.rb.on'); await pg.wait_for_timeout(1700); await snap(pg,'tavern',1280); await pg.evaluate('roomClose()')
                 await pg.evaluate("{CY.st.turn=7;cyGround();cyUI()}"); await snap(pg,'city-winter',1280,1500)
             await pg.context.close()
         pg=await new(1440,900); await pg.click('.chalbtn'); await snap(pg,'campaign-start',1280,900)
