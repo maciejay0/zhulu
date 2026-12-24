@@ -490,7 +490,8 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '', extraFlip = [];
   const lvl = l => { const order = ['easy', 'normal', 'hard'], k = Math.max(0, Math.min(2, order.indexOf(l) + D.lvShift)); return order[k]; };
   const ch = CHAL.find(c => c.id === cityId), role = kind === 'attack' ? histRole(st, cityId) : null, H = kind === 'attack' && (role || replay) ? histOf(st, cityId) : null, flip = role === 'def' ? HDEF[cityId] : null, meFac = H && !role ? LEADER_BY_ID[H.leader].faction : st.fac;
-  const saveN = flip && ch.boss !== campLead(st).name && !st.rivals[genFac(ch.boss)] && campFree(st, ch.boss) ? ch.boss : null, sideN = flip ? saveN || flip.also && st.fac !== ch.faction ? flip.side : `${campLead(st).name}军` : '';  // 守将能不能归队：已在帐下、在别国、就是你自己，都不算
+  // 牌局讲历史，地图讲你这一局，两边分开：守将在不在你帐下，都照样去救他（只有守将就是你自己时例外）。join：地图上他还没有主，赢了就归队
+  const saveN = flip && ch.boss !== campLead(st).name ? ch.boss : null, joinN = !!saveN && !st.rivals[genFac(saveN)] && campFree(st, saveN), sideN = flip ? saveN ? flip.side : `${campLead(st).name}军` : '';
   if (kind === 'duel') {
     boss = byFac; const pc = CARDS.find(c => c.name === boss && c.copies > 0); faction = pc ? pc.faction : 'shu';
     const pr = PRESETS.find(p => p.faction === faction); deck = pr ? presetDeck(pr) : defaultDeck(faction);
@@ -510,7 +511,7 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
     boss = ch.boss; level = lvl(campLevel(st.fac, cityId));
     if (flip) {  // 解围：守将是自己人，对手是史上来攻的那一方
       const hd = histDeck(H); boss = flip.foe; faction = hd.faction; deck = hd; oppMods = mergeMods(ch.mods[0], flip.opp); extraFlip = [ch.mods[1] || {}, flip.me || {}];
-      rules = [!saveN ? `${H.side}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${H.side}围在${ch.place}，打赢了他就归队`].concat(ch.rules.filter(t => !/以逸待劳|坚壁/.test(t)).map(histSwap)); style = `${H.side}：${H.cast.join('、')}`; title = `${ch.place} · ${H.name}`;
+      rules = [!saveN ? `${H.side}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${H.side}围在${ch.place}，去救他！${joinN ? '打赢了他就归队' : campHas(st, saveN) ? '打赢了他忠诚 +15，名望 +3、金 +4' : '打赢了名望 +3、金 +4'}`].concat(ch.rules.filter(t => !/以逸待劳|坚壁/.test(t)).map(histSwap)); style = `${H.side}：${H.cast.join('、')}`; title = `${ch.place} · ${H.name}`;
     } else if (!o || o === 'me' || H) {  // 中立城、史实大战：原守将、原牌组和特殊规则
       faction = ch.faction; deck = chalDeck(ch); oppMods = JSON.parse(JSON.stringify(ch.mods[1] || {})); persona = ch.persona || {};
       rules = ch.rules.slice(); style = ch.style; title = `${ch.place} · ${ch.title}`;
@@ -759,7 +760,7 @@ function campResolve(st, B, res, rng) {
         st.owner[B.cityId] = 'me'; st.fame += 1;
         const df = B.hv && B.hv.def, sv = df && B.hv.save; campLog(st, df ? `${name}解围，${B.boss}退兵。${res.perfect ? '一局未失。' : ''}` : `攻下${name}${prev ? `（夺自${FACTIONS[prev].full}）` : ''}，${B.boss}兵败被擒。${res.perfect ? '一局未失。' : ''}`);
         out.msg = `${name}插上了你的旗号`;
-        if (df) { if (sv && campFree(st, sv)) { gainGen(st, sv, `${name}解围，率部归队`, 80); out.msg = `${name}解围，${sv}率部归队`; } else { st.fame += 3; st.gold += 4; out.msg = `${name}解围：名望 +3、金 +4`; } }
+        if (df) { if (sv && !st.rivals[genFac(sv)] && campFree(st, sv)) { gainGen(st, sv, `${name}解围，率部归队`, 80); out.msg = `${name}解围，${sv}率部归队`; } else { st.fame += 3; st.gold += 4; out.msg = `${name}解围${sv ? `，${sv}脱险` : ''}：名望 +3、金 +4`; if (sv && campHas(st, sv) && !st.sworn.includes(sv)) { st.loy[sv] = Math.min(100, (st.loy[sv] || 60) + 15); out.msg += `，${sv}忠诚 +15`; } } }
         if (B.hv && B.hv.role === 'replay') { st.fame += 2; st.gold += 3; out.msg += '。重演史实：名望 +2、金 +3'; }
         out.fate = !df && !st.gens.includes(B.boss) && !['slain', 'dead'].includes(st.boss[B.boss]);
       }
