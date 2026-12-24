@@ -176,6 +176,7 @@ function campBattleModal(st, B) {
   const cost = B.kind === 'attack' ? `<p><small>出征耗粮 ${battleMarch(st, B)}。${campIsCap(B.cityId) ? '打赢吞并该国全部城池；' : ''}${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
   const m = modal(`<h3 class="bth">${B.quick ? '<i class="bkind q">速战</i>' : '<i class="bkind">大战</i>'}${B.title}</h3>${battleBrief(st, B)}
     ${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面</small><b>${FS.title}</b><small>固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}
+    ${B.kind === 'attack' && can && !B.hist && histCanReplay(st, B.cityId) ? `<button class="fmbtn" id="tReplay">${pimg(HIST[B.cityId].cast[0])}<span><small>重演史实（不想就不用点）</small><b>${HIST[B.cityId].name}</b><small>改扮${HIST[B.cityId].side}，用固定牌组。赢了多得名望 2、金 3</small></span><em>›</em></button>` : B.hv && B.hv.role === 'replay' ? '<button class="btn sm" id="tOwn">不演了，用我自己的牌组</button>' : ''}
     ${adv ? `<button class="bestt" id="bBest">${pimg(adv.who || campAdvisor(st))}<span>${ico(adv.i)}<b>${adv.t}</b><small>${adv.d}</small></span><em>用</em></button>` : ''}
     <div class="btns bgo"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${ico('war')}${B.kind === 'duel' ? '比试' : '开战'}</button>${auto ? `<button class="btn" id="${auto}" ${can ? '' : 'disabled'}>${ico('dice')}代打</button>` : ''}<button class="btn" id="chX">暂缓</button></div>
     <p class="bfoot"><small>${B.quick ? '一局定胜负' : '三局两胜'}${lose ? `。${lose}` : ''}${B.quick ? '　<button class="lnk" id="bDeck">换牌组</button>' : ''}</small></p>
@@ -188,6 +189,7 @@ function campBattleModal(st, B) {
   m.querySelectorAll('[data-duel]').forEach(b => b.onclick = () => { const n = b.dataset.duel, r = campDuel(st, B, n); campPut(st); campClash(n, B.boss, r.win, '单挑', () => campBattleModal(st, B)); });
   m.querySelectorAll('[data-scheme]').forEach(b => b.onclick = () => { const n = b.dataset.scheme, r = campScheme(st, B, n); campPut(st); campClash(n, B.boss, r.win, r.s.n, () => campBattleModal(st, B)); });
   const q = sel => m.querySelector(sel);
+  if (q('#tReplay')) q('#tReplay').onclick = () => { sfx('pick'); campBattleModal(st, campBattle(st, 'attack', B.cityId, null, B.uid, 1)); }; if (q('#tOwn')) q('#tOwn').onclick = () => { sfx('pick'); campBattleModal(st, campBattle(st, 'attack', B.cityId, null, B.uid)); };
   if (q('#tFamed')) q('#tFamed').onclick = () => famIntro(FS, B, () => campBattleModal(st, B));
   m.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { const k = b.dataset.sg; if (campSiege(st, U.id, B.cityId, k)) { campPut(st); closeModal(); sfx('melee'); UI.campSel = null; renderChal(); toast(`${campUnitName(st, U)}围住${campCityName(B.cityId)}：${SIEGE_ACT[k].n}`); } });
   m.querySelectorAll('[data-df5]').forEach(b => b.onclick = () => { const k = b.dataset.df5, P = DEFP[k]; if (!defPrep(st, B.cityId, k)) return; if (P.me) B.mods[0] = mergeMods(B.mods[0], P.me); if (P.opp) B.mods[1] = mergeMods(B.mods[1], P.opp); B.rules = B.rules.concat(`${P.n}：${P.d.replace(/（.*）/, '')}`); campPut(st); sfx('siege'); campBattleModal(st, B); });
@@ -227,7 +229,7 @@ function campClash(a, b, win, what, after, msg) {
   later(350, () => { sfx(win ? 'leader' : 'close'); });
   m.querySelector('#mX').onclick = () => { closeModal(); after && after(); };
 }
-function campGo(B, pick) { UI.camp = B; UI.bMore = false; if (B.quick && !pick && quickGo(B)) return; if (B.meDeck) { UI.setup.chal = B.cityId; UI.setup.me = campGet().fac; UI.setup.deck = 'custom'; startGame(); later(200, () => brushTitle(HIST[B.hist].name, HIST[B.hist].side)); return; } UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
+function campGo(B, pick) { UI.camp = B; UI.bMore = false; if (B.quick && !pick && quickGo(B)) return; if (B.meDeck) { UI.setup.chal = B.cityId; UI.setup.me = campGet().fac; UI.setup.deck = 'custom'; startGame(); later(200, () => brushTitle(HIST[B.hist].name, B.hv.save ? `${B.hv.save}，援军来了！` : B.hv.def ? '援军来了！' : B.hv.side)); return; } UI.setup.chal = B.cityId || 'duel'; renderSetup(); show('setup'); }
 // ---------- 名将 ----------
 function campArmyModal(st) {
   const order = st.gens.slice().sort((a, b) => (!!campUnitOf(st, b) - !!campUnitOf(st, a)) || (campStat(b)[0] + campStat(b)[1]) - (campStat(a)[0] + campStat(a)[1]));
@@ -382,7 +384,7 @@ function campMenuModal(st) {
     <li><b>阵前单挑 / 献计</b>：出战前可派出战名将与守将单挑（比武力），或请谋士献计（比智力），各一次。</li>
     <li><b>政令</b>：每回合 2 道起，每 8 座城 +1（最多 +3），志向达成再 +1。用于建筑、军略、调度、外交、寻访、设宴、结义。6 座城起可以在「调度」里<b>大兴土木</b>，一道政令让所有城一起修。</li>
     <li><b>主公志向</b>：开局选主公，每位有一条秉性和一个志向（点左上角头像看进度）。</li>
-    <li><b>史实大战</b>：汜水关、虎牢关、官渡、赤壁、夷陵等 14 座大城，第一次攻打只能用固定的史实牌组（地图上带交叉刀剑）。</li>
+    <li><b>史实大战</b>：14 座大城第一次攻打时，史上有你这一方的，要用固定的史实牌组（地图上带交叉刀剑）；没你的事，就用自己的牌组。</li>
     <li><b>名场面</b>：温酒斩华雄、火烧乌巢、赤壁……打到对应的城，可以改打固定手牌的残局，打赢直接占城。</li>
     <li><b>恩怨</b>：你斩、放、招降过的人会记得你。未了的恩怨在「年表」里能看到。</li>
     <li><b>合纵</b>：你占到 ${HZ.at} 座城时，剩下的诸侯会结盟打你（提前 ${HZ.warn} 回合预告）。守城、攻城、拆盟都能瓦解它；之后无主之城会成片归附，敌方空城可以传檄而定。${ROAD_AT} 城起驿道畅通，军团每回合多走 1 步。</li>
@@ -673,7 +675,7 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
 // ===== 新手目标 + 玩法百科（v3.1）=====
 const WIKI = {
   icons: { t: '图标说明', b: `<div class="icl">${['gold', 'grain', 'fame', 'order', 'loy', 'rel', 'army', 'gen', 'card', 'sword', 'bow', 'siege', 'time', 'flag', 'war', 'city', 'join', 'leave', 'peace', 'water', 'pass', 'jungle', 'plain', 'dice'].map(k => `<div>${ico(k)}${ICO[k][2]}</div>`).join('')}</div><p>数字绿色是增加，红色是减少。${ico('card')} −1 是开局少抽 1 张牌，${ico('gen')} +1 是名将每张加 1 点。</p>` },
-  hist: { t: '史实大战', b: '地图上带<b>交叉刀剑</b>的城是历史上的大战：20 座大城里有 14 座，第一次攻打时<b>只能用这一战固定的史实牌组</b>，不用你自己的。比如打虎牢关，你带的是刘关张；打赤壁，你就是曹操。<br>战前面板会把整套牌摆出来。军团里的名将、军略、围城这些加成照常有效。<br>拿下之后，再来打这座城就用你自己的牌组。部分城还有「名场面」残局，一局定胜负。' },
+  hist: { t: '史实大战', b: '地图上带<b>交叉刀剑</b>的城打过历史上的大战，共 14 座。第一次攻打时，<b>你永远是你自己</b>，分三种情况：<br><b>史上你这一方来攻过</b>：用那一战的史实牌组。比如刘备打虎牢关，带的就是关羽、张飞。<br><b>史上你这一方守在这里</b>：变成<b>解围</b>。比如刘备打定军山，是去救被夏侯军围住的黄忠，打赢了他直接归队。<br><b>史上没你的事</b>：用自己的牌组。想过把瘾，可以点「重演史实」改扮当年的人，赢了多得名望和金。<br>拿下以后再打这座城，都用自己的牌组。' },
   goal: { t: '目标与胜利', b: '攻破其余四国的<b>都城</b>（地图上的城垛方块）。打下一国都城，这个国家就灭亡，它的城全部归你。每局 30 年为限，到期没统一就以割据告终。斩杀多还是释放多，决定结局称号（乱世霸王 / 仁德之君）。' },
   turn: { t: '回合与资源', b: '每回合是一个季节，四季一年。<br><b>金</b>：修建筑、募兵、赏赐、外交。<b>粮</b>：每次进攻耗 3，军中名将每人每回合吃 1。<b>名望</b>：招降名将、结盟、结义。<br>每回合有 2 道<b>政令</b>（每 8 座城 +1，最多 +3；志向达成再 +1），修建筑、推行军略、外交、拜访名士都要花一道。资源条旁边的小字是每回合收入。点「结束回合」才会收钱粮，敌国也在这时行动。' },
   units: { t: '军团', b: '军团是地图上的<b>盾牌</b>。点它选中，<b style="color:#8fd16a">绿圈</b>可移动、<b style="color:#ff7a5a">红圈</b>可进攻。每回合走 1 步（军中有赵云、马超、张辽、吕布等快马名将走 2 步），只能进攻一次。<br>打赢就入城；打输兵力 −1，兵力耗尽全军覆没。在自己城里休整一回合恢复 1 点兵力。<br>在「军团」里给每支军团编入名将：加成只对这支军团有效。募兵组新军团（2 支起，每 6 城 +1）。<br>占到 16 座城后驿道畅通，所有军团每回合多走 1 步。' },

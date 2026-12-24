@@ -10,7 +10,7 @@ function battleQuick(st, B) {
 }
 // 速战出征省一半粮
 const battleMarch = (st, B) => B.quick ? Math.ceil(marchCost(st) / 2) : marchCost(st);
-{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid) { const B = _b(st, kind, cityId, byFac, uid); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + '：对手开局多抽 1 张' : r); } return B; }; }
+{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) { const B = _b(st, kind, cityId, byFac, uid, replay); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + '：对手开局多抽 1 张' : r); } return B; }; }
 // ---------- 太守代管：只有都城（和你点了「亲自管」的重镇）事事过问 ----------
 const coreFull = (st, id) => campIsCap(id) || !!(st.core[id] && st.core[id].me);
 function deputyTurn(st, rng, notes) {

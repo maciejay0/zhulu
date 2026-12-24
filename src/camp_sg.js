@@ -481,15 +481,16 @@ function campArmyMods(st, gens) {
   return { me: mergeMods(...me), opp: mergeMods(...opp) };
 }
 // 一场战斗的全部参数：attack（攻城）/ defense（守城）/ rebel（平叛）
-function campBattle(st, kind, cityId, byFac, uid) {
+function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上没你的事，也想扮当年攻城的人
   const D = DIFFS[st.diff] || DIFFS.normal, tier = campTier(st);
   const U = kind === 'attack' ? campUnitById(st, uid) : (kind === 'defense' || kind === 'rebel') ? campUnitAt(st, cityId, 'me') : campUnitById(st, uid) || campMyUnits(st)[0];
   const gens = U ? U.gens.slice() : [];
   const tm = campTechMods(st), am = campArmyMods(st, gens);
   const buff = st.buff || {}, C4 = camp4Mods(st, kind, CITY_TERRAIN[cityId]);
-  let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '';
+  let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '', extraFlip = [];
   const lvl = l => { const order = ['easy', 'normal', 'hard'], k = Math.max(0, Math.min(2, order.indexOf(l) + D.lvShift)); return order[k]; };
-  const ch = CHAL.find(c => c.id === cityId), H = kind === 'attack' ? histOf(st, cityId) : null, meFac = H ? LEADER_BY_ID[H.leader].faction : st.fac;
+  const ch = CHAL.find(c => c.id === cityId), role = kind === 'attack' ? histRole(st, cityId) : null, H = kind === 'attack' && (role || replay) ? histOf(st, cityId) : null, flip = role === 'def' ? HDEF[cityId] : null, meFac = H && !role ? LEADER_BY_ID[H.leader].faction : st.fac;
+  const saveN = flip && ch.boss !== campLead(st).name && !st.rivals[genFac(ch.boss)] && campFree(st, ch.boss) ? ch.boss : null, sideN = flip ? saveN || flip.also && st.fac !== ch.faction ? flip.side : `${campLead(st).name}军` : '';  // 守将能不能归队：已在帐下、在别国、就是你自己，都不算
   if (kind === 'duel') {
     boss = byFac; const pc = CARDS.find(c => c.name === boss && c.copies > 0); faction = pc ? pc.faction : 'shu';
     const pr = PRESETS.find(p => p.faction === faction); deck = pr ? presetDeck(pr) : defaultDeck(faction);
@@ -507,7 +508,10 @@ function campBattle(st, kind, cityId, byFac, uid) {
   } else {
     const o = st.owner[cityId];
     boss = ch.boss; level = lvl(campLevel(st.fac, cityId));
-    if (!o || o === 'me' || H) {  // 中立城、史实大战：原守将、原牌组和特殊规则
+    if (flip) {  // 解围：守将是自己人，对手是史上来攻的那一方
+      const hd = histDeck(H); boss = flip.foe; faction = hd.faction; deck = hd; oppMods = mergeMods(ch.mods[0], flip.opp); extraFlip = [ch.mods[1] || {}, flip.me || {}];
+      rules = [!saveN ? `${H.side}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${H.side}围在${ch.place}，打赢了他就归队`].concat(ch.rules.filter(t => !/以逸待劳|坚壁/.test(t)).map(histSwap)); style = `${H.side}：${H.cast.join('、')}`; title = `${ch.place} · ${H.name}`;
+    } else if (!o || o === 'me' || H) {  // 中立城、史实大战：原守将、原牌组和特殊规则
       faction = ch.faction; deck = chalDeck(ch); oppMods = JSON.parse(JSON.stringify(ch.mods[1] || {})); persona = ch.persona || {};
       rules = ch.rules.slice(); style = ch.style; title = `${ch.place} · ${ch.title}`;
     } else {  // 被敌国占了：守将不变，但换成那个国家的兵
@@ -525,7 +529,7 @@ function campBattle(st, kind, cityId, byFac, uid) {
   // 敌军军团：进攻方的统帅，或驻在城里的守军
   let ru = kind === 'defense' ? campUnitById(st, uid) : (kind === 'attack' && cityId) ? st.units.filter(u => u.side !== 'me' && u.at === cityId) : null;
   const rus = Array.isArray(ru) ? ru : ru ? [ru] : [];
-  const extraMe = [], extraOpp = [];
+  const extraMe = extraFlip.slice(), extraOpp = [];
   for (const r of rus) {
     if (r.cmd && GEN_PERK[r.cmd]) { extraOpp.push(GEN_PERK[r.cmd].me); extraMe.push(GEN_PERK[r.cmd].opp); }
     if (kind === 'defense' && r.cmd) boss = r.cmd;
@@ -533,7 +537,7 @@ function campBattle(st, kind, cityId, byFac, uid) {
   if (kind === 'attack' && rus.length) { extraOpp.push({ heroPlus: rus.length }); rules.push(`城中驻有${rus.map(r => campUnitName(st, r)).join('、')}：守军名将 +${rus.length}${rus.some(r => r.cmd && GEN_PERK[r.cmd]) ? '，并带统帅加成' : ''}`); }
   if (kind === 'defense' && rus[0] && rus[0].cmd && GEN_PERK[rus[0].cmd]) rules.push(`敌军统帅${rus[0].cmd}：${GEN_PERK[rus[0].cmd].t}`);
   // 地形
-  const oppFacT = faction, TR = cityId ? campTerrain(cityId, meFac, oppFacT, kind !== 'attack') : null;
+  const oppFacT = faction, TR = cityId ? campTerrain(cityId, meFac, oppFacT, kind !== 'attack' || !!flip) : null;
   if (TR) { extraMe.push(TR.me); extraOpp.push(TR.opp); rules.push(TR.txt); }
   // 围城 / 戒备
   const sn = kind === 'attack' ? campSiegeN(st, cityId, uid) : 0;
@@ -551,13 +555,14 @@ function campBattle(st, kind, cityId, byFac, uid) {
   const gv = (kind === 'defense' || kind === 'rebel') && st.gov && st.gov[cityId], gvB = gv && campStat(gv)[0] >= 85;
   if (gv) rules.push(gvB ? `太守${gv}亲自守城：你的近战排非名将 +1` : `太守${gv}协守`);
   rules.push(...C4.rules); extraMe.push(...C4.me); extraOpp.push(...C4.opp);
-  if (H && H.me) { extraMe.push(H.me); rules.push(histAdv(H)); }
+  if (H && H.me && !flip) { extraMe.push(H.me); rules.push(histAdv(H)); } if (flip && flip.opp) rules.push(`来势汹汹：对手${flip.opp.draw ? `开局多抽 ${flip.opp.draw} 张` : `名将 +${flip.opp.heroPlus}`}`); if (flip && flip.me) rules.push(`以守待攻：你开局多抽 ${flip.me.draw} 张`);
   if (rus[0] && rus[0].rev) rules.push(`复仇军：${rus[0].cmd}要为${rus[0].rev}讨还血债`);
   const meMods = mergeMods(tm.me, am.me, buff.me, wall ? { rowPlus: { melee: wall, ranged: wall } } : null, st.flags.chitu ? { heroPlus: 1 } : null,
     gvB ? { rowPlus: { melee: 1 } } : null, st.loan ? st.loan.me : null, ...extraMe);
   const opp = mergeMods(oppMods, tm.opp, am.opp, buff.opp, ...extraOpp);
   return { kind, cityId, byFac, boss, faction, deck, mods: [meMods, opp], persona, level, title, rules, style, owner: cityId ? st.owner[cityId] : null,
-    uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), hist: H ? cityId : null, meDeck: H ? histDeck(H) : null, rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
+    uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), hist: H ? cityId : null, meDeck: !H ? null : flip ? histMine(st, chalDeck(ch)) : role ? histMine(st, histDeck(H)) : histDeck(H),
+    hv: H ? { role: role || 'replay', side: flip ? sideN : H.side, tip: flip ? flip.tip : H.tip, cast: flip ? [saveN || campLead(st).name] : H.cast, def: flip ? 1 : 0, save: saveN } : null, rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
 }
 // 夜袭：军中有智力 85 以上的谋士，花 1 道政令：你先手、对手不能调度
 function campCanNight(st, B) { return B.kind === 'attack' && !B.night && st.acts.orders > 0 && B.gens.some(n => campStat(n)[1] >= 85); }
@@ -752,9 +757,11 @@ function campResolve(st, B, res, rng) {
         out.fate = !st.gens.includes(B.boss);
       } else {
         st.owner[B.cityId] = 'me'; st.fame += 1;
-        campLog(st, `攻下${name}${prev ? `（夺自${FACTIONS[prev].full}）` : ''}，${B.boss}兵败被擒。${res.perfect ? '一局未失。' : ''}`);
+        const df = B.hv && B.hv.def, sv = df && B.hv.save; campLog(st, df ? `${name}解围，${B.boss}退兵。${res.perfect ? '一局未失。' : ''}` : `攻下${name}${prev ? `（夺自${FACTIONS[prev].full}）` : ''}，${B.boss}兵败被擒。${res.perfect ? '一局未失。' : ''}`);
         out.msg = `${name}插上了你的旗号`;
-        out.fate = !st.gens.includes(B.boss) && !['slain', 'dead'].includes(st.boss[B.boss]);
+        if (df) { if (sv && campFree(st, sv)) { gainGen(st, sv, `${name}解围，率部归队`, 80); out.msg = `${name}解围，${sv}率部归队`; } else { st.fame += 3; st.gold += 4; out.msg = `${name}解围：名望 +3、金 +4`; } }
+        if (B.hv && B.hv.role === 'replay') { st.fame += 2; st.gold += 3; out.msg += '。重演史实：名望 +2、金 +3'; }
+        out.fate = !df && !st.gens.includes(B.boss) && !['slain', 'dead'].includes(st.boss[B.boss]);
       }
       if (HIST[B.cityId]) (st.hist = st.hist || {})[B.cityId] = 1;
       out.captured = true; st.stats.captured++;
