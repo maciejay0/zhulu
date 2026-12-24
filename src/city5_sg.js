@@ -313,9 +313,9 @@ const QS = [
   { id: 'escort', k: 'escort', n: '镖头', t: '押送官银' },
 ];
 const qById = id => QS.find(q => q.id === id);
-function coreSpawn(st, rng) {  // 每回合：给没有委托的重镇来个人；全图最多 2 个
-  const L = coreIds(st); let n = L.filter(id => st.core[id].q).length;
-  for (const id of L) { const C = st.core[id]; if (C.q && C.q.till <= st.turn) { C.q = null; n--; } if (C.q || n >= 2) continue;
+function coreSpawn(st, rng) {  // 每回合：给没有委托、你亲自管的重镇来个人；全图最多 1 个
+  const L = coreIds(st).filter(id => coreFull(st, id)); let n = L.filter(id => st.core[id].q).length;
+  for (const id of L) { const C = st.core[id]; if (C.q && C.q.till <= st.turn) { C.q = null; n--; } if (C.q || n >= 1) continue;
     if (rng() >= (coreHas(st, id, 'tavern') ? 0.4 : 0.2)) continue;
     const last = st.flags.qlast || [], pool = QS.filter(q => !last.includes(q.id) && (!['drink', 'cards'].includes(q.id) || coreHas(st, id, 'tavern') || rng() < 0.3)); const q = pool[Math.floor(rng() * pool.length)]; if (!q) continue;
     st.flags.qlast = last.concat(q.id).slice(-5); C.q = { id: q.id, till: st.turn + 4 }; n++;
@@ -366,7 +366,7 @@ function city5Turn(st, rng, notes) {
   for (const id of coreIds(st)) { const r = coreCalc(st, id), u = campUnitAt(st, id, 'me'); if (r.heal && u && u.hp < UNIT_HP) u.hp++; const e = specOn(st, id); if (e && e.mv && u) u.mv += e.mv; }
   if (coreIds(st).some(id => coreCalc(st, id).loy)) for (const n of st.gens) st.loy[n] = Math.min(100, st.loy[n] + 1);
   if (coreIds(st).some(id => coreCalc(st, id).cure)) for (const n in st.injured) if (st.injured[n] > st.turn) st.injured[n]--;  // 医馆、神医：伤将早一回合好
-  coreSpawn(st, rng);
+  coreSpawn(st, rng); deputyTurn(st, rng, notes);
   // 小城交给太守：留 20 金不动，每回合最多修两座，不花政令
   if (st.auto !== false) { let k = 0; const lowG = campYield(st).grain < 6 && st.grain < 40; for (const id of Object.keys(st.gov)) { if (k >= 2) break; if (st.owner[id] !== 'me' || coreOf(st, id)) continue;
     const L = ['market', 'granary', 'academy'].map(b => ({ b, c: campBuildCost(st, id, b) })).filter(x => x.c != null && st.gold - x.c >= 20).sort((a, b) => a.c - b.c + (lowG ? (b.b === 'granary' ? 99 : 0) - (a.b === 'granary' ? 99 : 0) : 0)); if (!L.length) continue;

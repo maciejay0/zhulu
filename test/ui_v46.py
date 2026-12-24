@@ -37,7 +37,7 @@ async def main():
             v=await ev("(()=>{const s=JSON.parse(JSON.stringify(CY.st));s.turn=5;s.core.h_wei.fcut=0;s.core.h_wei.f.forEach(c=>c.s=1);const a=fieldEst(s,'h_wei'),g=s.grain,b=fieldEarly(s,'h_wei');s.pending=[];campEndTurn(s);return [a,b,s.core.h_wei.fh]})()"); assert v[1]<v[0] and v[2]<=v[0]*.6,('抢收',v)
             await ev("cyExit()"); await pg.wait_for_timeout(300)
             # 饱食、粜粮、断粮
-            q=await ev("""(()=>{const s=campGet();s.pending=[];s.grain=60;const u=campMyUnits(s)[0],id=campMoves(s,u).attack[0];if(!id)return 'no';const B=campBattle(s,'attack',id,null,u.id);campBattleModal(s,B);return [marchCost(s),campCanFeed(s,B)]})()""")
+            q=await ev("""(()=>{UI.bMore=true;const s=campGet();s.pending=[];s.grain=60;const u=campMyUnits(s)[0],id=campMoves(s,u).attack[0];if(!id)return 'no';const B=campBattle(s,'attack',id,null,u.id);campBattleModal(s,B);return [marchCost(s),campCanFeed(s,B)]})()""")
             if q!='no': await pg.click('#tFeed'); await pg.wait_for_timeout(150); assert await ev("document.querySelector('#tFeed').classList.contains('on')"); await shot('battle'); await ev("closeModal()")
             k=await ev("(()=>{const s=campGet();s.grain=80;s.gold=5;s.acts.orders=2;const a=campSellGrain(s);const g=[s.grain,s.gold];s.grain=0;s.core.h_wei.f=[];for(let i=0;i<9;i++)corePerson(s,'h_wei',0);for(const x of ['关羽','张飞','赵云','马超','黄忠','吕布'])if(!campHas(s,x)){gainGen(s,x,'',60);campMyUnits(s)[0].gens.push(x)};s.pending=[];const t=campEndTurn(s);return [a,g,s.grain>=0,t.notes.filter(x=>/断粮/.test(x)).length]})()"); assert k[0] and k[1]==[70,10] and k[2] and k[3]==1,k
             await ev("campOpsModal(campGet())"); await shot('ops')

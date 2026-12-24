@@ -232,7 +232,7 @@ function campNew(fac, diff, scen, leader) {
   return st;
 }
 // v2.7 新字段：忠诚 loy、结义 sworn、太守 gov、伤员 injured、外交 rel/ally/feud、名士交情 friend、借兵 loan
-const CAMP_SAVE = 46;  // 存档小版本：存档结构一变就加一，读档时不等于它就整理一遍（campFix 可以重复跑）
+const CAMP_SAVE = 47;  // 存档小版本：存档结构一变就加一，读档时不等于它就整理一遍（campFix 可以重复跑）
 function campFix(st) {
   st.loy = st.loy || {}; st.sworn = st.sworn || []; st.gov = st.gov || {}; st.injured = st.injured || {};
   st.rel = st.rel || {}; st.ally = st.ally || {}; st.feud = st.feud || {}; st.friend = st.friend || {}; st.wed = st.wed || {};
@@ -723,10 +723,11 @@ function campScheme(st, B, n, rng) {
 }
 // 战斗结算。res = { win, perfect }
 function campResolve(st, B, res, rng) {
+  if (B.quick) res.perfect = false;
   rng = rng || Math.random;
   st.stats.battles++; st.buff = null; st.loan = null;
   if (st.flags.taiping > 0) st.flags.taiping--;
-  for (const n of B.gens || []) st.loy[n] = Math.max(0, Math.min(100, (st.loy[n] || 60) + (res.win ? 3 : -3)));
+  for (const n of B.gens || []) st.loy[n] = Math.max(0, Math.min(100, (st.loy[n] || 60) + (res.win ? 1 : -1) * (B.quick ? 1 : 3)));
   const U = B.uid ? campUnitById(st, B.uid) : null;
   if (B.kind === 'attack' && B.owner && B.owner !== 'me' && st.rel[B.owner] != null) addRel(st, B.owner, -15);
   const prevOwn = B.cityId ? st.owner[B.cityId] : null;
@@ -735,7 +736,7 @@ function campResolve(st, B, res, rng) {
   // 被击溃的敌军：统帅（不是君主的）被俘
   const rout = ids => { for (const id of ids || []) { const r = campUnitById(st, id); if (!r) continue; st.units = st.units.filter(x => x !== r); if (r.cmd && r.cmd !== campLord(st, r.side).name && !st.gens.includes(r.cmd)) { out.captives.push(r.cmd); st.rg[r.side] = (st.rg[r.side] || []).filter(n => n !== r.cmd); } campLog(st, `${campUnitName(st, r)}被击溃。`); } };
   if (B.kind === 'attack') {
-    st.grain -= U && (specOn(st, U.at) || {}).free ? 0 : Math.min(st.grain, marchCost(st)); if (st.prep) delete st.prep[B.cityId]; if (U) { U.acted = true; U.mv = 0; }
+    st.grain -= U && (specOn(st, U.at) || {}).free ? 0 : Math.min(st.grain, battleMarch(st, B)); if (st.prep) delete st.prep[B.cityId]; if (U) { U.acted = true; U.mv = 0; }
     delete st.siege[B.cityId];
     if (res.win) {
       rout(B.ruids); if (U) U.at = B.cityId;
@@ -761,13 +762,13 @@ function campResolve(st, B, res, rng) {
       if (Object.values(st.rivals).every(r => !r.alive)) { st.over = 'win'; campLog(st, '四方诸侯尽灭，天下归一！'); }
     } else {
       if (!campTr(st).stubborn) st.fame = Math.max(0, st.fame - 1);
-      if (U) { U.hp--; if (U.hp <= 0) { campUnitDie(st, U); out.msg = `进攻${name}失利，${campUnitName(st, U)}全军覆没`; } }
+      if (U && !B.quick) { U.hp--; if (U.hp <= 0) { campUnitDie(st, U); out.msg = `进攻${name}失利，${campUnitName(st, U)}全军覆没`; } }
       campLog(st, `进攻${name}失利，折损粮草。`);
-      out.msg = out.msg || `攻城失利，${U ? campUnitName(st, U) + '兵力受损' : '折损粮草'}`;
+      out.msg = out.msg || `攻城失利，${U && !B.quick ? campUnitName(st, U) + '兵力受损' : B.quick ? '小败一阵，兵力无损' : '折损粮草'}`;
     }
   } else if (B.kind === 'defense') {
     if (st.prep) delete st.prep[B.cityId];
-    if (res.win) { st.stats.wins++; st.stats.defended++; st.fame += 2; rout(B.ruids); campLog(st, `${FACTIONS[B.byFac].full}来犯${name}，被你击退。`); out.msg = `击退${FACTIONS[B.byFac].full}，守住了${name}`; }
+    if (res.win) { st.stats.wins++; st.stats.defended++; st.fame += B.quick ? 1 : 2; rout(B.ruids); campLog(st, `${FACTIONS[B.byFac].full}来犯${name}，被你击退。`); out.msg = `击退${FACTIONS[B.byFac].full}，守住了${name}`; }
     else {
       out.lost = true; campLose(st, B.cityId, B.byFac); out.msg = `${name}失守`;
       const r = campUnitById(st, B.ruids && B.ruids[0]); if (r && !st.over) r.at = B.cityId;

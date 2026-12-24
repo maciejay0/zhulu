@@ -16,7 +16,7 @@ async def main():
                 await pg.wait_for_timeout(80)
             await pg.goto(URL); await pg.wait_for_timeout(500)
             # 旧存档（九宫格）迁移
-            old=await ev("(()=>{localStorage.setItem('sg_camp_tut','1');const s=campNew('wei','normal','s190','wei_caocao');s.core={h_wei:{p:[{f:'field',o:1,b:'farm',l:2},{f:null,o:1,b:'market',l:1},{f:null,o:1,b:'special',l:1},{f:null,o:1,b:null,l:0},{f:null,o:1,b:'hall',l:1},{f:null,o:1,b:'tavern',l:1},{f:null,o:0,b:null,l:0},{f:null,o:0,b:null,l:0},{f:null,o:0,b:null,l:0}],q:null}};delete s.ch;campPut(s);const t=campGet();return t.core.h_wei.b.map(b=>b.k+b.l).join()})()"); assert 'farm2' in old and 'special1' in old and 'tavern1' in old,old
+            old=await ev("(()=>{localStorage.setItem('sg_camp_tut','1');const s=campNew('wei','normal','s190','wei_caocao');s.core={h_wei:{p:[{f:'field',o:1,b:'farm',l:2},{f:null,o:1,b:'market',l:1},{f:null,o:1,b:'special',l:1},{f:null,o:1,b:null,l:0},{f:null,o:1,b:'hall',l:1},{f:null,o:1,b:'tavern',l:1},{f:null,o:0,b:null,l:0},{f:null,o:0,b:null,l:0},{f:null,o:0,b:null,l:0}],q:null}};delete s.ch;delete s.sv;campPut(s);const t=campGet();return t.core.h_wei.b.map(b=>b.k+b.l).join()})()"); assert 'farm2' in old and 'special1' in old and 'tavern1' in old,old
             await ev("{const s=campNew('wei','normal','s190','wei_caocao');s.cid='t'+Date.now();s.gold=300;s.grain=120;s.fame=9;['张辽','郭嘉','荀彧'].forEach(g=>gainGen(s,g,'',60));campPut(s);}")
             await pg.click('.chalbtn'); await pg.wait_for_timeout(500); await ev("campCityModal(campGet(),'h_wei')"); await pg.wait_for_timeout(2500); assert await ev("modalOpen()"),'第一次进城应有说明'; await shot('help'); await pg.click('#mX'); await pg.wait_for_timeout(1500); await shot('start')
             # 建造

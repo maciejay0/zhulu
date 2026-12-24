@@ -134,7 +134,7 @@ function renderBar(i) {
   const sc = g.score(i), os = g.score(1 - i);
   const ready = i === 0 && myTurn() && g.canUseLeader(0);
   const used = P.leaderUsed || g.leadersBlocked();
-  const gems = [...Array(Math.max(2, P.lives)).keys()].map(k => k < P.lives ? '<b>♦</b>' : '<i>♦</i>').join('');
+  const gems = [...Array(Math.max(UI.chal && UI.chal.quick ? 1 : 2, P.lives)).keys()].map(k => k < P.lives ? '<b>♦</b>' : '<i>♦</i>').join('');
   const el = i ? $('#oppBar') : $('#myBar');
   el.classList.toggle('active', !g.s.over && g.s.turn === i && !P.passed);
   el.innerHTML = `<button class="leader ${used ? 'used' : ''} ${ready ? 'ready' : ''}" data-act="leader" data-side="${i}" style="border-color:${F.accent};background:${ART[L.name] ? '#efe3c8' : `linear-gradient(160deg,${F.color[0]},${F.color[1]})`}">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : THEME.glyph ? L.icon : F.emblem}</button>
@@ -404,7 +404,7 @@ const hooks = {
     });
   },
   roundEnd(info) {
-    if (!UI.game) return Promise.resolve();
+    if (!UI.game || UI.chal && UI.chal.quick) return Promise.resolve();
     if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
     return new Promise(res => {
       const g = UI.game;
@@ -440,7 +440,7 @@ function gameQuitMenu() {
   const g = UI.game; if (!g) return show('menu');
   if (TUT.on) { const q = document.querySelector('[data-act="tutquit"]'); if (q) q.click(); return; }
   const B = UI.chal;
-  const lose = B ? (B.kind === 'attack' ? `算作攻城失败：名望 −1，${B.uid ? '这支军团兵力 −1' : '折损粮草'}。` : B.kind === 'defense' ? `算作守城失败：${campCityName(B.cityId)}会丢掉。` : B.kind === 'rebel' ? `算作平叛失败：${campCityName(B.cityId)}会脱离。` : '算作比试落败。') : '';
+  const lose = B ? (B.kind === 'attack' ? `算作攻城失败：名望 −1${B.quick ? '' : B.uid ? '，这支军团兵力 −1' : '，折损粮草'}。` : B.kind === 'defense' ? `算作守城失败：${campCityName(B.cityId)}会丢掉。` : B.kind === 'rebel' ? `算作平叛失败：${campCityName(B.cityId)}会脱离。` : '算作比试落败。') : '';
   const m = modal(`<h3>${B ? '撤出这一战？' : '退出对战？'}</h3><p>${B ? lose : '这一局不会记录，直接回到主菜单。'}</p>
     <div class="btns">${B ? '<button class="btn warn" id="qRet">撤退（算输）</button>' : '<button class="btn warn" id="qMenu">认输，回主菜单</button><button class="btn" id="qRe">重开一局</button>'}<button class="btn" id="qN">继续作战</button></div>`);
   m.querySelector('#qN').onclick = closeModal;
