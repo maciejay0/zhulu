@@ -128,7 +128,7 @@ function campCityModal(st, id) {
       <div class="sub">太守</div>
       <div class="govbox">${gv ? `${pimg(gv)}<span><b>${gv}</b><small>${EPITHET[gv] || ''} · ${campRole(gv)} · ${govEff(gv)}</small>${loyBar(st.loy[gv], st.sworn.includes(gv))}</span><button class="btn sm" id="govX">撤职</button>` : '<span class="lintro">尚未任命。太守按政治多收金粮、智力高的涨名望、武力高的守城更稳，自己每回合忠诚 +1。</span>'}</div>
       <div class="govpick">${st.gens.filter(n => n !== gv).map(n => { const where = campGovOf(st, n), hurt = (st.injured[n] || 0) > st.turn;
-        return `<button class="gp" data-gov="${n}" ${hurt ? 'disabled' : ''}>${pimg(n)}<b>${n}</b><small>政${campStat(n)[2]} · ${govEff(n)}</small><i>${hurt ? '负伤' : where ? '守' + campCityName(where) : campUnitOf(st, n) ? campUnitName(st, campUnitOf(st, n)) : '待命'}</i></button>`; }).join('') || '<small>帐下还没有名将。</small>'}</div>
+        return `<button class="gp" data-gov="${n}" ${hurt ? 'disabled' : ''}>${pimg(n)}<b>${n}</b><small>政${campStat(n)[2]} · ${govEff(n)}</small><i>${hurt ? spyOut(st, n) || '负伤' : where ? '守' + campCityName(where) : campUnitOf(st, n) ? campUnitName(st, campUnitOf(st, n)) : '待命'}</i></button>`; }).join('') || '<small>帐下还没有名将。</small>'}</div>
       <div class="sub">军团</div><div class="govbox">${(() => { const u = campUnitAt(st, id, 'me'); return u ? `${pimg(u.gens[0] || campLead(st).name)}<span><b>${campUnitName(st, u)}</b><small>兵力 ${'●'.repeat(u.hp)}${'○'.repeat(UNIT_HP - u.hp)} · 名将 ${u.gens.length}/${campSlots(st)}</small></span><button class="btn sm" id="uSel">选中</button>`
         : `<span class="lintro">城中没有军团。募兵：金 ${RAISE_GOLD}、粮 ${RAISE_GRAIN}、1 道政令（军团上限 ${campUnitCap(st)}，每 6 城 +1）。</span><button class="btn sm ${campCanRaise(st, id) ? 'pri' : ''}" id="uRaise" ${campCanRaise(st, id) ? '' : 'disabled'}>募兵</button>`; })()}</div>
       <div class="sub">建筑</div><div class="blds">${rows}</div><p><small>建筑花 1 道政令（剩 ${st.acts.orders}）。城池失守时建筑全部损毁。</small></p><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
@@ -232,7 +232,7 @@ function campGo(B, pick) { UI.camp = B; UI.bMore = false; if (B.quick && !pick &
 function campArmyModal(st) {
   const order = st.gens.slice().sort((a, b) => (!!campUnitOf(st, b) - !!campUnitOf(st, a)) || (campStat(b)[0] + campStat(b)[1]) - (campStat(a)[0] + campStat(a)[1]));
   const list = order.map(n => { const U = campUnitOf(st, n), P = GEN_PERK[n], gv = campGovOf(st, n), hurt = (st.injured[n] || 0) > st.turn, sw = st.sworn.includes(n);
-    return `<div class="gcard ${U ? 'on' : ''} ${hurt ? 'hurt' : ''}">${pimg(n)}<div class="gi"><div class="gh"><b>${n}</b><small>${EPITHET[n] || ''} · ${campRole(n)}${FAST_GENS.has(n) ? ' · 快马' : ''}</small><i>${hurt ? '负伤' : U ? campUnitName(st, U) : gv ? '太守·' + campCityName(gv) : '待命'}</i></div>
+    return `<div class="gcard ${U ? 'on' : ''} ${hurt ? 'hurt' : ''}">${pimg(n)}<div class="gi"><div class="gh"><b>${n}</b><small>${EPITHET[n] || ''} · ${campRole(n)}${FAST_GENS.has(n) ? ' · 快马' : ''}</small><i>${hurt ? spyOut(st, n) || '负伤' : U ? campUnitName(st, U) : gv ? '太守·' + campCityName(gv) : '待命'}</i></div>
       ${statBars(n)}<small class="gp2">${P ? P.t : ''}</small>${loyBar(st.loy[n], sw)}
       <div class="gb">${sw ? '' : `<button class="btn sm" data-rew="${n}" ${st.gold >= REWARD_COST && st.loy[n] < 100 ? '' : 'disabled'}>赏赐 金${REWARD_COST}</button>`}
       ${sw ? '' : `<button class="btn sm" data-swear="${n}" ${campCanSwear(st, n) ? '' : 'disabled'}>结义</button>`}</div></div></div>`; }).join('');

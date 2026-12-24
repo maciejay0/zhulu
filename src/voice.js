@@ -59,7 +59,7 @@ function voStop() { if (VO.cur) { try { VO.cur.stop(); } catch (e) {} } VO.cur =
 function voPlay(item) {
   voStop();
   let done = false; const h = { item, stop: () => { done = true; } }; VO.cur = h; VO.curPrio = item.prio;
-  voSubtitle(item.text, item.who, item.side);
+  if (!item.mt) voSubtitle(item.text, item.who, item.side);
   const next = () => { if (done) return; done = true; if (VO.cur === h) { VO.cur = null; VO.curPrio = false; } const n = VO.q.shift(); if (n) voPlay(n); };
   const viaEl = () => {
     if (done) return;

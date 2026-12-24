@@ -7,7 +7,7 @@
 **https://maciejay0.github.io/zhulu/web/**
 
 - 不用安装，用手机或电脑浏览器打开就能玩。打开只需下载约 1 MB，图和语音（共 13 MB）在后台慢慢补齐，开了省流量模式就只下用到的。
-- **像 App 一样用**：
+- **像 App 一样用**：主菜单有「装到桌面」就点它；没有的话：
   - iPhone：用 Safari 打开，点「分享 → 添加到主屏幕」。
   - 安卓：用 Chrome 打开，点「菜单 → 添加到主屏幕」。
 - **存档**：存在当前设备的这个浏览器里，包括征战进度、牌组和教程进度。换设备、换浏览器或清除浏览器数据后，存档不会跟过去。
@@ -18,6 +18,10 @@
 <p>
 <img src="docs/menu.jpg" width="640" alt="主菜单（电脑）">
 <img src="docs/menu-phone.jpg" width="200" alt="主菜单（手机）">
+</p>
+<p>
+<img src="docs/battle.jpg" width="640" alt="卡牌对决（电脑）">
+<img src="docs/battle-phone.jpg" width="200" alt="卡牌对决（手机）">
 </p>
 <p>
 <img src="docs/campaign-map.jpg" width="640" alt="逐鹿天下地图（电脑）">
@@ -55,7 +59,7 @@
   - 河、山和城门按史实方位摆：邺城北临漳水，洛阳背靠邙山、面向洛水，建业西北是长江。
   - **125 个百姓故事**：头上冒金泡泡的人有事找你，282 个选项各有后果，帮过的人会报恩，结了仇的会再打起来，有的事几季后才有下文；另有 33 种街头小事。
   - **养成**：有天分的人派去对口的活，练成 10 种名人（教头、神医、名角……）；都城每升一级，全军每一仗多一项加成；城格从土城升到天下名都，每级三选一挑城风；看过的故事记进方志，跨征战保留。
-  - **城外事件与十种小游戏**：城墙外按真实地形冒出 31 种事件，亲自去就是一局十来秒的小游戏（钓鱼、射猎、护田、采药、纵马、剿匪、装船、引水、寻宝、击鼓），按星级拿奖励；不想玩可以派名将去办。
+  - **城外事件与十种小游戏**：城墙外按真实地形冒出 31 种事件，亲自去就是一局十来秒的小游戏（钓鱼、射猎、护田、采药、纵马、剿匪、装船、引水、寻宝、击鼓，水墨背景铺满全屏），按星级拿奖励；不想玩可以派名将去办。
   - **良田与粮草**：都城可以一格一格开垦良田，春种秋收，占地也占人手，可选精耕、平作、粗放；入夏看年景，近水不怕旱。守军、名将、百姓都要吃粮，疆土越大出征越费粮，仓里堆不下会霉。
   - 36 座城各有一个独有建筑（西凉马场、赤壁船坞、洛阳太学……），只有定为重镇才能修。
   - 城里会有人来找你：派人办事、公堂断案（逻辑推理）、比酒、押镖、酒馆斗牌等 14 种委托。
@@ -64,6 +68,11 @@
 - **主公有秉性和志向**：20 位主公各有一条整场生效的特长和一个历史目标，达成后每回合多一道政令。
 - **恩怨会找上门**：斩、放、招降过的人都会记得你，后面会有报仇、报恩、旧主来信；还有连环计、借荆州、衣带诏。
 - **后期合纵**：占到 16 座城时，剩下的诸侯会提前 3 回合预告，然后结盟攻你；可以打散，也可以靠外交拆散。之后无主之城成片归附，空城可以传檄而定。
+- **当面会谈**：和各国打交道时，对方当时在位的主公立绘占满全屏，用自己的口气跟你说话。14 位主公各有近三十种场合的台词，曹操遇刘备、马超遇曹操这类有旧事的，第一句话还不一样。
+- **纵横**：五国之间有自己的恩怨，大体按史书的年份走，会自己结盟、开战、割地讲和，外交面板有一张关系图。
+  - **谈判桌**：割城、赔款、停战、送质子、相约出兵、称臣，条件自己摆，看对方脸色再开口；每位君主脾气不同。
+  - **来使**：打疼了的国家会派人来求和、称臣，也有人来要价、做买卖、约你一起出兵；可以答应、讨价还价或回绝。
+  - **密使**：派名将暗中散布谣言、资助一方、拆散盟约、收买守将，失手会被查出来，人也会被扣下。
 - **诸侯会主动行动**：扩张、互相攻伐，进攻你之前会先在地图上亮出进军箭头。君主会世代更替，比如曹操 → 曹丕 → 司马懿。
 - **内政与人物**：
   - 建筑、军略、太守、调度，城多以后可以一道政令全国一起修；
@@ -77,15 +86,20 @@
   - 13 个目标组成的任务线，功能随目标逐步开放；
   - 21 条玩法百科，每个面板的标题旁有「?」可以打开；
   - 第一次遇到每种决定时，先出现「军师指点」讲清后果并标出推荐选项。
-- **胜利条件**：攻破其余四国的都城。
+- **胜利条件**：四国或灭或服。攻破都城算灭，对方向你称臣也算征服。
 
-<p><img src="docs/story.jpg" width="640" alt="百姓故事：两个求亲的"></p>
-<p><img src="docs/lite.jpg" width="640" alt="速战、本季要事、史话"></p>
-<p><img src="docs/field.jpg" width="640" alt="都城秋收：良田"></p>
-<p><img src="docs/outside.jpg" width="760" alt="城外事件与小游戏"></p>
-<p><img src="docs/city.jpg" width="640" alt="重镇城景：邺城，北临漳水"></p>
-<p><img src="docs/city-winter.jpg" width="640" alt="重镇城景：冬天"></p>
-<p><img src="docs/famed-chibi.jpg" width="640" alt="名场面：赤壁火烧连环"> <img src="docs/campaign-hezong.jpg" width="185" alt="诸侯合纵"> <img src="docs/campaign-hist.jpg" width="185" alt="史实大战：虎牢关"></p>
+<p>
+<img src="docs/city.jpg" width="640" alt="都城秋景：成都，城外是锦江">
+<img src="docs/city-winter.jpg" width="640" alt="都城冬景">
+</p>
+<p><img src="docs/minigames.jpg" width="760" alt="城外小游戏：钓鱼、射猎、采药、剿匪、装船、护田"></p>
+<p>
+<img src="docs/campaign-hist.jpg" width="200" alt="史实大战：虎牢关">
+<img src="docs/diplomacy.jpg" width="200" alt="诸侯外交">
+<img src="docs/campaign-hezong.jpg" width="200" alt="诸侯合纵">
+<img src="docs/life.jpg" width="200" alt="名将生死（史实模式）：送别诸葛亮">
+</p>
+<p><img src="docs/famed-chibi.jpg" width="640" alt="名场面：赤壁火烧连环"></p>
 <p><img src="docs/campaign-start.jpg" width="640" alt="逐鹿天下开局：选剧本与势力"></p>
 
 ### 其他
@@ -95,11 +109,13 @@
 
 ## 美术与声音
 
+<p><img src="docs/cards.jpg" width="760" alt="工笔卡面：人物、兵种、器械和计策"></p>
+
 - **两套画风，随时切换**：主菜单「画风」、征战右上角「…」里的「画风」、对战中间一栏的「工／写」、城里速度条旁的「工／写」都能换。人物和城景分开选，设置会记住，不影响存档。
   - **写意**：117 张卡面（66 位人物，加上兵种、器械和计策），由 `art/portraits.js` 程序化生成 SVG，再用 Chrome 渲染成 WebP 内嵌进游戏。
   - **工笔**（默认）：同样 117 张，作者用 Gemini 按人设逐张生成。66 位人物由 `art/people_cut.py` 切图，51 张兵种、器械和计策由 `art/unit_cut.py` 切图；每张另有一份只留主体的小图，用在棋盘、地图和头像上。
 - **大字字体**：「画风字体」里可选楷书或行草（默认）。行草是「逐鹿行草」，由 `art/font/brush.py` 在志莽行书的基础上加粗笔锋、加枯笔飞白生成，个别字取自马善政楷书和 Yuji Boku，按 SIL OFL 1.1 授权（`art/font/OFL.txt`）。
-- **场景图**：主菜单长卷、征战开局页和结局页、绢本地图底纹，地图上的城池和山水插画，以及城里的房子、良田和百姓，是作者用 Gemini 生成的。地图插画由 `art/spr_cut.py` 自动切图并去掉白底，城景由 `art/city_cut.py` 切图。
+- **场景图**：主菜单长卷、征战开局页和结局页、绢本地图底纹，地图上的城池和山水插画，城里的房子、良田和百姓，还有小游戏里的人物、动物和道具，都是作者用 Gemini 生成的。地图插画由 `art/spr_cut.py` 自动切图并去掉白底，城景由 `art/city_cut.py`、小游戏素材由 `art/mini_cut.py` 切图。
 - **配音**：436 句，用 Google AI Studio 的 Gemini TTS 按人设生成，再按角色做了音色后期（`vo/tools/`）。
   - 20 位主公各用一个独立的声音，每位 17 句。包括开局、主公技、胜负，以及 12 类情境台词：名将登场、让局、一局输赢、领先或落后、决胜局、天时、擂鼓、被火攻。
   - 其余人物每人 2 句，打出这张牌时说。
@@ -109,11 +125,11 @@
 
 ```
 src/        源码（data_sg.js 三国数据、engine.js 规则与 AI、ui.js 界面、ui_camp.js 和 ui_camp4.js 征战界面、map_sg.js 征战地图、
-            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程）
-art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/、城景插画 city/、工笔人物 people/
+            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、meet_sg.js 会面台词、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
+art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/、城景插画 city/、工笔卡面 people/、小游戏素材 mini/、字体 font/
 vo/         台词表、配音包 vo_pack.json、处理脚本（v34/ 是主公配音的台词、AI Studio 自动化脚本和切句脚本）
-test/       Node 规则 / AI 模拟和 Playwright 界面测试
-web/        构建好的游戏：index.html（逐鹿）、rift-duel.html（早期的原创奇幻版）、voice-audition.html、zhulu-lords-audition.html（配音试听）
+test/       Node 规则 / AI 模拟和 Playwright 界面测试；shots.py 重拍这里用的截图
+web/        构建好的游戏：index.html（逐鹿）、a/（图和语音）、sw.js（离线缓存）、rift-duel.html（早期的原创奇幻版）、voice-audition.html、zhulu-lords-audition.html（配音试听）
 ```
 
 ## 构建与测试

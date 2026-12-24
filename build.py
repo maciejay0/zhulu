@@ -1,8 +1,8 @@
 # 一次出两种：dist/sanguo-zhulu.html（单文件，什么都在里面，可以直接发人）和 web/（网页版：主页很小，图和语音是单独的文件，按需加载）
 import base64,hashlib,json,pathlib,re,shutil
 s=pathlib.Path('src'); A=pathlib.Path('art')
-LES=['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js','story_sg.js','mini_sg.js','lite_sg.js','lore_sg.js','life_sg.js','icons_sg.js']
-UIS=['ui_camp.js','ui_camp4.js','ui_city5.js','ui_story.js','ui_mini.js','ui_mgart.js','ui_field.js','ui_lite.js','ui_life.js','ui_art.js','map_sg.js']
+LES=['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js','story_sg.js','mini_sg.js','lite_sg.js','lore_sg.js','life_sg.js','pact_sg.js','meet_sg.js','icons_sg.js']
+UIS=['ui_camp.js','ui_camp4.js','ui_city5.js','ui_story.js','ui_mini.js','ui_mgart.js','ui_field.js','ui_lite.js','ui_life.js','ui_pact.js','ui_art.js','map_sg.js']
 MIME={'webp':'image/webp','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','woff2':'font/woff2','mpeg':'audio/mpeg'}; EXT={'mpeg':'mp3','jpeg':'jpg'}
 def page(web):
     files={}; order=[]
@@ -15,7 +15,7 @@ def page(web):
     def table(var,folder,pri): return f'const {var} = '+json.dumps({f.stem:asset(f.read_bytes(),'webp',pri(f.stem) if callable(pri) else pri) for f in sorted((A/folder).glob('*.webp'))},ensure_ascii=False)+';'
     old=json.loads((A/'portraits.json').read_text()); vo=json.loads(pathlib.Path('vo/vo_pack.json').read_text())
     P=[f"const {v} = '{asset((A/(f+'.jpg')).read_bytes(),'jpg',0)}';" for f,v in [('menubg','MENU_BG'),('campbg','CAMP_BG'),('campend','CAMP_END'),('silk','MAP_SILK')]]
-    P+=[table('MAP_SPR','spr',2),table('PEOPLE_ART','people',lambda n:1 if n.endswith('_f') else 2),table('CITY_SPR','city',3),table('MINI_SPR','mini',3),'const BRUSH_FONT = 1;']
+    P+=[table('MAP_SPR','spr',2),table('PEOPLE_ART','people',lambda n:1 if n.endswith('_f') else 2),table('CITY_SPR','city',3),table('MINI_SPR','mini',3),table('LORD_ART','lord',lambda n:7 if n.endswith('_o') else 4),'const BRUSH_FONT = 1;']
     P.append((s/'art_sg.js').read_text().replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+json.dumps({k:fromdata(v,6) for k,v in old.items()},ensure_ascii=False)+' /*ART_END*/'))
     P.insert(0,'const VO_AUDIO = '+json.dumps({k:fromdata(v,8) if isinstance(v,str) else v for k,v in vo.items()},ensure_ascii=False)+';')
     P+=[(s/f).read_text() for f in ['data_sg.js','engine.js']+LES+['ui.js']+UIS+['fx.js','voice.js','sfx.js','ui_style.js']+(['web_pwa.js'] if web else [])]
