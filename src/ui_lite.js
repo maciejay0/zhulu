@@ -40,7 +40,7 @@ function todoGo(st, g) {
   closeModal(); const q = s => document.querySelector(s);
   if (g.k === 'pend') { const b = q(`#chal [data-pend="${g.v}"]`); return b && b.click(); } if (g.k === 'focus') return mapCenterOn(g.v);
   if (g.k === 'unit') { UI.campSel = g.v; renderChal(); const u = campUnitById(st, g.v); return u && later(30, () => mapCenterOn(u.at)); }
-  if (g.k === 'gens') return campArmyModal(st); if (g.k === 'food') return foodModal(st); if (g.k === 'units') return campUnitsModal(st); if (g.k === 'ops') return campOpsModal(st);
+  if (g.k === 'sick') return lifePop(st); if (g.k === 'gens') return campArmyModal(st); if (g.k === 'food') return foodModal(st); if (g.k === 'units') return campUnitsModal(st); if (g.k === 'ops') return campOpsModal(st);
   campCoreModal(st, g.v); if (g.k === 'rank') return rankModal(st, g.v); if (g.k === 'story') return storyList(st, g.v); if (g.k === 'out') return outGo(); if (g.k === 'field') { CY.mode = 'build'; CY.tab = 0; fieldAct('fopen'); return; }
 }
 function todoModal(st) {

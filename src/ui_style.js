@@ -12,7 +12,7 @@ const styleFace = n => ST.has && ST.p && ST.face[n] || ART[n];
 const stRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(L => { for (const e of L) stFit(e.target); }) : null;
 function stFit(im) {
   const n = im.dataset.ar, w = im.offsetWidth; if (!n) return; if (!ST.p || !ST.full[n]) { if (im.getAttribute('src') !== ST.old[n]) im.src = ST.old[n]; im.classList.remove('na', 'nf'); return; }
-  const small = w > 0 && w <= ST_SMALL && ST.face[n] && !im.closest('.card.big'), u = small ? ST.face[n] : ST.full[n]; if (im.getAttribute('src') !== u) im.src = u; im.classList.add('na'); im.classList.toggle('nf', small);
+  const cd = im.closest('.card'), small = w > 0 && (cd ? !cd.classList.contains('big') : w <= ST_SMALL) && ST.face[n], u = small ? ST.face[n] : ST.full[n]; if (im.getAttribute('src') !== u) im.src = u; im.classList.add('na'); im.classList.toggle('nf', small);
 }
 function stTag(im) { const s = im.getAttribute('src'); if (!s || im.dataset.ar) return; const n = ST.by.get(s); if (!n || !ST.full[n]) return; im.dataset.ar = n; stFit(im); if (stRO) stRO.observe(im); }
 if (ST.has) new MutationObserver(L => { for (const m of L) for (const e of m.addedNodes) if (e.nodeType === 1) { if (e.tagName === 'IMG') stTag(e); else if (e.getElementsByTagName) for (const i of e.getElementsByTagName('img')) stTag(i); } }).observe(document.body, { childList: true, subtree: true });
@@ -21,7 +21,7 @@ function styleApply() {
   for (const i of document.querySelectorAll('img')) { stTag(i); stFit(i); }
   for (const i of document.querySelectorAll('svg image')) { const n = ST.by.get(i.getAttribute('href')); if (n && ST.full[n]) i.setAttribute('href', styleFace(n)); }
   if (typeof CY !== 'undefined') for (const n in ST.full) delete CY.img[n];
-  if (typeof CA !== 'undefined') { CA.on = CA.can && !!ST.c; citySeas(CA.on); caLoad(); if (CY.on) { cyGround(); cyUI(); } }
+  if (typeof CA !== 'undefined') { CA.on = CA.can && !!ST.c; citySeas(CA.on); if (CY.on) caLoad(); if (CY.on || MGR.on) mgaLoad(); if (CY.on) { cyGround(); cyUI(); } }
 }
 function styleSet(k, v, quiet) { ST[k] = v; try { localStorage.setItem('sg_style', JSON.stringify({ p: ST.p, c: ST.c, f: ST.f })); } catch (e) {} styleApply(); if (!quiet) toast(`${k === 'p' ? '人物卡牌' : '城景'}：${ST_NAME[v]}`); }
 function styleModal(back) {

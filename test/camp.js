@@ -1,11 +1,12 @@
 // 征战整局自动模拟（v2.8 军团棋子）：简单策略自动玩，看节奏、经济、敌军行军、结局分布（战斗胜负按难度给概率）
 const fs=require('fs'),path=require('path');
 const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
-fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+'\n'+rd('city5_sg.js')+'\n'+rd('story_sg.js')+'\n'+rd('mini_sg.js')+'\n'+rd('lite_sg.js')+'\n'+rd('lore_sg.js')+`
+fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+'\n'+rd('city5_sg.js')+'\n'+rd('story_sg.js')+'\n'+rd('mini_sg.js')+'\n'+rd('lite_sg.js')+'\n'+rd('lore_sg.js')+'\n'+rd('life_sg.js')+`
 ;(()=>{
  const N=+process.argv[2]||200, diff=process.argv[3]||'normal', scen=process.argv[4]||'s190', verbose=process.argv[5]==='v';
  const P={easy:0.72,normal:0.58,hard:0.45}; const res={}, A={turns:[],gold:[],gens:[],raids:[],evs:[],units:[],sieges:[],pers:[],lords:[],sw:[],gov:[],left:[],bat:[],half:[],after:[],amb:[],hzl:[],cx:[]}, CH={}, AM={}, AN={}, HZS={warn:0,on:0,halfN:0,halfLost:0}; const LT=[], QK=[0,0], QKK={}, CR=[]; const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1]; const ach={}, BL={}, QN={}, CORE_ANY=false, FD={n:0,v:0,feed:0}, GR=[0,0], GT=[], OT={n:0,g:0,r:0}, TL={n:0,g:0,f:0,r:0,ids:{},rk:[],fk:[]}, POP=[0,0,0,0], WED=[0,0];
  const avg=a=>(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length)).toFixed(1);
+ const LV={sick:0,n:0,v:0,who:{},leg:{}};
  for(let k=0;k<N;k++){
   const fac=PLAYABLE_FACTIONS[k%5]; const LL=LEADERS.filter(l=>l.faction===fac); const st=campNew(fac,diff,scen,LL[Math.floor(k/5)%LL.length].id); let half=0,bHalf=0,hz0=0,mass=0,cx=0; let guard=0, raid=0, sieges=0, pers=0, lords=0;
   const fight=(B)=>{ const perks=(B.gens||[]).length*0.025+Object.values(st.tech).reduce((a,b)=>a+b,0)*0.012+(process.env.NORANK?0:[0,0.02,0.05,0.13,0.22,0.32][capRank(st)]); QK[B.quick?1:0]++; { const w=B.quick?'q':'b', k=w+':'+B.kind+(campIsCap(B.cityId)?':都':(B.hist?':史':(CHAL.find(c=>c.id===B.cityId)||{}).small?':小':':大'))+((B.ruids||[]).length&&B.kind==='attack'?'+军':''); QKK[k]=(QKK[k]||0)+1; } const p=Math.min(0.92,P[B.level]+perks-(campTier(st)*0.03)); const win=Math.random()<p; return {win, perfect: win&&Math.random()<0.35}; };
@@ -74,6 +75,7 @@ fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+
      if(st.over) break;
    }
    if(st.over) break;
+   if(process.env.LIFE){ st.life=1; for(const n of (st.sick||[]).slice()){ LV.sick++; const q=lifeOf(st,n); lifeCare(st,n,q.k>=2?(Math.random()<.5?'work':'leave'):st.gold>lifeDoc(st)+6?'doc':'rest'); } while((st.bye||[]).length){ const e=st.bye[0],o=lifeLegs(st,e); LV[e.how]++; LV.who[e.n]=(LV.who[e.n]||0)+1; const k=o[0]; LV.leg[k]=(LV.leg[k]||0)+1; lifeLeg(st,0,k); } }
    const h0=st.hz&&st.hz.p; const t=campEndTurn(st); if(!h0&&st.hz&&st.hz.p==='warn') HZS.warn++; if(st.hz&&st.hz.p==='on'&&h0!=='on') HZS.on++; if(t.ev&&(t.ev.chain||['lh1','jz1'].includes(t.ev.id))) CH[t.ev.id]=(CH[t.ev.id]||0)+1; if(st.hz&&st.hz.p==='on') hz0++; lords+=t.notes.filter(x=>x.includes('继位')).length;
    if(t.ev){ const ok=t.ev.opts.map((o,i)=>i).filter(i=>!t.ev.opts[i].ok||t.ev.opts[i].ok(st)); if(ok.length) campChoose(st,t.ev,ok[Math.floor(Math.random()*ok.length)]); }
   }
@@ -87,4 +89,5 @@ fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+
  if(process.argv[5]) console.log('  每3回合 存粮/净收粮/军粮/城/金',GT.map((o,i)=>i*3+':'+[1,2,3,4,5].map(k=>(o[k]/o[0]).toFixed(0)).join('/')).join('  ')); if(process.argv[5]) console.log('  秋收/次',(FD.v/FD.n).toFixed(1),'饱食/局',(FD.feed/N).toFixed(1),'见底比例',((GR[2]||0)/GR[1]*100).toFixed(0)+'%','平均存粮',(GR[0]/GR[1]).toFixed(1)); if(process.argv[5]) console.log('  城外/局',(OT.n/N).toFixed(1),'每件 金',(OT.g/OT.n).toFixed(2),'粮',(OT.r/OT.n).toFixed(2)); if(process.argv[5]) console.log('  故事/局',(TL.n/N).toFixed(1),'每件净 金',(TL.g/TL.n).toFixed(2),'粮',(TL.r/TL.n).toFixed(2),'名望',(TL.f/TL.n).toFixed(2),'| 出现过',Object.keys(TL.ids).length+'/'+STORY.length,'没出现',STORY.filter(s=>!TL.ids[s.id]).map(s=>s.id).join(','),'\\n  最高城格',[0,1,2,3,4,5].map(r=>TL.rk.filter(x=>x===r).length).join('/'),'名人最多',avg(TL.fk));
  console.log('  要事/季（每3回合）',LT.map(a=>avg(a)).join(' '),'| 大战',(QK[0]/N).toFixed(1),'速战',(QK[1]/N).toFixed(1),JSON.stringify(QKK));
  if(process.argv[5]) console.log('  建筑',JSON.stringify(BL),'委托',JSON.stringify(QN),'\\n  平均人口',(POP[0]/POP[1]).toFixed(1),'最多',POP[3],'心情',(POP[2]/POP[1]).toFixed(0),'成亲',WED[0],'生子',WED[1]); if(process.argv[5]) console.log('  恩怨',JSON.stringify(CH),'\\n  志向',Object.keys(AN).map(l=>l+' '+(AM[l]||0)+'/'+AN[l]).join(' '));
+ if(process.env.LIFE) console.log('生死：每局病倒',(LV.sick/N).toFixed(2),'病故',(LV.n/N).toFixed(2),'战死',(LV.v/N).toFixed(2),JSON.stringify(LV.leg),JSON.stringify(Object.entries(LV.who).sort((a,b)=>b[1]-a[1]).slice(0,12)));
 })();`);

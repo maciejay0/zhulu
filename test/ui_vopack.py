@@ -1,6 +1,6 @@
 import asyncio, pathlib
 from playwright.async_api import async_playwright
-URL='file://'+str(pathlib.Path('web/index.html').resolve())
+URL='file://'+str(pathlib.Path('dist/sanguo-zhulu.html').resolve())
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])

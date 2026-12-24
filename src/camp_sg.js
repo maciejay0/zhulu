@@ -25,7 +25,7 @@ const LORD_LINE = {
 const campLord = (st, f) => { const L = LORD_LINE[f]; return L[Math.min(L.length - 1, (st.lord && st.lord[f]) || 0)]; };
 function campLordIdx(st, f, year) {
   const L = LORD_LINE[f]; let i = 0;
-  while (i < L.length - 1 && (year > L[i].until || (st.gens || []).includes(L[i].name) || (st.boss || {})[L[i].name] === 'slain')) i++;
+  while (i < L.length - 1 && (year > L[i].until || (st.gens || []).includes(L[i].name) || ['slain', 'dead'].includes((st.boss || {})[L[i].name]))) i++;
   return i;
 }
 // 战场地形
@@ -386,7 +386,7 @@ function campPersuade(st, uid, city, rng) {
   const ch = CHAL.find(c => c.id === city), p = campPersuadeChance(st, u, city), ok = rng() < p;
   if (ok) {
     st.owner[city] = 'me'; u.at = city; delete st.siege[city]; st.stats.captured++;
-    const r = (st.gens.includes(ch.boss) || st.boss[ch.boss] === 'slain' || st.boss[ch.boss] === 'left') ? '' : gainGen(st, ch.boss, '开城归顺', 65);
+    const r = (st.gens.includes(ch.boss) || ['slain', 'left', 'dead'].includes(st.boss[ch.boss])) ? '' : gainGen(st, ch.boss, '开城归顺', 65);
     campLog(st, `${ch.boss}被说动，献出${ch.place}。`); return { ok, p, msg: `${ch.boss}开城归顺，${ch.place}不战而下。${r}` };
   }
   st.alert[city] = st.turn + 4; campLog(st, `劝降${ch.place}不成，守军加强戒备。`);
@@ -754,7 +754,7 @@ function campResolve(st, B, res, rng) {
         st.owner[B.cityId] = 'me'; st.fame += 1;
         campLog(st, `攻下${name}${prev ? `（夺自${FACTIONS[prev].full}）` : ''}，${B.boss}兵败被擒。${res.perfect ? '一局未失。' : ''}`);
         out.msg = `${name}插上了你的旗号`;
-        out.fate = !st.gens.includes(B.boss) && !(st.boss[B.boss] === 'slain');
+        out.fate = !st.gens.includes(B.boss) && !['slain', 'dead'].includes(st.boss[B.boss]);
       }
       if (HIST[B.cityId]) (st.hist = st.hist || {})[B.cityId] = 1;
       out.captured = true; st.stats.captured++;
@@ -916,7 +916,7 @@ EVENTS.push(
     text: st => ['隆中卧龙岗，柴门紧闭。童子说先生云游未归。', '风雪漫天，你再访隆中，只见到先生的弟弟诸葛均。', '第三次来到茅庐，先生正在午睡。你在阶下站了半日。'][st.flags.sangu || 0],
     opts: [{ l: (st) => '拜访', d: '金 −2', ok: st => st.gold >= 2, go: st => { st.gold -= 2; st.flags.sangu = (st.flags.sangu || 0) + 1; if (st.flags.sangu >= 3) { st.owner.c19 = 'me'; st.stats.captured++; return gainGen(st, '诸葛亮', '感三顾之恩，出山辅佐', 95) + ' 隆中不战而归你所有。'; } return '你留下书信，约定再来。'; } }, { l: '作罢', d: '无事', go: () => '你转身离去。' }] },
   { id: 'defect', t: '良禽择木', when: st => st.fame >= 10 && Object.keys(st.rivals).some(f => rivalAlive(st, f)),
-    prep: (st, rng) => { const pool = ['夏侯霸', '甘宁', '法正', '马良', '孙尚香', '周泰', '夏侯惇', '荀彧', '张辽', '黄盖', '鲁肃'].filter(n => !campHas(st, n) && !['left', 'slain'].includes(st.boss[n]) && !st.units.some(u => u.cmd === n)); if (!pool.length) return false; st._df = pool[Math.floor(rng() * pool.length)]; return true; },
+    prep: (st, rng) => { const pool = ['夏侯霸', '甘宁', '法正', '马良', '孙尚香', '周泰', '夏侯惇', '荀彧', '张辽', '黄盖', '鲁肃'].filter(n => !campHas(st, n) && !['left', 'slain', 'dead'].includes(st.boss[n]) && !st.units.some(u => u.cmd === n)); if (!pool.length) return false; st._df = pool[Math.floor(rng() * pool.length)]; return true; },
     who: st => st._df, text: st => `${st._df}久闻你的威名，派心腹送来密信，愿弃暗投明。`,
     opts: [{ l: '欣然接纳', d: '名望 −3', ok: st => st.fame >= 3, go: st => { st.fame -= 3; for (const f in st.rg) st.rg[f] = st.rg[f].filter(n => n !== st._df); return gainGen(st, st._df, '弃暗投明', 65); } }, { l: '恐是诈降', d: '无事', go: () => '你烧掉了密信。' }] },
   { id: 'allygift', t: '盟友赠礼', when: st => Object.keys(st.ally).some(f => st.ally[f] && rivalAlive(st, f)),
@@ -947,7 +947,7 @@ function campLoseGen(st, n) {
 }
 // 会送来名将的事件：那人若已在别的诸侯帐下（或已死、已离去），就不会发生
 const EVENT_GEN = { taoyuan: '关羽', huatuo: '华佗', guojia: '郭嘉', pangtong: '庞统', diaochan: '貂蝉', zhaoyun: '赵云', yueying: '黄月英', taishici: '太史慈', sangu: '诸葛亮' };
-const campFree = (st, n) => !campHas(st, n) && !Object.values(st.rg || {}).some(a => a.includes(n)) && !['slain', 'left', 'away'].includes(st.boss[n]) && !Object.keys(st.rivals).some(f => st.rivals[f].alive && campLord(st, f).name === n);
+const campFree = (st, n) => !campHas(st, n) && (typeof lifeGone === 'undefined' || !lifeGone(st, n)) && !Object.values(st.rg || {}).some(a => a.includes(n)) && !['slain', 'left', 'away'].includes(st.boss[n]) && !Object.keys(st.rivals).some(f => st.rivals[f].alive && campLord(st, f).name === n);
 function campPickEvent(st, rng) {
   rng = rng || Math.random;
   const seen = st.flags.seen || (st.flags.seen = {});
@@ -969,7 +969,7 @@ function campEndTurn(st, rng) {
   const fname = f => FACTIONS[f].full;
   const take = (f, id) => {  // 敌国拿下一座城：原守将归附它，别国驻军退回本国都城
     const prev = st.owner[id], ch = CHAL.find(c => c.id === id); st.owner[id] = f;
-    if (ch && prev === null && !st.gens.includes(ch.boss) && !['slain', 'left', 'joined'].includes(st.boss[ch.boss])) st.rg[f].push(ch.boss);
+    if (ch && prev === null && !st.gens.includes(ch.boss) && !['slain', 'left', 'joined', 'dead'].includes(st.boss[ch.boss])) st.rg[f].push(ch.boss);
     for (const r of st.units.filter(u => u.side !== f && u.side !== 'me' && u.at === id)) { const home = CAPITALS[r.side].id; if (st.owner[home] === r.side) r.at = home; else st.units = st.units.filter(x => x !== r); }
   };
   // 一、敌国军团行动：扩张、征伐别国、向你进军

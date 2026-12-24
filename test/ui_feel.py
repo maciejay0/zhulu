@@ -1,7 +1,7 @@
 # 手感/音效/语音排队 测试（浏览器默认自动播放策略）
 import asyncio, pathlib
 from playwright.async_api import async_playwright
-URL='file://'+str(pathlib.Path('web/index.html').resolve())
+URL='file://'+str(pathlib.Path('dist/sanguo-zhulu.html').resolve())
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=document-user-activation-required'])

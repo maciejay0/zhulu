@@ -168,7 +168,7 @@ function campOnSlay(st, boss) {  // 斩首之后：有人要报仇
   const L = AVENGE[boss] || [], mine = L.find(n => campHas(st, n) && !st.sworn.includes(n));
   if (mine) return campChain(st, 'gr_mourn', 1, { d: boss, n: mine });
   let av = null, f = null;
-  for (const n of L) { if (['slain', 'joined'].includes(st.boss[n]) || campHas(st, n)) continue; f = Object.keys(st.rg).find(k => (st.rg[k] || []).includes(n) && rivalAlive(st, k)) || (rivalAlive(st, genFac(n)) ? genFac(n) : null); if (f) { av = n; break; } }
+  for (const n of L) { if (['slain', 'joined', 'dead'].includes(st.boss[n]) || campHas(st, n)) continue; f = Object.keys(st.rg).find(k => (st.rg[k] || []).includes(n) && rivalAlive(st, k)) || (rivalAlive(st, genFac(n)) ? genFac(n) : null); if (f) { av = n; break; } }
   if (av) campChain(st, 'gr_revenge', 2, { d: boss, n: av, f });
 }
 function campOnFree(st, boss) { if (st.stats.freed % 2 === 1 && (GEN_PERK[boss] || genFac(boss))) campChain(st, 'gr_repay', 5, { n: boss }); }
@@ -202,7 +202,7 @@ const CHAINS = [
     { l: '厚葬赔罪', d: '金 −6，忠诚 −10', ok: st => st.gold >= 6, go: st => { const { n, d } = ch_(st); st.gold -= 6; st.loy[n] = Math.max(0, st.loy[n] - 10); return `以诸侯之礼葬了${d}。${n}收起孝服，只是话少了许多。`; } },
     { l: '放他离去', d: '失去他，名望 +3', go: st => { const { n } = ch_(st); campLoseGen(st, n); st.stats.defected--; st.fame += 3; return `${n}拜了三拜，单骑出营。诸将都说你有容人之量。`; } },
     { l: '军令如山', d: '忠诚 −35，他随时可能出走', go: st => { const { n } = ch_(st); st.loy[n] = Math.max(0, st.loy[n] - 35); return `${n}接了将令，眼中却没有了神采。`; } }] },
-  { id: 'gr_revenge', t: '白衣白甲', who: st => ch_(st).n, valid: (st, c) => rivalAlive(st, c.f) && !st.ally[c.f] && !campHas(st, c.n) && st.boss[c.n] !== 'slain', text: st => `${ch_(st).n}闻${ch_(st).d}死讯，泣血立誓。${FACTIONS[ch_(st).f].full}全军挂孝，要来找你讨还血债。`, opts: [
+  { id: 'gr_revenge', t: '白衣白甲', who: st => ch_(st).n, valid: (st, c) => rivalAlive(st, c.f) && !st.ally[c.f] && !campHas(st, c.n) && !['slain', 'dead'].includes(st.boss[c.n]), text: st => `${ch_(st).n}闻${ch_(st).d}死讯，泣血立誓。${FACTIONS[ch_(st).f].full}全军挂孝，要来找你讨还血债。`, opts: [
     { l: '开城迎战', d: '复仇军会直扑你的城；击退它名望 +4', go: st => { const c = ch_(st), t = revengeArmy(st, c); addRel(st, c.f, -20); return `${c.n}率复仇军出兵，直指${campCityName(t)}。`; } },
     { l: '归还首级', d: '金 −8、名望 −2，免去这场兵祸', ok: st => st.gold >= 8 && st.fame >= 2, go: st => { const c = ch_(st); st.gold -= 8; st.fame -= 2; addRel(st, c.f, 10); return `你以棺椁送还${c.d}，附上金帛。${c.n}抚棺大哭，收兵而去。`; } },
     { l: '半路设伏', d: '需智力 85 以上的谋士：复仇军照样来，但你下一战对手少抽 2 张', ok: st => st.gens.some(n => campStat(n)[1] >= 85), go: st => { const c = ch_(st), t = revengeArmy(st, c); st.buff = { t: `设伏：对手开局少抽 2 张`, opp: { draw: -2 } }; return `${smart(st)}：「哀兵易怒，怒则可欺。」伏兵已在${campCityName(t)}外等候。`; } }] },
@@ -238,7 +238,7 @@ const CHAINS = [
     { l: '「岂可使弱女子犯险」', d: '貂蝉忠诚升到 100', go: st => { st.loy['貂蝉'] = 100; return '貂蝉垂泪再拜。'; } }] },
   { id: 'lh2', t: '凤仪亭', who: () => '吕布', valid: st => rivalAlive(st, 'qun') && campLord(st, 'qun').name === '董卓', text: () => '凤仪亭畔，董卓掷戟，吕布出走。长安城里，父子已成仇雠。你的密使问：下一步怎么走？', opts: [
     { l: '许吕布以高官', d: '董卓死，群雄损失一支军团；吕布若还在野或在群雄，投奔你（忠诚 45）', go: st => { const L = LORD_LINE.qun; st.lord.qun = Math.min(L.length - 1, (st.lord.qun || 0) + 1); const us = st.units.filter(u => u.side === 'qun'); for (const u of us) if (u.cmd === '董卓') u.cmd = campLord(st, 'qun').name; if (us.length > 1) st.units = st.units.filter(u => u !== us[us.length - 1]);
-      let t = ''; if (!campHas(st, '吕布') && st.boss['吕布'] !== 'slain') { for (const f in st.rg) st.rg[f] = st.rg[f].filter(x => x !== '吕布'); st.units.forEach(u => { if (u.cmd === '吕布') u.cmd = null; }); t = gainGen(st, '吕布', '诛董来投', 45); } return `「有诏讨贼！」一戟刺董卓于北掖门。${campLord(st, 'qun').name}收拾残局。${t}`; } },
+      let t = ''; if (!campHas(st, '吕布') && !['slain', 'dead'].includes(st.boss['吕布'])) { for (const f in st.rg) st.rg[f] = st.rg[f].filter(x => x !== '吕布'); st.units.forEach(u => { if (u.cmd === '吕布') u.cmd = null; }); t = gainGen(st, '吕布', '诛董来投', 45); } return `「有诏讨贼！」一戟刺董卓于北掖门。${campLord(st, 'qun').name}收拾残局。${t}`; } },
     { l: '坐看其乱', d: '群雄所有军团兵力降到 1，与最强的另一国交战 10 回合', go: st => { for (const u of st.units) if (u.side === 'qun') u.hp = 1; const o = campStrongest(st, 'qun'); if (o) { st.feud.qun = { with: o, until: st.turn + 10 }; st.feud[o] = { with: 'qun', until: st.turn + 10 }; } return '长安火起三日，群雄自相攻杀。'; } }] },
   { id: 'bm', t: '讨逆檄文', who: () => '蒋干', valid: (st, c) => rivalAlive(st, c.f), text: st => `你撕毁盟约之后，${FACTIONS[ch_(st).f].full}请名士写了一篇檄文，骂得字字见血，正在各州传抄。`, opts: [
     { l: '击节叫好', d: '名望 −2，全体忠诚 +6', go: st => { st.fame = Math.max(0, st.fame - 2); for (const n of st.gens) st.loy[n] = Math.min(100, st.loy[n] + 6); return '你读罢一身冷汗，头风竟好了：「有此文才，惜乎不为我用！」诸将大笑。'; } },

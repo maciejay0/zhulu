@@ -1292,3 +1292,51 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .ft-brush #menu .ti{font-size:32px}.ft-brush .brushtitle .bt{font-size:60px;letter-spacing:0;line-height:1.05}.ft-brush .leaderfx .ln{font-size:48px;letter-spacing:0;line-height:1.1}.ft-brush #menu .mlname{font-size:42px;letter-spacing:0;line-height:1}
 .ft-brush #menu .mlname small{font-family:var(--kai,serif);margin-top:8px}
 .ft-brush .big-result{font-size:50px;line-height:1.15}.ft-brush .hh b{font-size:38px;letter-spacing:0;line-height:1.1}.ft-brush .cyn b{font-size:31px;letter-spacing:0;line-height:1}.ft-brush .rwm{font-size:44px}.ft-brush .stampfx .seal,.ft-brush .roundstamp .seal{line-height:1}
+/* ===== v5.0 对战大屏：左边两位主公，右边棋盘，卡按屏幕高度放大 ===== */
+.lst{display:none}
+.card.g.big .seals{bottom:18px}@media (min-width:760px) and (min-height:700px){.card.g.big .seals{bottom:22px}.card.g.big .seals i{width:16px;height:16px;line-height:16px;font-size:12px}}
+/* 竖屏：排有多高，卡就放多大 */
+.theme-sg #game .rcards .card{--h:clamp(46px,calc((100vh - 276px)/6 - 12px),64px);--w:calc(var(--h)*.735)}
+@media (min-width:600px){.theme-sg #game .rcards .card{--h:clamp(52px,calc((100vh - 340px)/6 - 14px),124px)}}
+@media (min-width:600px) and (min-height:900px){.theme-sg #game .rcards .st{min-width:22px;height:22px;font-size:14px;border-radius:11px}.theme-sg #game .rcards .seals i{width:15px;height:15px;line-height:15px;font-size:11px}.theme-sg #game .hornslot{max-height:none;width:34px;margin:4px 0}.theme-sg #game .rscore{width:32px;height:32px;font-size:16px}}
+#toast{max-width:94%;padding:5px 14px;width:max-content}
+@media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
+  .theme-sg #game{--col:clamp(206px,19vw,280px);--pad:max(0px,calc((100vw - 1640px)/2));--hh:158px;padding:0 var(--pad);background:linear-gradient(rgba(38,20,11,.78),rgba(20,11,6,.88)),var(--campbg,none) center/cover #1a100a}
+  .theme-sg #game.on{display:grid;grid-template-columns:var(--col) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto auto;column-gap:4px}
+  .theme-sg #oppBar{grid-area:1/1/4/2}.theme-sg #myBar{grid-area:4/1/7/2}
+  .theme-sg #oppRows{grid-area:2/2/3/3}.theme-sg #weatherBar{grid-area:3/2/4/3}.theme-sg #myRows{grid-area:4/2/5/3}
+  .theme-sg #tip{grid-area:5/2/6/3;background:none;border:0;min-height:38px;font-size:14px;justify-content:center}.theme-sg #tip .txt{flex:0 1 auto}
+  .theme-sg #hand{grid-area:6/2/7/3;height:var(--hh);background:none;box-shadow:none;justify-content:safe center;padding:18px 10px 10px}
+  .theme-sg #coach.fam{grid-area:1/2/2/3}
+  .theme-sg #game .pbar{position:relative;height:auto;min-height:0;flex-direction:column;align-items:stretch;gap:6px;padding:8px;overflow:hidden;border:0;border-right:1px solid rgba(201,162,39,.3);background:linear-gradient(180deg,rgba(38,24,14,.75),rgba(16,10,6,.9))}
+  .theme-sg #game #oppBar{border-bottom:1px solid rgba(201,162,39,.3)}
+  .theme-sg #game .pbar.active{background:linear-gradient(180deg,rgba(201,162,39,.34),rgba(30,18,10,.92))}
+  .theme-sg #game .leader{width:100%;height:auto;flex:1 1 0;min-height:0;border-radius:10px;border-width:2px;overflow:hidden}
+  .theme-sg #game .leader img,.theme-sg #game .leader img.na{width:100%;height:100%;object-fit:cover;object-position:50% 12%;transform:none!important}
+  .theme-sg #game .leader.used{filter:saturate(.7) brightness(.82);opacity:1}
+  .theme-sg #game .pinfo{flex:none;font-size:13px;text-align:center;line-height:1.55}.theme-sg #game .pname{font-size:17px}.theme-sg #game .gems{font-size:20px;display:block;letter-spacing:6px;line-height:1.1}
+  .theme-sg #game .total{position:absolute;right:14px;top:14px;width:64px;height:64px;border-radius:50%;padding:0;font-size:28px;z-index:2;box-shadow:0 3px 10px rgba(0,0,0,.7)}
+  .theme-sg #game .passtag{position:absolute;left:14px;top:14px;font-size:14px;padding:4px 10px;z-index:2}
+  .theme-sg #game .passbtn{order:9;width:100%;font-size:18px;padding:9px;letter-spacing:4px}
+  .theme-sg #game .lst{display:block;flex:none;text-align:center;font-size:12.5px;color:#c8b48a}.theme-sg #game .lst.on{color:#ffd257}
+  .theme-sg #game .half{padding:4px 10px 4px 4px;gap:5px}
+  .theme-sg #game .row{min-height:0;gap:8px;padding:2px 8px;background:linear-gradient(180deg,rgba(243,226,190,.13),rgba(243,226,190,.06))}
+  .theme-sg #game .hornslot{width:46px;max-height:none;align-self:stretch;margin:5px 0;font-size:24px}.theme-sg #game .hornslot .ri{font-size:20px}
+  .theme-sg #game .rscore{width:38px;height:38px;font-size:19px;border-radius:7px}
+  .theme-sg #game .rwm{font-size:72px}
+  .theme-sg #game .rcards .card{--h:clamp(66px,calc((100vh - var(--hh) - 112px)/6 - 14px),150px);--w:calc(var(--h)*.735);border-radius:7px}
+  .theme-sg #game:has(#coach.fam) .rcards .card{--h:clamp(60px,calc((100vh - var(--hh) - 168px)/6 - 14px),150px)}
+  .theme-sg #game .rcards .st{min-width:24px;height:24px;font-size:15px;border-radius:12px}
+  .theme-sg #game .rcards .seals i{width:17px;height:17px;line-height:17px;font-size:12px}
+  .theme-sg #weatherBar{font-size:15px}
+  .theme-sg #say{left:calc(var(--pad) + var(--col) + 12px);top:26px;max-width:46%;font-size:15px}.theme-sg #sayMe{left:calc(var(--pad) + var(--col) + 12px);top:calc(50% + 40px)!important;max-width:46%;font-size:15px}
+  .theme-sg #coach:not(.fam){left:calc(var(--pad) + var(--col) + 12px);right:calc(var(--pad) + 12px);top:10px;font-size:15px}
+}
+@media (min-width:1300px) and (min-height:860px) and (orientation:landscape){ .theme-sg #game{--hh:178px} .theme-sg #hand .card.big{--w:102px;--h:140px} }
+.oim{position:relative;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#f5ebd2,#d9c79c);border-radius:12px;overflow:hidden}.oim img{max-width:88%;max-height:88%;object-fit:contain}.oim .ofl{position:absolute;width:44%;top:6%}
+.sthd .oim{width:64px;height:60px;flex:none}.mghall .oim{width:78px;height:66px}
+.mver i{font-style:normal;margin-left:8px;opacity:.75}.insl{line-height:1.9;padding-left:22px;margin:8px 0}
+/* ===== v5.1 名将生死 ===== */
+.lfsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.lfsel button{text-align:left;padding:9px 11px;border-radius:10px;border:2px solid #6a5636;background:#1c1610;color:#f3e6cc;font:inherit;cursor:pointer}.lfsel button.on{border-color:#ffd257;background:#3a2c14}.lfsel b{display:block;font-size:16px;color:#ffe08a}.lfsel small{font-size:12px;line-height:1.45;opacity:.85}.lfsel button.on b::before{content:'✓ '}
+.lfhd{display:flex;gap:14px;align-items:center}.lfhd img{width:92px;height:122px;object-fit:cover;object-position:50% 14%;border-radius:10px;border:2px solid #a07c45;filter:saturate(.55)}.lfhd h3{margin:2px 0}
+.lfbye{text-align:center}.lfbye img{width:150px;height:200px;object-fit:cover;object-position:50% 14%;border-radius:10px;border:2px solid #a07c45;filter:grayscale(.85) contrast(.95)}.lfbye h3{font-size:30px;margin:6px 0 0}.ft-brush .lfbye h3{font-family:"Zhulu Brush",var(--kai,serif);font-weight:400;font-size:44px;line-height:1.1}.lfreal{text-align:center;opacity:.85}
