@@ -96,10 +96,6 @@ function envoyMake(st, rng) {
   if (!C.length) return null; let r = rng() * C.reduce((a, c) => a + c.w, 0); const c = C.find(x => (r -= x.w) <= 0) || C[0]; return { f: c.f, k: c.kind, D: c.D, who: envoyWho(st, c.f, rng), at: st.turn };
 }
 const campNeighborsAny = (st, g) => campMine(st).some(id => campNeighbors(id).some(n => st.owner[n] === g));
-function envoyText(st, e) {
-  const L = campLord(st, e.f).name, me = FACTIONS[st.fac].full, g = e.D.me.war || feudOf(st, e.f), G = g ? FACTIONS[g].full : '';
-  return { sue: `「连年交兵，百姓流离。${L}愿与贵方罢兵，这是我们的诚意。」`, submit: `「${L}自知不敌，愿奉表称臣，岁岁纳贡，只求保全宗庙。」`, demand: e.D.me.city ? `「${campCityName(e.D.me.city)}本是我家旧地。还了它，两家相安无事；不还，只好兵戎相见。」` : `「${L}兵马已备。若肯出些钱粮，这一仗也不是非打不可。」`, joint: `「${G}势大，今日打我，明日便打你。何不一起出兵？军资我家先出一份。」`, trade: '「我家有余的，正是贵方缺的。做笔买卖，两不吃亏。」', aid: `「${G}大军压境，${L}撑不了多久了。看在往日情分，求借些钱粮。」` }[e.k];
-}
 function envoyEnd(st, how, rng) {  // yes 答应 / no 回绝
   const e = st.env; if (!e) return null; if (how === 'yes') { if (dealBad(st, e.f, e.D)) return null; delete st.env; return dealDo(st, e.f, e.D); }
   delete st.env; addRel(st, e.f, e.k === 'aid' ? -8 : e.k === 'demand' ? -6 : e.k === 'trade' ? 0 : -3); if (e.k === 'demand') st.flags['hate_' + e.f] = 1; campLog(st, `回绝了${FACTIONS[e.f].full}的使者。`); return `使者拱手告退。${e.k === 'demand' ? `${campLord(st, e.f).name}记下了这笔账。` : ''}`;

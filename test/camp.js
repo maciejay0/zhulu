@@ -1,7 +1,7 @@
 // 征战整局自动模拟（v2.8 军团棋子）：简单策略自动玩，看节奏、经济、敌军行军、结局分布（战斗胜负按难度给概率）
 const fs=require('fs'),path=require('path');
 const rd=f=>fs.readFileSync(path.join(__dirname,'../src/'+f),'utf8');
-fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+'\n'+rd('city5_sg.js')+'\n'+rd('story_sg.js')+'\n'+rd('mini_sg.js')+'\n'+rd('lite_sg.js')+'\n'+rd('lore_sg.js')+'\n'+rd('life_sg.js')+'\n'+rd('pact_sg.js')+`
+fs.writeFileSync('/tmp/camp_run.js', rd('data_sg.js')+'\n'+rd('engine.js')+'\n'+rd('chal_sg.js')+'\n'+rd('camp_sg.js')+'\n'+rd('famed_sg.js')+'\n'+rd('camp4_sg.js')+'\n'+rd('hist_sg.js')+'\n'+rd('city5_sg.js')+'\n'+rd('story_sg.js')+'\n'+rd('mini_sg.js')+'\n'+rd('lite_sg.js')+'\n'+rd('lore_sg.js')+'\n'+rd('life_sg.js')+'\n'+rd('pact_sg.js')+'\n'+rd('voice_sg.js')+'\n'+rd('meet_sg.js')+`
 ;(()=>{
  const N=+process.argv[2]||200, diff=process.argv[3]||'normal', scen=process.argv[4]||'s190', verbose=process.argv[5]==='v';
  const P={easy:0.72,normal:0.58,hard:0.45}; const res={}, A={turns:[],gold:[],gens:[],raids:[],evs:[],units:[],sieges:[],pers:[],lords:[],sw:[],gov:[],left:[],bat:[],half:[],after:[],amb:[],hzl:[],cx:[]}, CH={}, AM={}, AN={}, HZS={warn:0,on:0,halfN:0,halfLost:0}; const LT=[], QK=[0,0], QKK={}, CR=[]; const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1]; const ach={}, BL={}, QN={}, CORE_ANY=false, FD={n:0,v:0,feed:0}, GR=[0,0], GT=[], OT={n:0,g:0,r:0}, TL={n:0,g:0,f:0,r:0,ids:{},rk:[],fk:[]}, POP=[0,0,0,0], WED=[0,0];

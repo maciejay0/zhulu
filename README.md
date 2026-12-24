@@ -68,6 +68,7 @@
 - **主公有秉性和志向**：20 位主公各有一条整场生效的特长和一个历史目标，达成后每回合多一道政令。
 - **恩怨会找上门**：斩、放、招降过的人都会记得你，后面会有报仇、报恩、旧主来信；还有连环计、借荆州、衣带诏。
 - **后期合纵**：占到 16 座城时，剩下的诸侯会提前 3 回合预告，然后结盟攻你；可以打散，也可以靠外交拆散。之后无主之城成片归附，空城可以传檄而定。
+- **当面会谈**：和各国打交道时，对方当时在位的主公立绘占满全屏，用自己的口气跟你说话。14 位主公各有近三十种场合的台词，曹操遇刘备、马超遇曹操这类有旧事的，第一句话还不一样。
 - **纵横**：五国之间有自己的恩怨，大体按史书的年份走，会自己结盟、开战、割地讲和，外交面板有一张关系图。
   - **谈判桌**：割城、赔款、停战、送质子、相约出兵、称臣，条件自己摆，看对方脸色再开口；每位君主脾气不同。
   - **来使**：打疼了的国家会派人来求和、称臣，也有人来要价、做买卖、约你一起出兵；可以答应、讨价还价或回绝。
@@ -124,7 +125,7 @@
 
 ```
 src/        源码（data_sg.js 三国数据、engine.js 规则与 AI、ui.js 界面、ui_camp.js 和 ui_camp4.js 征战界面、map_sg.js 征战地图、
-            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
+            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、meet_sg.js 会面台词、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
 art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/、城景插画 city/、工笔卡面 people/、小游戏素材 mini/、字体 font/
 vo/         台词表、配音包 vo_pack.json、处理脚本（v34/ 是主公配音的台词、AI Studio 自动化脚本和切句脚本）
 test/       Node 规则 / AI 模拟和 Playwright 界面测试；shots.py 重拍这里用的截图
