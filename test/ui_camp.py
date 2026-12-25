@@ -69,7 +69,7 @@ async def main():
             print('siege', await pg.evaluate("JSON.stringify(campGet().siege)"))
         # 多回合
         for t in range(8):
-            await pg.click('#cEnd'); await pg.wait_for_timeout(250); await ok(pg)
+            await pg.evaluate("document.querySelector('#modal:not(.hidden) .mtui')&&(closeModal(),renderChal())"); await pg.click('#cEnd'); await pg.wait_for_timeout(450); await pg.evaluate("document.querySelector('#modal:not(.hidden) .mtui')&&(closeModal(),renderChal())"); await ok(pg)
             if await pg.locator('#modal:not(.hidden) .cev [data-opt]:not([disabled])').count():
                 await pg.click('#modal:not(.hidden) .cev [data-opt]:not([disabled])'); await pg.wait_for_timeout(200); await ok(pg)
             while await pg.locator('.pend [data-pskip]').count():
@@ -77,7 +77,7 @@ async def main():
                 if await pg.locator('#modal:not(.hidden) #pY').count(): await pg.click('#pY'); await pg.wait_for_timeout(200)
         await shot(pg,'map4')
         st=await pg.evaluate("campGet()"); print('turn', st['turn'], 'year', await pg.evaluate("campYear(campGet())"), 'lords', await pg.evaluate("Object.keys(campGet().rivals).map(f=>campLord(campGet(),f).name)"), 'rival units', len([u for u in st['units'] if u['side']!='me']))
-        await pg.click('#cLog'); await pg.wait_for_timeout(200); await shot(pg,'log'); await ok(pg)
+        await pg.evaluate("document.querySelector('#modal:not(.hidden) .mtui')&&(closeModal(),renderChal())"); await pg.click('#cLog'); await pg.wait_for_timeout(200); await shot(pg,'log'); await ok(pg)
         await pg.click('#cvBack'); await pg.wait_for_timeout(200)
         print('menu label', await pg.evaluate('document.querySelector(".chalbtn").innerText'), errs)
         await b.close()

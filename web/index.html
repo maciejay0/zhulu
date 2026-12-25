@@ -1460,7 +1460,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.4.3</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.4.4</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -1742,7 +1742,7 @@ const RAW = {
     ['荀彧', 'R', 6, '', 1, '彧'],
     ['程昱', 'R', 6, '', 1, '昱'],
     ['军医', 'R', 1, 'medic', 2, '医'],
-    ['弓弩营', 'R', 2, 'bond', 3, '弓'],
+    ['弓弩营', 'R', 5, 'bond', 2, '弓'],
     ['霹雳车', 'S', 10, '', 1, '霹'],
     ['发石车', 'S', 6, '', 1, '石'],
     ['云梯', 'S', 3, '', 1, '梯'],
@@ -1762,7 +1762,7 @@ const RAW = {
     ['马超', 'M', 6, '', 1, '超'],
     ['法正', 'R', 6, '', 1, '法'],
     ['马良', 'R', 5, '', 1, '良'],
-    ['无当飞军', 'R', 4, '', 1, '无'],
+    ['无当飞军', 'R', 5, 'bond', 3, '无'],
     ['诸葛连弩', 'S', 8, 'bond', 2, '连'],
     ['木牛流马', 'S', 6, '', 1, '牛'],
     ['工匠营', 'S', 1, 'morale', 3, '匠'],
@@ -1778,7 +1778,7 @@ const RAW = {
     ['锦帆水贼', 'M', 5, 'muster', 3, '帆', 'jinfan'],
     ['山越兵', 'M', 4, 'muster', 3, '越', 'shanyue'],
     ['江东弓手', 'R', 3, 'muster', 3, '弓', 'jdbow'],
-    ['医士', 'R', 0, 'medic', 2, '医'],
+    ['医士', 'R', 0, 'medic', 3, '医'],
     ['斗舰', 'A', 6, '', 3, '舰'],
     ['解烦营', 'A', 6, '', 2, '烦'],
     ['孙尚香', 'R', 10, 'morale', 1, '香'],
@@ -1796,7 +1796,7 @@ const RAW = {
     ['霹雳车阵', 'S', 6, 'muster', 1, '阵', 'yuan'],
     ['西凉铁骑', 'M', 6, 'muster', 3, '凉', 'xiliang'],
     ['白马义从', 'M', 4, 'muster', 4, '马', 'baima'],
-    ['乌桓骑射', 'A', 2, '', 2, '桓'],
+    ['乌桓骑射', 'A', 2, '', 4, '桓'],
     ['井阑', 'S', 6, '', 1, '阑'],
     ['火牛阵', 'S', 6, '', 1, '牛'],
     ['投石车', 'S', 5, '', 1, '石'],
@@ -1813,9 +1813,9 @@ const RAW = {
     ['金环三结', 'R', 8, '', 1, '环'],
     ['董荼那', 'M', 6, '', 1, '荼'],
     ['阿会喃', 'R', 6, '', 1, '喃'],
-    ['藤甲兵', 'M', 4, 'bond', 3, '藤'],
+    ['藤甲兵', 'M', 6, 'bond', 3, '藤'],
     ['驯兽蛮兵', 'M', 2, 'berserk', 3, '驯'],
-    ['毒箭手', 'R', 3, 'muster', 3, '毒', 'dujian'],
+    ['毒箭手', 'R', 4, 'muster', 3, '毒', 'dujian'],
     ['象兵', 'S', 7, '', 2, '象'],
     ['南中巫医', 'R', 1, 'medic', 2, '巫'],
     ['山洞刀手', 'M', 4, '', 2, '刀'],
@@ -1921,14 +1921,24 @@ const SP_TEXT = {
 const ABIL_ICON = { spy: '降', medic: '医', bond: '袍', morale: '励', muster: '集', horn: '令', scorchRow: '火', berserk: '驯', beast: '兽', avenger: '仇' };
 
 function cardPool(fac) { return CARDS.filter(c => (c.faction === fac || c.faction === 'neutral') && c.copies > 0); }
+// 均衡牌组不带的弱牌，和每家默认的主公（群雄用袁绍：董卓的近战擂鼓配集结太猛，留给西凉铁骑）
+const DEF_SKIP = { wei: ['云梯', '随军郎中'], shu: ['乡勇'], wu: ['丹阳兵'], qun: ['乌桓骑射', '投石车'], man: ['山洞刀手', '驯兽蛮兵', '木鹿大王'] };
+const DEF_LEAD = { qun: 'qun_yuanshao' }, DEF_ADD = { wu: ['貂蝉'] };
 function defaultDeck(fac) {
-  const cards = {};
-  CARDS.forEach(c => { if (c.faction === fac && c.copies > 0) cards[c.id] = c.copies; });
-  DEFAULT_NEUTRAL.forEach(n => { const c = CARDS.find(x => x.name === n); cards[c.id] = 1; });
+  const cards = {}, skip = DEF_SKIP[fac] || [];
+  CARDS.forEach(c => { if (c.faction === fac && c.type === 'unit' && c.copies > 0 && !skip.includes(c.name)) cards[c.id] = c.copies; });
+  DEFAULT_NEUTRAL.concat(DEF_ADD[fac] || []).forEach(n => { const c = CARDS.find(x => x.name === n); cards[c.id] = 1; });
   Object.assign(cards, { sp_frost: 1, sp_fog: 1, sp_rain: 1, sp_clear: 1, sp_horn: 2, sp_decoy: 2, sp_scorch: 1 });
-  if (fac === 'man') Object.assign(cards, { sp_beast: 2, sp_storm: 1, sp_frost: 1, sp_fog: 0, sp_rain: 0, sp_decoy: 1 });
+  if (fac === 'man') Object.assign(cards, { sp_storm: 1, sp_fog: 0, sp_rain: 0 });
   for (const k in cards) if (!cards[k]) delete cards[k];
-  return { faction: fac, leader: LEADERS.find(l => l.faction === fac).id, cards };
+  return { faction: fac, leader: DEF_LEAD[fac] || LEADERS.find(l => l.faction === fac).id, cards };
+}
+// v5.4.3 以前的均衡牌组：每张都带满。认出没改过的旧存档用
+function oldDefault(f, cards) {
+  const C = { wei_13: 3, shu_13: 1, wu_9: 2, qun_10: 2 }, o = {}, sp = { sp_frost: 1, sp_fog: 1, sp_rain: 1, sp_clear: 1, sp_horn: 2, sp_decoy: 2, sp_scorch: 1 };
+  CARDS.forEach(c => { if (c.faction === f && c.type === 'unit' && c.copies > 0) o[c.id] = C[c.id] || c.copies; }); DEFAULT_NEUTRAL.forEach(n => o[CARDS.find(x => x.name === n).id] = 1);
+  Object.assign(o, sp); if (f === 'man') Object.assign(o, { sp_beast: 2, sp_storm: 1, sp_fog: 0, sp_rain: 0, sp_decoy: 1 });
+  const key = d => Object.keys(d).filter(k => d[k]).sort().map(k => k + ':' + d[k]).join(); return key(o) === key(cards || {});
 }
 function deckStats(d) {
   let units = 0, specials = 0, str = 0, heroes = 0;
@@ -1998,35 +2008,35 @@ const PORTRAIT_HINTS = [
 const PRESETS = [
   { id: 'wei_hubao', faction: 'wei', name: '虎豹铁骑', tag: '近战爆发', leader: 'wei_caocao',
     desc: '虎豹骑四张同袍堆满近战排，再用擂鼓翻倍，一波压垮对手。简单粗暴，适合新手。',
-    units: { 张辽: 1, 夏侯惇: 1, 郭嘉: 1, 曹仁: 1, 虎豹骑: 4, 乐进: 1, 于禁: 1, 夏侯霸: 1, 蒋干: 1, 虎卫强弩: 2, 荀彧: 1, 程昱: 1, 军医: 2, 霹雳车: 1, 发石车: 1, 吕布: 1, 司马徽: 1, 蔡文姬: 1 },
+    units: { 张辽: 1, 夏侯惇: 1, 郭嘉: 1, 曹仁: 1, 虎豹骑: 4, 乐进: 1, 于禁: 1, 夏侯霸: 1, 蒋干: 1, 虎卫强弩: 2, 荀彧: 1, 程昱: 1, 军医: 2, 霹雳车: 1, 吕布: 1, 蔡文姬: 1, 弓弩营: 2 },
     specials: { sp_horn: 3, sp_clear: 2, sp_decoy: 1, sp_scorch: 1, sp_fog: 1 } },
   { id: 'wei_tianshi', faction: 'wei', name: '天时压制', tag: '名将 + 天时', leader: 'wei_simayi',
     desc: '九位名将不怕天时，再把三种天时全带上，专冻对手的普通兵。司马懿还能封住对方主公技。',
-    units: { 张辽: 1, 夏侯惇: 1, 郭嘉: 1, 曹仁: 1, 吕布: 1, 司马徽: 1, 华佗: 1, 蔡文姬: 1, 貂蝉: 1, 于禁: 1, 夏侯霸: 1, 蒋干: 1, 虎卫强弩: 2, 荀彧: 1, 程昱: 1, 乐进: 1, 霹雳车: 1, 发石车: 1, 军医: 2, 随军郎中: 1 },
-    specials: { sp_frost: 3, sp_fog: 3, sp_rain: 3, sp_clear: 1 } },
+    units: { 张辽: 1, 夏侯惇: 1, 郭嘉: 1, 曹仁: 1, 吕布: 1, 司马徽: 1, 华佗: 1, 蔡文姬: 1, 貂蝉: 1, 于禁: 1, 夏侯霸: 1, 蒋干: 1, 虎卫强弩: 2, 荀彧: 1, 程昱: 1, 乐进: 1, 霹雳车: 1, 发石车: 1, 军医: 2, 弓弩营: 2 },
+    specials: { sp_frost: 3, sp_fog: 3, sp_rain: 2, sp_clear: 1, sp_decoy: 1 } },
   { id: 'shu_wuhu', faction: 'shu', name: '五虎上将', tag: '名将流', leader: 'shu_liubei',
     desc: '关羽、赵云、黄忠领衔，外加吕布、华佗等在野名将，天时和火攻都伤不到主力。刘备还能把阵亡的兵收回来。',
-    units: { 关羽: 1, 赵云: 1, 黄忠: 1, 庞统: 1, 吕布: 1, 乡勇: 1, 华佗: 1, 司马徽: 1, 张飞: 1, 马超: 1, 孟达: 1, 糜芳: 1, 细作: 1, 法正: 1, 马良: 1, 无当飞军: 1, 白毦兵: 3, 医官: 1, 木牛流马: 1, 诸葛连弩: 2 },
+    units: { 关羽: 1, 赵云: 1, 黄忠: 1, 庞统: 1, 吕布: 1, 乡勇: 1, 华佗: 1, 司马徽: 1, 张飞: 1, 马超: 1, 孟达: 1, 糜芳: 1, 法正: 1, 马良: 1, 无当飞军: 1, 白毦兵: 3, 医官: 1, 木牛流马: 1, 诸葛连弩: 2 },
     specials: { sp_frost: 2, sp_fog: 1, sp_rain: 1, sp_scorch: 2, sp_decoy: 2, sp_horn: 1 } },
   { id: 'shu_liannu', faction: 'shu', name: '连弩工匠', tag: '攻城堆叠', leader: 'shu_liubei',
     desc: '诸葛连弩同袍、工匠营激励、擂鼓翻倍，攻城排能堆到七八十点。带两张拨云见日防暴雨。',
-    units: { 关羽: 1, 赵云: 1, 黄忠: 1, 庞统: 1, 诸葛连弩: 2, 工匠营: 3, 木牛流马: 1, 医官: 1, 孟达: 1, 糜芳: 1, 细作: 1, 张飞: 1, 马超: 1, 法正: 1, 马良: 1, 白毦兵: 3, 蔡文姬: 1, 吕布: 1 },
+    units: { 细作: 1, 关羽: 1, 赵云: 1, 黄忠: 1, 庞统: 1, 诸葛连弩: 2, 工匠营: 3, 木牛流马: 1, 医官: 1, 孟达: 1, 糜芳: 1, 张飞: 1, 马超: 1, 法正: 1, 马良: 1, 白毦兵: 3, 蔡文姬: 1, 吕布: 1 },
     specials: { sp_horn: 3, sp_clear: 2, sp_decoy: 2, sp_frost: 1, sp_fog: 1 } },
   { id: 'wu_shuishi', faction: 'wu', name: '江东水师', tag: '集结人海', leader: 'wu_sunquan',
-    desc: '锦帆水贼、山越兵、江东弓手一出就是三张，医士还能复活再集结。牌少出得多，孙权给远程排擂鼓。',
-    units: { 陆逊: 1, 太史慈: 1, 吕蒙: 1, 甘宁: 1, 黄盖: 1, 锦帆水贼: 3, 山越兵: 3, 江东弓手: 3, 医士: 2, 孙尚香: 1, 鲁肃: 1, 周泰: 1, 斗舰: 3, 吕布: 1, 华佗: 1, 丹阳兵: 3, 解烦营: 2 },
+    desc: '锦帆水贼、山越兵、江东弓手一出就是三张，医士还能复活再集结。貂蝉混进敌阵换两张牌。牌少出得多，孙权给远程排擂鼓。',
+    units: { 陆逊: 1, 太史慈: 1, 吕蒙: 1, 甘宁: 1, 黄盖: 1, 锦帆水贼: 3, 山越兵: 3, 江东弓手: 3, 医士: 2, 孙尚香: 1, 鲁肃: 1, 周泰: 1, 斗舰: 3, 吕布: 1, 华佗: 1, 解烦营: 2, 貂蝉: 1 },
     specials: { sp_horn: 2, sp_clear: 1, sp_decoy: 1, sp_scorch: 1, sp_frost: 1 } },
   { id: 'wu_chibi', faction: 'wu', name: '赤壁火攻', tag: '火攻克制', leader: 'wu_zhouyu',
     desc: '两张火攻加左慈火计，再配周瑜「火烧赤壁」，专烧对手堆起来的高点数单位。自己多带名将和集结小兵，不怕误伤。',
-    units: { 陆逊: 1, 太史慈: 1, 吕蒙: 1, 甘宁: 1, 吕布: 1, 司马徽: 1, 华佗: 1, 黄盖: 1, 左慈: 1, 丹阳兵: 3, 斗舰: 3, 解烦营: 2, 孙尚香: 1, 鲁肃: 1, 周泰: 1, 医士: 2, 锦帆水贼: 3, 山越兵: 3, 江东弓手: 3 },
+    units: { 陆逊: 1, 太史慈: 1, 吕蒙: 1, 甘宁: 1, 吕布: 1, 华佗: 1, 黄盖: 1, 左慈: 1, 斗舰: 3, 解烦营: 2, 孙尚香: 1, 鲁肃: 1, 周泰: 1, 医士: 3, 锦帆水贼: 3, 山越兵: 3, 江东弓手: 3, 貂蝉: 1 },
     specials: { sp_scorch: 2, sp_decoy: 1, sp_frost: 1, sp_clear: 1, sp_horn: 1 } },
   { id: 'qun_huangjin', faction: 'qun', name: '黄巾蜂起', tag: '集结人海', leader: 'qun_zhangjiao',
     desc: '黄巾力士、流寇、白马义从、大戟士，一张牌拉出一整队人。张角能凭空降下暴雨，压制对手攻城排。',
-    units: { 华雄: 1, 颜良: 1, 于吉: 1, 公孙瓒: 1, 黄巾力士: 3, 流寇: 3, 白马义从: 4, 西凉铁骑: 3, 乌桓骑射: 2, 陈宫: 1, 陷阵营: 1, 华佗: 1, 大戟士: 3, 霹雳车阵: 1, 吕布: 1, 蔡文姬: 1 },
+    units: { 华雄: 1, 颜良: 1, 于吉: 1, 公孙瓒: 1, 黄巾力士: 3, 流寇: 3, 白马义从: 4, 西凉铁骑: 3, 乌桓骑射: 2, 陈宫: 1, 陷阵营: 1, 华佗: 1, 大戟士: 3, 霹雳车阵: 1, 吕布: 1, 蔡文姬: 1, 左慈: 1 },
     specials: { sp_horn: 2, sp_clear: 1, sp_decoy: 1, sp_scorch: 1, sp_frost: 1, sp_rain: 1 } },
   { id: 'qun_xiliang', faction: 'qun', name: '西凉铁骑', tag: '近战重甲', leader: 'qun_dongzhuo',
-    desc: '西凉铁骑、大戟士、陷阵营全压近战排，董卓再给近战擂鼓翻倍。华雄、颜良、吕布镇场。',
-    units: { 华雄: 1, 颜良: 1, 于吉: 1, 公孙瓒: 1, 吕布: 1, 西凉铁骑: 3, 大戟士: 3, 霹雳车阵: 1, 陷阵营: 1, 井阑: 1, 火牛阵: 1, 投石车: 1, 陈宫: 1, 乌桓骑射: 2, 白马义从: 4 },
+    desc: '西凉铁骑一出就是三骑，陷阵营跟上，董卓再给近战排擂鼓翻倍。华雄、吕布镇场，貂蝉替你多抽两张。',
+    units: { 华雄: 1, 吕布: 1, 颜良: 1, 于吉: 1, 西凉铁骑: 3, 陷阵营: 1, 陈宫: 1, 井阑: 1, 火牛阵: 1, 投石车: 1, 乌桓骑射: 4, 流寇: 3, 貂蝉: 1, 左慈: 1, 蔡文姬: 1, 司马徽: 1 },
     specials: { sp_horn: 2, sp_clear: 2, sp_frost: 1, sp_fog: 1, sp_rain: 1, sp_decoy: 1, sp_scorch: 1 } },
   { id: 'man_qiqin', faction: 'man', name: '七擒七纵', tag: '打不死的蛮兵', leader: 'man_menghuo',
     desc: '藤甲兵同袍、毒箭手集结、巫医复活，兵多不怕死。第三局被动还会把阵亡的兵拉回来，孟获更能把双方弃牌堆洗回牌组再打一轮。',
@@ -2991,7 +3001,7 @@ const CHAL = [
     deck: { base: 'qun_xiliang' }, persona: { hero: 0.02 },
     mods: [{}, { heroPlus: 2 }],
     rules: ['关前叫阵：对手的名将 +2'], style: '西凉重骑压阵，近战排点数很厚' },
-  { id: 'c03', place: '界桥', title: '白马义从', boss: '公孙瓒', faction: 'qun', leader: 'qun_dongzhuo', level: 'easy',
+  { id: 'c03', place: '界桥', title: '白马义从', boss: '公孙瓒', faction: 'qun', leader: 'qun_wangyun', level: 'easy',
     deck: { base: 'default', set: { qun_9: 4 } }, persona: { muster: 0.03 },
     mods: [{}, { first: true }],
     rules: ['白马先登：对手每一局都先手'], style: '白马义从一拥而上，机动骑射两排游走' },
@@ -3003,7 +3013,7 @@ const CHAL = [
     deck: { base: 'qun_xiliang', set: { neutral_4: 1, neutral_2: 1 } }, persona: { hero: 0.03 },
     mods: [{ draw: 1 }, { heroPlus: 3 }],
     rules: ['天下无双：对手的名将 +3', '三英合力：你开局多抽 1 张'], style: '吕布、貂蝉、华佗，名将成堆' },
-  { id: 'c06', place: '白马', title: '河北名将', boss: '颜良', faction: 'qun', leader: 'qun_dongzhuo', level: 'normal',
+  { id: 'c06', place: '白马', title: '河北名将', boss: '颜良', faction: 'qun', leader: 'qun_yuanshao', level: 'normal',
     deck: { base: 'qun_xiliang' }, persona: {},
     mods: [{}, { wImm: ['melee'] }],
     rules: ['河北精兵：对手近战排不受天寒地冻影响'], style: '近战重甲，不怕天寒地冻' },
@@ -4761,31 +4771,31 @@ const HIST = {
   c02: { me: { draw: 2, heroPlus: 1 }, adv: '十八路会盟', name: '汜水关之战', year: 191, side: '关东联军', leader: 'wu_sunjian', cast: ['孙坚', '关羽', '公孙瓒'], tip: '集结铺满三排，再用关羽压阵',
     u: { 关羽: 1, 张飞: 1, 公孙瓒: 1, 黄盖: 1, 糜芳: 1, 周泰: 1, 马超: 1, 白马义从: 4, 丹阳兵: 2, 江东弓手: 3, 锦帆水贼: 3, 医官: 1, 医士: 1, 投石车: 1, 蔡文姬: 1 }, s: { sp_frost: 2, sp_clear: 2, sp_horn: 2, sp_decoy: 1 } },
   c03: { me: { draw: 1 }, adv: '先登死士', name: '界桥之战', year: 191, side: '袁绍军', leader: 'qun_yuanshao', cast: ['袁绍', '颜良'], tip: '先登死士就是强弩：远程排压住白马',
-    u: { 颜良: 1, 虎卫强弩: 2, 弓弩营: 3, 大戟士: 3, 霹雳车阵: 1, 井阑: 1, 陈宫: 1, 荀彧: 1, 郭嘉: 1, 蒋干: 1, 于禁: 1, 陷阵营: 1, 投石车: 1, 军医: 2, 程昱: 1, 火牛阵: 1 }, s: { sp_frost: 3, sp_horn: 2, sp_clear: 1, sp_scorch: 1, sp_decoy: 1 } },
+    u: { 颜良: 1, 虎卫强弩: 2, 弓弩营: 2, 大戟士: 3, 霹雳车阵: 1, 井阑: 1, 陈宫: 1, 荀彧: 1, 郭嘉: 1, 蒋干: 1, 于禁: 1, 陷阵营: 1, 投石车: 1, 军医: 2, 程昱: 1, 火牛阵: 1 }, s: { sp_frost: 3, sp_horn: 2, sp_clear: 1, sp_scorch: 1, sp_decoy: 1 } },
   c04: { me: { draw: 2, heroPlus: 2 }, adv: '决水灌城', name: '下邳之战', year: 198, side: '曹刘联军', leader: 'wei_caocao', cast: ['曹操', '荀彧', '关羽'], tip: '暴雨灌城：天降暴雨压死对手攻城排',
-    u: { 关羽: 1, 张飞: 1, 夏侯惇: 1, 郭嘉: 1, 荀彧: 1, 程昱: 1, 于禁: 1, 夏侯霸: 1, 虎豹骑: 3, 乐进: 1, 曹仁: 1, 虎卫强弩: 2, 弓弩营: 3, 军医: 2, 蒋干: 1, 霹雳车: 1, 发石车: 1 }, s: { sp_rain: 3, sp_horn: 2, sp_scorch: 1, sp_decoy: 1, sp_clear: 1 } },
+    u: { 关羽: 1, 张飞: 1, 夏侯惇: 1, 郭嘉: 1, 荀彧: 1, 程昱: 1, 于禁: 1, 夏侯霸: 1, 虎豹骑: 3, 乐进: 1, 曹仁: 1, 虎卫强弩: 2, 弓弩营: 2, 军医: 2, 蒋干: 1, 霹雳车: 1, 发石车: 1 }, s: { sp_rain: 3, sp_horn: 2, sp_scorch: 1, sp_decoy: 1, sp_clear: 1 } },
   c05: { me: { draw: 1, heroPlus: 1 }, adv: '三英并力', name: '虎牢关之战', year: 191, side: '刘关张', leader: 'shu_liubei', cast: ['刘备', '关羽', '张飞'], tip: '三英同上：近战排叠激励和同袍',
     u: { 关羽: 1, 张飞: 1, 赵云: 1, 公孙瓒: 1, 白毦兵: 3, 白马义从: 4, 诸葛连弩: 2, 马良: 1, 马超: 1, 医官: 1, 糜芳: 1, 孟达: 1, 工匠营: 3, 木牛流马: 1, 蔡文姬: 1 }, s: { sp_horn: 3, sp_clear: 2, sp_decoy: 2, sp_scorch: 1 } },
   c06: { me: { draw: 1, heroPlus: 1 }, adv: '声东击西', name: '白马之战', year: 200, side: '曹操军', leader: 'wei_caocao', cast: ['曹操', '关羽', '张辽'], tip: '万军之中取上将：名将不怕天时，放手下雪',
-    u: { 关羽: 1, 张辽: 1, 夏侯惇: 1, 曹仁: 1, 郭嘉: 1, 于禁: 1, 夏侯霸: 1, 蒋干: 1, 荀彧: 1, 程昱: 1, 虎卫强弩: 2, 乐进: 1, 弓弩营: 3, 军医: 2, 霹雳车: 1, 发石车: 1, 虎豹骑: 3 }, s: { sp_frost: 3, sp_horn: 1, sp_decoy: 1, sp_scorch: 2 } },
+    u: { 关羽: 1, 张辽: 1, 夏侯惇: 1, 曹仁: 1, 郭嘉: 1, 于禁: 1, 夏侯霸: 1, 蒋干: 1, 荀彧: 1, 程昱: 1, 虎卫强弩: 2, 乐进: 1, 弓弩营: 2, 军医: 2, 霹雳车: 1, 发石车: 1, 虎豹骑: 3 }, s: { sp_frost: 3, sp_horn: 1, sp_decoy: 1, sp_scorch: 2 } },
   c07: { me: { draw: 2, heroPlus: 2 }, adv: '四世三公', name: '官渡之战', year: 200, side: '袁绍军', leader: 'qun_yuanshao', cast: ['袁绍', '颜良'], tip: '兵多将广：大批集结，小心被一把火烧光',
     u: { 颜良: 1, 华雄: 1, 大戟士: 3, 西凉铁骑: 3, 黄巾力士: 3, 乌桓骑射: 2, 霹雳车阵: 3, 井阑: 1, 投石车: 1, 陈宫: 1, 陷阵营: 1, 于吉: 1, 流寇: 3, 火牛阵: 1 }, s: { sp_horn: 2, sp_clear: 2, sp_decoy: 1, sp_fog: 1, sp_scorch: 1 } },
   c08: { me: { draw: 1 }, adv: '日行三百里', name: '长坂之战', year: 208, side: '曹操军', leader: 'wei_caocao', cast: ['曹操', '张辽', '曹仁'], tip: '虎豹骑同袍四连，再擂鼓',
-    u: { 张辽: 1, 夏侯惇: 1, 曹仁: 1, 虎豹骑: 4, 乐进: 1, 于禁: 1, 夏侯霸: 1, 荀彧: 1, 程昱: 1, 虎卫强弩: 2, 弓弩营: 3, 军医: 2, 发石车: 1, 云梯: 1, 蒋干: 1 }, s: { sp_horn: 2, sp_clear: 2, sp_frost: 1, sp_decoy: 1, sp_scorch: 1 } },
+    u: { 张辽: 1, 夏侯惇: 1, 曹仁: 1, 虎豹骑: 4, 乐进: 1, 于禁: 1, 夏侯霸: 1, 荀彧: 1, 程昱: 1, 虎卫强弩: 2, 弓弩营: 2, 军医: 2, 发石车: 1, 云梯: 1, 蒋干: 1 }, s: { sp_horn: 2, sp_clear: 2, sp_frost: 1, sp_decoy: 1, sp_scorch: 1 } },
   c09: { me: { draw: 1 }, adv: '横槊赋诗', name: '赤壁之战', year: 208, side: '曹操军', leader: 'wei_caocao', cast: ['曹操', '蒋干', '张辽'], tip: '点数别太齐，提防周瑜放火',
-    u: { 张辽: 1, 夏侯惇: 1, 曹仁: 1, 郭嘉: 1, 于禁: 1, 蒋干: 1, 夏侯霸: 1, 荀彧: 1, 程昱: 1, 乐进: 1, 虎豹骑: 3, 虎卫强弩: 1, 弓弩营: 3, 军医: 2, 霹雳车: 1, 发石车: 1, 斗舰: 3 }, s: { sp_clear: 3, sp_horn: 2, sp_decoy: 2, sp_fog: 1 } },
+    u: { 张辽: 1, 夏侯惇: 1, 曹仁: 1, 郭嘉: 1, 于禁: 1, 蒋干: 1, 夏侯霸: 1, 荀彧: 1, 程昱: 1, 乐进: 1, 虎豹骑: 3, 虎卫强弩: 1, 弓弩营: 2, 军医: 2, 霹雳车: 1, 发石车: 1, 斗舰: 3 }, s: { sp_clear: 3, sp_horn: 2, sp_decoy: 2, sp_fog: 1 } },
   c10: { me: { draw: 1, heroPlus: 1 }, adv: '乘胜追击', name: '南郡之战', year: 208, side: '周瑜军', leader: 'wu_zhouyu', cast: ['周瑜', '甘宁', '周泰'], tip: '远程压制，再用火攻烧掉他最高的一排',
     u: { 甘宁: 1, 吕蒙: 1, 太史慈: 1, 黄盖: 1, 孙尚香: 1, 鲁肃: 1, 周泰: 1, 江东弓手: 3, 丹阳兵: 3, 山越兵: 3, 锦帆水贼: 3, 解烦营: 2, 斗舰: 3, 医士: 2 }, s: { sp_scorch: 2, sp_horn: 2, sp_rain: 1, sp_clear: 1, sp_decoy: 1 } },
   c11: { me: { draw: 1 }, adv: '据高临下', name: '定军山之战', year: 219, side: '夏侯军', leader: 'wei_caocao', cast: ['夏侯惇', '曹仁', '夏侯霸'], tip: '守住高地：攻城排慢慢堆，别急着让局',
-    u: { 夏侯惇: 1, 曹仁: 1, 张辽: 1, 郭嘉: 1, 夏侯霸: 1, 于禁: 1, 蒋干: 1, 乐进: 1, 虎豹骑: 4, 虎卫强弩: 2, 弓弩营: 3, 霹雳车: 1, 发石车: 1, 军医: 2, 程昱: 1 }, s: { sp_horn: 2, sp_fog: 2, sp_clear: 1, sp_decoy: 2, sp_scorch: 1 } },
+    u: { 夏侯惇: 1, 曹仁: 1, 张辽: 1, 郭嘉: 1, 夏侯霸: 1, 于禁: 1, 蒋干: 1, 乐进: 1, 虎豹骑: 4, 虎卫强弩: 2, 弓弩营: 2, 霹雳车: 1, 发石车: 1, 军医: 2, 程昱: 1 }, s: { sp_horn: 2, sp_fog: 2, sp_clear: 1, sp_decoy: 2, sp_scorch: 1 } },
   c12: { me: null, adv: '', name: '合肥之战', year: 215, side: '孙权军', leader: 'wu_sunquan', cast: ['孙权', '甘宁', '太史慈'], tip: '十万大军：集结人海，留一手等第三局',
     u: { 甘宁: 1, 太史慈: 1, 吕蒙: 1, 陆逊: 1, 周泰: 1, 孙尚香: 1, 黄盖: 1, 鲁肃: 1, 江东弓手: 3, 丹阳兵: 3, 山越兵: 3, 锦帆水贼: 3, 解烦营: 2, 斗舰: 2, 医士: 2 }, s: { sp_horn: 3, sp_clear: 2, sp_decoy: 2, sp_scorch: 1 } },
   c14: { me: { draw: 1, heroPlus: 1 }, adv: '攻心为上', name: '七擒孟获', year: 225, side: '诸葛亮军', leader: 'shu_zhuge', cast: ['诸葛亮', '赵云', '法正'], tip: '攻心为上：连弩和无当飞军放远处打',
-    u: { 赵云: 1, 关羽: 1, 庞统: 1, 马良: 1, 法正: 1, 诸葛连弩: 2, 木牛流马: 1, 无当飞军: 1, 白毦兵: 3, 工匠营: 3, 孟达: 1, 细作: 1, 糜芳: 1, 医官: 1, 马超: 1, 张飞: 1, 黄忠: 1 }, s: { sp_scorch: 2, sp_horn: 2, sp_clear: 1, sp_decoy: 1, sp_storm: 1 } },
+    u: { 赵云: 1, 关羽: 1, 庞统: 1, 马良: 1, 法正: 1, 诸葛连弩: 2, 木牛流马: 1, 无当飞军: 3, 白毦兵: 3, 工匠营: 3, 孟达: 1, 细作: 1, 糜芳: 1, 医官: 1, 马超: 1, 张飞: 1, 黄忠: 1 }, s: { sp_scorch: 2, sp_horn: 2, sp_clear: 1, sp_decoy: 1, sp_storm: 1 } },
   c16: { me: { draw: 2, heroPlus: 1 }, adv: '哀兵必胜', name: '夷陵之战', year: 222, side: '刘备军', leader: 'shu_liubei', cast: ['刘备', '黄忠', '马良'], tip: '连营七百里：点数别堆成一样高，陆逊会放火',
     u: { 黄忠: 1, 赵云: 1, 马良: 1, 张飞: 1, 关羽: 1, 庞统: 1, 白毦兵: 3, 诸葛连弩: 2, 工匠营: 3, 木牛流马: 1, 金环三结: 1, 藤甲兵: 3, 细作: 1, 孟达: 1, 糜芳: 1, 医官: 1, 马超: 1 }, s: { sp_horn: 2, sp_clear: 3, sp_decoy: 2 } },
   c18: { me: { draw: 1 }, adv: '木牛运粮', name: '五丈原之战', year: 234, side: '诸葛亮军', leader: 'shu_zhuge', cast: ['诸葛亮', '姜维'], tip: '司马懿封住主公技：靠连弩、木牛流马和诈降磨他',
-    u: { 赵云: 1, 黄忠: 1, 庞统: 1, 马良: 1, 法正: 1, 诸葛连弩: 2, 木牛流马: 1, 无当飞军: 1, 白毦兵: 3, 工匠营: 3, 细作: 1, 孟达: 1, 糜芳: 1, 医官: 1, 马超: 1, 张飞: 1 }, s: { sp_horn: 2, sp_clear: 2, sp_decoy: 2, sp_scorch: 1, sp_fog: 1 } },
+    u: { 赵云: 1, 黄忠: 1, 庞统: 1, 马良: 1, 法正: 1, 诸葛连弩: 2, 木牛流马: 1, 无当飞军: 3, 白毦兵: 3, 工匠营: 3, 细作: 1, 孟达: 1, 糜芳: 1, 医官: 1, 马超: 1, 张飞: 1 }, s: { sp_horn: 2, sp_clear: 2, sp_decoy: 2, sp_scorch: 1, sp_fog: 1 } },
 };
 const HIST_BIG = 20;  // 大城 c01–c20
 const histAdv = H => H.me ? `${H.adv}：你${H.me.draw ? `开局多抽 ${H.me.draw} 张` : ''}${H.me.draw && H.me.heroPlus ? '、' : ''}${H.me.heroPlus ? `名将 +${H.me.heroPlus}` : ''}` : '';
@@ -5620,7 +5630,7 @@ if (typeof ACHS !== 'undefined') ACHS.push({ id: 'star10', t: '文武双全', d:
 // ---------- 速战：小仗一局定胜负，手牌 6 张；大战照旧三局两胜 ----------
 // 大战：都城攻守、史实大战、名场面、有敌军军团驻守的城、大城的守城战；郡县小城、收复过的城、平叛和比试都是速战
 // 手牌按阵营给：一局里群雄集结、东吴先手太占便宜，魏蜀蛮的被动又用不上，AI 对打几千局调出来的
-const QHAND = { wei: 8, shu: 8, man: 8, wu: 6, qun: 5 };
+const QHAND = { wei: 8, shu: 8, man: 8, wu: 6, qun: 6 };
 const quickSide = (m, f) => { const o = mergeMods(m, { lives: 1, draw: (QHAND[f] || 7) - 10 + ((m || {}).roundDraw || 0) }); delete o.roundDraw; if ((o.draw || 0) < -6) o.draw = -6; return o; };  // 手牌至少 4 张
 function battleQuick(st, B) {
   if (B.hist || B.meDeck) return 0; if (B.kind === 'duel' || B.kind === 'rebel') return 1; if (!B.cityId || campIsCap(B.cityId)) return 0; const small = !!(CHAL.find(c => c.id === B.cityId) || {}).small;
@@ -6245,25 +6255,44 @@ const NOSELF = { 曹操: ['zhuojiu'], 诸葛亮: ['sangu'], 张角: ['rebels'], 
 for (const n in NOSELF) for (const id of NOSELF[n]) { const E = EVENTS.find(e => e.id === id); if (E) { const w = E.when; E.when = st => campLead(st).name !== n && (!w || w(st)); } }
 { const _v = campCanVisit; campCanVisit = function (st, S) { return S.n !== campLead(st).name && _v(st, S); }; }
 
-// ===== 逐鹿天下 v5.4.3 难度校准：名城守将各有绝活，强弱差很多。按「新手打法」实测每一仗，差多少补多少（test/tune.js 生成下表） =====
-// [给你的, 给对手的]。群雄的牌张张十来点，别家只有五六点，光给你添牌不够，还得让他少带人
+// ===== 逐鹿天下 难度校准：名城守将各有绝活，强弱差很多。按「新手打法」实测每一仗，差多少补多少（test/tune.js 生成下表） =====
+// [给你的, 给对手的]：光给你添牌不够，还得让他少带人
 const AID_STEP = [null, [{ draw: 1 }, null], [{ draw: 1 }, { draw: -1 }], [{ draw: 2 }, { draw: -1 }], [{ draw: 2 }, { draw: -2 }], [{ draw: 2 }, { draw: -3 }], [{ draw: 3, heroPlus: 1 }, { draw: -3 }], [{ draw: 3, heroPlus: 1 }, { draw: -4 }]];
-// 每国一行：城=档位；own：城被别国占着（或别国来犯）时，看对手是哪一国
+// 反过来：太好打的仗，守军也多备几手（只在群雄、乱世难度）
+const AID_NEG = [null, { draw: 1 }, { draw: 1, heroPlus: 1 }, { draw: 2, heroPlus: 1 }];
+// 每国一行，[档位, 校准时双方兵力差]。城名：打这座城；own：别国来犯；qk：打别国占着的城（速战）
 const AID = {
-  wei: { own: { shu: 2, wu: 1, qun: 3, man: 2 }, h_shu: 5, h_wu: 3, h_qun: 7, h_man: 3, c01: 4, c02: 6, c03: 6, c04: 6, c05: 6, c06: 6, c07: 3, c08: 2, c09: 4, c10: 3, c11: 2, c12: 1, c13: 4, c14: 3, c15: 3, c16: 4, c17: 4, c19: 2, c20: 1, k01: 4, k02: 4, k03: 2, k04: 7, k05: 1, k06: 2, k07: 2, k08: 2, k09: 2, k10: 3, k11: 2 },
-  shu: { own: { wei: 2, wu: 1, qun: 3, man: 1 }, h_wei: 4, h_wu: 2, h_qun: 5, h_man: 2, c01: 4, c02: 1, c03: 4, c04: 5, c05: 4, c06: 6, c07: 4, c10: 1, c12: 2, c13: 3, c15: 1, c16: 2, c17: 4, c18: 1, c20: 4, k01: 2, k02: 2, k03: 2, k04: 3, k05: 2, k06: 2, k07: 2, k08: 3, k09: 1, k10: 2, k11: 2 },
-  wu: { own: { wei: 3, shu: 3, qun: 2, man: 1 }, h_wei: 4, h_shu: 5, h_qun: 3, h_man: 3, c01: 1, c02: 2, c03: 2, c04: 1, c05: 3, c06: 2, c07: 4, c08: 4, c11: 2, c14: 4, c15: 2, c17: 2, c18: 1, c19: 3, c20: 2, k01: 2, k02: 3, k03: 3, k04: 1, k05: 1, k07: 2, k08: 1, k11: 1 },
-  qun: { own: { wei: 1, shu: 3, wu: 2, man: 1 }, h_wei: 3, h_shu: 5, h_wu: 3, h_man: 2, c01: 1, c03: 2, c04: 2, c05: 4, c06: 3, c08: 2, c09: 3, c10: 2, c12: 1, c13: 4, c14: 2, c15: 2, c16: 3, c17: 3, c18: 1, c19: 1, c20: 2, k01: 2, k02: 1, k04: 3, k05: 2, k06: 1, k08: 2, k09: 2, k10: 5 },
-  man: { own: { wei: 2, shu: 3, wu: 1, qun: 3 }, h_wei: 3, h_shu: 5, h_wu: 3, h_qun: 5, c01: 3, c02: 4, c03: 5, c04: 5, c05: 5, c06: 6, c07: 3, c08: 2, c09: 3, c10: 1, c11: 2, c12: 2, c13: 4, c14: 1, c16: 3, c17: 4, c18: 2, c19: 3, c20: 3, k01: 4, k02: 2, k03: 2, k04: 4, k05: 2, k06: 3, k07: 2, k08: 3, k09: 2, k10: 3, k11: 2 },
+  wei: { own: { shu: [2, 0], wu: [2, 0], qun: [3, 0], man: [3, 0] }, qk: { shu: [1, 0], wu: [2, 2], qun: [2, 2], man: [2, 0] },
+    h_shu: [5, -2.9], h_wu: [4, -1.6], h_qun: [4, -1.3], h_man: [4, -3.8], c01: [4, 0], c02: [3, -1.3], c03: [4, 0], c04: [6, 2.9], c05: [4, -1.7], c06: [1, 1.3], c07: [3, -0.5], c08: [1, 1], c09: [4, 0.2], c10: [3, -0.7], c11: [2, -0.3], c12: [2, 0.1], c13: [5, -2.4], c14: [4, -2.9], c15: [3, -0.3], c16: [4, -0.8], c17: [3, -1.4], c18: [0, 0.8], c19: [3, -1.9], c20: [1, 0.9], k01: [5, 1], k02: [3, 2], k03: [1, 2.5], k04: [2, 1.3], k05: [2, -0.8], k06: [4, 1.7], k07: [2, 2], k08: [3, 1.5], k09: [2, 1.2], k10: [3, 0.5], k11: [3, -0.3] },
+  shu: { own: { wei: [2, 0], wu: [2, 0], qun: [2, 0], man: [2, 0] }, qk: { wei: [2, 0], wu: [1, 2], qun: [1, 2], man: [2, 0] },
+    h_wei: [3, -1.4], h_wu: [4, -1.6], h_qun: [4, -1.3], h_man: [3, -3.8], c01: [3, 0], c02: [0, 1.2], c03: [3, 0], c04: [4, 2.9], c05: [2, -0.3], c06: [3, -0.2], c07: [3, -0.5], c08: [1, 0], c09: [0, -0.5], c10: [2, -0.7], c11: [0, 0.8], c12: [2, -0.5], c13: [3, -2.4], c14: [1, -1.4], c15: [2, -0.3], c16: [2, 1.6], c17: [4, -1.4], c18: [0, 0.2], c19: [0, 0.4], c20: [4, -2.4], k01: [4, 1], k02: [2, -1], k03: [2, 0], k04: [2, 1.3], k05: [2, 0.2], k06: [3, 1.7], k07: [2, 0], k08: [3, 1.5], k09: [2, 1.2], k10: [2, 0.5], k11: [2, -0.3] },
+  wu: { own: { wei: [2, 0], shu: [2, 0], qun: [1, 0], man: [1, 0] }, qk: { wei: [2, -2], shu: [3, -2], qun: [1, 0], man: [2, -2] },
+    h_wei: [3, -1.4], h_shu: [4, -2.9], h_qun: [2, -1.3], h_man: [3, -3.8], c01: [0, 0], c02: [1, 1.2], c03: [0, 0], c04: [0, 0], c05: [2, -1.7], c06: [1, -0.2], c07: [3, -0.5], c08: [2, 0], c09: [0, -0.2], c10: [1, 1.1], c11: [2, -1.3], c12: [0, -0.1], c13: [0, 1.4], c14: [3, -2.9], c15: [1, -0.3], c16: [-1, 0.8], c17: [2, -1.4], c18: [0, -0.8], c19: [2, -1.9], c20: [2, -2.4], k01: [3, -1], k02: [3, -3], k03: [2, -2], k04: [0, -0.7], k05: [1, -2.8], k06: [1, -0.3], k07: [2, -2], k08: [1, -1.5], k09: [0, -0.2], k10: [-1, 0.5], k11: [1, -2.3] },
+  qun: { own: { wei: [2, 0], shu: [2, 0], wu: [2, 0], man: [2, 0] }, qk: { wei: [2, -2], shu: [3, -2], wu: [3, 0], man: [2, -2] },
+    h_wei: [3, -1.4], h_shu: [5, -2.9], h_wu: [4, -1.6], h_man: [3, -3.8], c01: [3, 0], c02: [0, 1.2], c03: [0, 1], c04: [1, 0], c05: [3, -0.3], c06: [4, -1.9], c07: [0, 2.4], c08: [2, 0], c09: [4, -0.8], c10: [3, -0.7], c11: [0, -1.3], c12: [1, -0.5], c13: [5, -2.4], c14: [3, -2.9], c15: [2, -0.3], c16: [3, -0.8], c17: [3, -1.4], c18: [0, -0.8], c19: [1, -1.9], c20: [3, -2.4], k01: [2, 0], k02: [1, -3], k03: [1, -2], k04: [4, -0.7], k05: [2, -2.8], k06: [3, -0.3], k07: [1, -2], k08: [4, -0.5], k09: [4, -0.8], k10: [5, -1.5], k11: [1, -2.3] },
+  man: { own: { wei: [2, 0], shu: [2, 0], wu: [2, 0], qun: [1, 0] }, qk: { wei: [1, 0], shu: [1, 0], wu: [1, 2], qun: [1, 2] },
+    h_wei: [3, -1.4], h_shu: [4, -2.9], h_wu: [4, -1.6], h_qun: [3, -1.3], c01: [2, 0], c02: [2, -1.3], c03: [2, 0], c04: [5, 0], c05: [2, -1.7], c06: [3, -0.2], c07: [3, -0.5], c08: [2, 0], c09: [3, -0.8], c10: [0, -0.7], c11: [2, -1.3], c12: [2, -0.5], c13: [4, -2.4], c14: [1, 0.9], c15: [0, 1.4], c16: [3, -0.8], c17: [4, -1.4], c18: [0, -0.8], c19: [2, -1.9], c20: [3, -2.4], k01: [4, 1], k02: [2, -1], k03: [1, 0], k04: [2, 1.3], k05: [2, -0.8], k06: [3, 1.7], k07: [2, 0], k08: [3, 1.5], k09: [2, 1.2], k10: [3, 0.5], k11: [2, 2.3] },
 };
 let AID_FIX = null;  // 校准时强行指定档位
-function aidOf(st, kind, cityId, byFac) {
-  if (AID_FIX != null) return AID_FIX; const T = AID[st.fac]; if (!T || kind === 'duel' || kind === 'rebel' || !cityId) return 0;
-  const o = st.owner[cityId]; let k; if (kind === 'defense') k = (T.own || {})[byFac] || 0; else if (campIsCap(cityId)) k = T[cityId] || 0; else if (o && o !== 'me' && !histOf(st, cityId) && !resOf(st, cityId)) k = (T.own || {})[o] || 0; else k = T[cityId] || 0;
-  return Math.max(0, k - (st.diff === 'hard' ? 2 : 0));
+// 兵力折算成「多几张牌」：名将、军略、统帅、地形全算进来
+const aidPw = m => { m = m || {}; const r = m.rowPlus || {}; return (m.draw || 0) + (m.roundDraw || 0) * 2 + (m.heroPlus || 0) * 0.45 + ((r.melee || 0) + (r.ranged || 0) + (r.siege || 0)) * 0.35 + ((m.leaderX || 1) - 1) * 0.5 + (m.wImm || []).length * 0.15 + ((m.lives || 2) - 2) * 2.5 - (m.noMull ? 0.5 : 0); };
+function aidRow(st, B, by) {
+  const T = AID[st.fac], id = B.cityId; if (!T || B.kind === 'duel' || B.kind === 'rebel' || !id) return null;
+  if (B.kind === 'defense') return (T.own || {})[by] || null; const o = st.owner[id];
+  return !campIsCap(id) && !B.hist && !histOf(st, id) && !resOf(st, id) && o && o !== 'me' ? (T.qk || {})[o] || null : T[id] || null;
 }
-{ const _b = campBattle; let by = null; campBattle = function (st, kind, cityId, byFac, uid, replay) { by = byFac; return _b(st, kind, cityId, byFac, uid, replay); };
-  const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); const s = AID_STEP[aidOf(st, kind, cityId, by)]; if (s) { me.push(s[0]); if (s[1]) opp.push(s[1]); rules.push(`军师筹划：你多带了援兵${s[1] ? '，又断了他一路人马' : ''}。你开局多抽 ${s[0].draw} 张${s[0].heroPlus ? `、名将 +${s[0].heroPlus}` : ''}${s[1] ? `，对手少抽 ${-s[1].draw} 张` : ''}`); } }; }
+// 你越打越强，援兵就越少；强出很多，守军也会多备一手，但只抵掉四成，变强仍然划算。敌国大军压境，援兵就多
+function aidOf(st, B, by, pw) {
+  if (AID_FIX != null) return AID_FIX; const r = aidRow(st, B, by); if (!r) return 0; const x = pw - r[1], k = r[0], use = Math.max(0, k) / 0.75;
+  let n = Math.round(x <= use ? k - x * 0.75 : Math.min(k, 0) - (x - use) * 0.4); n = Math.min(7, n - (st.diff === 'hard' ? 2 : 0));
+  return Math.max(st.diff === 'hard' || (st.diff === 'normal' && !slumpOf(st)) ? -3 : 0, n);
+}
+const aidGap = (st, B) => aidPw(B.mods[0]) - aidPw(B.mods[1]) - ((DIFFS[st.diff] || {}).draw || 0) - Math.min(2, slumpOf(st));
+{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) {
+  const B = _b(st, kind, cityId, byFac, uid, replay); if (!B || !B.mods) return B; const lv = aidOf(st, B, byFac, aidGap(st, B)), s = AID_STEP[lv], neg = AID_NEG[-lv]; if (!s && !neg) return B;
+  const fit = (m, x) => { if (!x) return m; const o = mergeMods(m || {}, x); if (B.quick && (o.draw || 0) < -6) o.draw = -6; if (!B.quick && o.draw > 5) o.draw = 5; return o; };
+  B.mods = [fit(B.mods[0], s && s[0]), fit(B.mods[1], neg || s[1])];
+  B.rules.push(neg ? `守军有备：对手开局多抽 ${neg.draw} 张${neg.heroPlus ? `、名将 +${neg.heroPlus}` : ''}` : `军师筹划：你多带了援兵${s[1] ? '，又断了他一路人马' : ''}。你开局多抽 ${s[0].draw} 张${s[0].heroPlus ? `、名将 +${s[0].heroPlus}` : ''}${s[1] ? `，对手少抽 ${-s[1].draw} 张` : ''}`); return B; }; }
 
 // ===== 图标（v4.1）：自绘 SVG，24×24，单色随 currentColor，细节用 .k（深色）挖空 =====
 const ICO = {
@@ -6371,6 +6400,7 @@ let SAVE = (() => {
   try { d = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   if (!d || !d.decks) d = { decks: {} };
   for (const f of PLAYABLE_FACTIONS) if (!d.decks[f] || !LEADER_BY_ID[d.decks[f].leader]) d.decks[f] = defaultDeck(f);
+  if (typeof oldDefault === 'function') for (const f of PLAYABLE_FACTIONS) if (oldDefault(f, d.decks[f].cards)) { const L = d.decks[f].leader; d.decks[f] = defaultDeck(f); if (L !== 'qun_dongzhuo') d.decks[f].leader = L; }  // 没改过的旧均衡牌组换成新的
   // 旧存档清理：已下架（张数为 0）的牌去掉，空出来的名额补成默认在野名将，保证牌组仍然合规
   for (const f of PLAYABLE_FACTIONS) {
     const cs = d.decks[f].cards; let lost = 0;
