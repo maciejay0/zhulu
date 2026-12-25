@@ -1458,7 +1458,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.4.3</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.4.4</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -2475,6 +2475,7 @@ let SAVE = (() => {
   try { d = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   if (!d || !d.decks) d = { decks: {} };
   for (const f of PLAYABLE_FACTIONS) if (!d.decks[f] || !LEADER_BY_ID[d.decks[f].leader]) d.decks[f] = defaultDeck(f);
+  if (typeof oldDefault === 'function') for (const f of PLAYABLE_FACTIONS) if (oldDefault(f, d.decks[f].cards)) { const L = d.decks[f].leader; d.decks[f] = defaultDeck(f); if (L !== 'qun_dongzhuo') d.decks[f].leader = L; }  // 没改过的旧均衡牌组换成新的
   // 旧存档清理：已下架（张数为 0）的牌去掉，空出来的名额补成默认在野名将，保证牌组仍然合规
   for (const f of PLAYABLE_FACTIONS) {
     const cs = d.decks[f].cards; let lost = 0;

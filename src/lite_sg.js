@@ -2,7 +2,7 @@
 // ---------- 速战：小仗一局定胜负，手牌 6 张；大战照旧三局两胜 ----------
 // 大战：都城攻守、史实大战、名场面、有敌军军团驻守的城、大城的守城战；郡县小城、收复过的城、平叛和比试都是速战
 // 手牌按阵营给：一局里群雄集结、东吴先手太占便宜，魏蜀蛮的被动又用不上，AI 对打几千局调出来的
-const QHAND = { wei: 8, shu: 8, man: 8, wu: 6, qun: 5 };
+const QHAND = { wei: 8, shu: 8, man: 8, wu: 6, qun: 6 };
 const quickSide = (m, f) => { const o = mergeMods(m, { lives: 1, draw: (QHAND[f] || 7) - 10 + ((m || {}).roundDraw || 0) }); delete o.roundDraw; if ((o.draw || 0) < -6) o.draw = -6; return o; };  // 手牌至少 4 张
 function battleQuick(st, B) {
   if (B.hist || B.meDeck) return 0; if (B.kind === 'duel' || B.kind === 'rebel') return 1; if (!B.cityId || campIsCap(B.cityId)) return 0; const small = !!(CHAL.find(c => c.id === B.cityId) || {}).small;
