@@ -10,9 +10,10 @@ async def main():
             await ev("()=>{localStorage.setItem('sg_camp_tut','1');const s=campNew('shu','normal','s208','shu_liubei');s.met={曹操:1};s.rel.wei=0;s.gold=60;campPut(s)}")
             src="document.querySelector('.mtart img:last-of-type').src"
             await ev("campDipModal(campGet(),'wei')"); await pg.wait_for_timeout(300); base=await ev(src); await pg.click('[data-dk=gift]'); await pg.wait_for_timeout(700)
-            if not await ev("!!LORD_ART['曹操_喜']"): ok.append(('没图用原来那张',await ev(src)==base))
-            # 拿别人的脸冒充三种神情，看换不换
-            await ev("()=>{closeModal();const L=LORD_ART;L['曹操_喜']=L['孙策'];L['曹操_怒']=L['孙权'];L['曹操_忧']=L['刘备'];UI.mtU={}}"); await ev("campDipModal(campGet(),'wei')"); await pg.wait_for_timeout(300); a=await ev(src)
+            ok.append(('送礼变笑脸',await ev(src)!=base))
+            # 每位主公：四种神情凑齐四张不同的图（三张新的 + 原来那张）
+            four=await ev("()=>Object.keys(LORD_AT).filter(n=>new Set(['平','喜','怒','忧'].map(m=>mtArt(n,m))).size!==4)"); ok.append((f'缺神情 {four}',not four))
+            await ev("closeModal()"); await ev("campDipModal(campGet(),'wei')"); await pg.wait_for_timeout(300); a=await ev(src)
             seen=[a]
             for k in ['good','no','fear','mid']:
                 await ev("k=>{const s=campGet();lordScene(s,'wei',{say:mtLine(s,'wei',k),btns:'<button class=\"btn\" id=\"mX\">好</button>'})}",k); await pg.wait_for_timeout(700); seen.append(await ev(src))
