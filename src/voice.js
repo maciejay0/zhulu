@@ -124,8 +124,15 @@ function voTest() {
 function voAlt(name, arr) { let k = VO.idx[name]; if (k === undefined) k = Math.floor(Math.random() * arr.length); VO.idx[name] = (k + 1) % arr.length; return arr[k]; }
 function voCard(c, side, delay) {
   if (typeof VO_CARD === 'undefined' || !VO_CARD[c.name]) return;
-  const arr = VO_CARD[c.name]; let k = VO.idx[c.name]; if (k === undefined) k = Math.floor(Math.random() * arr.length); VO.idx[c.name] = (k + 1) % arr.length;
-  later(delay || 0, () => voSay(arr[k], c.name, side, false, 'card' + k));
+  // 四句里只轮录好的；全没录音时照旧轮前两句
+  const all = VO_CARD[c.name], idx = all.map((_, i) => i).filter(i => VO_PACK[c.name + '#card' + i]), arr = idx.length ? idx : [0, 1]; let k = VO.idx[c.name]; if (k === undefined) k = Math.floor(Math.random() * arr.length); k %= arr.length; VO.idx[c.name] = (k + 1) % arr.length;
+  later(delay || 0, () => voSay(all[arr[k]], c.name, side, false, 'card' + arr[k]));
+}
+// 赢下一局：场上最能说的那位武将欢呼一句；没有录好的就返回 false，换主公说
+function voCheer(side, delay) {
+  const g = UI.game; if (!g || typeof VO_CHEER === 'undefined' || (typeof TUT !== 'undefined' && TUT.on)) return false;
+  const on = (g.s.lastBoard || [])[side] || [], ok = on.filter(n => VO_CHEER[n] && VO_PACK[n + '#cheer'] && n !== g.leaderDef(side).name); if (!ok.length) return false;
+  const n = ok[Math.floor(Math.random() * ok.length)]; later(delay || 0, () => { if (UI.game === g) voSay(VO_CHEER[n], n, side, true, 'cheer'); }); return true;
 }
 function voLeader(name, kind, side, delay) {
   if (typeof VO_LEADER === 'undefined' || !VO_LEADER[name]) return;

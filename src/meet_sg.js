@@ -86,7 +86,7 @@ const MEET_PAIR = {
 };
 const LORD_AT = { 曹操: 52, 刘备: 51, 孙权: 51, 董卓: 40, 孟获: 48, 诸葛亮: 61, 马超: 57, 姜维: 48, 司马懿: 55, 孙策: 51, 孙坚: 49, 曹丕: 60, 袁绍: 53, 王允: 55 };  // 脸在图里的横向位置（%）
 function mtLine(st, f, k, v = {}) {  // 返回 { t 文字, v 录音键 }
-  const n = campLord(st, f).name; let s = (MEET[n] || {})[k] || '……', key = null;
+  const n = campLord(st, f).name; let s = (MEET[n] || {})[k] || '……', key = 'mt_' + k;  // 没有「#」的句子录音键是 mt_场合
   if (s[0] === '#') { key = s.slice(1); s = mtRec(n, key) || '……'; }
   return { t: s.replace(/\{(\w)\}/g, (_, x) => v[x] || ''), v: key };
 }
@@ -95,7 +95,7 @@ function mtRec(n, key) {
 }
 function mtHello(st, f) {  // 见面第一句：第一次见面、有旧事的、称臣的、怕你的、看你顺眼不顺眼的
   const n = campLord(st, f).name, me = campLead(st).name; st.met = st.met || {};
-  if (!st.met[n]) { st.met[n] = 1; const p = MEET_PAIR[n + '|' + me]; if (p) return { t: p }; const k = n === '马超' ? 'card0' : 'start'; return { t: mtRec(n, k) || '……', v: k }; }
+  if (!st.met[n]) { st.met[n] = 1; const p = MEET_PAIR[n + '|' + me]; if (p) return { t: p, v: 'mp_' + me }; const k = n === '马超' ? 'card0' : 'start'; return { t: mtRec(n, k) || '……', v: k }; }
   const r = st.rel[f] || 0; return mtLine(st, f, isVas(st, f) ? 'vas' : st.ally[f] || r >= 25 ? 'good' : threat(st, f) >= 30 ? 'fear' : r <= -25 ? 'cold' : 'mid');
 }
 // 每季之后：背盟、换了主公，也要当面来说
