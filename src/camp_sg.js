@@ -235,7 +235,7 @@ function campNew(fac, diff, scen, leader) {
   return st;
 }
 // v2.7 新字段：忠诚 loy、结义 sworn、太守 gov、伤员 injured、外交 rel/ally/feud、名士交情 friend、借兵 loan
-const CAMP_SAVE = 47;  // 存档小版本：存档结构一变就加一，读档时不等于它就整理一遍（campFix 可以重复跑）
+const CAMP_SAVE = 48;  // 存档小版本：存档结构一变就加一，读档时不等于它就整理一遍（campFix 可以重复跑）
 function campFix(st) {
   st.loy = st.loy || {}; st.sworn = st.sworn || []; st.gov = st.gov || {}; st.injured = st.injured || {};
   st.rel = st.rel || {}; st.ally = st.ally || {}; st.feud = st.feud || {}; st.friend = st.friend || {}; st.wed = st.wed || {};
@@ -255,6 +255,7 @@ function campFix(st) {
   if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
   st.ch = st.ch || []; st.famed = st.famed || {}; if (!AMB[st.leader]) st.leader = campLeadId(st);
   if (st.gov) for (const id in st.gov) if (st.owner[id] !== 'me') delete st.gov[id];
+  if (st.guided && st.sv && st.sv < 48 && st.q >= 1 && st.q <= 6) st.q++;  // v5.6：外交目标提到第 2 个，后面的顺移
   st.v = CAMP_VER; st.sv = CAMP_SAVE; return st;
 }
 function campMigrate(old) {  // 旧存档升级
@@ -281,6 +282,9 @@ const QUESTS = [
   { id: 'q1', t: '初战告捷', goal: '选中你的军团，攻下一座城', feat: null, topic: 'battle', reward: { gold: 5 },
     why: '征战的核心就是用军团攻城。每座城都有一位守将，打赢一局昆特牌（三局两胜）就能占下它。城名牌上的圆点是难度：绿易、黄中、红难，先挑绿的打。不想亲自打，战前面板里还有「军师代打」。',
     ok: st => st.stats.captured >= 1 },
+  { id: 'q8', t: '远交近攻', goal: '去见一位诸侯，和他说上话（点顶上的头像）', feat: 'dip', topic: 'dip', reward: { fame: 3 },
+    why: '四方诸侯不会只打你，你也可以拉拢他们：关系好的少来犯，<b>结盟</b>后不打你、还会帮你打别人、能借兵。「坐下来谈」可以自己摆条件，要价太高他会当场翻脸。',
+    ok: st => Object.keys(st.met || {}).length > 0 || Object.keys(st.rivals).some(f => (st.rel[f] || 0) >= 25 || st.ally[f]) },
   { id: 'q2', t: '招降名将', goal: '让一位名将加入你（攻城后选「招降」）', feat: 'army', topic: 'gens', reward: { fame: 2 },
     why: '打下城后，被俘的守将可以招降、斩首或释放。招降花名望，换来一位<b>名将</b>：每位名将都有自己的战斗加成（比如「近战排 +1」「对手少抽 1 张」）。名望不够就先释放（名望 +2），下次再招。',
     ok: st => st.gens.length >= 1 },
@@ -299,9 +303,6 @@ const QUESTS = [
   { id: 'q7', t: '整军经武', goal: '推行一项军略（「军略」）', feat: 'tech', topic: 'tech', reward: { gold: 6 },
     why: '<b>军略</b>是全局加成，以后每一场战斗都有效：练兵、强弩、器械让各排变强，斥候让对手不能调度，兵法让你多抽牌。',
     ok: st => Object.values(st.tech).some(v => v > 0) },
-  { id: 'q8', t: '远交近攻', goal: '和一位诸侯的关系达到「友善」（「外交」→ 送礼）', feat: 'dip', topic: 'dip', reward: { fame: 3 },
-    why: '四方诸侯不会只打你，你也可以拉拢他们：关系好的少来犯，<b>结盟</b>后不打你、还会帮你打别人、能借兵。但贪婪反复的诸侯可能背盟，联姻可以防。',
-    ok: st => Object.keys(st.rivals).some(f => (st.rel[f] || 0) >= 25 || st.ally[f]) },
   { id: 'q9', t: '礼贤下士', goal: '拜访一次在野名士（「名士」，地图上标「贤」的城附近）', feat: 'sch', topic: 'sch', reward: { fame: 2 },
     why: '隐士不会自己来。领地挨着他们的住处时，可以花政令登门拜访；交情满了，请他出山当名将，或者求他赐教一个好处。暂时够不着的话，可以先跳过这个目标。',
     ok: st => Object.values(st.friend).some(v => v === 'done' || v > 0) },

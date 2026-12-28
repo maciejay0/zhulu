@@ -6,7 +6,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         for n,(w,h) in {'phone':(390,780),'ipadP':(820,1180),'ipadF':(1148,720),'ipadS':(1148,676),'pc':(1440,900),'big':(1920,1080)}.items():
-            pg=await b.new_page(viewport={'width':w,'height':h},device_scale_factor=2 if w<1200 else 1); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:150])); await pg.goto(URL); ev=pg.evaluate; R={}
+            pg=await b.new_page(viewport={'width':w,'height':h},device_scale_factor=2 if w<1200 else 1); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:150])); await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); ev=pg.evaluate; R={}
             await pg.click('[data-go=setup]'); await pg.wait_for_timeout(300); await pg.screenshot(path=f'/tmp/su_{n}_normal.png'); await pg.click('#suBack')
             for f,L,c in [('shu','shu_liubei','c15'),('wei','wei_caocao','c13'),('qun','qun_yuanshao','c19'),('shu','shu_liubei','c19')]:
                 await ev("""([f,L,c])=>{localStorage.setItem('sg_camp_tut','1');const s=campNew(f,'normal','s208',L);s.owner[c]=null;for(const g of ['张飞','关羽','甘宁'])if(!s.gens.includes(g))s.gens.push(g);const u=campMyUnits(s)[0];u.gens=s.gens.slice(0,2);campPut(s);campGo(campBattle(s,'attack',c,null,u.id),1)}""",[f,L,c]); await pg.wait_for_timeout(250)

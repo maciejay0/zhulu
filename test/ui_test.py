@@ -8,7 +8,7 @@ async def main():
         errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
-        await pg.goto(URL); await pg.wait_for_timeout(300)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/1_menu.png')
         await pg.click('text=开始对战'); await pg.wait_for_timeout(200)
         E=__import__('os').environ
@@ -61,10 +61,10 @@ async def main():
                 elif await pg.locator('#mClose').count(): await pg.click('#mClose')
         print('steps',steps,'errors',errs[:5])
         # deck builder
-        await pg.goto(URL); await pg.click('text=组建牌组'); await pg.wait_for_timeout(200)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.click('text=组建牌组'); await pg.wait_for_timeout(200)
         await pg.screenshot(path='shots/8_deck.png')
         await pg.click('[data-go=menu] >> nth=0') if False else None
-        await pg.goto(URL); await pg.click('#menu [data-go=rules]'); await pg.wait_for_timeout(200)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.click('#menu [data-go=rules]'); await pg.wait_for_timeout(200)
         await pg.screenshot(path='shots/6_rules.png')
         print('errors total',len(errs))
         await b.close()

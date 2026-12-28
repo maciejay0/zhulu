@@ -10,7 +10,7 @@ async def main():
             async def shot(x):
                 await pg.wait_for_timeout(350); await pg.screenshot(path=f'/tmp/v46_{n}_{x}.png')
                 if await ev("[...document.querySelectorAll('#modal .mbox, #modal .mbox *, #cySide *, #cyGoalW *, #cyPan *, #cyPal .cytab *')].filter(e=>e.offsetParent&&!e.closest('svg')&&!e.closest('.pbrow')&&!e.closest('.cytab')&&e.getBoundingClientRect().right>innerWidth+1).length"): over.append(x)
-            await pg.goto(URL); await pg.wait_for_timeout(500)
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500)
             await ev("""{localStorage.setItem('sg_camp_tut','1');const s=campNew('wei','normal','s190','wei_caocao');s.cid='t9';s.gold=60;s.grain=30;['张辽','郭嘉','荀彧'].forEach(g=>gainGen(s,g,'',60));tipMark(s,'bigcity');campPut(s)}""")
             await pg.click('.chalbtn'); await pg.wait_for_timeout(500); await pg.click('#chal .r-grain'); await shot('food'); assert await ev("!!document.querySelector('.fd2')"); await pg.click('#fG'); await pg.wait_for_timeout(1500)
             assert await ev("CY.on&&CY.tool==='field'"),'账本没带到开垦'; await shot('tool')

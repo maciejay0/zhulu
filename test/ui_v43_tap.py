@@ -7,7 +7,7 @@ async def main():
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         for name,w,h in [('phone',390,780),('ipad',1180,820)]:
             cx=await b.new_context(viewport={'width':w,'height':h},has_touch=True); pg=await cx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:120])); ev=pg.evaluate
-            await pg.goto(URL); await pg.wait_for_timeout(500)
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500)
             for scen,fac,id in [('s190','wei','h_wei'),('s219','wu','h_wu')]:
                 await ev(f"""{{localStorage.setItem('sg_camp_tut','1');const s=campNew('{fac}','normal','{scen}');s.gold=600;s.grain=300;s.cid='t'+'{fac}';const id='{id}';for(let t=0;t<12;t++){{s.gold+=40;for(let k=0;k<4;k++)coreAuto(s,id,0);if(t%4==3)coreOpen(s,id);coreLife(s,id,Math.random,[]);s.turn++}}s.turn=1;campPut(s);tipMark(s,'bigcity');renderChal();campCityModal(campGet(),id)}}"""); await pg.wait_for_timeout(1200)
                 r=await ev("""(async()=>{const seen={},bad=[],wait=()=>new Promise(r=>setTimeout(r,60));const chk=k=>{try{cyDraw()}catch(e){bad.push(k+': '+e.message)}};

@@ -106,6 +106,7 @@
 <p><img src="docs/campaign-start.jpg" width="640" alt="逐鹿天下开局：选剧本与势力"></p>
 
 ### 其他
+- **序幕**（约三分钟）：第一次打开只有一个「开始」。你是刘备，曹操来谈条件，再去定军山打一局，黄忠归队，接着就能玩这一局征战。
 - **新手教程**：8 课「经典战役」，依次是桃园结义、长坂坡、群英会、借东风、赤壁、黄巾之乱、挟天子、七擒孟获，覆盖全部规则。
 - **组建牌组**：单位至少 22 张，计策最多 10 张；可以一键套用现成套路。
 - **界面**：手机、平板、电脑自动适配。所有弹窗都能用右上角 ✕、点遮罩、Esc 或手机返回键退出；对战中左上角有「‹ 退出」。
@@ -128,7 +129,7 @@
 
 ```
 src/        源码（data_sg.js 三国数据、engine.js 规则与 AI、ui.js 界面、ui_camp.js 和 ui_camp4.js 征战界面、map_sg.js 征战地图、
-            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、meet_sg.js 会面台词、room_sg.js 士气与屋内闲谈、who_sg.js 解围与名将归属、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
+            camp_sg.js 和 camp4_sg.js 征战逻辑、famed_sg.js 名场面残局、hist_sg.js 史实大战牌组、city5_sg.js 和 ui_city5.js 重镇与委托、icons_sg.js 图标、chal_sg.js 城池与守将、fx.js 特效、voice*.js 语音、sfx.js 音效、lessons_sg.js 教程、life_sg.js 名将生死、pact_sg.js 外交与密使、meet_sg.js 会面台词、room_sg.js 士气与屋内闲谈、who_sg.js 解围与名将归属、ui_pro.js 序幕与反馈、mini_sg.js 和 ui_mgart.js 小游戏、web_pwa.js 和 web_sw.js 网页版的后台下载与离线）
 art/        立绘生成器（portraits.json 内嵌进游戏）、背景图、地图插画 spr/、城景插画 city/、工笔卡面 people/、小游戏素材 mini/、字体 font/
 vo/         台词表、配音包 vo_pack.json、处理脚本（v34/ 是主公配音的台词、AI Studio 自动化脚本和切句脚本）
 test/       Node 规则 / AI 模拟和 Playwright 界面测试；shots.py 重拍这里用的截图

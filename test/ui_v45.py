@@ -10,7 +10,7 @@ async def main():
             async def shot(x):
                 await pg.wait_for_timeout(300); await pg.screenshot(path=f'/tmp/v45_{n}_{x}.png')
                 if await ev("[...document.querySelectorAll('#modal .mbox, #modal .mbox *, #cySide *, #cyOut, .mgtop *')].filter(e=>e.offsetParent&&!e.closest('svg')&&!e.closest('.pbrow')&&e.getBoundingClientRect().right>innerWidth+1).length"): over.append(x)
-            await pg.goto(URL); await pg.wait_for_timeout(500)
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500)
             await ev("""{localStorage.setItem('sg_camp_tut','1');const s=campNew('wei','normal','s190','wei_caocao');s.cid='t9';s.gold=100;s.grain=60;s.fame=9;['张辽','郭嘉','荀彧'].forEach(g=>gainGen(s,g,'',60));tipMark(s,'bigcity');campPut(s)}""")
             await pg.click('.chalbtn'); await pg.wait_for_timeout(500); await ev("campCityModal(campGet(),'h_wei')"); await pg.wait_for_timeout(1200)
             assert await ev("outLive().length")>=1; await ev("CY.spd=0"); await pg.click('#cyOut'); await pg.wait_for_timeout(1000); assert await ev("!!document.querySelector('#oG')"),'没打开城外'; await shot('out'); await pg.click('#mX'); await shot('map')

@@ -8,7 +8,7 @@ async def main():
         for n,(w,h) in {'phone':(390,780),'pc':(1440,900)}.items():
             pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); ev=pg.evaluate
             async def shot(x): await pg.wait_for_timeout(250); await pg.screenshot(path=f'/tmp/v42_{n}_{x}.png')
-            await pg.goto(URL); await pg.wait_for_timeout(500); await ev("localStorage.setItem('sg_camp_tut','1')")
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500); await ev("localStorage.setItem('sg_camp_tut','1')")
             await ev("{const s=campNew('wei','normal','s190','wei_caocao');s.cid='t';s.gold=200;s.fame=12;s.grain=90;['张辽','郭嘉','荀彧'].forEach(g=>gainGen(s,g,'',80));s.acts.orders=20;campPut(s);}")
             await pg.click('.chalbtn'); await pg.wait_for_timeout(600); await ev("tipMark(campGet(),'bigcity');campCityModal(campGet(),'h_wei')"); await pg.wait_for_timeout(300); await ev("closeModal()")
             await ev("{const s=CY.st;s.core.h_wei.q={id:'case',till:99,d:caseMake(Math.random)};campPut(s);cyRe()}")

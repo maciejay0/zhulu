@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':390,'height':780}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto('file://'+__import__('os').environ.get('HTML','/home/claude/rift/dist/sanguo-zhulu.html')); await pg.wait_for_timeout(300)
+        await pg.goto('file://'+__import__('os').environ.get('HTML','/home/claude/rift/dist/sanguo-zhulu.html')); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(300)
         await pg.evaluate("localStorage.removeItem('sg_camp2'); localStorage.removeItem('sg_camp_tut')")
         await pg.click('.chalbtn'); await pg.wait_for_timeout(300)
         await pg.click('[data-cf=shu]'); await pg.click('[data-cd=normal]'); await pg.wait_for_timeout(2600)

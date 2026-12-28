@@ -6,7 +6,7 @@ async def main():
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         for name,(w,h) in SIZES.items():
             pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-            await pg.goto('file:///home/claude/rift/dist/sanguo-zhulu.html'); await pg.wait_for_timeout(400)
+            await pg.goto('file:///home/claude/rift/dist/sanguo-zhulu.html'); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(400)
             await pg.evaluate("localStorage.setItem('sg_camp_tut','1'); const s=campNew('shu','normal','s208'); campPut(s)")
             await pg.screenshot(path=f'/tmp/z_{name}_menu.png')
             await pg.click('.chalbtn'); await pg.wait_for_timeout(700)

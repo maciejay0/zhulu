@@ -6,7 +6,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=document-user-activation-required'])
         pg=await b.new_page(viewport={'width':390,'height':780},has_touch=False); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(400)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(400)
         await pg.evaluate("window.__s=[]; const o=sfx; sfx=function(n,d){__s.push(n);return o(n,d)}; window.__v=[]; const ov=voPlay; voPlay=function(it){__v.push([it.who,Date.now()]);return ov(it)}; 0")
         await pg.click('text=开始对战'); await pg.click('[data-me=shu]'); await pg.click('[data-deck=shu_wuhu]'); await pg.click('#suGo'); await pg.wait_for_timeout(300); await pg.click('#mDone')
         await pg.wait_for_timeout(2600)

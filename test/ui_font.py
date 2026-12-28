@@ -13,7 +13,7 @@ async def main():
             async def shot(x,ms=400):
                 await pg.wait_for_timeout(ms); await pg.screenshot(path=f'/tmp/ft_{n}_{x}.png')
                 t=await ev(f"[...document.querySelectorAll('{SEL}')].map(e=>e.firstChild&&e.firstChild.nodeType===3?e.firstChild.data:'').join('')"); miss.update(c for c in t if '\u4e00'<=c<='\u9fff' and c not in HAVE)
-            await pg.goto(URL); await pg.wait_for_timeout(900); assert await ev("ST.f===1&&document.fonts.check('40px \"Zhulu Brush\"','魏')"); await shot('menu')
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(900); assert await ev("ST.f===1&&document.fonts.check('40px \"Zhulu Brush\"','魏')"); await shot('menu')
             await pg.click('#menu [data-go=setup]'); await pg.wait_for_timeout(400); await ev("document.querySelector('#suOpp').scrollIntoView({block:'center'})"); await shot('setup')
             fam=lambda:ev("getComputedStyle(document.querySelector('#suOpp .fe')).fontFamily"); assert 'Zhulu Brush' in await fam()
             await ev("styleModal()"); await shot('modal'); await pg.click('[data-st=f0]'); await pg.click('#mX'); assert 'Zhulu' not in await fam(); await shot('setup0'); await ev("document.querySelector('#suBack').click()"); await shot('menu0')
@@ -24,6 +24,6 @@ async def main():
             await ev("modal('<div class=\"big-result\" style=\"color:#ffd257\">天下归一</div><div class=\"btns\"><button class=\"btn\" id=\"mX\">好</button></div>')"); await shot('result')
             print('✓' if not errs and not miss else '✗',n,'缺字',''.join(miss),errs[:3]); await cx.close()
         # 所有人名、城名都要有字
-        pg=await b.new_page(); await pg.goto(URL); t=await pg.evaluate("[...CARDS.map(c=>c.name),...Object.values(LEADER_BY_ID).map(l=>l.name),...CHAL.map(c=>c.place),...Object.keys(STATS),...CHAL.map(c=>campCityName(c.id)),...Object.values(HIST).map(h=>h.name)].join('')")
+        pg=await b.new_page(); await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); t=await pg.evaluate("[...CARDS.map(c=>c.name),...Object.values(LEADER_BY_ID).map(l=>l.name),...CHAL.map(c=>c.place),...Object.keys(STATS),...CHAL.map(c=>campCityName(c.id)),...Object.values(HIST).map(h=>h.name)].join('')")
         print('名字缺字',''.join(sorted({c for c in t if '\u4e00'<=c<='\u9fff' and c not in HAVE}))); await b.close()
 asyncio.run(main())

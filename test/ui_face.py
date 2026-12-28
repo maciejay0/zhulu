@@ -6,7 +6,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         for n,(w,h) in {'phone':(390,780),'ipad':(1180,820)}.items():
-            pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); await pg.goto(URL); ev=pg.evaluate; ok=[]
+            pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); ev=pg.evaluate; ok=[]
             await ev("()=>{localStorage.setItem('sg_camp_tut','1');const s=campNew('shu','normal','s208','shu_liubei');s.met={曹操:1};s.rel.wei=0;s.gold=60;campPut(s)}")
             src="document.querySelector('.mtart img:last-of-type').src"
             await ev("campDipModal(campGet(),'wei')"); await pg.wait_for_timeout(300); base=await ev(src); await pg.click('[data-dk=gift]'); await pg.wait_for_timeout(700)

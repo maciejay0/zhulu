@@ -8,7 +8,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         async def new(w,h,touch=False):
-            cx=await b.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=2 if w<800 else 1.5); pg=await cx.new_page(); await pg.goto(URL); await pg.evaluate("localStorage.setItem('sg_camp_tut','1')"); await pg.reload(); await pg.wait_for_timeout(1500); return pg
+            cx=await b.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=2 if w<800 else 1.5); pg=await cx.new_page(); await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.evaluate("localStorage.setItem('sg_camp_tut','1')"); await pg.reload(); await pg.wait_for_timeout(1500); return pg
         async def snap(pg,n,w=1280,ms=500): await pg.wait_for_timeout(ms); im=Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); P[n]=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS); P[n].save(D/f'{n}.jpg',quality=84,optimize=True); print(n,P[n].size)
         CAMP="""{const s=campNew('shu','normal','s208','shu_zhuge');s.cid='t9';s.turn=6;s.gold=80;s.grain=60;s.fame=12;['马良','黄月英','黄忠','马超'].forEach(g=>gainGen(s,g,'',80));for(const id of ['c10','c11','k06'])if(s.owner[id]!=='me')s.owner[id]='me';s.units.push({id:'u'+(++s.uid),side:'me',at:'c10',gens:['黄忠','马超'],hp:3,mv:1,acted:false});tipMark(s,'bigcity');campPut(s)}"""
         BOARD="""{UI.camp=null;UI.setup.chal=null;UI.setup.me='shu';UI.setup.opp='wei';UI.setup.deck='custom';SAVE.decks.shu.leader='shu_liubei';startGame()}"""

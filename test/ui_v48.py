@@ -8,7 +8,7 @@ async def main():
         for n,(w,h,touch,ds) in {'pc':(1440,900,False,1),'phone':(390,780,True,2)}.items():
             cx=await b.new_context(viewport={'width':w,'height':h},has_touch=touch,device_scale_factor=ds); pg=await cx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); ev=pg.evaluate
             shot=lambda x: pg.screenshot(path=f'/tmp/v48_{n}_{x}.png')
-            await pg.goto(URL); await pg.wait_for_timeout(500)
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500)
             await ev("""{localStorage.setItem('sg_camp_tut','1');const s=campNew('wei','normal','s190','wei_caocao');s.cid='t8';s.gold=900;s.grain=600;['张辽','郭嘉','荀彧'].forEach(g=>gainGen(s,g,'',60));tipMark(s,'bigcity');s.turn=5;
               for(let i=0;i<60;i++){const C=s.core.h_wei;C.used=0;C.u=0;if(i%9===0)coreOpen(s,'h_wei');coreAuto(s,'h_wei',0);s.gold=900;s.grain=600}
               for(let i=0;i<16;i++)corePerson(s,'h_wei',i%2);coreJobs(s.core.h_wei);for(let i=0;i<4;i++){s.core.h_wei.fo=0;fieldAuto(s,'h_wei',6)};campPut(s)}""")

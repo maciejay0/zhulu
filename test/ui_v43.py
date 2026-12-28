@@ -14,7 +14,7 @@ async def main():
                 if touch: await pg.touchscreen.tap(q[0],q[1])
                 else: await pg.mouse.move(q[0],q[1]); await pg.mouse.click(q[0],q[1])
                 await pg.wait_for_timeout(80)
-            await pg.goto(URL); await pg.wait_for_timeout(500)
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500)
             # 旧存档（九宫格）迁移
             old=await ev("(()=>{localStorage.setItem('sg_camp_tut','1');const s=campNew('wei','normal','s190','wei_caocao');s.core={h_wei:{p:[{f:'field',o:1,b:'farm',l:2},{f:null,o:1,b:'market',l:1},{f:null,o:1,b:'special',l:1},{f:null,o:1,b:null,l:0},{f:null,o:1,b:'hall',l:1},{f:null,o:1,b:'tavern',l:1},{f:null,o:0,b:null,l:0},{f:null,o:0,b:null,l:0},{f:null,o:0,b:null,l:0}],q:null}};delete s.ch;delete s.sv;campPut(s);const t=campGet();return t.core.h_wei.b.map(b=>b.k+b.l).join()})()"); assert 'farm2' in old and 'special1' in old and 'tavern1' in old,old
             await ev("{const s=campNew('wei','normal','s190','wei_caocao');s.cid='t'+Date.now();s.gold=300;s.grain=120;s.fame=9;['张辽','郭嘉','荀彧'].forEach(g=>gainGen(s,g,'',60));campPut(s);}")

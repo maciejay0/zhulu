@@ -6,7 +6,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         for n,(w,h) in {'phone':(390,780),'ipad':(1148,720)}.items():
-            pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); await pg.goto(URL); ev=pg.evaluate; ok=[]
+            pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); ev=pg.evaluate; ok=[]
             await pg.click('[data-go=setup]'); ok.append(('四档难度',await ev("document.querySelectorAll('#suDiff .dl').length")==4)); await pg.click('[data-me=shu]'); ok.append(('默认五虎',await ev("UI.setup.deck")=='shu_wuhu')); await pg.screenshot(path=f'/tmp/hp_{n}_0.png')
             ok.append(('改过就用自己的',await ev("()=>{const d=SAVE.decks.wu.cards,k=Object.keys(d)[0],v=d[k];delete d[k];const r=bestDeck('wu');d[k]=v;return r}")=='custom')); await pg.click('#suBack')
             r=await ev("""()=>{localStorage.setItem('sg_camp_tut','1');const s=campNew('shu','normal','s208','shu_liubei');const f=s.units.find(u=>u.side==='wei');const B=campBattle(s,'defense',CAPITALS.shu.id,'wei',f.id);return [B.faction,B.title,B.level,B.rules.join('|')]}"""); ok.append(('都城守战 '+r[1],r[0]=='wei' and '曹魏' in r[1]))
