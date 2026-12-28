@@ -1435,6 +1435,8 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .losscard{text-align:left;margin:8px 0;padding:10px 12px;border-radius:9px;background:rgba(120,40,30,.22);border:1px solid rgba(255,140,110,.35)}.losscard b{color:#ffb79a;font-size:15px}.losscard p{margin:5px 0;font-size:13.5px;line-height:1.5}.losscard .up{color:#ffe08a}.losscard .btn{margin-top:4px}
 #suDiff.diffs{grid-template-columns:repeat(2,1fr)}@media(min-width:760px){#suDiff.diffs{grid-template-columns:repeat(4,1fr)}}
 .dk{grid-template-columns:auto auto 1fr}.dk small{grid-column:1/-1}.dk .rec{justify-self:start;font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;letter-spacing:0}
+
+.mtart img.mtnew{position:absolute;inset:0;animation:mtface .36s ease-out both,mtbreath 9s ease-in-out infinite alternate}@keyframes mtface{from{opacity:0}}@media(prefers-reduced-motion:reduce){.mtart img.mtnew{animation:none}}
 </style>
 </head>
 <body>
@@ -6089,17 +6091,20 @@ const MEET_PAIR = {
   '袁绍|刘备': '玄德，当年你来投奔，我可是出城二百里相迎！', '刘备|诸葛亮': '先生……备又来叨扰了。', '孙权|诸葛亮': '先生当年舌战群儒，孤到现在还记得。',
 };
 const LORD_AT = { 曹操: 52, 刘备: 51, 孙权: 51, 董卓: 40, 孟获: 48, 诸葛亮: 61, 马超: 57, 姜维: 48, 司马懿: 55, 孙策: 51, 孙坚: 49, 曹丕: 60, 袁绍: 53, 王允: 55 };  // 脸在图里的横向位置（%）
+// 神情：每句话配平、喜、怒、忧一张脸。art/lord/名字_喜.webp 这样放图；没有图的神情用原来那张
+const MT_FACE = { good: '喜', ok: '喜', done: '喜', gift: '喜', wed: '喜', ally: '喜', trade: '喜', cold: '怒', no: '怒', fail: '怒', war: '怒', demand: '怒', claim: '怒', caught: '怒', rebel: '怒', betray: '怒', hz: '怒', fear: '忧', vas: '忧', sue: '忧', submit: '忧', aid: '忧', tribute: '忧' };  // 其余是平
+const MP_FACE = { '曹操|刘备': '喜', '孙权|刘备': '喜', '刘备|孙权': '喜', '曹操|孙权': '喜', '曹操|袁绍': '喜', '袁绍|曹操': '喜', '孟获|诸葛亮': '喜', '马超|曹操': '怒', '孙坚|董卓': '怒', '董卓|孙坚': '怒', '董卓|曹操': '怒' };
 function mtLine(st, f, k, v = {}) {  // 返回 { t 文字, v 录音键 }
   const n = campLord(st, f).name; let s = (MEET[n] || {})[k] || '……', key = 'mt_' + k;  // 没有「#」的句子录音键是 mt_场合
   if (s[0] === '#') { key = s.slice(1); s = mtRec(n, key) || '……'; }
-  return { t: s.replace(/\{(\w)\}/g, (_, x) => v[x] || ''), v: key };
+  return { t: s.replace(/\{(\w)\}/g, (_, x) => v[x] || ''), v: key, m: MT_FACE[k] || '平' };
 }
 function mtRec(n, key) {
   const L = VO_LEADER[n], X = VO_LEADER_X[n] || {}, m = /^(skill|card)(\d)$/.exec(key); if (m) return m[1] === 'card' ? (VO_CARD[n] || [])[+m[2]] : L && L.skill[+m[2]]; return (L && L[key]) || X[key];
 }
 function mtHello(st, f) {  // 见面第一句：第一次见面、有旧事的、称臣的、怕你的、看你顺眼不顺眼的
   const n = campLord(st, f).name, me = campLead(st).name; st.met = st.met || {};
-  if (!st.met[n]) { st.met[n] = 1; const p = MEET_PAIR[n + '|' + me]; if (p) return { t: p, v: 'mp_' + me }; const k = n === '马超' ? 'card0' : 'start'; return { t: mtRec(n, k) || '……', v: k }; }
+  if (!st.met[n]) { st.met[n] = 1; const p = MEET_PAIR[n + '|' + me]; if (p) return { t: p, v: 'mp_' + me, m: MP_FACE[n + '|' + me] || '平' }; const k = n === '马超' ? 'card0' : 'start'; return { t: mtRec(n, k) || '……', v: k }; }
   const r = st.rel[f] || 0; return mtLine(st, f, isVas(st, f) ? 'vas' : st.ally[f] || r >= 25 ? 'good' : threat(st, f) >= 30 ? 'fear' : r <= -25 ? 'cold' : 'mid');
 }
 // 每季之后：背盟、换了主公，也要当面来说
@@ -9271,14 +9276,21 @@ function pcGraph(st, sel) {  // 五家关系图：你在下面，四国围成一
   return `<svg class="pcg" viewBox="0 0 360 218">${L.map(l => l[0]).join('')}${L.map(l => l[1]).join('')}${F.map(f => node(f, pcLord(st, f), FACTIONS[f].color[0], rivalAlive(st, f))).join('')}${node('me', campLead(st).name, FACTIONS[st.fac].color[0], 1)}</svg>`;
 }
 // ---------- v5.3 会面：对方当时的主公占满全屏，对话写在下面 ----------
-const mtArt = n => { const L = typeof LORD_ART !== 'undefined' ? LORD_ART : {}, k = ST.p ? n : n + '_o'; if (!L[k]) return ART[n]; UI.mtU = UI.mtU || {}; return UI.mtU[k] = UI.mtU[k] || dataToURL(L[k]); };
+const mtArt = (n, m) => { const L = typeof LORD_ART !== 'undefined' ? LORD_ART : {}, k = !ST.p ? n + '_o' : m && L[n + '_' + m] ? n + '_' + m : n; if (!L[k]) return ART[n]; UI.mtU = UI.mtU || {}; return UI.mtU[k] = UI.mtU[k] || dataToURL(L[k]); };
 function mtVoice(n, key) {  // 有录音的那句就出声
   const k = n + '#' + key; if (VO.cur && VO.cur.item.mt) voStop(); if (!key || !VO.on || !VO_PACK[k]) return; VO.q = []; voPlay({ key: k, text: '', who: n, side: 1, prio: true, mt: 1 });
+}
+// 话变了脸也变：新表情淡入盖上去，旧的随后拿掉
+function mtFace(b, n, m) {
+  const u = mtArt(n, m), box = b.querySelector('.mtart'), cur = box && box.querySelector('img:last-of-type'); if (!cur || cur.getAttribute('src') === u) return;
+  const im = cur.cloneNode(); im.src = u; im.className = 'mtnew'; const go = () => { if (!cur.isConnected) return; box.append(im); b.querySelector('.mtbg').style.backgroundImage = `url(${u})`; setTimeout(() => { box.querySelectorAll('img').forEach(x => { if (x !== box.querySelector('img:last-of-type')) x.remove(); }); }, 420); };
+  im.decode ? im.decode().then(go, go) : go();
 }
 // o = { say:{t,v}, mood:'ok|hm|no', hd 小标题, info 名字下面一行, body, btns, cls }
 function lordScene(st, f, o) {
   const n = pcLord(st, f), F = FACTIONS[f], id = n + ST.p, old = document.querySelector('#modal .mbox'), same = modalOpen() && old.classList.contains('meet') && old.dataset.who === id; let b = old; codexMeet(n);
-  if (!same) { UI.mtSay = null; const u = mtArt(n); b = modal(`<div class="mtbgw"><div class="mtbg" style="background-image:url(${u})"></div></div><div class="mtart ${ST.p ? '' : 'ink'}"><img src="${u}" alt="${n}" style="object-position:${LORD_AT[n] || 50}% 12%"></div><div class="mtglow"></div><div class="mtui"></div>`); b.classList.add('meet'); b.dataset.who = id; }
+  if (!same) { UI.mtSay = null; const u = mtArt(n, o.say && o.say.m); b = modal(`<div class="mtbgw"><div class="mtbg" style="background-image:url(${u})"></div></div><div class="mtart ${ST.p ? '' : 'ink'}"><img src="${u}" alt="${n}" style="object-position:${LORD_AT[n] || 50}% 12%"></div><div class="mtglow"></div><div class="mtui"></div>`); b.classList.add('meet'); b.dataset.who = id; }
+  if (same && o.say && o.say.m) mtFace(b, n, o.say.m);
   b.style.setProperty('--c1', F.color[0]); b.style.setProperty('--ac', F.accent); b.dataset.mood = o.mood || ''; const say = o.say && o.say.t, fresh = say && UI.mtSay !== say, y = same && !fresh ? b.querySelector('.mtui').scrollTop : 0;
   b.querySelector('.mtui').innerHTML = `<div class="mtnm" data-noico><i>${F.name || F.full}</i><b>${n}</b><small>${o.info || ''}</small></div>${o.hd ? `<div class="mthd" data-noico>${o.hd}</div>` : ''}${say ? `<div class="mtsay ${fresh ? 'typing' : ''}" data-noico aria-label="${say}">${[...say].map((c, i) => `<i style="animation-delay:${i * 34}ms">${c}</i>`).join('')}</div>` : ''}<div class="mtbody">${o.body || ''}</div><div class="mtbtns">${o.btns || ''}</div>`;
   const ui = b.querySelector('.mtui'); iconize(ui); ui.scrollTop = y; { const c = b.querySelector('.mclose'); if (c) c.remove(); } if (ui.querySelector(CANCEL_SEL)) b.insertAdjacentHTML('afterbegin', '<button class="mclose" aria-label="关闭" title="关闭（Esc）">✕</button>');
