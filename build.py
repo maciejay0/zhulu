@@ -13,7 +13,7 @@ def page(web):
         return 'a/'+n
     def fromdata(d,pri): m=re.match(r'data:[a-z]+/([a-z0-9]+)[^,]*,',d); return asset(base64.b64decode(d[m.end():]),m.group(1),pri)
     def table(var,folder,pri): return f'const {var} = '+json.dumps({f.stem:asset(f.read_bytes(),'webp',pri(f.stem) if callable(pri) else pri) for f in sorted((A/folder).glob('*.webp'))},ensure_ascii=False)+';'
-    old=json.loads((A/'portraits.json').read_text()); vo=json.loads(pathlib.Path('vo/vo_pack.json').read_text())
+    old=json.loads((A/'portraits.json').read_text()); lite=pathlib.Path('vo/vo_pack_lite.json'); vo=json.loads((lite if not web and lite.exists() else pathlib.Path('vo/vo_pack.json')).read_text())  # 单文件用 16k 小体积录音（vo/v55/lite.py 生成），超过 30 MB 有的预览打不开
     P=[f"const {v} = '{asset((A/(f+'.jpg')).read_bytes(),'jpg',0)}';" for f,v in [('menubg','MENU_BG'),('campbg','CAMP_BG'),('campend','CAMP_END'),('silk','MAP_SILK')]]
     P+=[table('MAP_SPR','spr',2),table('PEOPLE_ART','people',lambda n:1 if n.endswith('_f') else 2),table('CITY_SPR','city',3),table('MINI_SPR','mini',3),table('LORD_ART','lord',lambda n:7 if n.endswith('_o') else 4),table('ROOM_ART','room',4),'const BRUSH_FONT = 1;']
     P.append((s/'art_sg.js').read_text().replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+json.dumps({k:fromdata(v,6) for k,v in old.items()},ensure_ascii=False)+' /*ART_END*/'))
