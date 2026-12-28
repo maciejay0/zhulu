@@ -1454,6 +1454,33 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
   .theme-sg #game .rcards .card .seals{left:4px;right:auto}
 }
 @media (min-width:1300px) and (min-height:860px) and (orientation:landscape) and (min-aspect-ratio:3/2){.theme-sg #game{--hh:172px}}
+
+/* ===== v5.6.1 手机：屏幕小，先放关键信息 ===== */
+@media (max-width:759px){
+  /* 地图：目标收成一枚小签，和诸侯头像并排；军师条变矮；没选军团时底下不占地方 */
+  .cvlead .wd{display:none}
+  .cv .cvquest{top:86px;left:6px;right:auto;bottom:auto;width:calc(100% - 214px);max-width:none;min-height:0;padding:5px 9px}.cv .cvquest span{display:none}.cv .cvquest i{font-size:10px}.cv .cvquest b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cvadv{top:139px}.cvadv .advbar{padding:3px 6px}.advbar img,.advbar .noimg{width:26px;height:30px}.advbar span{font-size:13px;line-height:1.3}.advbar em{padding:5px 8px;font-size:12px}
+  .cv .cvnote{top:180px}
+  .cvunit .ubar.empty{display:none}
+  .cvunit{right:92px;bottom:64px}.ubar{gap:7px;padding:5px 6px}.ubar .uface{width:34px;height:42px}.ubar .ugens,.ubar .uhint{display:none}.uinfo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.ubar .ubtn{display:flex;gap:4px}
+  .cvleft{bottom:6px}.md span{flex-direction:row;gap:2px;margin-top:2px;padding:0 4px;border-radius:7px;background:rgba(26,16,9,.82);font-size:10.5px;line-height:15px;white-space:nowrap}.md small{font-size:9.5px}
+  /* 对战：场上的牌加宽，手牌叠放全露出来 */
+  .theme-sg #game .rcards .card{--w:calc(var(--h)*.95)}.theme-sg #game .rcards .card .seals{left:3px;right:auto}
+  .theme-sg #hand{overflow-y:hidden}.theme-sg #hand .card{flex:none}.theme-sg #hand.tight .card{box-shadow:-3px 0 7px rgba(0,0,0,.55)}.theme-sg #hand .card.sel{z-index:5}
+  /* 弹窗：军师指点一行，选阵营的画矮一点 */
+  .ctip{padding:6px 8px;gap:8px}.ctip img{width:30px;height:36px}.ctip b{font-size:12px}.ctip p{margin:0;font-size:13.5px;line-height:1.35}
+  .fcards.five .fimg{aspect-ratio:16/11}
+}
+/* 会面：手机上按钮和条件收紧，「他给你、你给他、停战」一屏看全 */
+@media (max-width:759px) and (max-height:760px){
+  .mtart{height:62%}.mtui{max-height:74%;padding-top:44px}.ft-brush .mtnm>b,.mtnm>b{font-size:32px}.mtsay{font-size:16.5px;line-height:1.4;padding:7px 11px;margin:5px 0 7px;min-height:0}
+  .mtui .sub{margin:3px 0 2px;font-size:13px}.pccs{gap:5px;margin:2px 0 4px}.pcc{min-height:31px;padding:2px 8px;font-size:13px;gap:4px}.pcc .ico{width:15px;height:15px}.pcmood{margin-top:3px;padding:3px 9px;font-size:13px}.pcwhy{display:none}
+  .mtui .pcgo{padding:7px 10px}.mtbtns{padding-top:6px}.mtbtns .btn{padding-top:9px;padding-bottom:9px}
+}
+@media (max-width:759px) and (max-height:760px){ .meet:has(.pccs) .mtart{height:43%} .meet:has(.pccs) .mtui{max-height:72%;padding-top:30px;background:linear-gradient(transparent,#17100ae6 34px,#17100af8 70px)} }
+@media (max-width:759px) and (max-height:620px){ .mtart{height:46%} }
+@media (max-width:759px){ .theme-sg #hand.tight .card .nm{text-align:left;padding-left:3px} }
 </style>
 </head>
 <body>
@@ -1479,7 +1506,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.6</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.6.1</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -1499,7 +1526,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 
   <section id="lessons" class="screen">
     <div class="shead"><button class="btn sm" data-go="menu">‹ 返回</button><h2>经典战役 · 新手教程</h2><span id="lProg"></span></div>
-    <div class="sbody"><p class="lintro">每一课重现一场三国名战，手把手教一组规则。从上往下学完全部 7 课，就掌握了游戏的所有机制。</p><div id="lList"></div></div>
+    <div class="sbody"><p class="lintro">一课一场名战，从上往下学。</p><div id="lList"></div></div>
   </section>
 
   <section id="chal" class="screen">
@@ -2664,7 +2691,13 @@ function renderHand() {
   const el = $('#hand');
   const tu = TUT.cur && TUT.cur.card ? sortHand(P.hand).find(c => c.name === TUT.cur.card) : null;
   el.innerHTML = P.hand.length ? sortHand(P.hand).map(c => cardHTML(c, 'big', (UI.sel === c.uid ? ' sel' : '') + (tu === c && UI.sel !== c.uid ? ' tut' : ''))).join('') : '<div class="empty">没有手牌了</div>';
+  layoutHand();
   if (tu) { const e = el.querySelector('.card.tut'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+}
+// 手机：手牌叠起来，一眼看全；实在太多才需要滑
+function layoutHand() {
+  const el = $('#hand'), cs = el ? [...el.querySelectorAll('.card')] : [], n = cs.length; if (!n || !el.clientWidth) return; const cw = cs[0].offsetWidth, W = el.clientWidth - 12, step = innerWidth < 760 && n > 1 ? Math.max(33, (W - cw) / (n - 1)) : 1e4;
+  el.classList.toggle('tight', step < cw); cs.forEach((c, k) => c.style.marginLeft = k && step < cw + 5 ? step - cw - 5 + 'px' : '');
 }
 function renderTip() {
   const g = UI.game, el = $('#tip');
@@ -2684,7 +2717,7 @@ function renderTip() {
   }
   if (!txt) {
     if (g.s.over) txt = '对局结束';
-    else if (myTurn()) txt = g.P(0).hand.length ? '你的回合：点一张手牌，或直接往上拖到排里' : '你的回合：可发动领袖或放弃';
+    else if (myTurn()) txt = g.P(0).hand.length ? '你的回合：点牌，或往上拖' : '你的回合：可发动领袖或放弃';
     else if (g.P(0).passed) txt = '你已放弃本局，等待对手出牌…';
     else txt = '对手思考中…';
   }
@@ -3112,7 +3145,7 @@ function renderRules() {
 $('#ruleAbils').innerHTML = Object.keys(ABIL_TEXT).map(k => `<li>${ABIL_TEXT[k]}</li>`).join('');
 $('#ruleSp').innerHTML = RAW_SPECIAL.map(r => `<li><b>${r[0]}</b>：${SP_TEXT[r[1]]}</li>`).join('');
 $('#ruleFac').innerHTML = PLAYABLE_FACTIONS.map(f => `<li><b>${FACTIONS[f].full || FACTIONS[f].name}</b>：${FACTIONS[f].passive}</li>`).join('') + `<li>${V.leader}技能：每场比赛限用一次（标「被动」的整场自动生效），组牌时每个阵营有 4 位${V.leader}可选。</li>`;
-window.addEventListener('resize', () => requestAnimationFrame(layoutRows));
+window.addEventListener('resize', () => requestAnimationFrame(() => { layoutRows(); if (UI.game) layoutHand(); }));
 
 
 // ===== 立绘工坊 =====
@@ -3335,8 +3368,8 @@ function startLesson(k) {
   UI.seen = new Set(); UI.sel = null; UI.targets = null; UI.inspect = null; UI.turnResolve = null; UI.toastQ = [];
   show('game'); render();
   const b = modal(`<div class="lhead"><span class="lno">第 ${k + 1} 课</span><h2>${L.title}</h2><small>${L.sub}</small></div>
-    <p class="lstory">${L.story}</p><p><b>本课学习</b></p><ul class="llearn">${L.learn.map(x => `<li>${x}</li>`).join('')}</ul>
-    <p><small>你执<b>${FACTIONS[L.me.fac].full}</b>（主公${LEADER_BY_ID[L.me.leader].name}），对手是<b>${FACTIONS[L.opp.fac].full}</b>。跟着上方提示操作，发光的就是该点的。</small></p>
+    <p class="lstory">${L.story}</p>
+    <p><small>你执<b>${FACTIONS[L.me.fac].full}</b>（主公${LEADER_BY_ID[L.me.leader].name}），对手是<b>${FACTIONS[L.opp.fac].full}</b>。点发光的就对了。</small></p>
     <div class="btns"><button class="btn pri" id="tGo">开始</button></div>`);
   b.querySelector('#tGo').onclick = () => { closeModal(); UI.game.loop().catch(err => { console.error(err); toast('出错了：' + err.message); }); };
 }

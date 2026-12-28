@@ -1456,6 +1456,33 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
   .theme-sg #game .rcards .card .seals{left:4px;right:auto}
 }
 @media (min-width:1300px) and (min-height:860px) and (orientation:landscape) and (min-aspect-ratio:3/2){.theme-sg #game{--hh:172px}}
+
+/* ===== v5.6.1 手机：屏幕小，先放关键信息 ===== */
+@media (max-width:759px){
+  /* 地图：目标收成一枚小签，和诸侯头像并排；军师条变矮；没选军团时底下不占地方 */
+  .cvlead .wd{display:none}
+  .cv .cvquest{top:86px;left:6px;right:auto;bottom:auto;width:calc(100% - 214px);max-width:none;min-height:0;padding:5px 9px}.cv .cvquest span{display:none}.cv .cvquest i{font-size:10px}.cv .cvquest b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cvadv{top:139px}.cvadv .advbar{padding:3px 6px}.advbar img,.advbar .noimg{width:26px;height:30px}.advbar span{font-size:13px;line-height:1.3}.advbar em{padding:5px 8px;font-size:12px}
+  .cv .cvnote{top:180px}
+  .cvunit .ubar.empty{display:none}
+  .cvunit{right:92px;bottom:64px}.ubar{gap:7px;padding:5px 6px}.ubar .uface{width:34px;height:42px}.ubar .ugens,.ubar .uhint{display:none}.uinfo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.ubar .ubtn{display:flex;gap:4px}
+  .cvleft{bottom:6px}.md span{flex-direction:row;gap:2px;margin-top:2px;padding:0 4px;border-radius:7px;background:rgba(26,16,9,.82);font-size:10.5px;line-height:15px;white-space:nowrap}.md small{font-size:9.5px}
+  /* 对战：场上的牌加宽，手牌叠放全露出来 */
+  .theme-sg #game .rcards .card{--w:calc(var(--h)*.95)}.theme-sg #game .rcards .card .seals{left:3px;right:auto}
+  .theme-sg #hand{overflow-y:hidden}.theme-sg #hand .card{flex:none}.theme-sg #hand.tight .card{box-shadow:-3px 0 7px rgba(0,0,0,.55)}.theme-sg #hand .card.sel{z-index:5}
+  /* 弹窗：军师指点一行，选阵营的画矮一点 */
+  .ctip{padding:6px 8px;gap:8px}.ctip img{width:30px;height:36px}.ctip b{font-size:12px}.ctip p{margin:0;font-size:13.5px;line-height:1.35}
+  .fcards.five .fimg{aspect-ratio:16/11}
+}
+/* 会面：手机上按钮和条件收紧，「他给你、你给他、停战」一屏看全 */
+@media (max-width:759px) and (max-height:760px){
+  .mtart{height:62%}.mtui{max-height:74%;padding-top:44px}.ft-brush .mtnm>b,.mtnm>b{font-size:32px}.mtsay{font-size:16.5px;line-height:1.4;padding:7px 11px;margin:5px 0 7px;min-height:0}
+  .mtui .sub{margin:3px 0 2px;font-size:13px}.pccs{gap:5px;margin:2px 0 4px}.pcc{min-height:31px;padding:2px 8px;font-size:13px;gap:4px}.pcc .ico{width:15px;height:15px}.pcmood{margin-top:3px;padding:3px 9px;font-size:13px}.pcwhy{display:none}
+  .mtui .pcgo{padding:7px 10px}.mtbtns{padding-top:6px}.mtbtns .btn{padding-top:9px;padding-bottom:9px}
+}
+@media (max-width:759px) and (max-height:760px){ .meet:has(.pccs) .mtart{height:43%} .meet:has(.pccs) .mtui{max-height:72%;padding-top:30px;background:linear-gradient(transparent,#17100ae6 34px,#17100af8 70px)} }
+@media (max-width:759px) and (max-height:620px){ .mtart{height:46%} }
+@media (max-width:759px){ .theme-sg #hand.tight .card .nm{text-align:left;padding-left:3px} }
 </style>
 </head>
 <body>
@@ -1481,7 +1508,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.6</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.6.1</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -1501,7 +1528,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 
   <section id="lessons" class="screen">
     <div class="shead"><button class="btn sm" data-go="menu">‹ 返回</button><h2>经典战役 · 新手教程</h2><span id="lProg"></span></div>
-    <div class="sbody"><p class="lintro">每一课重现一场三国名战，手把手教一组规则。从上往下学完全部 7 课，就掌握了游戏的所有机制。</p><div id="lList"></div></div>
+    <div class="sbody"><p class="lintro">一课一场名战，从上往下学。</p><div id="lList"></div></div>
   </section>
 
   <section id="chal" class="screen">
@@ -2784,14 +2811,14 @@ const LESSONS = [
     opp: { fac: 'wei', leader: 'wei_caocao', hand: ['乐进', '荀彧', '霹雳车', '发石车', '虎卫强弩', '虎卫强弩', '虎豹骑', '程昱', '云梯', '军医'], deck: ['弓弩营'] },
     first: 0, stopRound: 1,
     steps: [
-      { card: '马超', row: 'melee', text: '棋盘下半是你，上半是对手。每方三排：<b>近战、远程、攻城</b>，每张单位只能放进自己那一排（卡右上角的「步/弓/械」）。<br>👉 点发光的<b>【马超】</b>，再点发光的<b>近战排</b>。' },
-      { card: '法正', row: 'ranged', text: '每排左边的红印是这排点数，右侧大圆是你的<b>总点数</b>。对手也出了一张近战。<br>👉 把<b>【法正】</b>放进<b>远程排</b>。' },
-      { card: '木牛流马', row: 'siege', text: '👉 把<b>【木牛流马】</b>放进<b>攻城排</b>。三排点数加起来就是总点数。' },
-      { card: '马良', row: 'ranged', text: '对手打出 10 点的霹雳车，现在 22 比 18，他领先。<br>👉 打出<b>【马良】</b>（远程 5 点）反超。' },
-      { pass: true, text: '对手<b>放弃</b>了本局（栏里出现「弃」印）：他这局不能再出牌了，而你 23 比 22 领先 1 点。<br>👉 再出牌纯属浪费。<b>连点两次「放弃」</b>结束本局。' },
+      { card: '马超', row: 'melee', text: '上面是对手，下面是你。<br>👉 点<b>【马超】</b>，再点发光的<b>近战排</b>。' },
+      { card: '法正', row: 'ranged', text: '大圆里是<b>总点数</b>，大的赢。<br>👉 <b>【法正】</b>放<b>远程排</b>。' },
+      { card: '木牛流马', row: 'siege', text: '👉 <b>【木牛流马】</b>放<b>攻城排</b>。' },
+      { card: '马良', row: 'ranged', text: '22 比 18，被反超了。<br>👉 出<b>【马良】</b>追回来。' },
+      { pass: true, text: '对手收手了，你领先 1 点就够。<br>👉 连点两次<b>「放弃」</b>，省下手牌。' },
     ],
     ai: [['乐进', 'melee'], ['荀彧', 'ranged'], ['霹雳车', 'siege'], 'pass'],
-    outro: '<p>你用 4 张牌赢下第一局，对手掉了一颗宝石 ♦。</p><p>· <b>三局两胜</b>：每局比总点数，输一局掉一颗宝石，掉光就输。<br>· <b>手牌不会补</b>：开局 10 张，整场基本不再抽牌，所以重点是<b>用更少的牌</b>赢两局。<br>· 领先而对手已放弃时，立刻放弃；对手手牌多得多时，也可以主动<b>让一局</b>（第三课会教）。<br>· 蜀汉的阵营被动：每赢一局多抽 1 张牌。</p>',
+    outro: '<p>· <b>三局两胜</b>，输一局掉一颗宝石 ♦。<br>· <b>手牌不会补</b>，用越少的牌赢越好。</p>',
   },
   {
     id: 'changban', title: '长坂坡', sub: '名将 · 天时',
@@ -2801,14 +2828,14 @@ const LESSONS = [
     opp: { fac: 'wei', leader: 'wei_caocao', hand: ['虎豹骑', '虎豹骑', '虎豹骑', '大雾弥江', '荀彧', '程昱'], deck: [] },
     first: 1, stopRound: 1,
     steps: [
-      { card: '白毦兵', row: 'melee', text: '曹军虎豹骑来了。<br>👉 先出<b>【白毦兵】</b>到近战排。' },
-      { card: '黄忠', row: 'ranged', text: '虎豹骑有「袍」印（同袍），两张同名在一排会互相翻倍：3 → 6。<br>👉 打出<b>【黄忠】</b>——注意他的<b>金框</b>和金色点数：他是<b>名将</b>。' },
-      { card: '天寒地冻', text: '三张虎豹骑同袍：每张 3×3=9，一排 27 点！<br>这时候用<b>天时</b>：「天寒地冻」让<b>双方</b>近战排的非名将全部变成 1 点（同袍照样乘：1×3=3）。你的白毦兵也会变 1，但对方损失大得多。<br>👉 选中<b>【天寒地冻】</b>，点「打出」。' },
-      { card: '赵云', row: 'melee', text: '对手想用「大雾弥江」压你的远程排——可黄忠是<b>名将</b>，天时、计策都伤不到他，还是 10 点。<br>👉 打出名将<b>【赵云】</b>到近战排：冰天雪地里他依然 10 点。' },
-      { pass: true, text: '对手放弃了。你 21 比 9 大幅领先。<br>注意你手里还有<b>【拨云见日】</b>（清除所有天时）——但现在天时伤对手更多，<b>千万别清</b>。<br>👉 连点两次<b>「放弃」</b>。' },
+      { card: '白毦兵', row: 'melee', text: '👉 先出<b>【白毦兵】</b>到近战排。' },
+      { card: '黄忠', row: 'ranged', text: '「袍」印是<b>同袍</b>：同名牌在一排，点数翻倍。<br>👉 出金框的<b>名将</b><b>【黄忠】</b>。' },
+      { card: '天寒地冻', text: '三张虎豹骑，27 点！<b>天时</b>能让整排变 1 点。<br>👉 选<b>【天寒地冻】</b>，点「打出」。' },
+      { card: '赵云', row: 'melee', text: '名将不怕天时。<br>👉 <b>【赵云】</b>放近战排，还是 10 点。' },
+      { pass: true, text: '21 比 9，稳了。<b>【拨云见日】</b>会清掉天时，先别用。<br>👉 连点两次<b>「放弃」</b>。' },
     ],
     ai: [['虎豹骑', 'melee'], ['虎豹骑', 'melee'], ['虎豹骑', 'melee'], ['大雾弥江'], 'pass'],
-    outro: '<p>· <b>名将</b>（金框）不受天时、火攻、擂鼓等任何效果影响——既不会被削弱，也不会被加强。<br>· <b>天时</b>有三种：天寒地冻（近战）、大雾弥江（远程）、天降暴雨（攻城），对<b>双方</b>同一排都生效。<br>· 对手在一排堆了很多普通单位时，天时最赚。<br>· <b>拨云见日</b>清除全部天时，被冻住的是你时再用。</p>',
+    outro: '<p>· <b>名将</b>（金框）不受任何效果影响。<br>· <b>天时</b>双方都中招，对手堆得多时最赚。</p>',
   },
   {
     id: 'qunying', title: '群英会', sub: '诈降 · 金蝉脱壳 · 主动让局',
@@ -2818,13 +2845,13 @@ const LESSONS = [
     opp: { fac: 'wei', leader: 'wei_caocao', hand: ['蒋干', '虎卫强弩', '乐进', '荀彧', '程昱', '发石车'], deck: ['云梯', '弓弩营'] },
     first: 1, stopRound: 1,
     steps: [
-      { card: '黄盖', row: 'melee', text: '对手打出<b>【蒋干】</b>，他带「降」印＝<b>诈降</b>：这张牌落在<b>你</b>的阵里（白送你 4 点），对手却因此<b>抽了 2 张牌</b>。手牌不会补，多 2 张牌远比 4 点值钱。<br>👉 以其人之道还治其人之身：打出<b>【黄盖】</b>（诈降），他会去对手阵里。' },
-      { card: '金蝉脱壳', target: '蒋干', text: '你也抽了 2 张。现在教个绝招：<b>金蝉脱壳</b>能把<b>你这边场上</b>的一张单位换回手里——蒋干就在你的近战排！<br>👉 选中<b>【金蝉脱壳】</b>，再点你场上的<b>【蒋干】</b>。' },
-      { card: '蒋干', row: 'melee', text: '蒋干回到了<b>你的</b>手里。诈降牌谁打出，谁就抽牌。<br>👉 把<b>【蒋干】</b>打出去，他会去对手那边，你再抽 2 张！' },
-      { pass: true, text: '看看手牌：你 <b>8</b> 张，对手只剩 <b>4</b> 张。这局对手 30 比 0 领先，追上要花好几张牌——不值得。<br>👉 <b>主动放弃这一局</b>（连点两次「放弃」）。后两局你多出 4 张牌，稳操胜券。' },
+      { card: '黄盖', row: 'melee', text: '「降」印是<b>诈降</b>：牌落到对面，自己抽 2 张。<br>👉 你也来一张<b>【黄盖】</b>。' },
+      { card: '金蝉脱壳', target: '蒋干', text: '<b>金蝉脱壳</b>能把你场上的牌换回手里。<br>👉 选<b>【金蝉脱壳】</b>，再点<b>【蒋干】</b>。' },
+      { card: '蒋干', row: 'melee', text: '👉 把<b>【蒋干】</b>再打出去，又抽 2 张！' },
+      { pass: true, text: '你 <b>8</b> 张牌，他只剩 <b>4</b> 张。这局不值得追。<br>👉 <b>主动放弃</b>，后两局赢回来。' },
     ],
     ai: [['蒋干', 'melee'], ['虎卫强弩', 'ranged'], ['乐进', 'melee'], ['荀彧', 'ranged'], 'pass'],
-    outro: '<p>这局输了，但你手里比对手多 4 张牌，接下来两局他很难翻盘。</p><p>· <b>诈降</b>：放到对手阵里、你抽 2 张。最适合在第一局早早打出。<br>· <b>金蝉脱壳</b>：换回自己场上的一张非名将单位——可以回收对手塞给你的诈降牌、复用强力牌。<br>· 输一局不可怕，关键是<b>手牌比对手多</b>。对手大幅领先时别硬追，放弃保牌。</p>',
+    outro: '<p>· <b>诈降</b>越早打越好，手牌就是本钱。<br>· 落后太多就让一局，别硬追。</p>',
   },
   {
     id: 'dongfeng', title: '借东风', sub: '同袍 · 激励 · 擂鼓 · 号令',
@@ -2834,16 +2861,16 @@ const LESSONS = [
     opp: { fac: 'wei', leader: 'wei_caocao', hand: ['虎卫强弩', '虎卫强弩', '霹雳车', '曹仁', '张辽', '发石车', '荀彧'], deck: [] },
     first: 0, stopRound: 1,
     steps: [
-      { card: '诸葛连弩', row: 'siege', text: '这一课学"堆一排"。<br>👉 打出<b>【诸葛连弩】</b>到攻城排（8 点，带「袍」印）。' },
-      { card: '诸葛连弩', row: 'siege', text: '👉 再出一张<b>【诸葛连弩】</b>。<b>同袍</b>：同一排每多一张同名牌就多乘一倍——2 张各 16，3 张各 24。' },
-      { card: '工匠营', row: 'siege', text: '两张连弩：16+16=32。<br>👉 打出<b>【工匠营】</b>（「励」印＝<b>激励</b>）：同排其他单位各 +1。' },
-      { card: '擂鼓助威', row: 'siege', text: '连弩现在各 17。<br>👉 打出<b>【擂鼓助威】</b>放到<b>攻城排</b>：这排所有非名将翻倍！' },
-      { card: '白毦兵', row: 'melee', text: '攻城排从 35 涨到 70！计算顺序：天时 → 同袍 → 激励 → 擂鼓。<br>👉 再练一次：<b>【白毦兵】</b>到近战排。' },
-      { card: '白毦兵', row: 'melee', text: '👉 第二张<b>【白毦兵】</b>，同袍：8+8。' },
-      { card: '蔡文姬', row: 'melee', text: '<b>【蔡文姬】</b>带「令」印＝<b>号令</b>：她所在排的<b>其他</b>单位翻倍（她自己不翻）。效果和擂鼓一样，同一排只算一次，不会叠加。对手的曹仁、张辽是名将，这些加成对名将也一样无效。<br>👉 把她放进近战排（出完手牌就空了，会自动放弃）。' },
+      { card: '诸葛连弩', row: 'siege', text: '👉 出<b>【诸葛连弩】</b>到攻城排。' },
+      { card: '诸葛连弩', row: 'siege', text: '<b>同袍</b>：两张同名，点数翻倍。<br>👉 再出一张<b>【诸葛连弩】</b>。' },
+      { card: '工匠营', row: 'siege', text: '「励」印是<b>激励</b>：同排其他单位各 +1。<br>👉 出<b>【工匠营】</b>。' },
+      { card: '擂鼓助威', row: 'siege', text: '<b>擂鼓</b>让一整排翻倍。<br>👉 <b>【擂鼓助威】</b>放<b>攻城排</b>。' },
+      { card: '白毦兵', row: 'melee', text: '35 变 70！<br>👉 <b>【白毦兵】</b>放近战排。' },
+      { card: '白毦兵', row: 'melee', text: '👉 第二张<b>【白毦兵】</b>，再凑同袍。' },
+      { card: '蔡文姬', row: 'melee', text: '「令」印是<b>号令</b>，和擂鼓一样翻倍。<br>👉 <b>【蔡文姬】</b>放近战排。' },
     ],
     ai: [['虎卫强弩', 'ranged'], ['虎卫强弩', 'ranged'], ['霹雳车', 'siege'], ['曹仁', 'siege'], ['张辽', 'melee'], ['发石车', 'siege'], 'pass'],
-    outro: '<p>· <b>同袍</b>：同排同名牌 n 张，每张 ×n。<br>· <b>激励</b>：同排其他单位各 +1。<br>· <b>擂鼓助威</b>（计策）/ <b>号令</b>（单位技能）：一排非名将翻倍，同排只生效一次。<br>· 堆得越高越危险——下一课的天时、火攻就是专门对付高堆的。</p>',
+    outro: '<p>· 同袍 → 激励 → 擂鼓，一层层往上叠。<br>· 堆得越高，越怕天时和火攻。</p>',
   },
   {
     id: 'chibi', title: '赤壁之战', sub: '火攻 · 火计 · 主公技',
@@ -2853,14 +2880,14 @@ const LESSONS = [
     opp: { fac: 'wei', leader: 'wei_caocao', hand: ['霹雳车', '乐进', '张辽', '虎卫强弩', '荀彧'], deck: [] },
     first: 1, stopRound: 1,
     steps: [
-      { card: '丹阳兵', row: 'melee', text: '曹军搬上了 10 点的霹雳车。<br>👉 先出<b>【丹阳兵】</b>到近战排。' },
-      { leader: true, text: '你的主公是<b>周瑜</b>。主公技能每场只能用一次，用它<b>不消耗手牌</b>。<br>周瑜「火烧赤壁」：找对手总点数最高的一排（需 ≥10），烧掉其中最高的非名将——现在是攻城排的霹雳车。<br>👉 点左下角的<b>周瑜头像</b>，再点「发动」。' },
-      { card: '左慈', row: 'melee', text: '对手出了名将张辽，近战排 16 点。<br><b>【左慈】</b>带「火」印＝<b>火计</b>：放下时，若对手<b>同一排</b>总点数 ≥10，烧掉那排最高的非名将。张辽是名将烧不到，但乐进跑不了。<br>👉 把左慈放进<b>近战排</b>。' },
-      { card: '火攻', text: '对手又出了 10 点的虎卫强弩。<br><b>火攻</b>会烧掉<b>全场</b>点数最高的非名将——<b>包括你自己的</b>！打之前先看：全场最高是强弩 10，你的左慈 7、丹阳兵 5，安全。<br>👉 打出<b>【火攻】</b>。' },
-      { pass: true, text: '火烧连营，曹军只剩张辽。你 12 比 10 领先，对手已放弃。<br>👉 连点两次<b>「放弃」</b>。' },
+      { card: '丹阳兵', row: 'melee', text: '👉 先出<b>【丹阳兵】</b>到近战排。' },
+      { leader: true, text: '<b>主公技</b>每场一次，不花手牌。周瑜能烧掉对手最高的那张。<br>👉 点<b>周瑜头像</b>，再点「发动」。' },
+      { card: '左慈', row: 'melee', text: '「火」印是<b>火计</b>：对面同排满 10 点，烧掉最高的。<br>👉 <b>【左慈】</b>放<b>近战排</b>。' },
+      { card: '火攻', text: '<b>火攻</b>烧全场最高的牌，自己的也烧。现在最高的是他。<br>👉 打出<b>【火攻】</b>。' },
+      { pass: true, text: '曹军只剩张辽，12 比 10。<br>👉 连点两次<b>「放弃」</b>。' },
     ],
     ai: [['霹雳车', 'siege'], ['乐进', 'melee'], ['张辽', 'melee'], ['虎卫强弩', 'ranged'], 'pass'],
-    outro: '<p>· <b>主公技</b>：每场一次，不花手牌，相当于白赚一张牌。每个阵营有两位主公可选（在「组建牌组」里换）。<br>· <b>火计</b>（左慈）：对面同排 ≥10 才触发。<b>火攻</b>（计策）：烧全场最高，<b>敌我不分</b>，并列最高一起烧。<br>· 名将永远不会被烧。</p>',
+    outro: '<p>· <b>主公技</b>等于白赚一张牌。<br>· <b>火攻</b>敌我不分，先看清谁最高。名将烧不着。</p>',
   },
   {
     id: 'huangjin', title: '黄巾之乱', sub: '集结 · 妙手 · 天时主公',
@@ -2870,13 +2897,13 @@ const LESSONS = [
     opp: { fac: 'shu', leader: 'shu_liubei', hand: ['诸葛连弩', '诸葛连弩', '关羽', '法正', '马良'], deck: [] },
     first: 0, stopRound: 1,
     steps: [
-      { card: '黄巾力士', row: 'melee', text: '<b>【黄巾力士】</b>带「集」印＝<b>集结</b>：打出时，牌组里所有同部的牌会自动一起上阵，一张牌出三个人！<br>👉 打出黄巾力士到近战排。' },
-      { card: '华佗', row: 'ranged', pick: '西凉铁骑', text: '一张牌换来 3 个单位。<br><b>【华佗】</b>是带「医」印的名将＝<b>妙手</b>：打出时从你的<b>弃牌堆</b>选一张非名将单位直接上阵。<br>👉 打出华佗，在弹窗里选<b>【西凉铁骑】</b>——它也会集结！' },
-      { leader: true, text: '西凉铁骑复活后又集结了 2 张，一口气 18 点！<br>对手的诸葛连弩同袍堆到 32 点。你的主公<b>张角</b>「黄天当立」：从<b>牌组</b>里打出一张「天降暴雨」（攻城排变 1）。<br>👉 点左下角<b>张角头像</b> → 发动。' },
-      { pass: true, text: '连弩被大雨浇成 2+2。你 28 比 14 领先。<br>👉 连点两次<b>「放弃」</b>，看对手能不能追上。' },
+      { card: '黄巾力士', row: 'melee', text: '「集」印是<b>集结</b>：一张牌带出同部的全部人。<br>👉 出<b>【黄巾力士】</b>。' },
+      { card: '华佗', row: 'ranged', pick: '西凉铁骑', text: '「医」印是<b>妙手</b>：从弃牌堆救回一张。<br>👉 出<b>【华佗】</b>，选<b>【西凉铁骑】</b>。' },
+      { leader: true, text: '对手攻城排 32 点。张角能招来<b>暴雨</b>。<br>👉 点<b>张角头像</b>，发动。' },
+      { pass: true, text: '28 比 14。<br>👉 连点两次<b>「放弃」</b>。' },
     ],
     ai: [['诸葛连弩', 'siege'], ['诸葛连弩', 'siege'], ['关羽', 'melee'], ['法正', 'ranged'], ['马良', 'ranged'], 'pass'],
-    outro: '<p>对手拼尽全力也只到 25 点。</p><p>· <b>集结</b>：同部的牌会从牌组一起上阵——但只从牌组拉，已在手里的不会。<br>· <b>妙手</b>：复活一张非名将单位，复活的牌照样触发它的技能（集结、诈降、甚至再一个妙手）。<br>· 群雄的阵营被动「割据一方」：每局结束随机留 1 个单位在场上带进下一局（看看局末提示）。</p>',
+    outro: '<p>· <b>集结</b>只从牌组里拉人，手里的不算。<br>· <b>妙手</b>救回的牌，技能照样触发。</p>',
   },
   {
     id: 'xietianzi', title: '挟天子以令诸侯', sub: '决胜局 · 主公技 · 阵营被动',
@@ -2886,13 +2913,13 @@ const LESSONS = [
     opp: { fac: 'shu', leader: 'shu_liubei', hand: ['关羽', '张飞'], deck: [], grave: ['马超', '白毦兵'] },
     first: 1, round: 3, lives: [1, 1], stopRound: 3,
     steps: [
-      { card: '乐进', row: 'melee', text: '第三局，<b>决胜局</b>：双方都只剩 1 颗宝石。对手打出名将关羽。<br>👉 先出<b>【乐进】</b>。' },
-      { leader: true, pick: '马超', text: '对手又出张飞，18 比 6。你只剩一张牌，不够了。<br>你的主公<b>曹操</b>「宁我负人」：从<b>对手的弃牌堆</b>夺一张非名将单位，加入你的手牌。对手弃牌堆里有之前阵亡的马超！<br>👉 点<b>曹操头像</b> → 发动，选<b>【马超】</b>。' },
-      { card: '马超', row: 'melee', text: '对手放弃了。<br>👉 打出抢来的<b>【马超】</b>。' },
-      { card: '荀彧', row: 'ranged', text: '12 比 18。打出<b>【荀彧】</b>正好 18 比 18 平局。平局本来双方各掉一颗宝石、同归于尽——但<b>曹魏的阵营被动「挟天子以令诸侯」：平局算魏赢</b>！<br>👉 打出荀彧（出完手牌就空了，会自动放弃）。' },
+      { card: '乐进', row: 'melee', text: '<b>决胜局</b>，双方都只剩一颗宝石。<br>👉 先出<b>【乐进】</b>。' },
+      { leader: true, pick: '马超', text: '曹操能从对手的<b>弃牌堆</b>抢一张牌。<br>👉 点<b>曹操头像</b>，抢<b>【马超】</b>。' },
+      { card: '马超', row: 'melee', text: '👉 打出抢来的<b>【马超】</b>。' },
+      { card: '荀彧', row: 'ranged', text: '曹魏的本事：<b>平局算你赢</b>。<br>👉 出<b>【荀彧】</b>，正好 18 比 18。' },
     ],
     ai: [['关羽', 'melee'], ['张飞', 'melee'], 'pass'],
-    outro: '<p>四个阵营的被动：</p><p>· <b>曹魏</b>「挟天子以令诸侯」：打平的一局算魏赢。<br>· <b>蜀汉</b>「仁德得民心」：每赢一局多抽 1 张牌。<br>· <b>东吴</b>「据江而守」：开局决定谁先手（通常选后手，看对手出牌再应对）。<br>· <b>群雄</b>「割据一方」：每局结束随机留 1 个单位到下一局。<br>· <b>南蛮</b>「七擒七纵」：第三局开始时复活 2 个阵亡单位（下一课细讲）。</p><p>每个阵营有四位主公，技能各不相同（标「被动」的整场自动生效），在开战页或「组建牌组」里选。</p>',
+    outro: '<p>各家的本事：<br>· <b>曹魏</b>：平局算赢<br>· <b>蜀汉</b>：赢一局多抽 1 张<br>· <b>东吴</b>：决定谁先手<br>· <b>群雄</b>：每局留 1 个单位<br>· <b>南蛮</b>：第三局复活 2 个单位</p>',
   },
   {
     id: 'qiqin', title: '七擒孟获', sub: '驯兽变身 · 复仇 · 瘴气 · 七擒七纵',
@@ -2902,16 +2929,16 @@ const LESSONS = [
     opp: { fac: 'shu', leader: 'shu_zhuge', hand: ['诸葛连弩', '诸葛连弩', '马良', '黄忠', '白毦兵'], deck: [] },
     first: 0, round: 2, lives: [1, 2], stopRound: 3,
     steps: [
-      { card: '驯兽蛮兵', row: 'melee', text: '第一局你输了，只剩 1 颗宝石。你现在是<b>南蛮</b>。<br><b>【驯兽蛮兵】</b>带「驯」印，平时只有 2 点。<br>👉 先把它放进近战排。' },
-      { card: '驯兽蛮兵', row: 'melee', text: '对手打出诸葛连弩（同袍）。<br>👉 再放一张<b>【驯兽蛮兵】</b>，近战排现在只有 4 点，别急。' },
-      { card: '木鹿驱兽', row: 'melee', text: '<b>【木鹿驱兽】</b>是南蛮专属计策：选你的一排，这排的驯兽蛮兵全部<b>化作 8 点的「战象」</b>，这一局之后放进这排的驯兽蛮兵也会变身。<br>👉 打出木鹿驱兽，选<b>近战排</b>。' },
-      { card: '兀突骨', row: 'melee', text: '两头战象，4 点一下变成 16 点！（「木鹿大王」这张人物卡打出时也有同样效果。）<br><b>【兀突骨】</b>带「仇」印＝<b>复仇</b>：被火攻烧掉、或者局末离场时，会召唤一张 8 点的<b>藤甲军</b>到原排。<br>👉 打出兀突骨。' },
-      { card: '南中瘴气', text: '对手的连弩同袍已经 32 点。<br><b>【南中瘴气】</b>是新天时：<b>一次压住双方的远程排和攻城排</b>（都变 1 点）。你的兵都在近战，正好不受影响。<br>👉 打出南中瘴气（点下方「打出」）。' },
-      { pass: true, text: '连弩被瘴气压成 2+2，马良也只剩 1 点。你 22 比 5 大幅领先，对手已经放弃。<br>👉 连点两次<b>「放弃」</b>拿下这一局。注意看下一局开局时你的场上。' },
-      { card: '山洞刀手', row: 'melee', text: '第三局开局，你的场上已经有兵了：<br>· <b>藤甲军</b>：兀突骨在上一局末离场，复仇召唤了它，留在场上。<br>· 另外两张：南蛮被动<b>「七擒七纵」</b>，第三局开始时从弃牌堆<b>随机复活 2 个非名将单位</b>直接上场。<br>👉 打出<b>【山洞刀手】</b>（这是你最后一张牌，出完会自动放弃），看对手追不追得上。' },
+      { card: '驯兽蛮兵', row: 'melee', text: '你现在是<b>南蛮</b>，只剩一颗宝石。<br>👉 <b>【驯兽蛮兵】</b>放近战排。' },
+      { card: '驯兽蛮兵', row: 'melee', text: '👉 再放一张<b>【驯兽蛮兵】</b>，点数低先别急。' },
+      { card: '木鹿驱兽', row: 'melee', text: '<b>木鹿驱兽</b>把驯兽蛮兵变成 8 点<b>战象</b>。<br>👉 打出<b>【木鹿驱兽】</b>，选<b>近战排</b>。' },
+      { card: '兀突骨', row: 'melee', text: '4 点变 16 点！「仇」印是<b>复仇</b>：他倒下会换来 8 点藤甲军。<br>👉 出<b>【兀突骨】</b>。' },
+      { card: '南中瘴气', text: '<b>瘴气</b>一次压住远程、攻城两排，你都在近战，不怕。<br>👉 打出<b>【南中瘴气】</b>。' },
+      { pass: true, text: '22 比 5。<br>👉 连点两次<b>「放弃」</b>，留意下一局的场上。' },
+      { card: '山洞刀手', row: 'melee', text: '场上已经有三个兵：<b>藤甲军</b>来复仇，另外两个是<b>「七擒七纵」</b>复活的。<br>👉 出<b>【山洞刀手】</b>。' },
     ],
     ai: [['诸葛连弩', 'siege'], ['诸葛连弩', 'siege'], ['马良', 'ranged'], 'pass', ['黄忠', 'ranged'], ['白毦兵', 'melee'], 'pass'],
-    outro: '<p>孟获又一次被擒——不过南蛮的兵就是打不完。</p><p>· <b>驯兽</b>：驯兽蛮兵 2 点，遇到「木鹿驱兽」或木鹿大王就变 8 点战象，变身后就是战象了（进弃牌堆也是）。<br>· <b>复仇</b>：兀突骨被烧或局末离场，召唤 8 点藤甲军接替。<br>· <b>南中瘴气</b>：一张牌压两排，适合主力在近战的南蛮；对手用「拨云见日」能清掉。<br>· <b>七擒七纵</b>：拖到第三局，你会凭空多两个单位，所以南蛮可以放心让掉第一局。</p><p>南蛮四位主公：孟获（双方弃牌堆洗回牌组）、祝融夫人（被动：天时只让你的兵减半）、朵思大王（从牌组放瘴气）、孟节（清除所有天时）。全部课程完成，去「出师之战」试试真正的对手吧！</p>',
+    outro: '<p>· <b>驯兽</b>变战象，<b>复仇</b>换藤甲军。<br>· 拖到第三局会白得两个兵，第一局可以放心让。</p><p>八课学完了，去「出师之战」试试身手！</p>',
   },
 ];
 function buildLessonState(L) {
@@ -3510,43 +3537,43 @@ function campTitle(st) { const n = campMine(st).length - 1; let t = TITLES[0][1]
 // feat：这个目标会开放的功能（新手指引模式下，没轮到的功能按钮是锁着的）
 const QUESTS = [
   { id: 'q1', t: '初战告捷', goal: '选中你的军团，攻下一座城', feat: null, topic: 'battle', reward: { gold: 5 },
-    why: '征战的核心就是用军团攻城。每座城都有一位守将，打赢一局昆特牌（三局两胜）就能占下它。城名牌上的圆点是难度：绿易、黄中、红难，先挑绿的打。不想亲自打，战前面板里还有「军师代打」。',
+    why: '占城就靠打牌。圆点是难度，先挑<b>绿</b>的。',
     ok: st => st.stats.captured >= 1 },
   { id: 'q8', t: '远交近攻', goal: '去见一位诸侯，和他说上话（点顶上的头像）', feat: 'dip', topic: 'dip', reward: { fame: 3 },
-    why: '四方诸侯不会只打你，你也可以拉拢他们：关系好的少来犯，<b>结盟</b>后不打你、还会帮你打别人、能借兵。「坐下来谈」可以自己摆条件，要价太高他会当场翻脸。',
+    why: '关系好的少来打你，还能结盟、借兵。要价太高他会翻脸。',
     ok: st => Object.keys(st.met || {}).length > 0 || Object.keys(st.rivals).some(f => (st.rel[f] || 0) >= 25 || st.ally[f]) },
   { id: 'q2', t: '招降名将', goal: '让一位名将加入你（攻城后选「招降」）', feat: 'army', topic: 'gens', reward: { fame: 2 },
-    why: '打下城后，被俘的守将可以招降、斩首或释放。招降花名望，换来一位<b>名将</b>：每位名将都有自己的战斗加成（比如「近战排 +1」「对手少抽 1 张」）。名望不够就先释放（名望 +2），下次再招。',
+    why: '<b>名将</b>每仗都有加成。名望不够就先释放，得 2 名望。',
     ok: st => st.gens.length >= 1 },
   { id: 'q3', t: '编入军团', goal: '把一位名将编进军团（「军团」→ ＋编入）', feat: 'units', topic: 'units', reward: { grain: 5 },
-    why: '名将要编进<b>军团</b>，加成才会带进这支军团的战斗。同一支军团里凑齐特定的人（比如关羽、张飞、赵云）还能触发<b>羁绊</b>。',
+    why: '编进<b>军团</b>，名将的加成才生效。',
     ok: st => campMyUnits(st).some(u => u.gens.length > 0) },
   { id: 'q4', t: '修建城池', goal: '在都城里修一座建筑（点都城 → 建造）', feat: 'ops', topic: 'build', reward: { gold: 4 },
-    why: '都城是一座活的城：<b>民居</b>住人，人去<b>市集</b>、<b>农田</b>干活，城里才有产出。点「建造」，选建筑，会自动停在最好的一块地上。每回合有几队工匠，不花政令。',
+    why: '盖了房子就有人来，有人干活才有产出。',
     ok: st => Object.values(st.builds).some(b => Object.values(b).some(v => v > 0)) || coreIds(st).some(id => st.core[id].b.filter(b => b.i !== st.core[id].gift).length > 4) },
   { id: 'q5', t: '任命太守', goal: '任命一位太守（点自己的城 → 太守）', feat: null, topic: 'gov', reward: { gold: 4 },
-    why: '没去打仗的名将可以当<b>太守</b>：政治高的多收金粮，智力高的涨名望，武力高的守城更稳。闲着的名将会掉忠诚，当太守反而会涨。',
+    why: '闲着的名将去当<b>太守</b>：多收金粮，忠诚也涨。',
     ok: st => Object.keys(st.gov).length >= 1 },
   { id: 'q6', t: '扩充军力', goal: '募一支新军团（「军团」→ 募兵）', feat: null, topic: 'units', reward: { grain: 6 },
-    why: '一支军团每回合只能打一仗。多一支军团就能两路出兵，或者留一支在边境守城。军团上限 2 支起，每 6 座城 +1。',
+    why: '两支军团，一支打仗，一支守家。',
     ok: st => campMyUnits(st).length >= 2 },
   { id: 'q7', t: '整军经武', goal: '推行一项军略（「军略」）', feat: 'tech', topic: 'tech', reward: { gold: 6 },
-    why: '<b>军略</b>是全局加成，以后每一场战斗都有效：练兵、强弩、器械让各排变强，斥候让对手不能调度，兵法让你多抽牌。',
+    why: '<b>军略</b>对全军永久有效。',
     ok: st => Object.values(st.tech).some(v => v > 0) },
   { id: 'q9', t: '礼贤下士', goal: '拜访一次在野名士（「名士」，地图上标「贤」的城附近）', feat: 'sch', topic: 'sch', reward: { fame: 2 },
-    why: '隐士不会自己来。领地挨着他们的住处时，可以花政令登门拜访；交情满了，请他出山当名将，或者求他赐教一个好处。暂时够不着的话，可以先跳过这个目标。',
+    why: '交情满了，请他<b>出山</b>。够不着可以先跳过。',
     ok: st => Object.values(st.friend).some(v => v === 'done' || v > 0) },
   { id: 'q10', t: '保境安民', goal: '击退一次敌军来犯', feat: null, topic: 'enemy', reward: { gold: 6 },
-    why: '敌国要打你时，地图上会先出现<b>红色虚线箭头</b>指向目标城。提前把军团调进那座城，守城战就带上全军加成（还有城墙、太守）。兵临城下时，右侧通知里点「迎战」。',
+    why: '<b>红箭头</b>指哪，敌军就打哪。先调军团过去。',
     ok: st => st.stats.defended >= 1 },
   { id: 'q11', t: '开疆拓土', goal: '拥有 8 座城', feat: null, topic: 'tactic', reward: { gold: 8 },
-    why: '难打的城不必硬攻：<b>围城</b>几回合守军会断粮；无主的城可以<b>劝降</b>；军中有谋士能<b>夜袭</b>；还能<b>军师代打</b>。留意地形：水战、关隘、瘴地、平原各有加减。',
+    why: '硬的别硬打：可以围城、劝降、夜袭。',
     ok: st => campMine(st).length >= 8 },
   { id: 'q12', t: '灭国之战', goal: '攻破一国都城', feat: null, topic: 'goal', reward: { fame: 5 },
-    why: '都城（地图上的城垛方块）守军最强，但打下来那个国家就灭亡了，它所有的城一并归你。',
+    why: '破了<b>都城</b>，他所有的城都归你。',
     ok: st => Object.keys(st.rivals).some(f => !st.rivals[f].alive || (st.vas && st.vas[f])) },
   { id: 'q13', t: '天下归一', goal: '攻破其余四国的都城', feat: null, topic: 'goal', reward: {},
-    why: '这就是最终目标。30 年为限，越快结局评价越高；斩杀多还是释放多，决定你是「乱世霸王」还是「仁德之君」。',
+    why: '30 年为限，越快评价越高。',
     ok: st => st.over === 'win' },
 ];
 const FEAT_NAME = { army: '名将', units: '军团', ops: '调度', tech: '军略', dip: '外交', sch: '名士' };
@@ -6645,7 +6672,13 @@ function renderHand() {
   const el = $('#hand');
   const tu = TUT.cur && TUT.cur.card ? sortHand(P.hand).find(c => c.name === TUT.cur.card) : null;
   el.innerHTML = P.hand.length ? sortHand(P.hand).map(c => cardHTML(c, 'big', (UI.sel === c.uid ? ' sel' : '') + (tu === c && UI.sel !== c.uid ? ' tut' : ''))).join('') : '<div class="empty">没有手牌了</div>';
+  layoutHand();
   if (tu) { const e = el.querySelector('.card.tut'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+}
+// 手机：手牌叠起来，一眼看全；实在太多才需要滑
+function layoutHand() {
+  const el = $('#hand'), cs = el ? [...el.querySelectorAll('.card')] : [], n = cs.length; if (!n || !el.clientWidth) return; const cw = cs[0].offsetWidth, W = el.clientWidth - 12, step = innerWidth < 760 && n > 1 ? Math.max(33, (W - cw) / (n - 1)) : 1e4;
+  el.classList.toggle('tight', step < cw); cs.forEach((c, k) => c.style.marginLeft = k && step < cw + 5 ? step - cw - 5 + 'px' : '');
 }
 function renderTip() {
   const g = UI.game, el = $('#tip');
@@ -6665,7 +6698,7 @@ function renderTip() {
   }
   if (!txt) {
     if (g.s.over) txt = '对局结束';
-    else if (myTurn()) txt = g.P(0).hand.length ? '你的回合：点一张手牌，或直接往上拖到排里' : '你的回合：可发动领袖或放弃';
+    else if (myTurn()) txt = g.P(0).hand.length ? '你的回合：点牌，或往上拖' : '你的回合：可发动领袖或放弃';
     else if (g.P(0).passed) txt = '你已放弃本局，等待对手出牌…';
     else txt = '对手思考中…';
   }
@@ -7093,7 +7126,7 @@ function renderRules() {
 $('#ruleAbils').innerHTML = Object.keys(ABIL_TEXT).map(k => `<li>${ABIL_TEXT[k]}</li>`).join('');
 $('#ruleSp').innerHTML = RAW_SPECIAL.map(r => `<li><b>${r[0]}</b>：${SP_TEXT[r[1]]}</li>`).join('');
 $('#ruleFac').innerHTML = PLAYABLE_FACTIONS.map(f => `<li><b>${FACTIONS[f].full || FACTIONS[f].name}</b>：${FACTIONS[f].passive}</li>`).join('') + `<li>${V.leader}技能：每场比赛限用一次（标「被动」的整场自动生效），组牌时每个阵营有 4 位${V.leader}可选。</li>`;
-window.addEventListener('resize', () => requestAnimationFrame(layoutRows));
+window.addEventListener('resize', () => requestAnimationFrame(() => { layoutRows(); if (UI.game) layoutHand(); }));
 
 
 // ===== 立绘工坊 =====
@@ -7316,8 +7349,8 @@ function startLesson(k) {
   UI.seen = new Set(); UI.sel = null; UI.targets = null; UI.inspect = null; UI.turnResolve = null; UI.toastQ = [];
   show('game'); render();
   const b = modal(`<div class="lhead"><span class="lno">第 ${k + 1} 课</span><h2>${L.title}</h2><small>${L.sub}</small></div>
-    <p class="lstory">${L.story}</p><p><b>本课学习</b></p><ul class="llearn">${L.learn.map(x => `<li>${x}</li>`).join('')}</ul>
-    <p><small>你执<b>${FACTIONS[L.me.fac].full}</b>（主公${LEADER_BY_ID[L.me.leader].name}），对手是<b>${FACTIONS[L.opp.fac].full}</b>。跟着上方提示操作，发光的就是该点的。</small></p>
+    <p class="lstory">${L.story}</p>
+    <p><small>你执<b>${FACTIONS[L.me.fac].full}</b>（主公${LEADER_BY_ID[L.me.leader].name}），对手是<b>${FACTIONS[L.opp.fac].full}</b>。点发光的就对了。</small></p>
     <div class="btns"><button class="btn pri" id="tGo">开始</button></div>`);
   b.querySelector('#tGo').onclick = () => { closeModal(); UI.game.loop().catch(err => { console.error(err); toast('出错了：' + err.message); }); };
 }
@@ -7534,17 +7567,17 @@ function renderChal() {
   const selU = UI.campSel ? campUnitById(st, UI.campSel) : null;
   const ubar = selU ? (() => { const mv = campMoves(st, selU), sg = Object.keys(st.siege).find(c => st.siege[c].uid === selU.id), lead = selU.gens[0] || L.name;
     return `<div class="ubar">${pimg(lead, 'uface')}<div class="uinfo"><b>${campUnitName(st, selU)}</b>
-      <small>驻${campCityName(selU.at)} · ${ico('army')} <i class="hpp">${'●'.repeat(selU.hp)}${'○'.repeat(UNIT_HP - selU.hp)}</i> · ${selU.acted ? '已行动' : `可走 ${selU.mv} 步`}${sg ? ` · 围${campCityName(sg)} ${st.siege[sg].n} 回合` : ''}</small>
+      <small>${ico('army')} <i class="hpp">${'●'.repeat(selU.hp)}${'○'.repeat(UNIT_HP - selU.hp)}</i> · ${selU.acted ? '已行动' : `可走 ${selU.mv} 步`} · 驻${campCityName(selU.at)}${sg ? ` · 围${campCityName(sg)} ${st.siege[sg].n} 回合` : ''}</small>
       <div class="ugens">${selU.gens.slice(1).map(g => pimg(g)).join('')}</div>
       <small class="uhint">${mv.move.length || mv.attack.length ? `<b style="color:#8fd16a">绿圈</b>可移动${mv.attack.length ? '，<b style="color:#ff7a5a">红圈</b>可进攻' : ''}` : selU.acted ? '本回合已行动，结束回合后恢复' : '附近无处可去'}</small></div>
       <div class="ubtn"><button class="btn sm" id="uEdit">编组</button><button class="btn sm" id="uX">✕</button></div></div>`; })()
-    : `<div class="ubar empty"><span>${ready.length ? `点地图上带<b>金边</b>的盾牌选中军团（还有 ${ready.length} 支可以行动）` : '军团都已行动。做做内政，或结束回合。'}</span></div>`;
+    : `<div class="ubar empty"><span>${ready.length ? `点<b>金边</b>盾牌，选军团` : '军团都动过了'}</span></div>`;
   const md = (id, ic, nm, sub) => `<button class="md" id="${id}"><i>${ic}</i><span>${nm}${sub != null ? `<small>${sub}</small>` : ''}</span></button>`;
   $('#chList').innerHTML = `<div class="cv" style="--c1:${F.color[0]};--c2:${F.color[1]};--ac:${F.accent}">
     <div class="mapwrap${typeof MAP_SILK !== 'undefined' && MAP_SILK ? ' silk' : ''}">${campMapSvg(st)}</div>
     <div class="cvtop">
       <button class="cvback" id="cvBack" title="返回主菜单（Esc）">‹<span>主菜单</span></button>
-      <div class="cvlead" title="主公的秉性与志向">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · ${L.name} · ${campTitle(st)}</b><small>${campDate(st)} · ${(SCENARIOS.find(x => x.id === st.scen) || SCENARIOS[0]).name} · ${DIFFS[st.diff].name} · ${n} 城${st.amb ? ' · 志已遂' : ''}</small></div></div>
+      <div class="cvlead" title="主公的秉性与志向">${ART[L.name] ? `<img src="${ART[L.name]}" alt="">` : ''}<div><b>${F.full} · ${L.name} · ${campTitle(st)}</b><small>${campDate(st)} · ${n} 城<span class="wd"> · ${(SCENARIOS.find(x => x.id === st.scen) || SCENARIOS[0]).name} · ${DIFFS[st.diff].name}${st.amb ? ' · 志已遂' : ''}</span></small></div></div>
       <div class="chud">${campRes('gold', st.gold, y.gold)}${campRes('grain', st.grain, y.grain)}${campRes('fame', st.fame, y.fame)}
         <span class="cacts"><i class="${ready.length ? 'on' : ''}" title="能行动的军团">${ico('army')}${ready.length}/${mine.length}</i><i class="${st.acts.orders ? 'on' : ''}" title="政令">${ico('order')}${st.acts.orders}</i></span></div>
       <div class="cvmenu"><button class="mi" id="cLog" title="年表">${ico('roll')}</button><button class="mi" id="cCodex" title="人物志">${ico('faces')}</button><button class="mi" id="cAch" title="成就">${ico('medal')}</button><button class="mi" id="campMenu" title="菜单">…</button></div>
@@ -7701,7 +7734,7 @@ function campArmyModal(st) {
   const bondHtml = BONDS.filter(b => b.m.some(n => campHas(st, n))).map(b => { const best = Math.max(0, ...all.map(u => b.m.filter(n => u.gens.includes(n)).length)), on = best >= b.need;
     return `<div class="bond ${on ? 'on' : ''}"><b>${b.name}</b><small>${b.t}</small><span>${b.m.map(n => `<i class="${campUnitOf(st, n) ? 'in' : campHas(st, n) ? 'have' : ''}">${n}</i>`).join('')}</span><em>${best}/${b.need}</em></div>`; }).join('');
   const m = modal(`<h3>名将 · ${st.gens.length} 人</h3>
-    <p><small>名将编进军团（在「军团」里编组）才会把加成带进那支军团的战斗；同一支军团里凑齐人数，羁绊才生效。军中名将每人每回合吃 1 粮；闲置的每回合忠诚 −1，任太守的 +1；忠诚低于 25 可能出走。忠诚 85 以上可以<b>结义</b>（名望 3、1 道政令，最多 ${SWEAR_MAX} 人）：永不叛离、出战时名将 +1。</small></p>
+    <p><small>编进军团才有加成。忠诚低于 25 会出走，满 85 可以<b>结义</b>。</small></p>
     <div class="btns"><button class="btn sm" id="gBanq" ${st.gold >= BANQUET_COST && st.acts.orders > 0 && st.gens.length ? '' : 'disabled'}>大宴群臣（金 ${BANQUET_COST}、1 道政令：全员忠诚 +8）</button><button class="btn sm" id="gUnits">去编组军团</button></div>
     ${bondHtml ? `<div class="sub">羁绊（同一支军团内）</div><div class="bonds">${bondHtml}</div>` : ''}
     <div class="gcards">${list || '<p class="lintro">帐下暂无名将。攻城后选「招降」，或在事件、寻访中招揽。</p>'}</div><div class="btns"><button class="btn" id="mX">关闭</button></div>`);
@@ -7721,7 +7754,7 @@ function campUnitsModal(st, focus) {
         ${u.gens.length < slots && free.length ? `<button class="ug add" data-uadd="${u.id}">＋<small>编入</small></button>` : ''}</div>
       ${bonds.length ? `<small class="ubond">羁绊：${bonds.map(b => b.name + '（' + b.t + '）').join('；')}</small>` : ''}</div>`; }).join('');
   const raise = campMine(st).filter(id => campCanRaise(st, id));
-  const m = modal(`<h3>军团 · ${all.length}/${campUnitCap(st)}</h3><p><small>每支军团最多 ${slots} 位名将（城多了、推行「将台」会增加）。军团在己方城中不打仗时每回合恢复 1 点兵力。军团上限 2 支起，每 6 城 +1，最多 5 支。</small></p>
+  const m = modal(`<h3>军团 · ${all.length}/${campUnitCap(st)}</h3><p><small>每支最多 ${slots} 位名将。在城里歇着，每回合恢复 1 点兵力。</small></p>
     <div class="units">${html}</div>
     <div class="sub">募兵（金 ${RAISE_GOLD}、粮 ${RAISE_GRAIN}、1 道政令）</div>
     <div class="raise">${campMyUnits(st).length >= campUnitCap(st) ? '<small>已达军团上限</small>' : raise.length ? raise.slice(0, 12).map(id => `<button class="btn sm" data-raise="${id}">${campCityName(id)}</button>`).join('') : `<small>${st.acts.orders > 0 ? '钱粮不足，或各城都已驻军' : '本回合政令已用完'}</small>`}</div>
@@ -8051,30 +8084,30 @@ function campAdvice(st) {
   if (st.over) return { t: '征战已结束，点「…」可以重新开局。' };
   if (st.pending.length) { const p = st.pending[0]; return { t: p.type === 'defense' ? `敌军兵临${campCityName(p.city)}！点上方的「迎战」守城，或「弃城」。` : p.type === 'rebel' ? `${campCityName(p.city)}有黄巾作乱，点上方「迎战」平叛。` : `${p.who}要和你比试，点上方「比试」或「作罢」。`, warn: 1 }; }
   if (st.hz && st.hz.p !== 'done' && st.acts.orders > 0) { const f = st.hz.f.find(x => DIPLO.split.ok(st, x)); if (f) return { t: `${campLord(st, f).name}还有得谈：去「外交」里拆盟（金 ${HZ.split}），让他退出合纵。`, act: () => campDipModal(st, f), warn: 1 }; }
-  if (st.acts.orders > 0 && st.fame >= CX_FAME && cxList(st).length) return { t: `${cxList(st).slice(0, 3).map(campCityName).join('、')}无人驻守：可以在「调度」里传檄，不战而下。`, act: () => campOpsModal(st) };
-  if (st.acts.orders > 0 && campMine(st).length >= BATCH_MIN) { const k = ['market', 'granary'].find(x => campBatchList(st, x).ids.length >= 4); if (k) return { t: `有 ${campBatchList(st, k).ids.length} 座城可以一起修「${BUILDS[k].name}」：点「调度」→ 大兴土木，只花 1 道政令。`, act: () => campOpsModal(st) }; }
+  if (st.acts.orders > 0 && st.fame >= CX_FAME && cxList(st).length) return { t: `${cxList(st).slice(0, 3).map(campCityName).join('、')}没人守，「调度」里传檄就能拿下。`, act: () => campOpsModal(st) };
+  if (st.acts.orders > 0 && campMine(st).length >= BATCH_MIN) { const k = ['market', 'granary'].find(x => campBatchList(st, x).ids.length >= 4); if (k) return { t: `有 ${campBatchList(st, k).ids.length} 座城能一起修「${BUILDS[k].name}」，只花 1 道政令。`, act: () => campOpsModal(st) }; }
   // 能打的仗：挑最容易的
   let best = null;
   for (const u of campMyUnits(st)) for (const id of campMoves(st, u).attack) { const B = campBattle(st, 'attack', id, null, u.id); if (!best || lv[B.level] < lv[best.B.level]) best = { u, id, B }; }
-  if (best) out.push({ t: `${campUnitName(st, best.u)}可以进攻${campCityName(best.id)}（${LV_CN[best.B.level]}）：点它的棋子，再点红圈。`, act: () => { UI.campSel = best.u.id; renderChal(); } });
+  if (best) out.push({ t: `${campUnitName(st, best.u)}可以进攻${campCityName(best.id)}（${LV_CN[best.B.level]}）。`, act: () => { UI.campSel = best.u.id; renderChal(); } });
   // 能走的：往前线
   const fr = campFrontier(st);
   const mover = campMyUnits(st).find(u => !u.acted && u.mv > 0 && !campMoves(st, u).attack.length && campMoves(st, u).move.some(n => campNeighbors(n).some(x => fr.has(x))));
-  if (!best && mover) out.push({ t: `${campUnitName(st, mover)}离前线还远：点它的棋子，再点绿圈往前走。`, act: () => { UI.campSel = mover.id; renderChal(); } });
+  if (!best && mover) out.push({ t: `${campUnitName(st, mover)}离前线还远，往前走。`, act: () => { UI.campSel = mover.id; renderChal(); } });
   const empty = campMyUnits(st).find(u => !u.gens.length), idle = st.gens.filter(n => campIdle(st, n) && !((st.injured[n] || 0) > st.turn));
-  if (idle.length && empty) out.push({ t: `${campUnitName(st, empty)}没有名将：点「军团」把${idle[0]}编进去，打仗会更强。`, act: () => campUnitsModal(st, empty.id) });
-  else if (idle.length) out.push({ t: `${idle.join('、')}闲着会掉忠诚：编进军团，或点自己的城任命太守。`, act: () => campUnitsModal(st) });
+  if (idle.length && empty) out.push({ t: `${campUnitName(st, empty)}缺名将，把${idle[0]}编进去。`, act: () => campUnitsModal(st, empty.id) });
+  else if (idle.length) out.push({ t: `${idle.join('、')}闲着，编进军团或派去当太守。`, act: () => campUnitsModal(st) });
   const low = st.gens.find(n => !st.sworn.includes(n) && st.loy[n] < 40);
-  if (low) out.push({ t: `${low}忠诚只有 ${st.loy[low]}，小心出走：点「名将」赏赐他。`, act: () => campArmyModal(st) });
+  if (low) out.push({ t: `${low}忠诚只有 ${st.loy[low]}，赏他点东西。`, act: () => campArmyModal(st) });
   if (st.acts.orders > 0) {
     const cap = CAPITALS[st.fac].id, mk = campBuildCost(st, cap, 'market');
-    if (mk != null && st.gold >= mk && !(st.builds[cap] || {}).market) out.push({ t: `还有 ${st.acts.orders} 道政令：先在都城修个「市集」，以后每回合多收金子。`, act: () => campCityModal(st, cap) });
-    else if (campMyUnits(st).length < campUnitCap(st) && campMine(st).some(id => campCanRaise(st, id))) out.push({ t: `可以再募一支军团（金 ${RAISE_GOLD}、粮 ${RAISE_GRAIN}）：点「军团」→ 募兵。`, act: () => campUnitsModal(st) });
-    else if (st.gold >= 10) out.push({ t: `还有 ${st.acts.orders} 道政令、金 ${st.gold}：可以修建筑（点自己的城）或推行「军略」。`, act: () => campTechModal(st) });
+    if (mk != null && st.gold >= mk && !(st.builds[cap] || {}).market) out.push({ t: `都城先修个「市集」，多收金子。`, act: () => campCityModal(st, cap) });
+    else if (campMyUnits(st).length < campUnitCap(st) && campMine(st).some(id => campCanRaise(st, id))) out.push({ t: `可以再募一支军团（金 ${RAISE_GOLD}、粮 ${RAISE_GRAIN}）。`, act: () => campUnitsModal(st) });
+    else if (st.gold >= 10) out.push({ t: `还剩 ${st.acts.orders} 道政令，推行「军略」吧。`, act: () => campTechModal(st) });
   }
   const march = st.units.find(u => u.side !== 'me' && u.target);
-  if (march && !campUnitAt(st, march.target, 'me')) out.push({ t: `${campUnitName(st, march)}正朝${campCityName(march.target)}来：可以把一支军团调进城里守。`, warn: 1 });
-  if (!out.length) out.push({ t: '这回合能做的都做完了，点右下角「结束回合」。', end: 1 });
+  if (march && !campUnitAt(st, march.target, 'me')) out.push({ t: `${campUnitName(st, march)}正朝${campCityName(march.target)}来，调兵去守。`, warn: 1 });
+  if (!out.length) out.push({ t: '都做完了，结束回合吧。', end: 1 });
   return out[0];
 }
 function campAdviceBar(st) {
@@ -8084,17 +8117,16 @@ function campAdviceBar(st) {
 // 二、手把手引导：第一次进征战自动开始，也可以从「…」里重看
 const CTUT_KEY = 'sg_camp_tut';
 const CTUT = [
-  { t: '欢迎来到逐鹿天下', b: '目标只有一个：<b>攻破其余四国的都城</b>（地图上的方块）。<br><br>每回合是一个季节，你要做三件事：<br>① <b>调兵</b>：移动军团、攻城<br>② <b>内政</b>：花「政令」修建筑、募兵、外交<br>③ <b>结束回合</b>：收钱粮，敌国行动<br><br>我带你走一遍第一回合。' },
-  { sel: '.chud', t: '资源', b: '<b>金</b>：修建筑、募兵、赏赐；<b>粮</b>：每次进攻耗 3，名将吃粮；<b>望</b>（名望）：招降名将、外交要用。旁边的小字是每回合收入。<br>右边：还能动的<b>军团</b>数，和剩下的<b>政令</b>（每回合 2 道）。' },
-    { sel: () => { const st = campGet(), u = st && campMyUnits(st)[0]; return u ? `[data-unit="${u.id}"]` : null; }, t: '你的军团', b: '地图上带金边的<b>盾牌</b>就是你的军团（里面是统帅头像），下面的小条是兵力。<br><b>点它一下，选中它。</b>地图可以拖动、双指或滚轮缩放。', wait: () => !!UI.campSel, pad: 14, enter: () => { UI.campSel = null; _renderChal(); } },
-  { sel: '.cvunit', at: 'top', t: '移动和进攻', b: '这里显示选中的军团。地图上：<b style="color:#8fd16a">绿圈</b>是能走到的己方城，<b style="color:#ff7a5a">红圈</b>是能进攻的城。城名牌右边的小圆点是守军强弱（绿易、黄中、红难）。<br><b>在地图上点一个红圈（最好是绿点的城）。</b>', wait: () => !$('#modal').classList.contains('hidden') && !!document.querySelector('#modal:not(.hidden) #chGo'), skipIf: () => { const st = campGet(); return st && !campMyUnits(st).some(u => campMoves(st, u).attack.length); } },
-  { sel: '#modal:not(.hidden) .bbrief', at: 'bottom', t: '打仗前先看情报', b: '上面是守将，下面两行是双方的加成对比。<br><b>单挑、献计、围城</b>这些都收在「更多手段」里，新手先不用管。', modal: 1 },
-  { sel: '#modal:not(.hidden) #chGo', at: 'top', t: '开打', b: '<b>亲自出战</b>：进入昆特牌。标着<b>速战</b>的一局定胜负，<b>大战</b>三局两胜。<br>不想打就点<b>代打</b>：军师估个胜率，直接出结果。<br><b>选一个，打完会回到地图继续引导。</b>', modal: 1, wait: () => $('#modal').classList.contains('hidden') || !document.querySelector('#modal:not(.hidden) .boss'), pad: 6 },
-  { sel: '#chList .mapwrap', at: 'mid', t: '打下城池之后', b: '打赢了军团会进城，城池插上你的旗。俘虏的守将可以<b>招降</b>（变成你的名将）、斩首或释放。<br><br><b>点一座你自己的城</b>：可以修<b>建筑</b>、任命<b>太守</b>、<b>募兵</b>。', waitShown: 'chal' },
-  { sel: '.cvleft', t: '指令', b: '<b>军团</b>：给每支军团编入名将（加成只在这支军团的战斗里生效）、募兵。<b>名将</b>：四维、忠诚、赏赐、结义。<b>外交</b>：送礼、结盟。<b>名士</b>：拜访隐士。<b>军略</b>、<b>调度</b>：花钱换全军加成。' },
-  { sel: '.rivals', t: '诸侯', b: '上方是四方诸侯：城数、军团数、对你的态度（圈的颜色：绿友好、黄中立、红敌视）。点头像可以外交。<br>右侧会弹出<b>通知</b>：敌军来犯、行军动向，点一下地图会移过去。' },
-  { sel: '#advBar', t: '不知道干嘛？看军师', b: '这一行会一直告诉你<b>现在最该做什么</b>，点它会直接帮你选中军团或打开对应的面板。' },
-  { sel: '#cEnd', t: '结束回合', b: '做完了就点右下角的<b>结束回合</b>（上面的「N 支军团待命」可以挨个选中还没动的军团）。敌军要来打你时，地图上会出现<b style="color:#ff5a4a">红色虚线箭头</b>；兵临城下时顶上会出现「迎战」。<br><b>点一下结束回合，引导就完成了。</b>', wait: () => { const st = campGet(); return st && st.turn > (UI.tutTurn0 || 0); } },
+  { t: '欢迎来到逐鹿天下', b: '目标：<b>攻破另外四家的都城</b>。<br>我带你走完第一回合。' },
+  { sel: '.chud', t: '资源', b: '<b>金</b>盖房募兵，<b>粮</b>打仗，<b>望</b>招人。<br>右边是能动的<b>军团</b>和<b>政令</b>。' },
+    { sel: () => { const st = campGet(), u = st && campMyUnits(st)[0]; return u ? `[data-unit="${u.id}"]` : null; }, t: '你的军团', b: '金边<b>盾牌</b>是你的军团。<br><b>点它。</b>', wait: () => !!UI.campSel, pad: 14, enter: () => { UI.campSel = null; _renderChal(); } },
+  { sel: '.cvunit', at: 'top', t: '移动和进攻', b: '<b style="color:#8fd16a">绿圈</b>能走，<b style="color:#ff7a5a">红圈</b>能打。<br><b>点一个红圈。</b>', wait: () => !$('#modal').classList.contains('hidden') && !!document.querySelector('#modal:not(.hidden) #chGo'), skipIf: () => { const st = campGet(); return st && !campMyUnits(st).some(u => campMoves(st, u).attack.length); } },
+  { sel: '#modal:not(.hidden) #chGo', at: 'top', t: '开打', b: '<b>开战</b>自己打，<b>代打</b>让军师打。<br><b>选一个。</b>', modal: 1, wait: () => $('#modal').classList.contains('hidden') || !document.querySelector('#modal:not(.hidden) .boss'), pad: 6 },
+  { sel: '#chList .mapwrap', at: 'mid', t: '打下城池之后', b: '城归你了。点<b>自己的城</b>，可以盖房、派太守。', waitShown: 'chal' },
+  { sel: '.cvleft', t: '指令', b: '管军团、名将、外交的按钮都在这排。灰的以后会开。' },
+  { sel: '.rivals', t: '诸侯', b: '四家诸侯，圈的颜色是对你的态度。<b>点头像就能谈。</b>' },
+  { sel: '#advBar', t: '不知道干嘛？看军师', b: '不知道干嘛，就<b>点这一行</b>。' },
+  { sel: '#cEnd', t: '结束回合', b: '做完了就<b>结束回合</b>，收钱收粮。', wait: () => { const st = campGet(); return st && st.turn > (UI.tutTurn0 || 0); } },
 ];
 function campTutStart(force) {
   if (!force) { try { if (localStorage.getItem(CTUT_KEY)) return; } catch (e) {} }
@@ -8292,18 +8324,18 @@ if ($('#chal')) $('#chal').addEventListener('click', e => {
 }, true);
 // ===== 先讲再做：第一次遇到某个决定时，在那个面板顶部给「军师指点」（v3.2）=====
 const TIPS = {
-  fate: { t: '第一次俘虏守将', b: '名望够就<b>招降</b>：他变成你的名将，以后每仗都帮你。不够就<b>释放</b>，得 2 名望，下次再招。', rec: () => document.querySelector('#fR:not([disabled])') ? '#fR' : '#fF' },
-  battle: { t: '第一次攻城', b: '看「你」和「对手」两行就知道谁占便宜。先点推荐的那一手，再点<b>开战</b>；不想打就点<b>代打</b>。', rec: () => '#chGo' },
-  defense: { t: '第一次守城', b: '打输会丢城，都城丢了就全输了。点<b>开战</b>守城，不想打就点<b>代打</b>。', rec: () => '#chGo' },
-  city: { t: '自己的城', b: '先修<b>市集</b>和<b>粮仓</b>最划算，每样花 1 道政令。闲着的名将可以派来当<b>太守</b>。', rec: () => '[data-build="market"]:not([disabled])' },
-  units: { t: '军团编组', b: '名将的加成<b>只对他所在的军团有效</b>。点 ＋ 编入，点头像调出。' },
-  army: { t: '名将', b: '闲着的名将会掉忠诚，编进军团或派去当太守就好。' },
-  dip: { t: '外交', b: '先挑一个邻居<b>送礼</b>，关系好了他就很少来打你。' },
-  sch: { t: '在野名士', b: '多拜访几次，交情满 100 就能<b>请他出山</b>。' },
-  tech: { t: '军略', b: '军略对全军永久有效。先推行<b>兵法</b>，每仗多抽牌。' },
-  ops: { t: '调度', b: '花金换一次性好处。粮不够打仗就<b>购粮</b>，打硬仗前<b>犒赏三军</b>。' },
+  fate: { t: '第一次俘虏守将', b: '名望够就<b>招降</b>，不够就<b>释放</b>，下次再来。', rec: () => document.querySelector('#fR:not([disabled])') ? '#fR' : '#fF' },
+  battle: { t: '第一次攻城', b: '先点推荐的那一手，再<b>开战</b>。', rec: () => '#chGo' },
+  defense: { t: '第一次守城', b: '丢了都城就输了。不想打就点<b>代打</b>。', rec: () => '#chGo' },
+  city: { t: '自己的城', b: '先盖<b>市集</b>和<b>粮仓</b>。', rec: () => '[data-build="market"]:not([disabled])' },
+  units: { t: '军团编组', b: '名将只对<b>自己那支军团</b>有加成。' },
+  army: { t: '名将', b: '闲着会掉忠诚，编进军团或当太守。' },
+  dip: { t: '外交', b: '先给邻居<b>送礼</b>，他就少来打你。' },
+  sch: { t: '在野名士', b: '交情满 100，就能<b>请他出山</b>。' },
+  tech: { t: '军略', b: '先推<b>兵法</b>，每仗多抽牌。' },
+  ops: { t: '调度', b: '缺粮就<b>购粮</b>，打硬仗前<b>犒赏三军</b>。' },
   event: { t: '第一次遇到事件', b: '没有标准答案，缺什么选什么。' },
-  turn: { t: '回合结束了', b: '留意「出兵」两个字：那是敌军要来打你，赶紧调兵回去守。' },
+  turn: { t: '回合结束了', b: '看到「出兵」，赶紧调兵回去守。' },
 };
 function tipStore() { try { return JSON.parse(localStorage.getItem('sg_tips') || '{}'); } catch (e) { return {}; } }
 function tipSeen(st, key) { const s = tipStore(); return !!(s[st.cid || st.fac + st.scen] || {})[key]; }
@@ -8787,7 +8819,7 @@ function cyTap(sx, sy) {
   if (CY.gh) { const [a, b] = bSize(CY.gh.k), G = CY.gh; if (x >= G.x && y >= G.y && x < G.x + a && y < G.y + b && G.ok && G.seen) return cyPlace(); cyGhost(G.k, x - Math.floor((a - 1) / 2), y - Math.floor((b - 1) / 2), G.mv); CY.gh.seen = 1; return; }
   if (CY.tool === 'field') { const v = fieldSet(st, id, x, y); if (v) { sfx('pick'); campPut(st); cyRe(); } else toast((C.f || []).length >= fieldCap(C) ? '田开满了：外扩城墙可以再开' : fieldLeft(st, id) <= 0 ? '本季人力用完了，下一季接着开' : '这里开不了田'); return; }
   if (CY.tool) { if (coreDecor(st, id, CY.tool, x, y)) { sfx('pick'); campPut(st); cyRe(); } else toast(CY.tool !== 'road' && st.gold < DECOR[CY.tool].c ? '金不够' : '这里放不了'); return; }
-  let best = null; for (const e of CY.ents) { if (e.in) continue; const p = iso(e.x, e.y), d = Math.hypot(w[0] - p[0], (w[1] - p[1] + 14 * e.sz) * 0.8); if (d < 16 * e.sz + 4 / CY.cam.z) { const hot = e.p && CY.evm.has(e.p.i) || e.st != null, k = hot ? d * 0.35 - 3 : d; if (!best || k < best.d) best = { d: k, e }; } } if (CY.mode === 'live') { const o = outAt(w); if (o && (!best || o.d < best.d)) return outModal(st, id, o.e); } if (best && CY.mode === 'live') { sfx('pick'); best.e.wait = Math.max(best.e.wait, 3); if (best.e.p && CY.evm.has(best.e.p.i)) return storyModal(st, id, CY.evm.get(best.e.p.i)); if (best.e.st != null) return streetTap(best.e); return cySel({ e: best.e }); }
+  let best = null; for (const e of CY.ents) { if (e.in) continue; const p = iso(e.x, e.y), d = Math.hypot(w[0] - p[0], (w[1] - p[1] + 14 * e.sz) * 0.8); if (d < 16 * e.sz + 4 / CY.cam.z) { const hot = e.p && CY.evm.has(e.p.i) || e.st != null, k = hot ? d * 0.35 - 3 : d; if (!best || k < best.d) best = { d: k, e }; } } if (CY.mode === 'live') { const o = outAt(w); if (o && (!best || o.d * 0.35 - 4 < best.d)) return outModal(st, id, o.e); } if (best && CY.mode === 'live') { sfx('pick'); best.e.wait = Math.max(best.e.wait, 3); if (best.e.p && CY.evm.has(best.e.p.i)) return storyModal(st, id, CY.evm.get(best.e.p.i)); if (best.e.st != null) return streetTap(best.e); return cySel({ e: best.e }); }
   const occ = coreOcc(C); let b = occ.get(y * CN + x); if (!b) for (const [dx, dy] of [[1, 1], [2, 2]]) { const q = occ.get((y + dy) * CN + x + dx); if (q && q.k !== 'farm' && q.k !== 'field') { b = q; break; } } if (b) { sfx('pick'); return cySel({ b: b.i }); }
   const L = CY.ents.find(q => q.t === 'lord'), k = y * CN + x; if (CY.mode === 'live' && L && x >= 0 && y >= 0 && x < CN && y < CN && cyNav()[k] >= 0) { L.path = cyPath(L.x, L.y, new Set([k])); L.act = { k: 'walk' }; L.wait = 20; if (CY.sel && CY.sel.e !== L) cySel(null); return; } cySel(null);
 }
@@ -8905,7 +8937,7 @@ renderChal = function () { _renderChal5(); const st = campGet(); if (!st) return
 if ($('#chal')) $('#chal').addEventListener('click', e => { const q = e.target.closest('[data-qcity]'); if (!q) return; e.stopPropagation(); const st = campGet(); questModal(st, q.dataset.qcity); }, true);
 const _adv5 = campAdvice;
 campAdvice = function (st) {
-  if (!st.over && !st.pending.length) { const id = coreIds(st).find(x => coreLeft(st, x) > 0 && st.gold >= (st.turn < 3 ? 6 : 16) && coreBest(st, x, 'house')); if (id && !(st.flags.cadv === st.turn)) return { t: `${campCityName(id)}有 ${coreLeft(st, id)} 队工匠闲着：进城修点什么，看看百姓缺什么。`, act: () => { st.flags.cadv = st.turn; campCoreModal(st, id); } };
+  if (!st.over && !st.pending.length) { const id = coreIds(st).find(x => coreLeft(st, x) > 0 && st.gold >= (st.turn < 3 ? 6 : 16) && coreBest(st, x, 'house')); if (id && !(st.flags.cadv === st.turn)) return { t: `${campCityName(id)}有 ${coreLeft(st, id)} 队工匠闲着，进城盖点什么。`, act: () => { st.flags.cadv = st.turn; campCoreModal(st, id); } };
     { const id = coreIds(st).find(x => rankReady(st, x)) ; if (id) return { t: `${campCityName(id)}可以升为「${RANKS[st.core[id].rank + 1].n}」了：进城挑一项城风。`, act: () => { campCoreModal(st, id); rankModal(st, id); } }; const th = coreIds(st).find(x => !st.gov[x] && (st.core[x].out || []).some(e => OB[e.id] && OB[e.id].th && e.till - st.turn <= 1)); if (th && st.flags.oadv !== st.turn) { const e = st.core[th].out.find(e => OB[e.id] && OB[e.id].th); return { t: `${campCityName(th)}城外「${OB[e.id].t}」，本季再没人管就要吃亏。`, act: () => { st.flags.oadv = st.turn; campCoreModal(st, th); } }; } const q = coreIds(st).find(x => evLive(st, x).some(e => e.till - st.turn <= 1)); if (q && st.flags.sadv !== st.turn) return { t: `${campCityName(q)}有人等你拿主意，本季就要过期了。`, act: () => { st.flags.sadv = st.turn; campCoreModal(st, q); } }; }
     { const id = CAPITALS[st.fac].id, C = coreOf(st, id); if (C && st.turn % 4 < 2 && st.flags.fadv !== st.turn && campYield(st).grain < 5 && st.grain < 25 && fieldLeft(st, id) >= FIELD_OPEN && (C.f || []).length < Math.min(18, fieldCap(C))) return { t: `粮草紧：进${campCityName(id)}开几格良田，秋天能收一笔。`, act: () => { st.flags.fadv = st.turn; campCoreModal(st, id); fieldAct('fopen'); } }; }
     if (coreIds(st).length < coreMax(st) && st.turn > 1) return { t: `可以再立一座重镇（${coreIds(st).length}/${coreMax(st)}）：点自己的城看它的独有建筑，再「定为重镇」。` }; }
@@ -9202,7 +9234,7 @@ function quickGo(B) {
 // ---------- 本季要事 ----------
 const todoLeft = st => { try { return campTodo(st); } catch (e) { console.error(e); return []; } };
 function barAdvice(st) {  // 新手头几回合还是听军师一句句教，之后看最要紧的一件
-  if (st.over || st.guided && st.turn < 5) return campAdvice(st); const T = todoLeft(st)[0]; if (!T) return { t: '这一季该做的都做了，点右下角「结束回合」。', end: 1 };
+  if (st.over || st.guided && st.turn < 5) return campAdvice(st); const T = todoLeft(st)[0]; if (!T) return { t: '都做完了，结束回合吧。', end: 1 };
   return { t: T.t, warn: T.p >= 70 && T.p !== 75 && T.p !== 88, act: () => todoGo(st, T.go) };
 }
 function todoGo(st, g) {
@@ -9231,7 +9263,7 @@ cyUI = function () {
 };
 document.addEventListener('click', e => { if (!e.target.closest('#city [data-cy="me"]')) return; const st = CY.st, C = st.core[CY.id]; C.me = C.me ? 0 : 1; if (!C.me) { C.out = []; C.q = null; } campPut(st); sfx('pick'); cyUI(); toast(C.me ? `${campCityName(CY.id)}归你亲自管：故事、城外、委托都会来找你` : `${campCityName(CY.id)}交给太守：自动修建，一季最多报一件大事`); }, true);
 // ---------- 一句话提示：碰到什么，才讲什么，只讲一次 ----------
-const CTIP = { ppl: '百姓看重吃饭、解闷、安心、看病和环境，短的那条就是他缺的。', gen: '名将同城会慢慢熟，成了知己，同阵时更强。', lord: '这就是你。点地面走路，点人说话，每季有几个时辰。', bld: '建筑要有人干活才有产出，修民居就会来人。', build: '绿框是能放的地方。点一下选位置，再点一下落成。', field: '春天开的田，秋天全收；夏天开的，收一半。', tal: '他有天分：派到对口的地方学满，就成名人。' };
+const CTIP = { ppl: '短的那条，就是他缺的。', gen: '名将处熟了，同阵更强。', lord: '这就是你。点地走路，点人说话。', bld: '有人干活才有产出。', build: '绿框能放。点一下选，再点一下盖。', field: '春天开的田，秋天全收；夏天开的收一半。', tal: '他有天分，派去对口的地方能成名人。' };
 function cyTipKey() { const s = CY.sel; if (CY.tool === 'field') return 'field'; if (CY.gh) return 'build'; if (!s) return null; if (s.e && s.e.p) return s.e.p.tal && !s.e.p.ms ? 'tal' : 'ppl'; if (s.e && s.e.t === 'gen') return 'gen'; if (s.e && s.e.t === 'lord') return 'lord'; return s.b != null ? 'bld' : null; }
 const _cyPanel7 = cyPanel;
 cyPanel = function () { _cyPanel7(); const k = cyTipKey(), st = CY.st, P = document.querySelector('#cyPan'); if (!k || !CTIP[k] || !P) { CY.tipk = null; return; } if (CY.tipk !== k) { if (tipSeen(st, 'c_' + k)) { CY.tipk = null; return; } tipMark(st, 'c_' + k); CY.tipk = k; } P.insertAdjacentHTML('beforeend', `<p class="cytip">${ico('brain')}${CTIP[k]}</p>`); };
@@ -9920,6 +9952,7 @@ function mapAttach() {
   const box = document.querySelector('#chList .mapwrap'); if (!box) return;
   const slot = box.querySelector('#cmapbaseSlot'); if (slot) slot.replaceWith(mapBaseEl());
   const fit = mapFit(box);
+  if (!UI.mapView && innerWidth < 760) { const st = campGet(), xy = st && CAPITALS[st.fac] && CAPITALS[st.fac].xy; if (xy) Object.assign(fit, { k: 1.45, cx: xy[0] + (xy[0] < 200 ? 55 : -20), cy: xy[1] }); }  // 手机先看自己这一片，⟲ 看全图
   if (!UI.mapView || Math.abs(UI.mapView.W - fit.W) > 40 || Math.abs(UI.mapView.H - fit.H) > 40) UI.mapView = Object.assign(fit, UI.mapView ? { cx: UI.mapView.cx, cy: UI.mapView.cy, k: UI.mapView.k } : {});
   mapApply(null, box);
   const P = new Map(); let start = null, pinch = null;
@@ -9980,12 +10013,12 @@ function proTalk(st, r) {
   const P = UI.pro, end = r && r.end;
   const say = !r ? { t: MEET_PAIR['曹操|刘备'], v: 'mp_刘备', m: '喜' } : mtLine(st, 'wei', r.k), opt = (k, i, t, s, dis) => `<button class="btn propt" data-pk="${k}" ${dis ? 'disabled' : ''}>${ico(i)}<span><b>${t}</b><small>${s}</small></span></button>`;
   const m = lordScene(st, 'wei', { say, mood: r ? r.mood : '', hd: r ? r.hd : '208 年 · 定军山被围', info: '曹魏 · 16 城 · 多疑精明',
-    body: `<p class="proq" data-noico>${r ? r.t : '曹操的兵围住了<b>定军山</b>，老将<b>黄忠</b>困在城里。现在他亲自坐到了你对面。'}</p>` + (end ? '' : `<div class="propts" data-noico>${opt('ask', 'city', '「放人，再把洛阳给我」', '试试看他的脾气', P.no)}${opt('pay', 'gold', `「${PRO_GOLD} 金，你撤兵」`, '花点钱，仗好打些')}${opt('war', 'war', '「战场上见」', '不花钱，名望 +2')}</div>`),
+    body: `<p class="proq" data-noico>${r ? r.t : '他围了<b>定军山</b>，<b>黄忠</b>困在里面。怎么谈？'}</p>` + (end ? '' : `<div class="propts" data-noico>${opt('ask', 'city', '「放人，再把洛阳给我」', '试试看他的脾气', P.no)}${opt('pay', 'gold', `「${PRO_GOLD} 金，你撤兵」`, '花点钱，仗好打些')}${opt('war', 'war', '「战场上见」', '不花钱，名望 +2')}</div>`),
     btns: end ? '<button class="btn pri" id="proB">去定军山救黄忠</button>' : '' });
   m.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const k = b.dataset.pk;
-    if (k === 'ask') { P.no = 1; sfx('lose'); return proTalk(st, { k: 'no', mood: 'no', hd: '他翻脸了', t: '要价太高，他当场就恼。<br>不过还坐着，换个条件再试试。' }); }
-    if (k === 'pay') { P.paid = 1; st.gold -= PRO_GOLD; st.rel.wei = (st.rel.wei || 0) + 5; campPut(st); sfx('leader'); return proTalk(st, { k: 'ok', mood: 'ok', hd: '谈成了一半', end: 1, t: `他收了 ${PRO_GOLD} 金，撤走了大将<b>夏侯惇</b>。<br>可是人没放：「黄忠？你自己去接。」` }); }
-    st.fame += 2; st.rel.wei = (st.rel.wei || 0) - 5; campPut(st); sfx('scorch'); proTalk(st, { k: 'war', mood: 'no', hd: '谈崩了', end: 1, t: '你拂袖而起，天下人都听说了：名望 <b>+2</b>。<br>夏侯惇还守在山下，这一仗硬一点。' }); });
+    if (k === 'ask') { P.no = 1; sfx('lose'); return proTalk(st, { k: 'no', mood: 'no', hd: '他翻脸了', t: '要价太高。换个条件再试。' }); }
+    if (k === 'pay') { P.paid = 1; st.gold -= PRO_GOLD; st.rel.wei = (st.rel.wei || 0) + 5; campPut(st); sfx('leader'); return proTalk(st, { k: 'ok', mood: 'ok', hd: '谈成了一半', end: 1, t: '他撤走了大将<b>夏侯惇</b>，人却没放：「你自己去接。」' }); }
+    st.fame += 2; st.rel.wei = (st.rel.wei || 0) - 5; campPut(st); sfx('scorch'); proTalk(st, { k: 'war', mood: 'no', hd: '谈崩了', end: 1, t: '名望 <b>+2</b>。夏侯惇还守着，这仗硬一点。' }); });
   const go = m.querySelector('#proB'); if (go) go.onclick = () => { closeModal(); proBattle(); };
 }
 // 二、打一局：固定手牌，一局定胜负
@@ -9993,11 +10026,11 @@ const proLesson = paid => ({ id: 'pro', title: '定军山', hd: '序幕 · 定�
   me: { fac: 'shu', leader: 'shu_liubei', hand: ['关羽', '法正', '张飞', '火攻', '赵云'], deck: [] },
   opp: { fac: 'wei', leader: 'wei_caocao', hand: ['虎豹骑', '虎豹骑', '虎豹骑', ...(paid ? ['荀彧'] : ['夏侯惇', '荀彧'])], deck: [] },
   steps: [
-    { card: '关羽', row: 'melee', text: '上半边是曹军，下半边是你。<b>总点数大的赢</b>，就这么简单。<br>👉 点发光的<b>【关羽】</b>，再点发光的<b>近战排</b>。' },
-    { card: '法正', row: 'ranged', text: '曹军上了一张虎豹骑。每张牌都有自己的排：近战、远程、攻城。<br>👉 把<b>【法正】</b>放进<b>远程排</b>。' },
-    { card: '张飞', row: 'melee', text: '小心：虎豹骑是<b>同袍</b>，两张在一起，每张点数翻倍。<br>👉 出<b>【张飞】</b>，先把点数拉开。' },
-    { card: '火攻', text: '三张虎豹骑凑齐，27 比 24，<b>被反超了</b>！<br>👉 打出<b>【火攻】</b>：烧掉全场点数最高的牌。金框的<b>名将</b>烧不着。' },
-    { pass: true, text: `一把火全烧光。${paid ? '夏侯惇已经撤走，曹军没牌可打，收手了' : '夏侯惇顶上来，也只有 10 点'}，你稳赢。<br>👉 再出牌是浪费。<b>连点两次「放弃」</b>收兵。` },
+    { card: '关羽', row: 'melee', text: '<b>总点数大的赢。</b><br>👉 点<b>【关羽】</b>，再点发光的<b>近战排</b>。' },
+    { card: '法正', row: 'ranged', text: '👉 <b>【法正】</b>放<b>远程排</b>。' },
+    { card: '张飞', row: 'melee', text: '虎豹骑凑一起，点数会翻倍。<br>👉 出<b>【张飞】</b>顶住。' },
+    { card: '火攻', text: '27 比 24，<b>被反超了</b>！<br>👉 <b>【火攻】</b>：烧掉全场点数最高的牌。' },
+    { pass: true, text: '全烧光了，稳赢。<br>👉 连点两次<b>「放弃」</b>收兵。' },
   ],
   ai: [['虎豹骑', 'melee'], ['虎豹骑', 'melee'], ['虎豹骑', 'melee'], ...(paid ? [] : [['夏侯惇', 'melee']]), 'pass'],
   quit: () => { const st = campGet(); endGameView(); proTalk(st, { k: 'mid', mood: '', hd: '定军山还围着', end: 1, t: '黄忠还在等你。' }); }, done: proWon });
@@ -10015,8 +10048,8 @@ function proWon() {
 }
 function proEnd() {
   const st = campGet(), n = campMine(st).length, all = Object.keys(st.owner).length; sfx('win');
-  const m = modal(`<div class="proend"><h3>入门了，这三样最要紧</h3><div class="pro3"><div>${ico('talk')}<b>谈判</b><small>点顶上的诸侯头像，随时能谈</small></div><div>${ico('card')}<b>打牌</b><small>点数大的赢，别把牌出光</small></div><div>${ico('flag')}<b>占城</b><small>赢一仗，城就插你的旗</small></div></div>
-    <p data-noico>黄忠归队了。你有 <b>${n}</b> 座城，天下一共 ${all} 座。攻破另外四家的都城，天下就是你的。</p></div><div class="btns"><button class="btn pri" id="peGo">继续打天下</button><button class="btn" id="mX">回主菜单</button></div>`);
+  const m = modal(`<div class="proend"><h3>入门了，这三样最要紧</h3><div class="pro3"><div>${ico('talk')}<b>谈判</b><small>点诸侯头像</small></div><div>${ico('card')}<b>打牌</b><small>点数大的赢</small></div><div>${ico('flag')}<b>占城</b><small>赢了城归你</small></div></div>
+    <p data-noico>你有 <b>${n}</b> 座城，天下共 ${all} 座。去攻破另外四家的都城。</p></div><div class="btns"><button class="btn pri" id="peGo">继续打天下</button><button class="btn" id="mX">回主菜单</button></div>`);
   const fin = () => { closeModal(); UI.pro = null; UI.questQ = []; renderChal(); };
   m.querySelector('#peGo').onclick = () => { fin(); UI.ctutL = ['资源', '指令', '不知道干嘛？看军师', '结束回合'].map(t => CTUT.find(c => c.t === t)); later(300, () => campTutStart(true)); };
   m.querySelector('#mX').onclick = () => { fin(); try { localStorage.setItem(CTUT_KEY, '1'); } catch (e) {} markChalButton(); show('menu'); };
@@ -10028,8 +10061,8 @@ const FB_URL = 'https://github.com/maciejay0/zhulu/issues/new';
 function fbModal() {
   let st = null; try { st = campGet(); } catch (e) {} const v = (($('.mver') || {}).firstChild || {}).textContent || '';
   const env = `版本 ${v}｜屏幕 ${innerWidth}×${innerHeight}｜${/iPad|iPhone|Android|Windows|Mac/.exec(navigator.userAgent) || '其他'}${st ? `｜${FACTIONS[st.fac].full}·${DIFFS[st.diff].name}·第 ${st.turn + 1} 季·${campMine(st).length} 城` : ''}`;
-  const m = modal(`<h3>说说你的感受</h3><p><small>哪里不好玩、看不懂、打不过，写一句就行。下面会自动带上版本和进度，不含任何个人信息。</small></p><textarea id="fbT" rows="4" maxlength="500" placeholder="比如：打到第三座城就打不动了"></textarea><p><small data-noico>${env}</small></p>
-    <div class="btns"><button class="btn pri" id="fbC">复制</button><button class="btn" id="fbG">去 GitHub 提交</button><button class="btn" id="mX">关闭</button></div><p><small>没有 GitHub 账号就点「复制」，贴到视频评论区或私信里。</small></p>`);
+  const m = modal(`<h3>说说你的感受</h3><p><small>哪里不好玩、看不懂，写一句就行。</small></p><textarea id="fbT" rows="4" maxlength="500" placeholder="比如：打到第三座城就打不动了"></textarea><p><small data-noico>${env}</small></p>
+    <div class="btns"><button class="btn pri" id="fbC">复制</button><button class="btn" id="fbG">去 GitHub 提交</button><button class="btn" id="mX">关闭</button></div><p><small>没有 GitHub 账号，就复制后贴到评论区。</small></p>`);
   const txt = () => `【逐鹿反馈】${m.querySelector('#fbT').value.trim() || '（没写）'}\n${env}`;
   m.querySelector('#mX').onclick = closeModal;
   m.querySelector('#fbC').onclick = async () => { const t = txt(); let ok = 0; try { await navigator.clipboard.writeText(t); ok = 1; } catch (e) { const a = m.querySelector('#fbT'), o = a.value; a.value = t; a.select(); try { ok = document.execCommand('copy'); } catch (x) {} if (ok) a.value = o; } toast(ok ? '复制好了，去评论区粘贴就行' : '复制不了，请长按文字自己选'); };

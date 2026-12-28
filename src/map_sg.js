@@ -348,6 +348,7 @@ function mapAttach() {
   const box = document.querySelector('#chList .mapwrap'); if (!box) return;
   const slot = box.querySelector('#cmapbaseSlot'); if (slot) slot.replaceWith(mapBaseEl());
   const fit = mapFit(box);
+  if (!UI.mapView && innerWidth < 760) { const st = campGet(), xy = st && CAPITALS[st.fac] && CAPITALS[st.fac].xy; if (xy) Object.assign(fit, { k: 1.45, cx: xy[0] + (xy[0] < 200 ? 55 : -20), cy: xy[1] }); }  // 手机先看自己这一片，⟲ 看全图
   if (!UI.mapView || Math.abs(UI.mapView.W - fit.W) > 40 || Math.abs(UI.mapView.H - fit.H) > 40) UI.mapView = Object.assign(fit, UI.mapView ? { cx: UI.mapView.cx, cy: UI.mapView.cy, k: UI.mapView.k } : {});
   mapApply(null, box);
   const P = new Map(); let start = null, pinch = null;

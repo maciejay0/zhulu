@@ -33,7 +33,7 @@ function quickGo(B) {
 // ---------- 本季要事 ----------
 const todoLeft = st => { try { return campTodo(st); } catch (e) { console.error(e); return []; } };
 function barAdvice(st) {  // 新手头几回合还是听军师一句句教，之后看最要紧的一件
-  if (st.over || st.guided && st.turn < 5) return campAdvice(st); const T = todoLeft(st)[0]; if (!T) return { t: '这一季该做的都做了，点右下角「结束回合」。', end: 1 };
+  if (st.over || st.guided && st.turn < 5) return campAdvice(st); const T = todoLeft(st)[0]; if (!T) return { t: '都做完了，结束回合吧。', end: 1 };
   return { t: T.t, warn: T.p >= 70 && T.p !== 75 && T.p !== 88, act: () => todoGo(st, T.go) };
 }
 function todoGo(st, g) {
@@ -62,7 +62,7 @@ cyUI = function () {
 };
 document.addEventListener('click', e => { if (!e.target.closest('#city [data-cy="me"]')) return; const st = CY.st, C = st.core[CY.id]; C.me = C.me ? 0 : 1; if (!C.me) { C.out = []; C.q = null; } campPut(st); sfx('pick'); cyUI(); toast(C.me ? `${campCityName(CY.id)}归你亲自管：故事、城外、委托都会来找你` : `${campCityName(CY.id)}交给太守：自动修建，一季最多报一件大事`); }, true);
 // ---------- 一句话提示：碰到什么，才讲什么，只讲一次 ----------
-const CTIP = { ppl: '百姓看重吃饭、解闷、安心、看病和环境，短的那条就是他缺的。', gen: '名将同城会慢慢熟，成了知己，同阵时更强。', lord: '这就是你。点地面走路，点人说话，每季有几个时辰。', bld: '建筑要有人干活才有产出，修民居就会来人。', build: '绿框是能放的地方。点一下选位置，再点一下落成。', field: '春天开的田，秋天全收；夏天开的，收一半。', tal: '他有天分：派到对口的地方学满，就成名人。' };
+const CTIP = { ppl: '短的那条，就是他缺的。', gen: '名将处熟了，同阵更强。', lord: '这就是你。点地走路，点人说话。', bld: '有人干活才有产出。', build: '绿框能放。点一下选，再点一下盖。', field: '春天开的田，秋天全收；夏天开的收一半。', tal: '他有天分，派去对口的地方能成名人。' };
 function cyTipKey() { const s = CY.sel; if (CY.tool === 'field') return 'field'; if (CY.gh) return 'build'; if (!s) return null; if (s.e && s.e.p) return s.e.p.tal && !s.e.p.ms ? 'tal' : 'ppl'; if (s.e && s.e.t === 'gen') return 'gen'; if (s.e && s.e.t === 'lord') return 'lord'; return s.b != null ? 'bld' : null; }
 const _cyPanel7 = cyPanel;
 cyPanel = function () { _cyPanel7(); const k = cyTipKey(), st = CY.st, P = document.querySelector('#cyPan'); if (!k || !CTIP[k] || !P) { CY.tipk = null; return; } if (CY.tipk !== k) { if (tipSeen(st, 'c_' + k)) { CY.tipk = null; return; } tipMark(st, 'c_' + k); CY.tipk = k; } P.insertAdjacentHTML('beforeend', `<p class="cytip">${ico('brain')}${CTIP[k]}</p>`); };

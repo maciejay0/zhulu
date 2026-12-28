@@ -17,7 +17,7 @@ async def main():
         await pg.click(f'[data-unit="{uid}"]', force=True); await pg.wait_for_timeout(700); await snap(4); print('step after select', await step())
         tgt=await pg.evaluate("(()=>{const s=campGet(); const u=campMyUnits(s)[0]; return campMoves(s,u).attack[0];})()")
         await pg.click(f'[data-city="{tgt}"]', force=True); await pg.wait_for_timeout(700); await snap(5); print('step after attack', await step())
-        await pg.click('#ctNext'); await pg.wait_for_timeout(400); await snap(6)
+        await snap(6)
         await pg.locator('#tAuto').scroll_into_view_if_needed(); await pg.click('#tAuto'); await pg.wait_for_timeout(5000); await pg.click('#aGo'); await pg.wait_for_timeout(500); print('step after auto', await step())
         await pg.click('#gMap'); await pg.wait_for_timeout(1300)
         for k in range(3):
