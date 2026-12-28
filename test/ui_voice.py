@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 URL='file://'+os.environ.get('HTML','/home/claude/rift/dist/sanguo-zhulu.html')
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); pg=await b.new_page(viewport={'width':1180,'height':820}); errs=[]; pg.on('pageerror',lambda e:errs.append((str(e)+' '+(e.stack or ''))[:600])); await pg.goto(URL); ev=pg.evaluate; ok=[]
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); pg=await b.new_page(viewport={'width':1180,'height':820}); errs=[]; pg.on('pageerror',lambda e:errs.append((str(e)+' '+(e.stack or ''))[:600])); await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); ev=pg.evaluate; ok=[]
         ok.append(('台词齐',await ev("Object.values(VO_CARD).every(a=>a.length===4)&&Object.keys(VO_CARD).every(n=>VO_CHEER[n])")))
         need=await ev("(()=>{const o=[];for(const n in MEET)for(const k in MEET[n])if(MEET[n][k][0]!=='#')o.push(n+'#mt_'+k);for(const p in MEET_PAIR){const [a,c]=p.split('|');o.push(a+'#mp_'+c)}for(const n in VO_CARD)o.push(n+'#card2',n+'#card3',n+'#cheer');return o})()")
         miss=await ev("a=>a.filter(k=>!VO_PACK[k])",need); print('新键',len(need),'缺录音',len(miss),miss[:12])

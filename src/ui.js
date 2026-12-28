@@ -407,7 +407,7 @@ const hooks = {
     });
   },
   roundEnd(info) {
-    if (!UI.game || UI.chal && UI.chal.quick) return Promise.resolve();
+    if (!UI.game || UI.chal && UI.chal.quick || TUT.on && TUT.L.done) return Promise.resolve();
     if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { if (Math.random() < 0.4 || !voCheer(info.winner, 200)) voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
     return new Promise(res => {
       const g = UI.game;
@@ -833,13 +833,13 @@ function renderCoach() {
   let txt = TUT.cur ? TUT.cur.text : (UI.game.s.turn === 1 && !UI.game.s.over ? '对手正在出牌，看看他打了什么…' : '');
   if (!txt) { el.className = ''; el.innerHTML = ''; return; }
   el.className = 'on';
-  el.innerHTML = `<div class="ct"><b class="ch">第 ${TUT.li + 1} 课 · ${TUT.L.title}${TUT.cur ? `　${Math.min(TUT.i + 1, TUT.L.steps.length)}/${TUT.L.steps.length}` : ''}</b><button data-act="tutquit">退出</button></div><div class="cx">${txt}</div>`;
+  el.innerHTML = `<div class="ct"><b class="ch">${TUT.L.hd || `第 ${TUT.li + 1} 课 · ${TUT.L.title}`}${TUT.cur ? `　${Math.min(TUT.i + 1, TUT.L.steps.length)}/${TUT.L.steps.length}` : ''}</b><button data-act="tutquit">退出</button></div><div class="cx">${txt}</div>`;
   const lb = document.querySelector('#myBar .leader'); if (lb) lb.classList.toggle('tutglow', !!(TUT.cur && TUT.cur.leader));
 }
 function tutQuit() {
-  const b = modal(`<h3>退出本课？</h3><p>随时可以从课程列表重新开始。</p><div class="btns"><button class="btn warn" id="qY">退出</button><button class="btn" id="qN">继续</button></div>`);
+  const Q = TUT.L && TUT.L.quit, b = modal(`<h3>${Q ? '先撤下来？' : '退出本课？'}</h3><p>${Q ? '不算输，可以重新再打。' : '随时可以从课程列表重新开始。'}</p><div class="btns"><button class="btn warn" id="qY">退出</button><button class="btn" id="qN">继续</button></div>`);
   b.querySelector('#qN').onclick = closeModal;
-  b.querySelector('#qY').onclick = () => { closeModal(); endGameView(); renderLessons(); show('lessons'); };
+  b.querySelector('#qY').onclick = () => { closeModal(); if (Q) { renderChal(); show('chal'); return Q(); } endGameView(); renderLessons(); show('lessons'); };
 }
 function endGameView() { if (UI.game) UI.game.s.over = true; TUT.on = false; TUT.cur = null; UI.game = null; UI.turnResolve = null; }
 function startLesson(k) {
@@ -856,7 +856,7 @@ function startLesson(k) {
   b.querySelector('#tGo').onclick = () => { closeModal(); UI.game.loop().catch(err => { console.error(err); toast('出错了：' + err.message); }); };
 }
 function finishLesson() {
-  const L = TUT.L, k = TUT.li; markLesson(L.id); endGameView();
+  const L = TUT.L, k = TUT.li; if (L.done) { endGameView(); return L.done(); } markLesson(L.id); endGameView();
   const next = LESSONS[k + 1];
   const b = modal(`<div class="big-result" style="color:#ffd257">第 ${k + 1} 课完成</div><h3 style="text-align:center">${L.title}</h3>${L.outro}
     <div class="btns">${next ? `<button class="btn pri" id="lN">下一课：${next.title}</button>` : `<button class="btn pri" id="lF">出师之战</button>`}<button class="btn" id="lL">课程列表</button></div>`);

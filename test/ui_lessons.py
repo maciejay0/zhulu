@@ -2,7 +2,7 @@ import asyncio, pathlib, sys
 from playwright.async_api import async_playwright
 URL='file://'+str(pathlib.Path('dist/sanguo-zhulu.html').resolve())
 async def run_lesson(pg,k,shots):
-    await pg.goto(URL); await pg.wait_for_timeout(300)
+    await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(300)
     await pg.click('[data-go=tutorial]'); await pg.wait_for_timeout(150)
     if k==0: await pg.screenshot(path='shots/l_list.png')
     await pg.click(f'[data-lesson="{k}"]'); await pg.wait_for_timeout(200)
@@ -40,7 +40,7 @@ async def main():
         res=[]
         for k in range(8): res.append(await run_lesson(pg,k,{2,4,6,7}))
         print('lessons',res,'errors',errs)
-        await pg.goto(URL); await pg.wait_for_timeout(300); await pg.screenshot(path='shots/m_menu.png')
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(300); await pg.screenshot(path='shots/m_menu.png')
         await pg.click('[data-go=tutorial]'); await pg.wait_for_timeout(150); await pg.screenshot(path='shots/l_list2.png')
         await b.close()
 asyncio.run(main())

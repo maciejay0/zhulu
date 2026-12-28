@@ -9,7 +9,7 @@ async def famed(b):
     for i,(k,sol) in enumerate(SOL.items()):
         w,h=[(390,780),(1440,900),(820,1180)][i%3]
         pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(500); await pg.evaluate("campPut(null)"); await pg.click('.chalbtn'); await pg.wait_for_timeout(400)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500); await pg.evaluate("campPut(null)"); await pg.click('.chalbtn'); await pg.wait_for_timeout(400)
         await pg.click('#cFamed'); await pg.wait_for_timeout(200)
         if i<2: await pg.screenshot(path=f'/tmp/v4_gal_{i}.png')
         await pg.click(f'[data-fm={k}]'); await pg.wait_for_timeout(200)
@@ -37,7 +37,7 @@ async def camp(b):
         pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         async def shot(x): await pg.wait_for_timeout(350); await pg.screenshot(path=f'/tmp/v4_{n}_{x}.png')
         async def x(): await pg.evaluate("closeModal()")
-        await pg.goto(URL); await pg.wait_for_timeout(500); await pg.evaluate("localStorage.setItem('sg_camp_tut','1'); campPut(null)")
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500); await pg.evaluate("localStorage.setItem('sg_camp_tut','1'); campPut(null)")
         await pg.click('.chalbtn'); await pg.wait_for_timeout(400); await pg.click('[data-cf=wei]'); await shot('lord')
         await pg.click('[data-amb=wei_caopi]'); await pg.evaluate("document.querySelector('#cfGuide').checked=false"); await pg.click('[data-cd=normal]'); await pg.wait_for_timeout(1600)
         assert await pg.evaluate("campGet().leader")=='wei_caopi'

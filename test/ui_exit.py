@@ -5,7 +5,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':390,'height':780}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(400)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(400)
         scr=lambda: pg.evaluate("document.querySelector('.screen.on').id")
         mo=lambda: pg.evaluate("!document.querySelector('#modal').classList.contains('hidden')")
         await pg.evaluate("localStorage.setItem('sg_camp_tut','1'); const s=campNew('shu','normal','s208'); campPut(s)")

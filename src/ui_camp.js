@@ -642,14 +642,14 @@ function campTutStart(force) {
   const st = campGet(); UI.tutTurn0 = st ? st.turn : 0; UI.ctut = 0; campTutShow();
 }
 function campTutEnd(done) {
-  UI.ctut = null; { const st = campGet(); if (st && st.guided && (st.q || 0) === 0) later(800, () => { if (!modalOpen()) campQuestIntro(st); }); } const o = $('#ctut'); if (o) o.remove(); clearInterval(UI.ctutTimer);
+  UI.ctut = null; { const st = campGet(), pro = UI.ctutL; UI.ctutL = null; if (st && st.guided && ((st.q || 0) === 0 || pro)) later(800, () => { if (!modalOpen()) campQuestIntro(st); }); } const o = $('#ctut'); if (o) o.remove(); clearInterval(UI.ctutTimer);
   try { localStorage.setItem(CTUT_KEY, '1'); } catch (e) {}
   if (done) { toast('引导完成！有不懂的就看上方的军师提示'); sfx('leader'); }
 }
 function campTutShow() {
   clearInterval(UI.ctutTimer);
   if (UI.ctut == null) return;
-  let S = CTUT[UI.ctut]; if (!S) return campTutEnd(true);
+  let S = (UI.ctutL || CTUT)[UI.ctut]; if (!S) return campTutEnd(true);
   if (S.skipIf && S.skipIf()) { UI.ctut++; return campTutShow(); }
   if (S.enter && UI.ctutEntered !== UI.ctut) { UI.ctutEntered = UI.ctut; S.enter(); }
   let o = $('#ctut'); if (!o) { o = document.createElement('div'); o.id = 'ctut'; o.innerHTML = '<div class="hole"></div><div class="bub"></div>'; document.body.appendChild(o); }
@@ -668,7 +668,7 @@ function campTutShow() {
   if (el && UI.ctutScrolled !== UI.ctut) { const r0 = el.getBoundingClientRect(); UI.ctutScrolled = UI.ctut; if (r0.bottom > innerHeight - 10 || r0.top < 0) el.scrollIntoView({ block: r0.height > innerHeight * 0.6 ? 'start' : 'center' }); }
   place(el);
   o.classList.toggle('dim', !el);
-  bub.innerHTML = `<div class="bt">${S.t}<small>${UI.ctut + 1}/${CTUT.length}</small></div><div class="bb">${S.b}</div><div class="bn">${S.wait ? '' : '<button class="btn sm pri" id="ctNext">下一步</button>'}<button class="btn sm" id="ctSkip">跳过引导</button></div>`;
+  bub.innerHTML = `<div class="bt">${S.t}<small>${UI.ctut + 1}/${(UI.ctutL || CTUT).length}</small></div><div class="bb">${S.b}</div><div class="bn">${S.wait ? '' : '<button class="btn sm pri" id="ctNext">下一步</button>'}<button class="btn sm" id="ctSkip">跳过引导</button></div>`;
   bub.querySelector('#ctSkip').onclick = () => campTutEnd(false);
   if (bub.querySelector('#ctNext')) bub.querySelector('#ctNext').onclick = () => { UI.ctut++; campTutShow(); };
   // 等待玩家操作 / 跟随元素位置
@@ -687,7 +687,7 @@ renderChal = function () {
   _renderChal();
   const st = campGet(); if (!st) return;
   const mw = document.querySelector('#chList .rivals'); if (mw && !$('#advBar')) mw.insertAdjacentHTML('afterend', campAdviceBar(st));
-  if (UI.ctut == null && !st.over) { let seen = 1; try { seen = localStorage.getItem(CTUT_KEY); } catch (e) {} if (!seen) later(600, () => campTutStart()); }
+  if (UI.ctut == null && !st.over && !UI.pro) { let seen = 1; try { seen = localStorage.getItem(CTUT_KEY); } catch (e) {} if (!seen) later(600, () => campTutStart()); }
   else if (UI.ctut != null) later(50, campTutShow);
 };
 if ($('#chal')) $('#chal').addEventListener('click', e => {

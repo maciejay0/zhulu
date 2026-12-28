@@ -10,7 +10,7 @@ async def main():
             async def shot(x):
                 await pg.wait_for_timeout(350); await pg.screenshot(path=f'/tmp/v47_{n}_{x}.png')
                 if await ev("[...document.querySelectorAll('#modal .mbox, #modal .mbox *, #cySide *, #cyPan *, .cvadv *')].filter(e=>e.offsetParent&&!e.closest('svg')&&!e.closest('.pbrow')&&e.getBoundingClientRect().right>innerWidth+1).length"): over.append(x)
-            await pg.goto(URL); await pg.wait_for_timeout(500)
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500)
             await ev("""{localStorage.setItem('sg_camp_tut','1');const s=campNew('wei','normal','s190','wei_caocao');s.cid='t7';s.gold=60;s.grain=60;['张辽','郭嘉','荀彧','夏侯惇'].forEach(g=>gainGen(s,g,'',60));campMyUnits(s)[0].gens=['张辽','郭嘉'];s.turn=6;tipMark(s,'bigcity');campPut(s)}""")
             await pg.click('.chalbtn'); await pg.wait_for_timeout(600); await shot('map')
             # 战前面板：速战、史实大战、都城、守城

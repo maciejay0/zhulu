@@ -1427,3 +1427,22 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .dk{grid-template-columns:auto auto 1fr}.dk small{grid-column:1/-1}.dk .rec{justify-self:start;font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;letter-spacing:0}
 
 .mtart img.mtnew{position:absolute;inset:0;animation:mtface .36s ease-out both,mtbreath 9s ease-in-out infinite alternate}@keyframes mtface{from{opacity:0}}@media(prefers-reduced-motion:reduce){.mtart img.mtnew{animation:none}}
+/* ===== v5.6 序幕、反馈、宽屏大牌 ===== */
+#menu.first .mlist,#menu.first .morn{display:none!important}
+#proBox{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding:6px 0 10px;animation:fadeUp .5s .2s both}
+#proGo{width:100%;max-width:340px;padding:16px 12px 13px;border:1px solid #ffe39a;border-radius:12px;background:linear-gradient(180deg,#f0c35a,#b9771f);color:#2a1406;font-family:inherit;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 0 0 rgba(255,215,120,.6);animation:propulse 2.4s ease-out infinite}
+#proGo b{display:block;font-size:27px;letter-spacing:.06em;line-height:1.25}#proGo small{display:block;font-size:14px;margin-top:3px;opacity:.86}#proGo:active{transform:translateY(1px)}
+@keyframes propulse{0%{box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 0 0 rgba(255,215,120,.55)}70%,100%{box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 0 16px rgba(255,215,120,0)}}
+#proSkip{border:0;background:rgba(20,12,6,.55);color:#f0e0bd;font:inherit;font-size:14px;padding:9px 16px;border-radius:18px;cursor:pointer}
+.proq{font-size:16px;line-height:1.7;margin:4px 0 12px}.propts{display:flex;flex-direction:column;gap:9px}.propt{display:flex!important;align-items:center;gap:12px;text-align:left;padding:11px 14px!important;width:100%}.propt .ico{width:26px;height:26px;flex:none}.propt b{display:block;font-size:16.5px}.propt small{display:block;opacity:.75;font-size:12.5px;margin-top:1px}.propt:disabled{opacity:.4}
+@media (max-width:759px){.proq{font-size:15px;line-height:1.6;margin:0 0 8px}.propts{gap:7px}.propt{padding:7px 12px!important}.propt b{font-size:15.5px}.propt small{font-size:12px;margin-top:0}}
+.proend h3{text-align:center;font-size:24px}.pro3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.pro3>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 6px;border-radius:10px;background:rgba(255,226,160,.09);border:1px solid rgba(201,162,39,.35)}.pro3 .ico{width:34px;height:34px}.pro3 b{font-size:17px;color:#ffd98a}.pro3 small{font-size:12.5px;line-height:1.45;opacity:.85}
+.procard{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid #e9b94e;background:linear-gradient(90deg,rgba(150,92,20,.92),rgba(70,38,12,.92));color:#fff1d0;font:inherit;text-align:left;cursor:pointer}.procard img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:50% 10%;flex:none;border:2px solid #ffd98a}.procard span{flex:1}.procard b{display:block;font-size:17px}.procard small{opacity:.85}.procard em{font-size:24px;font-style:normal}
+#fbT{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid rgba(201,162,39,.5);background:rgba(255,248,230,.95);color:#2a1a0c;font:inherit;font-size:16px;resize:vertical}
+/* 宽屏：排高有限，牌就往宽里放，脸看得清，也能写上名字 */
+@media (min-width:1000px) and (min-height:640px) and (orientation:landscape) and (min-aspect-ratio:3/2){
+  .theme-sg #game{--hh:146px}
+  .theme-sg #game .rcards .card{--h:clamp(68px,calc((100vh - var(--hh) - 106px)/6 - 9px),150px);--w:calc(var(--h)*1.22)}
+  .theme-sg #game .rcards .card .seals{left:4px;right:auto}
+}
+@media (min-width:1300px) and (min-height:860px) and (orientation:landscape) and (min-aspect-ratio:3/2){.theme-sg #game{--hh:172px}}

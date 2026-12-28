@@ -5,7 +5,7 @@ async def run(url, label):
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         ctx=await b.new_context(viewport={'width':390,'height':780}, device_scale_factor=3, is_mobile=True, has_touch=True)
         pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(url); await pg.wait_for_timeout(400)
+        await pg.goto(url); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(400)
         await pg.evaluate("localStorage.setItem('sg_camp_tut','1'); campPut(campNew('shu','normal','s208'))")
         await pg.evaluate("document.querySelector('.chalbtn').click()"); await pg.wait_for_timeout(1200)
         cdp=await ctx.new_cdp_session(pg); await cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})

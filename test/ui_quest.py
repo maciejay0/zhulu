@@ -5,7 +5,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':390,'height':780}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(400)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(400)
         await pg.evaluate("localStorage.removeItem('sg_camp2'); localStorage.setItem('sg_camp_tut','1')")
         await pg.click('.chalbtn'); await pg.wait_for_timeout(300)
         await pg.click('[data-cf=shu]'); await pg.wait_for_timeout(200); await pg.screenshot(path='/tmp/q0.png')
@@ -33,6 +33,7 @@ async def main():
         print('intro', (await pg.inner_text('#modal .mbox')).replace('\n',' ')[:50] if await pg.evaluate("modalOpen()") else 'none')
         if await pg.evaluate("modalOpen()"): await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(300)
         st=await pg.evaluate("campGet()"); print('q now', st['q'], 'gold', st['gold'])
+        await pg.evaluate("{const s=campGet();(s.met=s.met||{})['曹操']=1;campPut(s);UI.questQ=[];renderChal()}")  # 见过诸侯，名将才开放
         await pg.click('#cArmy', force=True); await pg.wait_for_timeout(200); print('名将 ?', await pg.locator('#modal .hbtn').count())
         if await pg.locator('#modal .hbtn').count(): await pg.click('#modal .hbtn'); await pg.wait_for_timeout(200); await pg.screenshot(path='/tmp/q6.png'); await pg.click('#modal:not(.hidden) #mX'); await pg.wait_for_timeout(200)
         print('回到名将', (await pg.inner_text('#modal h3')) if await pg.evaluate("modalOpen()") else 'closed')

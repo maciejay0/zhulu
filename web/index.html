@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1a120b">
-<title>卡牌对决</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="逐鹿"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="三国昆特牌：三局两胜的卡牌对决，外加像《文明》一样的征战。">
-<style>@font-face{font-family:"Zhulu Brush";font-display:swap;src:url(a/1a8d7d6ff858.woff2) format("woff2");unicode-range:U+4E15,U+4EAE,U+4EBA,U+5141,U+5178,U+5218,U+5353,U+53F8,U+5434,U+5468,U+575A,U+5907,U+5927,U+592B,U+59DC,U+5B59,U+5B5F,U+5B66,U+5F13,U+5F20,U+5F81,U+601D,U+61FF,U+6218,U+64CD,U+66F9,U+6708,U+6735,U+6743,U+68B0,U+690D,U+6B65,U+738B,U+745C,U+795D,U+7B56,U+7EC4,U+7ECD,U+7EF4,U+7FA4,U+8282,U+82F1,U+83B7,U+845B,U+8463,U+86EE,U+8700,U+878D,U+8881,U+89D2,U+8BF8,U+9010,U+968F,U+9A6C,U+9B4F,U+9E7F,U+9EC4,U+FF1F}
-@font-face{font-family:"Zhulu Brush";font-display:swap;src:url(a/b40044ad403e.woff2) format("woff2");unicode-range:U+4E00,U+4E03,U+4E07,U+4E08,U+4E09,U+4E0A,U+4E0B,U+4E0D,U+4E0E,U+4E16,U+4E1A,U+4E1C,U+4E24,U+4E2D,U+4E30,U+4E39,U+4E3A,U+4E3B,U+4E49,U+4E4B,U+4E4C,U+4E50,U+4E5D,U+4E61,U+4E66,U+4E71,U+4E86,U+4E8C,U+4E8E,U+4E8F,U+4E91,U+4E94,U+4E95,U+4EA1,U+4EA4,U+4EAD,U+4EC1,U+4EC7,U+4ECE,U+4ED3,U+4EE4,U+4EEA,U+4EFB,U+4F0F,U+4F18,U+4F1A,U+4F20,U+4F24,U+4F4F,U+4F55,U+4F57,U+4F59,U+4F5C,U+4F60,U+4F7F,U+4FA0,U+4FAF,U+4FDD,U+4FE1,U+4FEE,U+5012,U+5019,U+501F,U+5112,U+513F,U+5140,U+5145,U+5148,U+5154,U+515A,U+5165,U+516B,U+516C,U+516D,U+5170,U+5173,U+5175,U+517D,U+5185,U+519B,U+519C,U+51B2,U+51BB,U+51C9,U+51E4,U+51FA,U+5200,U+5206,U+5207,U+521D,U+5229,U+5236,U+523A,U+529B,U+529D,U+529E,U+529F,U+52A9,U+52AB,U+52C7,U+5317,U+5320,U+533B,U+5341,U+534A,U+534E,U+5355,U+5357,U+5367,U+536B,U+5370,U+538B,U+539F,U+53C8,U+53CB,U+53CD,U+53D1,U+53D7,U+53D8,U+53DB,U+53EF,U+53F0,U+53F2,U+53F7,U+5408,U+5409,U+540C,U+540D,U+5415,U+541B,U+542C,U+544A,U+547D,U+548C,U+54CD,U+5546,U+5583,U+5584,U+5609,U+5668,U+56DB,U+56DE,U+56E2,U+56ED,U+56FD,U+5703,U+571F,U+5728,U+5730,U+573A,U+5742,U+574A,U+575D,U+5761,U+57CB,U+57CE,U+57DF,U+5802,U+5824,U+584C,U+5883,U+5899,U+58C1,U+58EB,U+58EE,U+58F3,U+590F,U+5916,U+591A,U+591C,U+5929,U+592A,U+5931,U+5934,U+5937,U+5947,U+5973,U+5978,U+597D,U+5982,U+5999,U+59D3,U+59D4,U+59EC,U+59FB,U+5A01,U+5B50,U+5B81,U+5B88,U+5B89,U+5B8C,U+5B98,U+5B9A,U+5BA2,U+5BAB,U+5BB6,U+5BB9,U+5BC6,U+5BC7,U+5BCC,U+5BD2,U+5BF9,U+5BFF,U+5C01,U+5C04,U+5C06,U+5C0F,U+5C11,U+5C1A,U+5C40,U+5C45,U+5C6F,U+5C71,U+5DDE,U+5DE2,U+5DE5,U+5DE6,U+5DE7,U+5DE8,U+5DEB,U+5DF2,U+5DFE,U+5E02,U+5E03,U+5E05,U+5E06,U+5E08,U+5E1D,U+5E26,U+5E38,U+5E72,U+5E73,U+5E74,U+5E7B,U+5E90,U+5E94,U+5E95,U+5E99,U+5E9E,U+5EA6,U+5EFA,U+5F00,U+5F02,U+5F03,U+5F25,U+5F29,U+5F3A,U+5F52,U+5F53,U+5F67,U+5F71,U+5F79,U+5FB7,U+5FBD,U+5FE0,U+60C7,U+6148,U+620F,U+6210,U+621F,U+622A,U+6237,U+624B,U+624D,U+6258,U+6269,U+6280,U+6295,U+62BC,U+62BD,U+62D2,U+62D3,U+62DB,U+62E8,U+62E9,U+6302,U+6377,U+6392,U+63A5,U+649E,U+64AE,U+64C2,U+64D2,U+653B,U+653E,U+6548,U+654C,U+6551,U+6574,U+6587,U+6597,U+65A5,U+65A9,U+65AD,U+65B9,U+65CF,U+65E0,U+65E5,U+65F1,U+65F6,U+660C,U+661F,U+6625,U+6631,U+6674,U+66B4,U+66F4,U+66FF,U+671B,U+6728,U+672F,U+673A,U+6740,U+674F,U+6765,U+6797,U+67F4,U+6811,U+6843,U+6848,U+6851,U+6853,U+6865,U+6885,U+68AF,U+697C,U+69BB,U+6A2A,U+6B21,U+6B62,U+6B63,U+6B66,U+6BD2,U+6BD4,U+6C0F,U+6C11,U+6C14,U+6C34,U+6C42,U+6C49,U+6C5C,U+6C5F,U+6C60,U+6C64,U+6C83,U+6C99,U+6C9F,U+6CA1,U+6CB3,U+6CB9,U+6CD5,U+6CF0,U+6CF8,U+6D1B,U+6D1E,U+6D25,U+6D41,U+6D4E,U+6D77,U+6DF1,U+6DF9,U+6E05,U+6E21,U+6E29,U+6E34,U+6E38,U+6EDA,U+706B,U+706D,U+706F,U+707E,U+70E6,U+70E7,U+711A,U+716E,U+7236,U+724C,U+725B,U+7262,U+72C2,U+730E,U+731B,U+732E,U+7389,U+73AF,U+73BA,U+74D2,U+7518,U+7528,U+7530,U+7532,U+754C,U+7586,U+7591,U+75A0,U+75AB,U+75C5,U+7634,U+767B,U+767D,U+767E,U+7684,U+76CA,U+76D6,U+76DF,U+7763,U+77E5,U+77F3,U+78CB,U+793C,U+7956,U+795E,U+7960,U+7981,U+7985,U+79BB,U+79BD,U+7A0B,U+7A3D,U+7A7A,U+7A81,U+7ACB,U+7B14,U+7B2C,U+7B97,U+7BAD,U+7BD1,U+7C73,U+7C97,U+7CAE,U+7CBE,U+7CDC,U+7EB3,U+7EB5,U+7EC3,U+7EC6,U+7ECF,U+7ED3,U+7EDF,U+7F14,U+7F16,U+7FBD,U+8001,U+8005,U+8015,U+804A,U+8054,U+8083,U+8086,U+8089,U+80A5,U+80DC,U+80E1,U+80FD,U+8131,U+820C,U+8230,U+8239,U+826F,U+827A,U+8292,U+82B1,U+82B3,U+82E6,U+8305,U+8340,U+8349,U+837C,U+83AB,U+8425,U+843D,U+848B,U+8499,U+8521,U+85AA,U+85E4,U+864E,U+8702,U+8749,U+8757,U+884C,U+8857,U+8859,U+8863,U+888D,U+88AB,U+88AD,U+897F,U+8981,U+89C1,U+89E3,U+8A00,U+8A93,U+8B66,U+8BA1,U+8BA8,U+8BB8,U+8BBA,U+8BCA,U+8BD5,U+8BD7,U+8BFE,U+8C03,U+8C0B,U+8C0D,U+8C37,U+8C61,U+8C6A,U+8C79,U+8C82,U+8D1F,U+8D21,U+8D24,U+8D25,U+8D35,U+8D3C,U+8D4C,U+8D60,U+8D64,U+8D75,U+8D77,U+8D85,U+8D8A,U+8DEF,U+8F66,U+8F95,U+8FB9,U+8FBD,U+8FBE,U+8FC1,U+8FD1,U+8FDB,U+8FDC,U+8FDE,U+9001,U+900A,U+900D,U+901F,U+903C,U+9047,U+9053,U+9063,U+9065,U+90A3,U+90B3,U+90BA,U+90CE,U+90E1,U+90ED,U+90FD,U+9152,U+9163,U+9189,U+91CC,U+91CD,U+91CE,U+91D1,U+91DC,U+94C1,U+94DC,U+94F6,U+94FE,U+950B,U+9526,U+9547,U+9556,U+957F,U+95E8,U+95ED,U+95F2,U+95F4,U+95F9,U+9611,U+961F,U+9633,U+9635,U+963F,U+9646,U+9648,U+964D,U+9662,U+9664,U+9675,U+9677,U+9686,U+9698,U+96C0,U+96C4,U+96C6,U+96CF,U+96E8,U+96EA,U+96F3,U+96FE,U+9707,U+9732,U+9738,U+9739,U+975E,U+9762,U+987A,U+987E,U+989C,U+98CE,U+98DE,U+996E,U+9986,U+9999,U+9A6F,U+9A71,U+9A91,U+9AA8,U+9AD8,U+9B3C,U+9C81,U+9E92,U+9E9F,U+9F13,U+9F99}
+<title>逐鹿 · 三国昆特牌</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="逐鹿"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="36 座城，五家争天下。要价太高，曹操会当场翻脸。免费，打开网页就能玩。"><meta property="og:type" content="website"><meta property="og:site_name" content="逐鹿"><meta property="og:title" content="逐鹿 · 当面跟曹操谈条件的三国"><meta property="og:description" content="36 座城，五家争天下。要价太高，曹操会当场翻脸。免费，打开网页就能玩。"><meta property="og:url" content="https://maciejay0.github.io/zhulu/web/"><meta property="og:image" content="https://maciejay0.github.io/zhulu/web/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary_large_image"><meta itemprop="image" content="https://maciejay0.github.io/zhulu/web/share.jpg">
+<style>@font-face{font-family:"Zhulu Brush";font-display:swap;src:url(a/5f6c9d376528.woff2) format("woff2");unicode-range:U+4E15,U+4EAE,U+4EBA,U+5141,U+5178,U+5218,U+5353,U+53F8,U+5434,U+5468,U+575A,U+5907,U+5927,U+592B,U+59DC,U+5B59,U+5B5F,U+5B66,U+5F13,U+5F20,U+5F81,U+601D,U+61FF,U+6218,U+64CD,U+66F9,U+6708,U+6735,U+6743,U+68B0,U+690D,U+6B65,U+738B,U+745C,U+795D,U+7B56,U+7EC4,U+7ECD,U+7EF4,U+7FA4,U+8282,U+82F1,U+83B7,U+845B,U+8463,U+86EE,U+8700,U+878D,U+8881,U+89D2,U+8BF8,U+9010,U+968F,U+9A6C,U+9B4F,U+9E7F,U+9EC4,U+FF1F}
+@font-face{font-family:"Zhulu Brush";font-display:swap;src:url(a/21cb9bae81f8.woff2) format("woff2");unicode-range:U+4E00,U+4E03,U+4E07,U+4E08,U+4E09,U+4E0A,U+4E0B,U+4E0D,U+4E0E,U+4E16,U+4E1A,U+4E1C,U+4E24,U+4E2D,U+4E30,U+4E39,U+4E3A,U+4E3B,U+4E49,U+4E4B,U+4E4C,U+4E50,U+4E5D,U+4E61,U+4E66,U+4E71,U+4E86,U+4E8C,U+4E8E,U+4E8F,U+4E91,U+4E94,U+4E95,U+4EA1,U+4EA4,U+4EAD,U+4EC1,U+4EC7,U+4ECE,U+4ED3,U+4EE4,U+4EEA,U+4EFB,U+4F0F,U+4F18,U+4F1A,U+4F20,U+4F24,U+4F4F,U+4F55,U+4F57,U+4F59,U+4F5C,U+4F60,U+4F7F,U+4FA0,U+4FAF,U+4FDD,U+4FE1,U+4FEE,U+5012,U+5019,U+501F,U+5112,U+513F,U+5140,U+5145,U+5148,U+5154,U+515A,U+5165,U+516B,U+516C,U+516D,U+5170,U+5173,U+5175,U+517D,U+5185,U+519B,U+519C,U+51B2,U+51BB,U+51C9,U+51E4,U+51FA,U+5200,U+5206,U+5207,U+521D,U+5229,U+5236,U+523A,U+529B,U+529D,U+529E,U+529F,U+52A9,U+52AB,U+52C7,U+5317,U+5320,U+533B,U+5341,U+534A,U+534E,U+5355,U+5357,U+5367,U+536B,U+5370,U+538B,U+539F,U+53C8,U+53CB,U+53CD,U+53D1,U+53D7,U+53D8,U+53DB,U+53EF,U+53F0,U+53F2,U+53F7,U+5408,U+5409,U+540C,U+540D,U+5415,U+541B,U+542C,U+544A,U+547D,U+548C,U+54CD,U+5546,U+5583,U+5584,U+5609,U+5668,U+56DB,U+56DE,U+56E2,U+56ED,U+56F4,U+56FD,U+5703,U+571F,U+5728,U+5730,U+573A,U+5742,U+574A,U+575D,U+5761,U+57CB,U+57CE,U+57DF,U+5802,U+5824,U+584C,U+5883,U+5899,U+58C1,U+58EB,U+58EE,U+58F3,U+590F,U+5916,U+591A,U+591C,U+5929,U+592A,U+5931,U+5934,U+5937,U+5947,U+5973,U+5978,U+597D,U+5982,U+5999,U+59CB,U+59D3,U+59D4,U+59EC,U+59FB,U+5A01,U+5B50,U+5B81,U+5B88,U+5B89,U+5B8C,U+5B98,U+5B9A,U+5BA2,U+5BAB,U+5BB6,U+5BB9,U+5BC6,U+5BC7,U+5BCC,U+5BD2,U+5BF9,U+5BFF,U+5C01,U+5C04,U+5C06,U+5C0F,U+5C11,U+5C1A,U+5C40,U+5C45,U+5C6F,U+5C71,U+5DDE,U+5DE2,U+5DE5,U+5DE6,U+5DE7,U+5DE8,U+5DEB,U+5DF2,U+5DFE,U+5E02,U+5E03,U+5E05,U+5E06,U+5E08,U+5E1D,U+5E26,U+5E38,U+5E72,U+5E73,U+5E74,U+5E7B,U+5E90,U+5E94,U+5E95,U+5E99,U+5E9E,U+5EA6,U+5EFA,U+5F00,U+5F02,U+5F03,U+5F25,U+5F29,U+5F3A,U+5F52,U+5F53,U+5F67,U+5F71,U+5F79,U+5F97,U+5FB7,U+5FBD,U+5FE0,U+60C7,U+6148,U+620F,U+6210,U+621F,U+622A,U+6237,U+624B,U+624D,U+6258,U+6269,U+6280,U+6295,U+62BC,U+62BD,U+62D2,U+62D3,U+62DB,U+62E8,U+62E9,U+6302,U+6377,U+6392,U+63A5,U+63F4,U+649E,U+64AE,U+64C2,U+64D2,U+653B,U+653E,U+6548,U+654C,U+6551,U+6574,U+6587,U+6597,U+65A5,U+65A9,U+65AD,U+65B9,U+65CF,U+65E0,U+65E5,U+65F1,U+65F6,U+660C,U+661F,U+6625,U+6631,U+6674,U+66B4,U+66F4,U+66FF,U+671B,U+6728,U+672F,U+673A,U+6740,U+674F,U+6765,U+6797,U+67F4,U+6811,U+6843,U+6848,U+6851,U+6853,U+6865,U+6885,U+68AF,U+697C,U+69BB,U+6A2A,U+6B21,U+6B62,U+6B63,U+6B66,U+6BD2,U+6BD4,U+6C0F,U+6C11,U+6C14,U+6C34,U+6C42,U+6C49,U+6C5C,U+6C5F,U+6C60,U+6C64,U+6C83,U+6C99,U+6C9F,U+6CA1,U+6CB3,U+6CB9,U+6CD5,U+6CF0,U+6CF8,U+6D1B,U+6D1E,U+6D25,U+6D41,U+6D4E,U+6D77,U+6DF1,U+6DF9,U+6E05,U+6E21,U+6E29,U+6E34,U+6E38,U+6EDA,U+706B,U+706D,U+706F,U+707E,U+70E6,U+70E7,U+711A,U+716E,U+7236,U+724C,U+725B,U+7262,U+72C2,U+730E,U+731B,U+732E,U+7389,U+73AF,U+73BA,U+74D2,U+7518,U+7528,U+7530,U+7532,U+754C,U+7586,U+7591,U+75A0,U+75AB,U+75C5,U+7634,U+767B,U+767D,U+767E,U+7684,U+76CA,U+76D6,U+76DF,U+7763,U+77E5,U+77F3,U+78CB,U+793C,U+7956,U+795E,U+7960,U+7981,U+7985,U+79BB,U+79BD,U+7A0B,U+7A3D,U+7A7A,U+7A81,U+7ACB,U+7B14,U+7B2C,U+7B97,U+7BAD,U+7BD1,U+7C73,U+7C97,U+7CAE,U+7CBE,U+7CDC,U+7EB3,U+7EB5,U+7EC3,U+7EC6,U+7ECF,U+7ED3,U+7EDF,U+7F14,U+7F16,U+7FBD,U+8001,U+8005,U+8015,U+804A,U+8054,U+8083,U+8086,U+8089,U+80A5,U+80DC,U+80E1,U+80FD,U+8131,U+820C,U+8230,U+8239,U+826F,U+827A,U+8292,U+82B1,U+82B3,U+82E6,U+8305,U+8340,U+8349,U+837C,U+83AB,U+8425,U+843D,U+848B,U+8499,U+8521,U+85AA,U+85E4,U+864E,U+8702,U+8749,U+8757,U+884C,U+8857,U+8859,U+8863,U+888D,U+88AB,U+88AD,U+897F,U+8981,U+89C1,U+89E3,U+8A00,U+8A93,U+8B66,U+8BA1,U+8BA8,U+8BB8,U+8BBA,U+8BCA,U+8BD5,U+8BD7,U+8BFE,U+8C03,U+8C0B,U+8C0D,U+8C37,U+8C61,U+8C6A,U+8C79,U+8C82,U+8D1F,U+8D21,U+8D24,U+8D25,U+8D35,U+8D3C,U+8D4C,U+8D60,U+8D64,U+8D75,U+8D77,U+8D85,U+8D8A,U+8DEF,U+8F66,U+8F95,U+8FB9,U+8FBD,U+8FBE,U+8FC1,U+8FD1,U+8FDB,U+8FDC,U+8FDE,U+9001,U+900A,U+900D,U+901F,U+903C,U+9047,U+9053,U+9063,U+9065,U+90A3,U+90B3,U+90BA,U+90CE,U+90E1,U+90ED,U+90FD,U+9152,U+9163,U+9189,U+91CC,U+91CD,U+91CE,U+91D1,U+91DC,U+94C1,U+94DC,U+94F6,U+94FE,U+950B,U+9526,U+9547,U+9556,U+957F,U+95E8,U+95ED,U+95F2,U+95F4,U+95F9,U+9611,U+961F,U+9633,U+9635,U+963F,U+9646,U+9648,U+964D,U+9662,U+9664,U+9675,U+9677,U+9686,U+9698,U+96C0,U+96C4,U+96C6,U+96CF,U+96E8,U+96EA,U+96F3,U+96FE,U+9707,U+9732,U+9738,U+9739,U+975E,U+9762,U+987A,U+987E,U+989C,U+98CE,U+98DE,U+996E,U+9986,U+9999,U+9A6F,U+9A71,U+9A91,U+9AA8,U+9AD8,U+9B3C,U+9C81,U+9E92,U+9E9F,U+9F13,U+9F99}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0f0b08;color:#eadfca;font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #app{max-width:760px;margin:0 auto;height:100%;height:100dvh;position:relative;overflow:hidden;
@@ -1437,6 +1437,25 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .dk{grid-template-columns:auto auto 1fr}.dk small{grid-column:1/-1}.dk .rec{justify-self:start;font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;letter-spacing:0}
 
 .mtart img.mtnew{position:absolute;inset:0;animation:mtface .36s ease-out both,mtbreath 9s ease-in-out infinite alternate}@keyframes mtface{from{opacity:0}}@media(prefers-reduced-motion:reduce){.mtart img.mtnew{animation:none}}
+/* ===== v5.6 序幕、反馈、宽屏大牌 ===== */
+#menu.first .mlist,#menu.first .morn{display:none!important}
+#proBox{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;padding:6px 0 10px;animation:fadeUp .5s .2s both}
+#proGo{width:100%;max-width:340px;padding:16px 12px 13px;border:1px solid #ffe39a;border-radius:12px;background:linear-gradient(180deg,#f0c35a,#b9771f);color:#2a1406;font-family:inherit;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 0 0 rgba(255,215,120,.6);animation:propulse 2.4s ease-out infinite}
+#proGo b{display:block;font-size:27px;letter-spacing:.06em;line-height:1.25}#proGo small{display:block;font-size:14px;margin-top:3px;opacity:.86}#proGo:active{transform:translateY(1px)}
+@keyframes propulse{0%{box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 0 0 rgba(255,215,120,.55)}70%,100%{box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 0 16px rgba(255,215,120,0)}}
+#proSkip{border:0;background:rgba(20,12,6,.55);color:#f0e0bd;font:inherit;font-size:14px;padding:9px 16px;border-radius:18px;cursor:pointer}
+.proq{font-size:16px;line-height:1.7;margin:4px 0 12px}.propts{display:flex;flex-direction:column;gap:9px}.propt{display:flex!important;align-items:center;gap:12px;text-align:left;padding:11px 14px!important;width:100%}.propt .ico{width:26px;height:26px;flex:none}.propt b{display:block;font-size:16.5px}.propt small{display:block;opacity:.75;font-size:12.5px;margin-top:1px}.propt:disabled{opacity:.4}
+@media (max-width:759px){.proq{font-size:15px;line-height:1.6;margin:0 0 8px}.propts{gap:7px}.propt{padding:7px 12px!important}.propt b{font-size:15.5px}.propt small{font-size:12px;margin-top:0}}
+.proend h3{text-align:center;font-size:24px}.pro3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.pro3>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 6px;border-radius:10px;background:rgba(255,226,160,.09);border:1px solid rgba(201,162,39,.35)}.pro3 .ico{width:34px;height:34px}.pro3 b{font-size:17px;color:#ffd98a}.pro3 small{font-size:12.5px;line-height:1.45;opacity:.85}
+.procard{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid #e9b94e;background:linear-gradient(90deg,rgba(150,92,20,.92),rgba(70,38,12,.92));color:#fff1d0;font:inherit;text-align:left;cursor:pointer}.procard img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:50% 10%;flex:none;border:2px solid #ffd98a}.procard span{flex:1}.procard b{display:block;font-size:17px}.procard small{opacity:.85}.procard em{font-size:24px;font-style:normal}
+#fbT{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid rgba(201,162,39,.5);background:rgba(255,248,230,.95);color:#2a1a0c;font:inherit;font-size:16px;resize:vertical}
+/* 宽屏：排高有限，牌就往宽里放，脸看得清，也能写上名字 */
+@media (min-width:1000px) and (min-height:640px) and (orientation:landscape) and (min-aspect-ratio:3/2){
+  .theme-sg #game{--hh:146px}
+  .theme-sg #game .rcards .card{--h:clamp(68px,calc((100vh - var(--hh) - 106px)/6 - 9px),150px);--w:calc(var(--h)*1.22)}
+  .theme-sg #game .rcards .card .seals{left:4px;right:auto}
+}
+@media (min-width:1300px) and (min-height:860px) and (orientation:landscape) and (min-aspect-ratio:3/2){.theme-sg #game{--hh:172px}}
 </style>
 </head>
 <body>
@@ -1462,7 +1481,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.5</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.6</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -3446,7 +3465,7 @@ function campNew(fac, diff, scen, leader) {
   return st;
 }
 // v2.7 新字段：忠诚 loy、结义 sworn、太守 gov、伤员 injured、外交 rel/ally/feud、名士交情 friend、借兵 loan
-const CAMP_SAVE = 47;  // 存档小版本：存档结构一变就加一，读档时不等于它就整理一遍（campFix 可以重复跑）
+const CAMP_SAVE = 48;  // 存档小版本：存档结构一变就加一，读档时不等于它就整理一遍（campFix 可以重复跑）
 function campFix(st) {
   st.loy = st.loy || {}; st.sworn = st.sworn || []; st.gov = st.gov || {}; st.injured = st.injured || {};
   st.rel = st.rel || {}; st.ally = st.ally || {}; st.feud = st.feud || {}; st.friend = st.friend || {}; st.wed = st.wed || {};
@@ -3466,6 +3485,7 @@ function campFix(st) {
   if (st.owner && st.owner[CAPITALS[st.fac].id] === 'me' && !st.core[CAPITALS[st.fac].id]) coreMake(st, CAPITALS[st.fac].id);
   st.ch = st.ch || []; st.famed = st.famed || {}; if (!AMB[st.leader]) st.leader = campLeadId(st);
   if (st.gov) for (const id in st.gov) if (st.owner[id] !== 'me') delete st.gov[id];
+  if (st.guided && st.sv && st.sv < 48 && st.q >= 1 && st.q <= 6) st.q++;  // v5.6：外交目标提到第 2 个，后面的顺移
   st.v = CAMP_VER; st.sv = CAMP_SAVE; return st;
 }
 function campMigrate(old) {  // 旧存档升级
@@ -3492,6 +3512,9 @@ const QUESTS = [
   { id: 'q1', t: '初战告捷', goal: '选中你的军团，攻下一座城', feat: null, topic: 'battle', reward: { gold: 5 },
     why: '征战的核心就是用军团攻城。每座城都有一位守将，打赢一局昆特牌（三局两胜）就能占下它。城名牌上的圆点是难度：绿易、黄中、红难，先挑绿的打。不想亲自打，战前面板里还有「军师代打」。',
     ok: st => st.stats.captured >= 1 },
+  { id: 'q8', t: '远交近攻', goal: '去见一位诸侯，和他说上话（点顶上的头像）', feat: 'dip', topic: 'dip', reward: { fame: 3 },
+    why: '四方诸侯不会只打你，你也可以拉拢他们：关系好的少来犯，<b>结盟</b>后不打你、还会帮你打别人、能借兵。「坐下来谈」可以自己摆条件，要价太高他会当场翻脸。',
+    ok: st => Object.keys(st.met || {}).length > 0 || Object.keys(st.rivals).some(f => (st.rel[f] || 0) >= 25 || st.ally[f]) },
   { id: 'q2', t: '招降名将', goal: '让一位名将加入你（攻城后选「招降」）', feat: 'army', topic: 'gens', reward: { fame: 2 },
     why: '打下城后，被俘的守将可以招降、斩首或释放。招降花名望，换来一位<b>名将</b>：每位名将都有自己的战斗加成（比如「近战排 +1」「对手少抽 1 张」）。名望不够就先释放（名望 +2），下次再招。',
     ok: st => st.gens.length >= 1 },
@@ -3510,9 +3533,6 @@ const QUESTS = [
   { id: 'q7', t: '整军经武', goal: '推行一项军略（「军略」）', feat: 'tech', topic: 'tech', reward: { gold: 6 },
     why: '<b>军略</b>是全局加成，以后每一场战斗都有效：练兵、强弩、器械让各排变强，斥候让对手不能调度，兵法让你多抽牌。',
     ok: st => Object.values(st.tech).some(v => v > 0) },
-  { id: 'q8', t: '远交近攻', goal: '和一位诸侯的关系达到「友善」（「外交」→ 送礼）', feat: 'dip', topic: 'dip', reward: { fame: 3 },
-    why: '四方诸侯不会只打你，你也可以拉拢他们：关系好的少来犯，<b>结盟</b>后不打你、还会帮你打别人、能借兵。但贪婪反复的诸侯可能背盟，联姻可以防。',
-    ok: st => Object.keys(st.rivals).some(f => (st.rel[f] || 0) >= 25 || st.ally[f]) },
   { id: 'q9', t: '礼贤下士', goal: '拜访一次在野名士（「名士」，地图上标「贤」的城附近）', feat: 'sch', topic: 'sch', reward: { fame: 2 },
     why: '隐士不会自己来。领地挨着他们的住处时，可以花政令登门拜访；交情满了，请他出山当名将，或者求他赐教一个好处。暂时够不着的话，可以先跳过这个目标。',
     ok: st => Object.values(st.friend).some(v => v === 'done' || v > 0) },
@@ -6853,7 +6873,7 @@ const hooks = {
     });
   },
   roundEnd(info) {
-    if (!UI.game || UI.chal && UI.chal.quick) return Promise.resolve();
+    if (!UI.game || UI.chal && UI.chal.quick || TUT.on && TUT.L.done) return Promise.resolve();
     if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { if (Math.random() < 0.4 || !voCheer(info.winner, 200)) voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
     return new Promise(res => {
       const g = UI.game;
@@ -7279,13 +7299,13 @@ function renderCoach() {
   let txt = TUT.cur ? TUT.cur.text : (UI.game.s.turn === 1 && !UI.game.s.over ? '对手正在出牌，看看他打了什么…' : '');
   if (!txt) { el.className = ''; el.innerHTML = ''; return; }
   el.className = 'on';
-  el.innerHTML = `<div class="ct"><b class="ch">第 ${TUT.li + 1} 课 · ${TUT.L.title}${TUT.cur ? `　${Math.min(TUT.i + 1, TUT.L.steps.length)}/${TUT.L.steps.length}` : ''}</b><button data-act="tutquit">退出</button></div><div class="cx">${txt}</div>`;
+  el.innerHTML = `<div class="ct"><b class="ch">${TUT.L.hd || `第 ${TUT.li + 1} 课 · ${TUT.L.title}`}${TUT.cur ? `　${Math.min(TUT.i + 1, TUT.L.steps.length)}/${TUT.L.steps.length}` : ''}</b><button data-act="tutquit">退出</button></div><div class="cx">${txt}</div>`;
   const lb = document.querySelector('#myBar .leader'); if (lb) lb.classList.toggle('tutglow', !!(TUT.cur && TUT.cur.leader));
 }
 function tutQuit() {
-  const b = modal(`<h3>退出本课？</h3><p>随时可以从课程列表重新开始。</p><div class="btns"><button class="btn warn" id="qY">退出</button><button class="btn" id="qN">继续</button></div>`);
+  const Q = TUT.L && TUT.L.quit, b = modal(`<h3>${Q ? '先撤下来？' : '退出本课？'}</h3><p>${Q ? '不算输，可以重新再打。' : '随时可以从课程列表重新开始。'}</p><div class="btns"><button class="btn warn" id="qY">退出</button><button class="btn" id="qN">继续</button></div>`);
   b.querySelector('#qN').onclick = closeModal;
-  b.querySelector('#qY').onclick = () => { closeModal(); endGameView(); renderLessons(); show('lessons'); };
+  b.querySelector('#qY').onclick = () => { closeModal(); if (Q) { renderChal(); show('chal'); return Q(); } endGameView(); renderLessons(); show('lessons'); };
 }
 function endGameView() { if (UI.game) UI.game.s.over = true; TUT.on = false; TUT.cur = null; UI.game = null; UI.turnResolve = null; }
 function startLesson(k) {
@@ -7302,7 +7322,7 @@ function startLesson(k) {
   b.querySelector('#tGo').onclick = () => { closeModal(); UI.game.loop().catch(err => { console.error(err); toast('出错了：' + err.message); }); };
 }
 function finishLesson() {
-  const L = TUT.L, k = TUT.li; markLesson(L.id); endGameView();
+  const L = TUT.L, k = TUT.li; if (L.done) { endGameView(); return L.done(); } markLesson(L.id); endGameView();
   const next = LESSONS[k + 1];
   const b = modal(`<div class="big-result" style="color:#ffd257">第 ${k + 1} 课完成</div><h3 style="text-align:center">${L.title}</h3>${L.outro}
     <div class="btns">${next ? `<button class="btn pri" id="lN">下一课：${next.title}</button>` : `<button class="btn pri" id="lF">出师之战</button>`}<button class="btn" id="lL">课程列表</button></div>`);
@@ -8081,14 +8101,14 @@ function campTutStart(force) {
   const st = campGet(); UI.tutTurn0 = st ? st.turn : 0; UI.ctut = 0; campTutShow();
 }
 function campTutEnd(done) {
-  UI.ctut = null; { const st = campGet(); if (st && st.guided && (st.q || 0) === 0) later(800, () => { if (!modalOpen()) campQuestIntro(st); }); } const o = $('#ctut'); if (o) o.remove(); clearInterval(UI.ctutTimer);
+  UI.ctut = null; { const st = campGet(), pro = UI.ctutL; UI.ctutL = null; if (st && st.guided && ((st.q || 0) === 0 || pro)) later(800, () => { if (!modalOpen()) campQuestIntro(st); }); } const o = $('#ctut'); if (o) o.remove(); clearInterval(UI.ctutTimer);
   try { localStorage.setItem(CTUT_KEY, '1'); } catch (e) {}
   if (done) { toast('引导完成！有不懂的就看上方的军师提示'); sfx('leader'); }
 }
 function campTutShow() {
   clearInterval(UI.ctutTimer);
   if (UI.ctut == null) return;
-  let S = CTUT[UI.ctut]; if (!S) return campTutEnd(true);
+  let S = (UI.ctutL || CTUT)[UI.ctut]; if (!S) return campTutEnd(true);
   if (S.skipIf && S.skipIf()) { UI.ctut++; return campTutShow(); }
   if (S.enter && UI.ctutEntered !== UI.ctut) { UI.ctutEntered = UI.ctut; S.enter(); }
   let o = $('#ctut'); if (!o) { o = document.createElement('div'); o.id = 'ctut'; o.innerHTML = '<div class="hole"></div><div class="bub"></div>'; document.body.appendChild(o); }
@@ -8107,7 +8127,7 @@ function campTutShow() {
   if (el && UI.ctutScrolled !== UI.ctut) { const r0 = el.getBoundingClientRect(); UI.ctutScrolled = UI.ctut; if (r0.bottom > innerHeight - 10 || r0.top < 0) el.scrollIntoView({ block: r0.height > innerHeight * 0.6 ? 'start' : 'center' }); }
   place(el);
   o.classList.toggle('dim', !el);
-  bub.innerHTML = `<div class="bt">${S.t}<small>${UI.ctut + 1}/${CTUT.length}</small></div><div class="bb">${S.b}</div><div class="bn">${S.wait ? '' : '<button class="btn sm pri" id="ctNext">下一步</button>'}<button class="btn sm" id="ctSkip">跳过引导</button></div>`;
+  bub.innerHTML = `<div class="bt">${S.t}<small>${UI.ctut + 1}/${(UI.ctutL || CTUT).length}</small></div><div class="bb">${S.b}</div><div class="bn">${S.wait ? '' : '<button class="btn sm pri" id="ctNext">下一步</button>'}<button class="btn sm" id="ctSkip">跳过引导</button></div>`;
   bub.querySelector('#ctSkip').onclick = () => campTutEnd(false);
   if (bub.querySelector('#ctNext')) bub.querySelector('#ctNext').onclick = () => { UI.ctut++; campTutShow(); };
   // 等待玩家操作 / 跟随元素位置
@@ -8126,7 +8146,7 @@ renderChal = function () {
   _renderChal();
   const st = campGet(); if (!st) return;
   const mw = document.querySelector('#chList .rivals'); if (mw && !$('#advBar')) mw.insertAdjacentHTML('afterend', campAdviceBar(st));
-  if (UI.ctut == null && !st.over) { let seen = 1; try { seen = localStorage.getItem(CTUT_KEY); } catch (e) {} if (!seen) later(600, () => campTutStart()); }
+  if (UI.ctut == null && !st.over && !UI.pro) { let seen = 1; try { seen = localStorage.getItem(CTUT_KEY); } catch (e) {} if (!seen) later(600, () => campTutStart()); }
   else if (UI.ctut != null) later(50, campTutShow);
 };
 if ($('#chal')) $('#chal').addEventListener('click', e => {
@@ -9938,6 +9958,86 @@ document.addEventListener('click', e => { if (UI.mapDragged && Date.now() - UI.m
 
 function famAt(st, id) { const S = famByCity(id); return st.owner[id] !== 'me' && (!!histOf(st, id) || !!(S && !(st.famed || {})[S.id])); }
 function mico(k, x, y, r = 6.5) { return `<g class="mico"><circle cx="${x}" cy="${y}" r="${r}"/>${ico(k).replace('<svg ', `<svg x="${x - r * 0.68}" y="${y - r * 0.68}" width="${r * 1.36}" height="${r * 1.36}" `)}</g>`; }
+
+// ===== v5.6 序幕：第一次打开只有一个「开始」。曹操来见你 → 定军山打一局 → 黄忠归队、城插你的旗，然后接着玩这一局征战 =====
+const PRO_KEY = 'sg_pro', PRO_GOLD = 5;
+const proNew = () => { try { return ![PRO_KEY, 'sg_camp', 'sg_lessons', 'sg_wins'].some(k => localStorage.getItem(k)); } catch (e) { return false; } };
+const proSeen = () => { try { localStorage.setItem(PRO_KEY, '1'); } catch (e) {} proMenu(); };
+function proMenu() {
+  const M = $('#menu'), on = proNew(); M.classList.toggle('first', on); let b = $('#proBox');
+  if (!on) { if (b) b.remove(); return; } if (b) return;
+  M.querySelector('.mlist').insertAdjacentHTML('beforebegin', `<div id="proBox"><button id="proGo"><b>开　始</b><small>你是刘备，曹操来了</small></button><button id="proSkip">我玩过，看完整菜单 ›</button></div>`);
+  $('#proGo').onclick = () => { if (typeof voUnlock === 'function') voUnlock(); proStart(); }; $('#proSkip').onclick = () => { sfx('pick'); proSeen(); };
+  setTimeout(() => ['喜', '怒'].forEach(m => { new Image().src = mtArt('曹操', m); }), 600);  // 先把曹操的两张脸下好
+}
+function proStart() {
+  const st = campNew('shu', 'intro', 's208', 'shu_liubei'); st.guided = true; st.life = 0; st.q = 0; st.cid = Date.now(); UI.campGuide = true; UI.pro = { paid: 0, no: 0 }; UI.questQ = [];
+  (st.met = st.met || {})['曹操'] = 1; campPut(st); try { localStorage.setItem(PRO_KEY, '1'); } catch (e) {}
+  UI.setup.chal = null; renderChal(); show('chal'); sfx('leader'); proTalk(st);
+}
+// 一、谈条件：要价太高他翻脸（可以接着谈），给钱他撤走夏侯惇，不谈就硬打
+function proTalk(st, r) {
+  const P = UI.pro, end = r && r.end;
+  const say = !r ? { t: MEET_PAIR['曹操|刘备'], v: 'mp_刘备', m: '喜' } : mtLine(st, 'wei', r.k), opt = (k, i, t, s, dis) => `<button class="btn propt" data-pk="${k}" ${dis ? 'disabled' : ''}>${ico(i)}<span><b>${t}</b><small>${s}</small></span></button>`;
+  const m = lordScene(st, 'wei', { say, mood: r ? r.mood : '', hd: r ? r.hd : '208 年 · 定军山被围', info: '曹魏 · 16 城 · 多疑精明',
+    body: `<p class="proq" data-noico>${r ? r.t : '曹操的兵围住了<b>定军山</b>，老将<b>黄忠</b>困在城里。现在他亲自坐到了你对面。'}</p>` + (end ? '' : `<div class="propts" data-noico>${opt('ask', 'city', '「放人，再把洛阳给我」', '试试看他的脾气', P.no)}${opt('pay', 'gold', `「${PRO_GOLD} 金，你撤兵」`, '花点钱，仗好打些')}${opt('war', 'war', '「战场上见」', '不花钱，名望 +2')}</div>`),
+    btns: end ? '<button class="btn pri" id="proB">去定军山救黄忠</button>' : '' });
+  m.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const k = b.dataset.pk;
+    if (k === 'ask') { P.no = 1; sfx('lose'); return proTalk(st, { k: 'no', mood: 'no', hd: '他翻脸了', t: '要价太高，他当场就恼。<br>不过还坐着，换个条件再试试。' }); }
+    if (k === 'pay') { P.paid = 1; st.gold -= PRO_GOLD; st.rel.wei = (st.rel.wei || 0) + 5; campPut(st); sfx('leader'); return proTalk(st, { k: 'ok', mood: 'ok', hd: '谈成了一半', end: 1, t: `他收了 ${PRO_GOLD} 金，撤走了大将<b>夏侯惇</b>。<br>可是人没放：「黄忠？你自己去接。」` }); }
+    st.fame += 2; st.rel.wei = (st.rel.wei || 0) - 5; campPut(st); sfx('scorch'); proTalk(st, { k: 'war', mood: 'no', hd: '谈崩了', end: 1, t: '你拂袖而起，天下人都听说了：名望 <b>+2</b>。<br>夏侯惇还守在山下，这一仗硬一点。' }); });
+  const go = m.querySelector('#proB'); if (go) go.onclick = () => { closeModal(); proBattle(); };
+}
+// 二、打一局：固定手牌，一局定胜负
+const proLesson = paid => ({ id: 'pro', title: '定军山', hd: '序幕 · 定军山解围', lives: [1, 1], first: 0, stopRound: 1,
+  me: { fac: 'shu', leader: 'shu_liubei', hand: ['关羽', '法正', '张飞', '火攻', '赵云'], deck: [] },
+  opp: { fac: 'wei', leader: 'wei_caocao', hand: ['虎豹骑', '虎豹骑', '虎豹骑', ...(paid ? ['荀彧'] : ['夏侯惇', '荀彧'])], deck: [] },
+  steps: [
+    { card: '关羽', row: 'melee', text: '上半边是曹军，下半边是你。<b>总点数大的赢</b>，就这么简单。<br>👉 点发光的<b>【关羽】</b>，再点发光的<b>近战排</b>。' },
+    { card: '法正', row: 'ranged', text: '曹军上了一张虎豹骑。每张牌都有自己的排：近战、远程、攻城。<br>👉 把<b>【法正】</b>放进<b>远程排</b>。' },
+    { card: '张飞', row: 'melee', text: '小心：虎豹骑是<b>同袍</b>，两张在一起，每张点数翻倍。<br>👉 出<b>【张飞】</b>，先把点数拉开。' },
+    { card: '火攻', text: '三张虎豹骑凑齐，27 比 24，<b>被反超了</b>！<br>👉 打出<b>【火攻】</b>：烧掉全场点数最高的牌。金框的<b>名将</b>烧不着。' },
+    { pass: true, text: `一把火全烧光。${paid ? '夏侯惇已经撤走，曹军没牌可打，收手了' : '夏侯惇顶上来，也只有 10 点'}，你稳赢。<br>👉 再出牌是浪费。<b>连点两次「放弃」</b>收兵。` },
+  ],
+  ai: [['虎豹骑', 'melee'], ['虎豹骑', 'melee'], ['虎豹骑', 'melee'], ...(paid ? [] : [['夏侯惇', 'melee']]), 'pass'],
+  quit: () => { const st = campGet(); endGameView(); proTalk(st, { k: 'mid', mood: '', hd: '定军山还围着', end: 1, t: '黄忠还在等你。' }); }, done: proWon });
+function proBattle() {
+  const L = proLesson(UI.pro.paid), st = buildLessonState(L); if (UI.game) UI.game.s.over = true;
+  Object.assign(TUT, { on: true, L, li: -1, i: 0, ai: 0, cur: null, pick: null });
+  UI.game = new Game(st, [TutHuman, TutAI], hooks); UI.chal = null; UI.seen = new Set(); UI.sel = null; UI.targets = null; UI.inspect = null; UI.turnResolve = null; UI.toastQ = [];
+  show('game'); render(); later(200, () => brushTitle('定军山', '黄将军，援军来了！'));
+  UI.game.loop().catch(err => { console.error(err); toast('出错了：' + err.message); });
+}
+// 三、占城：走正常的战后流程，再收个尾
+function proWon() {
+  const st = campGet(), u = campMyUnits(st)[0], B = campBattle(st, 'attack', 'c11', null, u.id); campAfterBattle(st, B, true, true, false); UI.pro.won = 1; let still = 0;
+  const T = setInterval(() => { if (!UI.pro) return clearInterval(T); UI.questQ = []; if (!modalOpen() && document.querySelector('#chal.on')) still++; else still = 0; if (still < 9) return; clearInterval(T); proEnd(); }, 250);
+}
+function proEnd() {
+  const st = campGet(), n = campMine(st).length, all = Object.keys(st.owner).length; sfx('win');
+  const m = modal(`<div class="proend"><h3>入门了，这三样最要紧</h3><div class="pro3"><div>${ico('talk')}<b>谈判</b><small>点顶上的诸侯头像，随时能谈</small></div><div>${ico('card')}<b>打牌</b><small>点数大的赢，别把牌出光</small></div><div>${ico('flag')}<b>占城</b><small>赢一仗，城就插你的旗</small></div></div>
+    <p data-noico>黄忠归队了。你有 <b>${n}</b> 座城，天下一共 ${all} 座。攻破另外四家的都城，天下就是你的。</p></div><div class="btns"><button class="btn pri" id="peGo">继续打天下</button><button class="btn" id="mX">回主菜单</button></div>`);
+  const fin = () => { closeModal(); UI.pro = null; UI.questQ = []; renderChal(); };
+  m.querySelector('#peGo').onclick = () => { fin(); UI.ctutL = ['资源', '指令', '不知道干嘛？看军师', '结束回合'].map(t => CTUT.find(c => c.t === t)); later(300, () => campTutStart(true)); };
+  m.querySelector('#mX').onclick = () => { fin(); try { localStorage.setItem(CTUT_KEY, '1'); } catch (e) {} markChalButton(); show('menu'); };
+}
+// 还没开过局的人进「逐鹿天下」，最上面给一条序幕的路
+{ const _s = renderCampStart; renderCampStart = function () { _s(); const b = $('#chList .lintro'); if (!b) return; b.innerHTML = '选一年、选一家，点了就开打。攻破另外四家的都城就赢。'; b.insertAdjacentHTML('beforebegin', `<button class="procard" id="proCard">${pimg('曹操')}<span><b>第一次玩？从这里开始</b><small>三分钟序幕：曹操来谈条件，你去定军山救黄忠</small></span><em>›</em></button>`); $('#proCard').onclick = e => { e.stopPropagation(); if (typeof voUnlock === 'function') voUnlock(); proStart(); }; }; }
+// ---------- 反馈 ----------
+const FB_URL = 'https://github.com/maciejay0/zhulu/issues/new';
+function fbModal() {
+  let st = null; try { st = campGet(); } catch (e) {} const v = (($('.mver') || {}).firstChild || {}).textContent || '';
+  const env = `版本 ${v}｜屏幕 ${innerWidth}×${innerHeight}｜${/iPad|iPhone|Android|Windows|Mac/.exec(navigator.userAgent) || '其他'}${st ? `｜${FACTIONS[st.fac].full}·${DIFFS[st.diff].name}·第 ${st.turn + 1} 季·${campMine(st).length} 城` : ''}`;
+  const m = modal(`<h3>说说你的感受</h3><p><small>哪里不好玩、看不懂、打不过，写一句就行。下面会自动带上版本和进度，不含任何个人信息。</small></p><textarea id="fbT" rows="4" maxlength="500" placeholder="比如：打到第三座城就打不动了"></textarea><p><small data-noico>${env}</small></p>
+    <div class="btns"><button class="btn pri" id="fbC">复制</button><button class="btn" id="fbG">去 GitHub 提交</button><button class="btn" id="mX">关闭</button></div><p><small>没有 GitHub 账号就点「复制」，贴到视频评论区或私信里。</small></p>`);
+  const txt = () => `【逐鹿反馈】${m.querySelector('#fbT').value.trim() || '（没写）'}\n${env}`;
+  m.querySelector('#mX').onclick = closeModal;
+  m.querySelector('#fbC').onclick = async () => { const t = txt(); let ok = 0; try { await navigator.clipboard.writeText(t); ok = 1; } catch (e) { const a = m.querySelector('#fbT'), o = a.value; a.value = t; a.select(); try { ok = document.execCommand('copy'); } catch (x) {} if (ok) a.value = o; } toast(ok ? '复制好了，去评论区粘贴就行' : '复制不了，请长按文字自己选'); };
+  m.querySelector('#fbG').onclick = () => window.open(`${FB_URL}?title=${encodeURIComponent('反馈：' + (m.querySelector('#fbT').value.trim().slice(0, 30) || ''))}&body=${encodeURIComponent(txt())}`, '_blank', 'noopener');
+}
+{ const _m = campMenuModal; campMenuModal = function (st) { _m(st); const x = document.querySelector('#modal #mX'); if (x) { x.insertAdjacentHTML('beforebegin', '<button class="btn" id="cmFb">反馈</button>'); $('#cmFb').onclick = fbModal; } }; }
+$('#menu .mtools').insertAdjacentHTML('beforeend', '<button class="mt" id="fbBtn">反馈</button>'); $('#fbBtn').onclick = fbModal;
+proMenu();
 
 // ===== 水墨特效层 =====
 const FX = { pend: [], hidden: new Set(), lastScore: [null, null], lastGame: null, lastRound: null };

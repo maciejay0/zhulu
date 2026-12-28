@@ -11,7 +11,7 @@ async def main():
                 await pg.wait_for_timeout(350); await pg.screenshot(path=f'/tmp/v44_{n}_{x}.png')
                 o=await ev("[...document.querySelectorAll('#modal .mbox, #modal .mbox *, #cyPan *, #cySide *, #cyGoal')].filter(e=>e.offsetParent&&!e.closest('svg')&&e.getBoundingClientRect().right>innerWidth+1).length")
                 if o: over.append(x)
-            await pg.goto(URL); await pg.wait_for_timeout(500)
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500)
             await ev("""{localStorage.setItem('sg_camp_tut','1');const s=campNew('wei','normal','s190','wei_caocao');s.cid='t9';s.gold=300;s.grain=120;s.fame=9;['张辽','郭嘉','荀彧'].forEach(g=>gainGen(s,g,'',60));tipMark(s,'bigcity');campPut(s)}""")
             await pg.click('.chalbtn'); await pg.wait_for_timeout(500); await ev("campCityModal(campGet(),'h_wei')"); await pg.wait_for_timeout(1500)
             k=await ev("evLive(CY.st,'h_wei').length"); assert k>=1,'第一季就该有故事'

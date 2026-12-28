@@ -5,7 +5,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':390,'height':780},device_scale_factor=2)
-        await pg.goto(URL)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}")
         await pg.click('text=开始对战'); await pg.click('#suGo'); await pg.wait_for_timeout(300); await pg.click('#mDone')
         turns=0
         while turns<6:

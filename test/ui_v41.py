@@ -9,7 +9,7 @@ async def main():
             pg=await b.new_page(viewport={'width':w,'height':h}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
             async def shot(x): await pg.wait_for_timeout(300); await pg.screenshot(path=f'/tmp/v41_{n}_{x}.png')
             ev=pg.evaluate
-            await pg.goto(URL); await pg.wait_for_timeout(500); await ev("localStorage.setItem('sg_camp_tut','1')")
+            await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(500); await ev("localStorage.setItem('sg_camp_tut','1')")
             await ev("{const s=campNew('wei','normal','s190','wei_caocao');s.cid='t';s.gold=90;s.fame=12;s.grain=40;gainGen(s,'张辽','',80);gainGen(s,'郭嘉','',80);gainGen(s,'荀彧','',80);campPut(s);}")
             await pg.click('.chalbtn'); await pg.wait_for_timeout(700); await shot('map')
             await ev("{const s=campGet();s.hz={p:'warn',f:['shu','wu','qun','man'],at:s.turn+3,m:10};s._ch={};campPut(s);renderChal();campEventModal(s,EVENTS.find(e=>e.id==='hz_warn'));}"); await shot('ev1')

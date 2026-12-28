@@ -7,7 +7,7 @@ async def main():
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':390,'height':780},device_scale_factor=2)
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-        await pg.goto(URL); await pg.wait_for_timeout(300)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(300)
         await pg.click('[data-go=tutorial]'); await pg.click('#tGo')
         for k,(name,row) in enumerate(STEPS):
             await pg.wait_for_function('!!UI.turnResolve && TUT.cur', timeout=20000)

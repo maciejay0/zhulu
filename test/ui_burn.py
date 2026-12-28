@@ -6,7 +6,7 @@ async def main():
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':390,'height':780},device_scale_factor=2)
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_timeout(300)
+        await pg.goto(URL); await pg.evaluate("()=>{try{if(typeof proMenu==='function'){localStorage.setItem('sg_pro','1');proMenu()}}catch(e){}}"); await pg.wait_for_timeout(300)
         await pg.click('text=开始对战'); await pg.click('#suGo'); await pg.wait_for_timeout(300); await pg.click('#mDone')
         await pg.wait_for_function('!!UI.turnResolve', timeout=20000)
         await pg.evaluate('''()=>{const g=UI.game; const P=g.P(0),O=g.P(1);
