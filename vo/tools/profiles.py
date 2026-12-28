@@ -63,7 +63,7 @@ FX = {
  'vib':   'vibrato=f=5.5:d=0.07',
  'hall':  'aecho=0.8:0.55:70|130:0.22|0.12',
  'room':  'aecho=0.8:0.5:35|60:0.16|0.08',
- 'echo':  'aecho=0.8:0.6:260|520:0.32|0.18',
+ 'echo':  'aecho=0.85:0.6:120|230:0.16|0.07',
  'breath':'highpass=f=120,treble=g=3',
 }
 P.update({

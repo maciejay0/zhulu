@@ -408,7 +408,7 @@ const hooks = {
   },
   roundEnd(info) {
     if (!UI.game || UI.chal && UI.chal.quick) return Promise.resolve();
-    if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
+    if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { if (Math.random() < 0.4 || !voCheer(info.winner, 200)) voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
     return new Promise(res => {
       const g = UI.game;
       const title = info.winner === 0 ? '🏆 你赢下了这一局' : info.winner === 1 ? '💀 你输掉了这一局' : '⚖️ 平局，双方各失一颗宝石';

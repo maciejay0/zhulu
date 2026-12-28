@@ -3,7 +3,7 @@ import base64,hashlib,json,pathlib,re,shutil
 s=pathlib.Path('src'); A=pathlib.Path('art')
 LES=['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js','story_sg.js','mini_sg.js','lite_sg.js','lore_sg.js','life_sg.js','pact_sg.js','meet_sg.js','room_sg.js','who_sg.js','aid_sg.js','icons_sg.js']
 UIS=['ui_camp.js','ui_camp4.js','ui_city5.js','ui_story.js','ui_mini.js','ui_mgart.js','ui_field.js','ui_lite.js','ui_life.js','ui_pact.js','ui_art.js','ui_room.js','map_sg.js']
-MIME={'webp':'image/webp','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','woff2':'font/woff2','mpeg':'audio/mpeg'}; EXT={'mpeg':'mp3','jpeg':'jpg'}
+MIME={'avif':'image/avif','webp':'image/webp','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','woff2':'font/woff2','mpeg':'audio/mpeg'}; EXT={'mpeg':'mp3','jpeg':'jpg'}
 def page(web):
     files={}; order=[]
     def asset(b,ext,pri=5):
@@ -12,11 +12,13 @@ def page(web):
         if n not in files: files[n]=b; order.append((pri,len(order),n))
         return 'a/'+n
     def fromdata(d,pri): m=re.match(r'data:[a-z]+/([a-z0-9]+)[^,]*,',d); return asset(base64.b64decode(d[m.end():]),m.group(1),pri)
-    def table(var,folder,pri): return f'const {var} = '+json.dumps({f.stem:asset(f.read_bytes(),'webp',pri(f.stem) if callable(pri) else pri) for f in sorted((A/folder).glob('*.webp'))},ensure_ascii=False)+';'
-    old=json.loads((A/'portraits.json').read_text()); vo=json.loads(pathlib.Path('vo/vo_pack.json').read_text())
-    P=[f"const {v} = '{asset((A/(f+'.jpg')).read_bytes(),'jpg',0)}';" for f,v in [('menubg','MENU_BG'),('campbg','CAMP_BG'),('campend','CAMP_END'),('silk','MAP_SILK')]]
+    def small(f,folder='.'):  # 单文件用 art/lite/ 里的 AVIF（art/lite.py 生成），没有就用原图
+        g=A/'lite'/folder/(f.stem+'.avif'); return (g.read_bytes(),'avif') if not web and g.exists() else (f.read_bytes(),f.suffix[1:])
+    def table(var,folder,pri): return f'const {var} = '+json.dumps({f.stem:asset(*small(f,folder),pri(f.stem) if callable(pri) else pri) for f in sorted((A/folder).glob('*.webp'))},ensure_ascii=False)+';'
+    old=json.loads((A/'portraits.json').read_text()); lite=pathlib.Path('vo/vo_pack_lite.json'); vo=json.loads((lite if not web and lite.exists() else pathlib.Path('vo/vo_pack.json')).read_text())  # 单文件用 16k 小体积录音（vo/v55/lite.py 生成），超过 30 MB 有的预览打不开
+    P=[f"const {v} = '{asset(*small(A/(f+'.jpg')),0)}';" for f,v in [('menubg','MENU_BG'),('campbg','CAMP_BG'),('campend','CAMP_END'),('silk','MAP_SILK')]]
     P+=[table('MAP_SPR','spr',2),table('PEOPLE_ART','people',lambda n:1 if n.endswith('_f') else 2),table('CITY_SPR','city',3),table('MINI_SPR','mini',3),table('LORD_ART','lord',lambda n:7 if n.endswith('_o') else 4),table('ROOM_ART','room',4),'const BRUSH_FONT = 1;']
-    P.append((s/'art_sg.js').read_text().replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+json.dumps({k:fromdata(v,6) for k,v in old.items()},ensure_ascii=False)+' /*ART_END*/'))
+    P.append((s/'art_sg.js').read_text().replace('const EMBED_ART = {} /*ART_END*/','const EMBED_ART = '+json.dumps({k:asset((A/'lite/ink'/(k+'.avif')).read_bytes(),'avif',6) if not web and (A/'lite/ink'/(k+'.avif')).exists() else fromdata(v,6) for k,v in old.items()},ensure_ascii=False)+' /*ART_END*/'))
     P.insert(0,'const VO_AUDIO = '+json.dumps({k:fromdata(v,8) if isinstance(v,str) else v for k,v in vo.items()},ensure_ascii=False)+';')
     P+=[(s/f).read_text() for f in ['data_sg.js','engine.js']+LES+['ui.js']+UIS+['fx.js','voice.js','sfx.js','ui_style.js']+(['web_pwa.js'] if web else [])]
     ff=''.join('@font-face{font-family:"Zhulu Brush";font-display:swap;src:url(%s) format("woff2");unicode-range:%s}\n'%(asset((A/f'font/zhulu-brush-{x}.woff2').read_bytes(),'woff2',0 if x=='a' else 4),(A/f'font/range-{x}.txt').read_text()) for x in 'ab')

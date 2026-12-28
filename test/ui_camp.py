@@ -47,6 +47,8 @@ async def main():
         print('pending', await pg.evaluate("JSON.stringify(campGet().pending)"))
         # 迎战：亲自打（真开一局），随后判胜
         if await pg.locator('.pend [data-pend]').count():
+            await pg.wait_for_timeout(500)
+            await pg.evaluate("()=>{for(let k=0;k<5&&document.querySelector('#modal:not(.hidden) .mtui');k++){closeModal();renderChal()}}")  # 随机来访的诸侯先请走
             await pg.click('.pend [data-pend]'); await pg.wait_for_timeout(300); await shot(pg,'def')
             await pg.click('#chGo'); await pg.wait_for_timeout(300)
             print('setup', await pg.inner_text('#suTitle'))

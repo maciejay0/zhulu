@@ -12,14 +12,22 @@ function pcGraph(st, sel) {  // 五家关系图：你在下面，四国围成一
   return `<svg class="pcg" viewBox="0 0 360 218">${L.map(l => l[0]).join('')}${L.map(l => l[1]).join('')}${F.map(f => node(f, pcLord(st, f), FACTIONS[f].color[0], rivalAlive(st, f))).join('')}${node('me', campLead(st).name, FACTIONS[st.fac].color[0], 1)}</svg>`;
 }
 // ---------- v5.3 会面：对方当时的主公占满全屏，对话写在下面 ----------
-const mtArt = n => { const L = typeof LORD_ART !== 'undefined' ? LORD_ART : {}, k = ST.p ? n : n + '_o'; if (!L[k]) return ART[n]; UI.mtU = UI.mtU || {}; return UI.mtU[k] = UI.mtU[k] || dataToURL(L[k]); };
+const mtArt = (n, m) => { const L = typeof LORD_ART !== 'undefined' ? LORD_ART : {}, k = !ST.p ? n + '_o' : m && L[n + '_' + m] ? n + '_' + m : n; if (!L[k]) return ART[n]; UI.mtU = UI.mtU || {}; return UI.mtU[k] = UI.mtU[k] || dataToURL(L[k]); };
 function mtVoice(n, key) {  // 有录音的那句就出声
   const k = n + '#' + key; if (VO.cur && VO.cur.item.mt) voStop(); if (!key || !VO.on || !VO_PACK[k]) return; VO.q = []; voPlay({ key: k, text: '', who: n, side: 1, prio: true, mt: 1 });
+}
+const mtPos = (n, m) => (ST.p && m && typeof LORD_ART !== 'undefined' && LORD_ART[n + '_' + m] ? 50 : LORD_AT[n] || 50) + '% 12%';
+// 话变了脸也变：新表情淡入盖上去，旧的随后拿掉
+function mtFace(b, n, m) {
+  const u = mtArt(n, m), box = b.querySelector('.mtart'), cur = box && box.querySelector('img:last-of-type'); if (!cur || cur.getAttribute('src') === u) return;
+  const im = cur.cloneNode(); im.src = u; im.style.objectPosition = mtPos(n, m); im.className = 'mtnew'; const go = () => { if (!cur.isConnected) return; box.append(im); b.querySelector('.mtbg').style.backgroundImage = `url(${u})`; setTimeout(() => { box.querySelectorAll('img').forEach(x => { if (x !== box.querySelector('img:last-of-type')) x.remove(); }); }, 420); };
+  im.decode ? im.decode().then(go, go) : go();
 }
 // o = { say:{t,v}, mood:'ok|hm|no', hd 小标题, info 名字下面一行, body, btns, cls }
 function lordScene(st, f, o) {
   const n = pcLord(st, f), F = FACTIONS[f], id = n + ST.p, old = document.querySelector('#modal .mbox'), same = modalOpen() && old.classList.contains('meet') && old.dataset.who === id; let b = old; codexMeet(n);
-  if (!same) { UI.mtSay = null; const u = mtArt(n); b = modal(`<div class="mtbgw"><div class="mtbg" style="background-image:url(${u})"></div></div><div class="mtart ${ST.p ? '' : 'ink'}"><img src="${u}" alt="${n}" style="object-position:${LORD_AT[n] || 50}% 12%"></div><div class="mtglow"></div><div class="mtui"></div>`); b.classList.add('meet'); b.dataset.who = id; }
+  if (!same) { UI.mtSay = null; const u = mtArt(n, o.say && o.say.m); b = modal(`<div class="mtbgw"><div class="mtbg" style="background-image:url(${u})"></div></div><div class="mtart ${ST.p ? '' : 'ink'}"><img src="${u}" alt="${n}" style="object-position:${mtPos(n, o.say && o.say.m)}"></div><div class="mtglow"></div><div class="mtui"></div>`); b.classList.add('meet'); b.dataset.who = id; }
+  if (same && o.say && o.say.m) mtFace(b, n, o.say.m);
   b.style.setProperty('--c1', F.color[0]); b.style.setProperty('--ac', F.accent); b.dataset.mood = o.mood || ''; const say = o.say && o.say.t, fresh = say && UI.mtSay !== say, y = same && !fresh ? b.querySelector('.mtui').scrollTop : 0;
   b.querySelector('.mtui').innerHTML = `<div class="mtnm" data-noico><i>${F.name || F.full}</i><b>${n}</b><small>${o.info || ''}</small></div>${o.hd ? `<div class="mthd" data-noico>${o.hd}</div>` : ''}${say ? `<div class="mtsay ${fresh ? 'typing' : ''}" data-noico aria-label="${say}">${[...say].map((c, i) => `<i style="animation-delay:${i * 34}ms">${c}</i>`).join('')}</div>` : ''}<div class="mtbody">${o.body || ''}</div><div class="mtbtns">${o.btns || ''}</div>`;
   const ui = b.querySelector('.mtui'); iconize(ui); ui.scrollTop = y; { const c = b.querySelector('.mclose'); if (c) c.remove(); } if (ui.querySelector(CANCEL_SEL)) b.insertAdjacentHTML('afterbegin', '<button class="mclose" aria-label="关闭" title="关闭（Esc）">✕</button>');

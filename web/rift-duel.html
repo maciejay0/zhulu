@@ -1433,6 +1433,8 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .losscard{text-align:left;margin:8px 0;padding:10px 12px;border-radius:9px;background:rgba(120,40,30,.22);border:1px solid rgba(255,140,110,.35)}.losscard b{color:#ffb79a;font-size:15px}.losscard p{margin:5px 0;font-size:13.5px;line-height:1.5}.losscard .up{color:#ffe08a}.losscard .btn{margin-top:4px}
 #suDiff.diffs{grid-template-columns:repeat(2,1fr)}@media(min-width:760px){#suDiff.diffs{grid-template-columns:repeat(4,1fr)}}
 .dk{grid-template-columns:auto auto 1fr}.dk small{grid-column:1/-1}.dk .rec{justify-self:start;font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:#8fd16a;color:#1a120a;letter-spacing:0}
+
+.mtart img.mtnew{position:absolute;inset:0;animation:mtface .36s ease-out both,mtbreath 9s ease-in-out infinite alternate}@keyframes mtface{from{opacity:0}}@media(prefers-reduced-motion:reduce){.mtart img.mtnew{animation:none}}
 </style>
 </head>
 <body>
@@ -1458,7 +1460,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.4.4</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.5</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -2125,6 +2127,7 @@ class Game {
     for (const i of [0, 1]) if (w !== i) this.P(i).lives--;
     s.history.push({ round: s.round, s: sc, w, p: [this.P(0).played, this.P(1).played], h: [this.P(0).hand.length, this.P(1).hand.length] });
     this.upd();
+    if (!this.sim) s.lastBoard = [0, 1].map(i => ROWS.flatMap(r => this.P(i).rows[r]).filter(c => c.type === 'unit').map(c => c.name));
     if (!this.sim && this.h.roundStamp) await this.h.roundStamp({ winner: w, scores: sc });
     if (w >= 0 && pk(this.P(w).faction) === 'draw' && this.draw(w, 1)) notes.push(`${FACTIONS[this.P(w).faction].name}被动：${this.nm(w)}额外抽 1 张牌`);
     for (const i of [0, 1]) {
@@ -2871,7 +2874,7 @@ const hooks = {
   },
   roundEnd(info) {
     if (!UI.game || UI.chal && UI.chal.quick) return Promise.resolve();
-    if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
+    if (!info.over && (info.winner === 0 || info.winner === 1) && typeof voLordEv === 'function') { if (Math.random() < 0.4 || !voCheer(info.winner, 200)) voLordEv('roundWin', info.winner, 200, true); if (Math.random() < 0.5) voLordEv('roundLose', 1 - info.winner, 1600, true); }
     return new Promise(res => {
       const g = UI.game;
       const title = info.winner === 0 ? '🏆 你赢下了这一局' : info.winner === 1 ? '💀 你输掉了这一局' : '⚖️ 平局，双方各失一颗宝石';
@@ -3851,8 +3854,15 @@ function voTest() {
 function voAlt(name, arr) { let k = VO.idx[name]; if (k === undefined) k = Math.floor(Math.random() * arr.length); VO.idx[name] = (k + 1) % arr.length; return arr[k]; }
 function voCard(c, side, delay) {
   if (typeof VO_CARD === 'undefined' || !VO_CARD[c.name]) return;
-  const arr = VO_CARD[c.name]; let k = VO.idx[c.name]; if (k === undefined) k = Math.floor(Math.random() * arr.length); VO.idx[c.name] = (k + 1) % arr.length;
-  later(delay || 0, () => voSay(arr[k], c.name, side, false, 'card' + k));
+  // 四句里只轮录好的；全没录音时照旧轮前两句
+  const all = VO_CARD[c.name], idx = all.map((_, i) => i).filter(i => VO_PACK[c.name + '#card' + i]), arr = idx.length ? idx : [0, 1]; let k = VO.idx[c.name]; if (k === undefined) k = Math.floor(Math.random() * arr.length); k %= arr.length; VO.idx[c.name] = (k + 1) % arr.length;
+  later(delay || 0, () => voSay(all[arr[k]], c.name, side, false, 'card' + arr[k]));
+}
+// 赢下一局：场上最能说的那位武将欢呼一句；没有录好的就返回 false，换主公说
+function voCheer(side, delay) {
+  const g = UI.game; if (!g || typeof VO_CHEER === 'undefined' || (typeof TUT !== 'undefined' && TUT.on)) return false;
+  const on = (g.s.lastBoard || [])[side] || [], ok = on.filter(n => VO_CHEER[n] && VO_PACK[n + '#cheer'] && n !== g.leaderDef(side).name); if (!ok.length) return false;
+  const n = ok[Math.floor(Math.random() * ok.length)]; later(delay || 0, () => { if (UI.game === g) voSay(VO_CHEER[n], n, side, true, 'cheer'); }); return true;
 }
 function voLeader(name, kind, side, delay) {
   if (typeof VO_LEADER === 'undefined' || !VO_LEADER[name]) return;

@@ -358,6 +358,7 @@ class Game {
     for (const i of [0, 1]) if (w !== i) this.P(i).lives--;
     s.history.push({ round: s.round, s: sc, w, p: [this.P(0).played, this.P(1).played], h: [this.P(0).hand.length, this.P(1).hand.length] });
     this.upd();
+    if (!this.sim) s.lastBoard = [0, 1].map(i => ROWS.flatMap(r => this.P(i).rows[r]).filter(c => c.type === 'unit').map(c => c.name));
     if (!this.sim && this.h.roundStamp) await this.h.roundStamp({ winner: w, scores: sc });
     if (w >= 0 && pk(this.P(w).faction) === 'draw' && this.draw(w, 1)) notes.push(`${FACTIONS[this.P(w).faction].name}被动：${this.nm(w)}额外抽 1 张牌`);
     for (const i of [0, 1]) {
