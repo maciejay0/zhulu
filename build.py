@@ -2,7 +2,7 @@
 import base64,hashlib,json,pathlib,re,shutil
 s=pathlib.Path('src'); A=pathlib.Path('art')
 LES=['lessons_sg.js','voice_sg.js','chal_sg.js','camp_sg.js','famed_sg.js','camp4_sg.js','hist_sg.js','city5_sg.js','story_sg.js','mini_sg.js','lite_sg.js','lore_sg.js','life_sg.js','pact_sg.js','meet_sg.js','room_sg.js','who_sg.js','aid_sg.js','icons_sg.js']
-UIS=['ui_camp.js','ui_camp4.js','ui_city5.js','ui_story.js','ui_mini.js','ui_mgart.js','ui_field.js','ui_lite.js','ui_life.js','ui_pact.js','ui_art.js','ui_room.js','map_sg.js','ui_pro.js']
+UIS=['ui_camp.js','ui_camp4.js','ui_city5.js','ui_story.js','ui_mini.js','ui_mgart.js','ui_field.js','ui_lite.js','ui_src.js','ui_life.js','ui_pact.js','ui_art.js','ui_room.js','map_sg.js','ui_pro.js']
 MIME={'avif':'image/avif','webp':'image/webp','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','woff2':'font/woff2','mpeg':'audio/mpeg'}; EXT={'mpeg':'mp3','jpeg':'jpg'}
 SITE='https://maciejay0.github.io/zhulu/web/'; DESC='36 座城，五家争天下。要价太高，曹操会当场翻脸。免费，打开网页就能玩。'
 def page(web):

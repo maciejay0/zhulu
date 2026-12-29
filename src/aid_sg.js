@@ -16,6 +16,8 @@ const AID = {
   man: { own: { wei: [2, 0], shu: [2, 0], wu: [2, 0], qun: [1, 0] }, qk: { wei: [1, 0], shu: [1, 0], wu: [1, 2], qun: [1, 2] },
     h_wei: [3, -1.4], h_shu: [4, -2.9], h_wu: [4, -1.6], h_qun: [3, -1.3], c01: [2, 0], c02: [2, -1.3], c03: [2, 0], c04: [5, 0], c05: [2, -1.7], c06: [3, -0.2], c07: [3, -0.5], c08: [2, 0], c09: [3, -0.8], c10: [0, -0.7], c11: [2, -1.3], c12: [2, -0.5], c13: [4, -2.4], c14: [1, 0.9], c15: [0, 1.4], c16: [3, -0.8], c17: [4, -1.4], c18: [0, -0.8], c19: [2, -1.9], c20: [3, -2.4], k01: [4, 1], k02: [2, -1], k03: [1, 0], k04: [2, 1.3], k05: [2, -0.8], k06: [3, 1.7], k07: [2, 0], k08: [3, 1.5], k09: [2, 1.2], k10: [3, 0.5], k11: [2, 2.3] },
 };
+// 白送的援兵要扣掉几档：模拟里乱出牌的人在从容能赢 84%，就是援兵给多了。优势改由玩家自己备战去拿
+const AID_CUT = { intro: 3, easy: 3, normal: 3, hard: 4 };
 let AID_FIX = null;  // 校准时强行指定档位
 // 兵力折算成「多几张牌」：名将、军略、统帅、地形全算进来
 const aidPw = m => { m = m || {}; const r = m.rowPlus || {}; return (m.draw || 0) + (m.roundDraw || 0) * 2 + (m.heroPlus || 0) * 0.45 + ((r.melee || 0) + (r.ranged || 0) + (r.siege || 0)) * 0.35 + ((m.leaderX || 1) - 1) * 0.5 + (m.wImm || []).length * 0.15 + ((m.lives || 2) - 2) * 2.5 - (m.noMull ? 0.5 : 0); };
@@ -27,12 +29,12 @@ function aidRow(st, B, by) {
 // 你越打越强，援兵就越少；强出很多，守军也会多备一手，但只抵掉四成，变强仍然划算。敌国大军压境，援兵就多
 function aidOf(st, B, by, pw) {
   if (AID_FIX != null) return AID_FIX; const r = aidRow(st, B, by); if (!r) return 0; const x = pw - r[1], k = r[0], use = Math.max(0, k) / 0.75;
-  let n = Math.round(x <= use ? k - x * 0.75 : Math.min(k, 0) - (x - use) * 0.4); n = Math.min(7, n - (st.diff === 'hard' ? 2 : 0));
-  return Math.max(st.diff === 'hard' || (st.diff === 'normal' && !slumpOf(st)) ? -3 : 0, n);
+  let n = Math.round(x <= use ? k - x * 0.75 : Math.min(k, 0) - (x - use) * 0.4); n = Math.min(7, n - AID_CUT[st.diff]);
+  return Math.max(-3, n);
 }
-const aidGap = (st, B) => aidPw(B.mods[0]) - aidPw(B.mods[1]) - ((DIFFS[st.diff] || {}).draw || 0) - Math.min(2, slumpOf(st));
+const aidGap = (st, B) => aidPw(B.mods[0]) - aidPw(B.mods[1]) - ((DIFFS[st.diff] || {}).draw || 0) - slumpOf(st);
 { const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) {
   const B = _b(st, kind, cityId, byFac, uid, replay); if (!B || !B.mods) return B; const lv = aidOf(st, B, byFac, aidGap(st, B)), s = AID_STEP[lv], neg = AID_NEG[-lv]; if (!s && !neg) return B;
   const fit = (m, x) => { if (!x) return m; const o = mergeMods(m || {}, x); if (B.quick && (o.draw || 0) < -6) o.draw = -6; if (!B.quick && o.draw > 5) o.draw = 5; return o; };
-  B.mods = [fit(B.mods[0], s && s[0]), fit(B.mods[1], neg || s[1])];
+  B.mods = [fit(B.mods[0], s && by('军师筹划', s[0])), fit(B.mods[1], neg ? by('守军有备', neg) : by('军师筹划', s[1]))];
   B.rules.push(neg ? `守军有备：对手开局多抽 ${neg.draw} 张${neg.heroPlus ? `、名将 +${neg.heroPlus}` : ''}` : `军师筹划：你多带了援兵${s[1] ? '，又断了他一路人马' : ''}。你开局多抽 ${s[0].draw} 张${s[0].heroPlus ? `、名将 +${s[0].heroPlus}` : ''}${s[1] ? `，对手少抽 ${-s[1].draw} 张` : ''}`); return B; }; }

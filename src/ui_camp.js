@@ -49,7 +49,7 @@ function battleCard(B, st) {
     <div class="binfo"><div class="bt"><b>${B.boss}</b><span>${EPITHET[B.boss] ? EPITHET[B.boss] + ' · ' : ''}${F.full} · 主公 ${L ? L.name : ''} · 难度 ${LV_CN[B.level]}</span></div>
       <div class="bq">「${line}」</div><div class="bs">${B.style || ''}</div>
       <ul>${B.rules.map(r => `<li>${r.replace(/^([^：]+)：/, '<b>$1</b>：')}</li>`).join('')}</ul></div></div>
-    ${perks.length ? `<div class="myperks"><b>我军加成${B.uid && st ? `（${campUnitName(st, campUnitById(st, B.uid) || { side: 'me', gens: B.gens })}）` : ''}</b>${perks.map(p => `<span>${p}</span>`).join('')}</div>` : '<div class="myperks"><small>我军暂无加成：给军团编入名将，或在「军略」推行科技。</small></div>'}`;
+    ${B.mods && B.mods[0]._src ? '' : perks.length ? `<div class="myperks"><b>我军加成${B.uid && st ? `（${campUnitName(st, campUnitById(st, B.uid) || { side: 'me', gens: B.gens })}）` : ''}</b>${perks.map(p => `<span>${p}</span>`).join('')}</div>` : '<div class="myperks"><small>我军暂无加成：给军团编入名将，或在「军略」推行科技。</small></div>'}`;
 }
 // ---------- 地图 ----------
 function renderChal() {
@@ -172,14 +172,14 @@ function campBattleModal(st, B) {
       </div>`;
   }
   const adv = can || B.kind !== 'attack' ? campBestTac(st, B) : null, auto = B.kind === 'attack' ? 'tAuto' : B.kind === 'duel' ? '' : 'tAuto2';
-  const lose = B.kind === 'attack' ? (B.quick ? '打输只丢 1 名望，军团不减员' : '打输名望 −1、军团兵力 −1') : B.kind === 'defense' ? '打输会丢城' : B.kind === 'rebel' ? '打输这座城会脱离你' : '';
+  const lose = B.kind === 'attack' ? '打输名望 −1、军团兵力 −1，这座城几季内更难打' : B.kind === 'defense' ? '打输会丢城' : B.kind === 'rebel' ? '打输这座城会脱离你' : '';
   const cost = B.kind === 'attack' ? `<p><small>出征耗粮 ${battleMarch(st, B)}。${campIsCap(B.cityId) ? '打赢吞并该国全部城池；' : ''}${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
   const m = modal(`<h3 class="bth">${B.quick ? '<i class="bkind q">速战</i>' : '<i class="bkind">大战</i>'}${B.title}</h3>${battleBrief(st, B)}
     ${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面 · 残局</small><b>${FS.title}</b><small>${FS.who === campLead(st).name ? '' : `改扮${FS.who}，`}固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}
     ${B.kind === 'attack' && can && !B.hist && histCanReplay(st, B.cityId) ? `<button class="fmbtn" id="tReplay">${pimg(HIST[B.cityId].cast[0])}<span><small>重演史实（不想就不用点）</small><b>${HIST[B.cityId].name}</b><small>改扮${HIST[B.cityId].side}，用固定牌组。赢了多得名望 2、金 3</small></span><em>›</em></button>` : B.hv && B.hv.role === 'replay' ? '<button class="btn sm" id="tOwn">不演了，用我自己的牌组</button>' : ''}
     ${adv ? `<button class="bestt" id="bBest">${pimg(adv.who || campAdvisor(st))}<span>${ico(adv.i)}<b>${adv.t}</b><small>${adv.d}</small></span><em>用</em></button>` : ''}
     <div class="btns bgo"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${ico('war')}${B.kind === 'duel' ? '比试' : '开战'}</button>${auto ? `<button class="btn" id="${auto}" ${can ? '' : 'disabled'}>${ico('dice')}代打</button>` : ''}<button class="btn" id="chX">暂缓</button></div>
-    <p class="bfoot"><small>${B.quick ? '一局定胜负' : '三局两胜'}${lose ? `。${lose}` : ''}${B.quick ? '　<button class="lnk" id="bDeck">换牌组</button>' : ''}</small></p>
+    <p class="bfoot"><small>${B.quick ? '速战：手牌少，一样三局两胜' : '三局两胜'}${lose ? `。${lose}` : ''}${B.quick ? '　<button class="lnk" id="bDeck">换牌组</button>' : ''}</small></p>${streakText(st) && B.kind !== 'duel' ? `<p class="bstk">${streakText(st)}</p>` : ''}
     <details class="bmore" id="bMore" ${UI.bMore ? 'open' : ''}><summary>${B.kind === 'duel' ? '对手情报' : '更多手段与情报'}</summary>${B.kind !== 'attack' && B.kind !== 'duel' ? `<div class="tacs"><button class="tac ${B.fed ? 'on' : ''}" id="tFeed" ${campCanFeed(st, B) ? '' : 'disabled'}><b>${ico('grain')}饱食出战${B.fed ? ' ✓' : ''}</b><small>粮 −${FEED_COST}：开局多抽 1 张</small></button></div>` : ''}${B.kind === 'defense' ? defBtns(st, B) : ''}${pre}${tac}${B.hist ? histHead(B) : ''}${battleCard(B, st)}${cost}</details>`);
   { const d = m.querySelector('#bMore'); d.addEventListener('toggle', () => { UI.bMore = d.open; }); }
   if (m.querySelector('#bDeck')) m.querySelector('#bDeck').onclick = () => { closeModal(); campGo(B, 1); };
@@ -192,7 +192,7 @@ function campBattleModal(st, B) {
   if (q('#tReplay')) q('#tReplay').onclick = () => { sfx('pick'); campBattleModal(st, campBattle(st, 'attack', B.cityId, null, B.uid, 1)); }; if (q('#tOwn')) q('#tOwn').onclick = () => { sfx('pick'); campBattleModal(st, campBattle(st, 'attack', B.cityId, null, B.uid)); };
   if (q('#tFamed')) q('#tFamed').onclick = () => famIntro(FS, B, () => campBattleModal(st, B));
   m.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { const k = b.dataset.sg; if (campSiege(st, U.id, B.cityId, k)) { campPut(st); closeModal(); sfx('melee'); UI.campSel = null; renderChal(); toast(`${campUnitName(st, U)}围住${campCityName(B.cityId)}：${SIEGE_ACT[k].n}`); } });
-  m.querySelectorAll('[data-df5]').forEach(b => b.onclick = () => { const k = b.dataset.df5, P = DEFP[k]; if (!defPrep(st, B.cityId, k)) return; if (P.me) B.mods[0] = mergeMods(B.mods[0], P.me); if (P.opp) B.mods[1] = mergeMods(B.mods[1], P.opp); B.rules = B.rules.concat(`${P.n}：${P.d.replace(/（.*）/, '')}`); campPut(st); sfx('siege'); campBattleModal(st, B); });
+  m.querySelectorAll('[data-df5]').forEach(b => b.onclick = () => { const k = b.dataset.df5, P = DEFP[k]; if (!defPrep(st, B.cityId, k)) return; if (P.me) B.mods[0] = mergeMods(B.mods[0], by(`守城「${P.n}」`, P.me)); if (P.opp) B.mods[1] = mergeMods(B.mods[1], by(`守城「${P.n}」`, P.opp)); B.rules = B.rules.concat(`${P.n}：${P.d.replace(/（.*）/, '')}`); campPut(st); sfx('siege'); campBattleModal(st, B); });
   if (q('#tPers')) q('#tPers').onclick = () => { const r = campPersuade(st, U.id, B.cityId); if (!r) return; campPut(st); const ch = CHAL.find(c => c.id === B.cityId);
     campClash(U.gens[0] || campLead(st).name, B.boss, r.ok, B.hv && B.hv.def ? '里应外合' : '劝降', () => { UI.campSel = null; renderChal(); if (r.ok) { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const rr = rectOf(el); stamp(FACTIONS[st.fac].full[0], rr.x + rr.w / 2, rr.y + rr.h / 2 - 6, 30, { ms: 1400 }); } } }, r.msg); };
   if (q('#tFeed')) q('#tFeed').onclick = () => { if (campFeed(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
@@ -212,9 +212,9 @@ async function campAutoBattle(st, B) {
     } catch (e) { console.error(e); }
     if (Date.now() - t0 > 4000) { w = w * N / (k + 1); break; }
   }
-  const p = Math.max(0.05, Math.min(0.95, (w + 1) / (N + 2))), win = Math.random() < p;
+  const p = Math.max(0.05, Math.min(0.7, (w + 1) / (N + 2) * 0.7)), win = Math.random() < p;
   const adv = campAdvisor(st);
-  const r = modal(`<div class="cev">${pimg(adv, 'evimg')}<div class="cevt">军师推演</div><p>${adv}：「此战胜算约 <b>${Math.round(p * 100)}%</b>。」</p></div>
+  const r = modal(`<div class="cev">${pimg(adv, 'evimg')}<div class="cevt">军师推演</div><p>${adv}：「此战胜算约 <b>${Math.round(p * 100)}%</b>。」</p><p><small>代打只有你亲自打的七成把握。</small></p></div>
     <div class="btns"><button class="btn pri" id="aGo">依计而行</button><button class="btn" id="aMe">我亲自来</button><button class="btn" id="aX">再想想</button></div>`);
   r.querySelector('#aX').onclick = () => campBattleModal(st, B);
   r.querySelector('#aMe').onclick = () => { closeModal(); campGo(B); };
@@ -436,7 +436,7 @@ function campFateModal(st, B, after) {
 function campEnd(st) {
   st.overShown = 1; campPut(st);
   const E = campEnding(st), F = FACTIONS[st.fac], S = st.stats;
-  const big = st.over === 'win' ? '天下归一' : st.over === 'lose' ? '都城陷落' : '三分天下';
+  const big = st.over === 'win' ? '天下归一' : st.over === 'lose' ? st.why === 'streak' ? '众叛亲离' : '都城陷落' : '三分天下';
   sfx(st.over === 'win' ? 'win' : 'lose');
   const L = campLead(st); voLeader(L.name, st.over === 'win' ? 'win' : 'lose', 0, 300);
   const top = st.sworn.concat(st.gens.filter(n => !st.sworn.includes(n)).sort((a, b) => st.loy[b] - st.loy[a])).slice(0, 5);
@@ -541,7 +541,7 @@ function campAfterBattle(st, B, win, perfect, auto) {
   const b = modal(`<div class="big-result" style="color:${win ? '#ffd257' : '#ff7a7a'}">${head}</div>
     <div class="endcast">${pimg(B.boss)}${out.captives.map(n => pimg(n)).join('')}</div>
     <p style="text-align:center"><small>${auto ? '军师代打 · ' : ''}${out.msg}${perfect && !B.quick && B.kind === 'attack' ? '。一局未失：金 +2、名望 +1' : ''}${(B.gens || []).length ? `<br>参战名将忠诚 ${win ? '+' : '−'}${B.quick ? 1 : 3}` : ''}${out.captives.length ? `<br>俘获敌将：${out.captives.join('、')}` : ''}</small></p>
-    ${win || auto ? '' : lossCard(st, B)}${loreCard(B)}<div class="btns"><button class="btn pri" id="gMap">返回地图</button></div>`);
+    ${win && srcHTML(B.mods[0]) ? `<details class="wsrc"><summary>这一仗你靠的是</summary><div class="srcb" data-noico><div><ul>${srcHTML(B.mods[0])}</ul></div></div></details>` : ''}${win || auto ? '' : lossCard(st, B)}${loreCard(B)}<div class="btns"><button class="btn pri" id="gMap">返回地图</button></div>`);
   if (b.querySelector('#lsDiff')) b.querySelector('#lsDiff').onclick = () => diffModal(st, x => { if (!x) toast(`难度改为「${DIFFS[st.diff].name}」，下一仗生效`); UI.game = null; UI.chal = null; UI.camp = null; UI.setup.chal = null; UI.campSel = null; renderChal(); show('chal'); if (st.over) later(300, () => campEnd(st)); });
   b.querySelector('#gMap').onclick = () => {
     closeModal(); UI.game = null; UI.chal = null; UI.camp = null; UI.setup.chal = null; UI.campSel = null; renderChal(); show('chal');
@@ -555,7 +555,6 @@ function campAfterBattle(st, B, win, perfect, auto) {
 // 打输了告诉你输在哪：从每一局的点数和用牌里看
 function lossWhy(B, g) {
   const o = [], H = g ? g.s.history : []; if (!H.length || g.aborted) return o;
-  if (B.quick) { const h = H[0], d = h.s[1] - h.s[0]; o.push(d <= 12 ? `只差 ${d || 0} 点。速战一局定胜负，主公技、擂鼓别留在手里` : `差了 ${d} 点。速战手牌少，先出间谍（多抽 2 张）和集结（一张带出一群）`); return o; }
   const w = H.find(h => h.p && h.w === 0 && h.p[0] - h.p[1] >= 3), l = H.find(h => h.p && h.w === 1 && h.p[0] - h.p[1] >= 2 && h.s[1] > h.s[0]), last = H[H.length - 1], big = H.find(h => h.w === 0 && h.s[0] - h.s[1] >= 25);
   if (l) o.push(`第 ${l.round} 局你出了 ${l.p[0]} 张、对手 ${l.p[1]} 张，还是没追上。落后太多就早点让掉，把牌留给下一局`);
   if (w) o.push(`第 ${w.round} 局赢了，但多用了 ${w.p[0] - w.p[1]} 张牌，后面不够打。领先十来点就可以停手`);
@@ -566,7 +565,7 @@ function lossWhy(B, g) {
 }
 function lossCard(st, B) {
   const L = lossWhy(B, UI.game), n = slumpOf(st), tip = B.hv && B.hv.tip; if (UI.game && UI.game.aborted) return '';
-  return `<div class="losscard"><b>输在哪</b>${L.map(t => `<p>${t}</p>`).join('')}${tip ? `<p>这套牌的打法：${tip}</p>` : ''}${n ? `<p class="up">哀兵必胜：下一仗你开局多抽 ${Math.min(2, n)} 张，对手也弱一些</p>` : ''}${st.over ? '' : `<button class="btn sm" id="lsDiff">觉得太难？换难度（现在：${DIFFS[st.diff].name}）</button>`}</div>`;
+  return `<div class="losscard"><b>输在哪</b>${L.map(t => `<p>${t}</p>`).join('')}${tip ? `<p>这套牌的打法：${tip}</p>` : ''}${B.kind === 'attack' && !(B.schemeDone || B.duelDone || B.fed || B.night) ? '<p class="up">这一仗你没做战前准备。开战前用献计、单挑、饱食出战、围城，对手会弱很多</p>' : ''}${n ? '<p class="up">哀兵必胜：下一仗你开局多抽 1 张</p>' : ''}${streakText(st) && !st.over ? `<p class="stk">${streakText(st)}</p>` : ''}${st.over ? '' : `<button class="btn sm" id="lsDiff">觉得太难？换难度（现在：${DIFFS[st.diff].name}）</button>`}</div>`;
 }
 // 中途换难度：只影响之后的仗和钱粮，地盘名将都不动
 function diffModal(st, done) {
@@ -701,8 +700,8 @@ const WIKI = {
   goal: { t: '目标与胜利', b: '攻破其余四国的<b>都城</b>（地图上的城垛方块）。打下一国都城，这个国家就灭亡，它的城全部归你。每局 30 年为限，到期没统一就以割据告终。斩杀多还是释放多，决定结局称号（乱世霸王 / 仁德之君）。' },
   turn: { t: '回合与资源', b: '每回合是一个季节，四季一年。<br><b>金</b>：修建筑、募兵、赏赐、外交。<b>粮</b>：每次进攻耗 3，军中名将每人每回合吃 1。<b>名望</b>：招降名将、结盟、结义。<br>每回合有 2 道<b>政令</b>（每 8 座城 +1，最多 +3；志向达成再 +1），修建筑、推行军略、外交、拜访名士都要花一道。资源条旁边的小字是每回合收入。点「结束回合」才会收钱粮，敌国也在这时行动。' },
   units: { t: '军团', b: '军团是地图上的<b>盾牌</b>。点它选中，<b style="color:#8fd16a">绿圈</b>可移动、<b style="color:#ff7a5a">红圈</b>可进攻。每回合走 1 步（军中有赵云、马超、张辽、吕布等快马名将走 2 步），只能进攻一次。<br>打赢就入城；打输兵力 −1，兵力耗尽全军覆没。在自己城里休整一回合恢复 1 点兵力。<br>在「军团」里给每支军团编入名将：加成只对这支军团有效。募兵组新军团（2 支起，每 6 城 +1）。<br>占到 16 座城后驿道畅通，所有军团每回合多走 1 步。' },
-  battle: { t: '攻城与战斗', b: '仗分两种。<b>大战</b>三局两胜：都城、史实大战、有敌军驻守的大城。<b>速战</b>一局定胜负，手牌只有 5 到 8 张：郡县小城、收复过的城、平叛和比试；速战出征省一半粮，打输不减兵力，也没有全胜奖励。战前面板会告诉你：守将是谁、他的特殊规则、地形、你这支军团带来的加成。<br><b>阵前单挑</b>：派军中武将和守将比武力，赢了敌人少抽牌。<b>献计</b>：谋士比智力，成功得一条计策。<br>打赢可以<b>招降</b>守将（花名望）、斩首（得金）或释放（得名望）。打输名望 −1。' },
-  tactic: { t: '战术与地形', b: '<b>围城</b>：本回合不打，选一样慢慢磨：<b>断粮</b>（每回合对手少抽 1 张，最多 2）、<b>撞门</b>（每回合对手名将 −1，最多 2）、<b>策反内应</b>（看智力，成了对手主公技失效）。守军偶尔会出城劫营。<br><b>守城</b>：迎战前可以布置滚木、弓楼、火油、伏兵，城墙每级多布置一样。<br><b>劝降</b>：无主的城才行，看名望和魅力；成功不战而下。<br><b>夜袭</b>：军中有智力 85 以上的谋士：你每局先手、对手不能调度。<br><b>军师代打</b>：军师推演出胜率，直接掷骰出结果。<br>地形（城名旁的小字）：<b>水</b>战远程 +1 近战 −1（东吴不减）；<b>关</b>隘进攻方攻城 −1；<b>瘴</b>地非南蛮远程 −1；平<b>原</b>近战 +1。' },
+  battle: { t: '攻城与战斗', b: '仗分两种。<b>大战</b>三局两胜：都城、史实大战、有敌军驻守的大城。<b>速战</b>手牌少（5 到 8 张），一样三局两胜：郡县小城、收复过的城、平叛和比试；速战出征省一半粮，没有全胜奖励。战前面板会告诉你：守将是谁、他的特殊规则、地形、你这支军团带来的加成。<br><b>阵前单挑</b>：派军中武将和守将比武力，赢了敌人少抽牌。<b>献计</b>：谋士比智力，成功得一条计策。<br>打赢可以<b>招降</b>守将（花名望）、斩首（得金）或释放（得名望）。<br><b>打输</b>：名望 −1、军团兵力 −1，那座城 4 回合内守军多抽 1 张。<b>连败 5 场，众叛亲离，征战结束</b>；赢一场就清零。' },
+  tactic: { t: '战术与地形', b: '<b>围城</b>：本回合不打，选一样慢慢磨：<b>断粮</b>（每回合对手少抽 1 张，最多 2）、<b>撞门</b>（每回合对手名将 −1，最多 2）、<b>策反内应</b>（看智力，成了对手主公技失效）。守军偶尔会出城劫营。<br><b>守城</b>：迎战前可以布置滚木、弓楼、火油、伏兵，城墙每级多布置一样。<br><b>劝降</b>：无主的城才行，看名望和魅力；成功不战而下。<br><b>夜袭</b>：军中有智力 85 以上的谋士：你每局先手、对手不能调度。<br><b>军师代打</b>：直接掷骰出结果，但只有你亲自打的七成把握。<br>地形（城名旁的小字）：<b>水</b>战远程 +1 近战 −1（东吴不减）；<b>关</b>隘进攻方攻城 −1；<b>瘴</b>地非南蛮远程 −1；平<b>原</b>近战 +1。' },
   gens: { t: '名将', b: '每位名将有<b>武、智、政、魅</b>四项和一个战斗加成。来源：攻城后招降、事件、拜访名士。<br><b>忠诚</b>：闲着每回合 −1，当太守 +1，打赢 +3 打输 −3；低于 25 可能出走。可以<b>赏赐</b>（金 4）或<b>大宴群臣</b>。<br><b>结义</b>：忠诚 85 以上，最多 3 人，永不背叛、出战时名将 +1。<br><b>羁绊</b>：同一支军团里凑齐特定组合（五虎上将、卧龙凤雏……）额外加成。' },
   gov: { t: '太守', b: '点自己的城可以任命太守。政治 ≥80 金 +1，政治 ≥65 粮 +1，智力 ≥92 名望 +1，武力 ≥85 守城时近战 +1。太守每回合忠诚 +1。地图上城里会显示太守头像。' },
   build: { t: '重镇与城里的日子', b: `<b>重镇</b>：都城一定是，另外每 5 座城可以再定 1 座（最多 5），点进去就是一座活的城。都城归你亲自管；其他重镇默认<b>太守代管</b>，自动修建，一季最多报一件大事，想自己来就在城里点「太守代管」切换。<br><b>都城兵威</b>：都城每升一级，全军每一仗多一项加成。<br><br><b>人</b>：民居住人，人去各处干活，建筑才有产出。百姓看五样：吃饭、解闷、安心、看病、环境，离家越近越好。民心 50 时产出不变，100 时 +25%，0 时 −25%。民心高会有人搬来，太低会走人。他们会交朋友、成亲、生孩子。<br><b>你</b>：戴冠的小人，每回合 5 个时辰，可以跟百姓闲聊、接济，跟名将对饮、切磋、论道、撮合。<br><b>名将交情</b>：同城、同军团每回合 +3，满 100 成知己，同阵时名将 +1。<div class="icl one">${Object.values(COREB).map(B => `<div>${ico(B.i)}<span><b>${B.n}</b>${B.d}。每城最多 ${B.cap} 座</span></div>`).join('')}</div><b>工匠</b>：每回合能动工几处（都城 3，有工坊 +1），不花政令。<b>外扩城墙</b>花粮，只能往没有山水挡着的方向扩。<br><b>独有建筑</b>：36 座城各有一个，都城和洛阳、许昌标了史上原址，修在原址名望 +1。<br><b>小城</b>：市集、粮仓、城墙、书院；派了太守就自动修。城丢了建筑全毁。` },
