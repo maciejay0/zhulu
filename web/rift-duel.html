@@ -1447,10 +1447,10 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .proend h3{text-align:center;font-size:24px}.pro3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.pro3>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 6px;border-radius:10px;background:rgba(255,226,160,.09);border:1px solid rgba(201,162,39,.35)}.pro3 .ico{width:34px;height:34px}.pro3 b{font-size:17px;color:#ffd98a}.pro3 small{font-size:12.5px;line-height:1.45;opacity:.85}
 .procard{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid #e9b94e;background:linear-gradient(90deg,rgba(150,92,20,.92),rgba(70,38,12,.92));color:#fff1d0;font:inherit;text-align:left;cursor:pointer}.procard img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:50% 10%;flex:none;border:2px solid #ffd98a}.procard span{flex:1}.procard b{display:block;font-size:17px}.procard small{opacity:.85}.procard em{font-size:24px;font-style:normal}
 #fbT{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid rgba(201,162,39,.5);background:rgba(255,248,230,.95);color:#2a1a0c;font:inherit;font-size:16px;resize:vertical}
-/* 宽屏：排高有限，牌就往宽里放，脸看得清，也能写上名字 */
+/* 宽屏：排高有限，牌略放宽，但不能比高还宽，不然头会被切 */
 @media (min-width:1000px) and (min-height:640px) and (orientation:landscape) and (min-aspect-ratio:3/2){
   .theme-sg #game{--hh:146px}
-  .theme-sg #game .rcards .card{--h:clamp(68px,calc((100vh - var(--hh) - 106px)/6 - 9px),150px);--w:calc(var(--h)*1.22)}
+  .theme-sg #game .rcards .card{--h:clamp(68px,calc((100vh - var(--hh) - 106px)/6 - 9px),150px);--w:calc(var(--h)*.95)}
   .theme-sg #game .rcards .card .seals{left:4px;right:auto}
 }
 @media (min-width:1300px) and (min-height:860px) and (orientation:landscape) and (min-aspect-ratio:3/2){.theme-sg #game{--hh:172px}}
@@ -1481,6 +1481,17 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 @media (max-width:759px) and (max-height:760px){ .meet:has(.pccs) .mtart{height:43%} .meet:has(.pccs) .mtui{max-height:72%;padding-top:30px;background:linear-gradient(transparent,#17100ae6 34px,#17100af8 70px)} }
 @media (max-width:759px) and (max-height:620px){ .mtart{height:46%} }
 @media (max-width:759px){ .theme-sg #hand.tight .card .nm{text-align:left;padding-left:3px} }
+
+/* ===== v5.6.2 场上的牌露出整个头和肩；菜单小按钮不折字 ===== */
+.theme-sg #game .rcards .card.g.art:not(.big):not(.scene) .pt{transform:none;object-position:50% 0}
+.theme-sg #game .rcards .card.g.art.scene:not(.big) .pt{transform:none;object-position:50% 62%}
+#menu .mtools{flex-wrap:wrap;gap:6px 4px}#menu .mt{white-space:nowrap;flex:0 1 auto;padding-left:5px;padding-right:5px}
+@media (max-width:759px){#menu .mt{font-size:14px}}@media (min-width:760px){#menu .mtools{justify-content:flex-start}#menu .mt{flex:1 1 auto;padding-left:4px;padding-right:4px}}
+/* 大屏教学：提示条占自己的一行，不盖住对手的攻城排 */
+@media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
+  .theme-sg #coach.on:not(.fam):not(.mini){position:relative;left:auto;right:auto;top:auto;grid-area:1/2/2/3;margin:6px 10px 2px;box-shadow:none}
+  .theme-sg #game:has(#coach.on:not(.fam):not(.mini)) .rcards .card{--h:clamp(56px,calc((100vh - var(--hh) - 182px)/6 - 9px),150px)}
+}
 </style>
 </head>
 <body>
@@ -1506,7 +1517,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.6.1</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.6.2</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
