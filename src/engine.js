@@ -505,6 +505,7 @@ const AI = {
 
 // ===== 推演式 AI：不看对手手牌，按对手阵营推测，推演本局走势 =====
 const AIP = {
+  slice: 0,  // 界面里 > 0：分段算，别卡住画面；模拟测试里为 0
   LV: { rookie: { K: 4, noise: 0.13, top: 5, think: [500, 1000] }, easy: { K: 8, noise: 0.07, top: 6, think: [500, 1100] }, normal: { K: 16, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 40, noise: 0, top: 10, think: [900, 2300] } },
   worth(c) {
     if (c.type === 'special') return 1.15;
@@ -665,10 +666,10 @@ const AIP = {
       if (seenU.has(key)) continue; seenU.add(key);
       cands.push(e); if (cands.length > lv.top) break;
     }
-    const pool = AIP.unknownPool(g, i);
+    const pool = AIP.unknownPool(g, i); let T0 = AIP.slice ? performance.now() : 0;
     for (const c of cands) {
       let sum = 0;
-      for (let k = 0; k < lv.K; k++) sum += await AIP.rollout(g, i, c.a, pool, k < lv.K / 2);
+      for (let k = 0; k < lv.K; k++) { sum += await AIP.rollout(g, i, c.a, pool, k < lv.K / 2); if (AIP.slice && performance.now() - T0 > AIP.slice) { await new Promise(r => setTimeout(r, 0)); T0 = performance.now(); } }
       c.score = sum / lv.K + (lv.noise ? (Math.random() - 0.5) * lv.noise * 2 : 0);
       if (c.a.type === 'pass' && me.played === 0 && me.hand.length > 0 && g.P(1 - i).played === 0) c.score -= 0.05;
       const pe = g.s.persona && g.s.persona[i];

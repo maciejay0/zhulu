@@ -333,13 +333,14 @@ small{opacity:.75}
 .theme-sg #hand .card:active{transform:translateY(-6px)}
 .theme-sg #toast{font-family:var(--kai,serif);font-size:14px;background:rgba(20,12,7,.92)}
 /* 持续天时 */
-.theme-sg .row.w-frost::after,.theme-sg .row.w-fog::after,.theme-sg .row.w-rain::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none}
-.theme-sg .row.w-frost::after{background:radial-gradient(circle at 10% 30%,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/22px 18px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.45) 0 1px,transparent 1.5px) 0 0/16px 14px;animation:snowA 6s linear infinite;opacity:.8}
-.theme-sg .row.w-fog::after{background:linear-gradient(90deg,rgba(230,228,220,0),rgba(230,228,220,.35),rgba(230,228,220,0)) 0 0/60% 100% repeat-x;animation:fogA 7s linear infinite}
-.theme-sg .row.w-rain::after{background:repeating-linear-gradient(105deg,rgba(150,185,230,.45) 0 1px,transparent 1px 8px);background-size:30px 40px;animation:rainA .5s linear infinite}
-@keyframes snowA{to{background-position:22px 36px,-16px 28px}}
-@keyframes fogA{to{background-position:200% 0}}
-@keyframes rainA{to{background-position:-10px 40px}}
+/* 只动 transform：图案画一次，之后由显卡平移。以前动 background-position，每帧都重画整排，电脑大屏会卡 */
+.wxl{position:absolute;inset:0;border-radius:6px;overflow:hidden;pointer-events:none;contain:strict}.wxl::before{content:"";position:absolute;will-change:transform}
+.theme-sg .w-frost .wxl::before{inset:-126px 0 0;background:radial-gradient(circle at 10% 30%,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/22px 18px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.45) 0 1px,transparent 1.5px) 0 0/16px 14px;animation:snowA 16s linear infinite;opacity:.8}
+.theme-sg .w-fog .wxl::before{inset:0 0 0 -600px;background:linear-gradient(90deg,rgba(230,228,220,0),rgba(230,228,220,.35),rgba(230,228,220,0)) 0 0/600px 100% repeat-x;animation:fogA 12s linear infinite}
+.theme-sg .w-rain .wxl::before{inset:-40px 0 0;background:repeating-linear-gradient(105deg,rgba(150,185,230,.45) 0 1px,transparent 1px 8px);background-size:30px 40px;animation:rainA .5s linear infinite}
+@keyframes snowA{to{transform:translateY(126px)}}
+@keyframes fogA{to{transform:translateX(600px)}}
+@keyframes rainA{to{transform:translateY(40px)}}
 
 /* ===== 对手台词 ===== */
 #say{position:absolute;left:52px;top:50px;z-index:23;max-width:70%;background:#f4ead4;color:#1d1510;border:1.5px solid #8a6a3a;border-radius:10px;padding:5px 10px;font-family:var(--kai,serif);font-size:15px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.6);opacity:0;transform:translateY(-6px) scale(.9);transition:opacity .25s,transform .25s;pointer-events:none}
@@ -505,10 +506,8 @@ body.dragging{cursor:grabbing}
 
 /* ===== v2.6 南蛮特效 ===== */
 .theme-sg .row.w-storm{background:rgba(120,160,80,.24)}
-.theme-sg .row.w-storm::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
-  background:radial-gradient(ellipse 30px 12px at 20% 60%,rgba(170,210,120,.45),transparent 70%) 0 0/90px 100%,radial-gradient(ellipse 40px 14px at 70% 40%,rgba(140,190,100,.4),transparent 70%) 0 0/130px 100%,radial-gradient(circle at 50% 50%,rgba(210,240,160,.7) 0 1.4px,transparent 2px) 0 0/26px 22px;
-  animation:stormA 9s linear infinite}
-@keyframes stormA{to{background-position:90px 0,-130px 0,10px -44px}}
+.theme-sg .w-storm .wxl::before{inset:-44px -130px 0;background:radial-gradient(ellipse 30px 12px at 20% 60%,rgba(170,210,120,.45),transparent 70%) 0 0/90px 100%,radial-gradient(ellipse 40px 14px at 70% 40%,rgba(140,190,100,.4),transparent 70%) 0 0/130px 100%,radial-gradient(circle at 50% 50%,rgba(210,240,160,.7) 0 1.4px,transparent 2px) 0 0/26px 22px;animation:stormA 11s ease-in-out infinite alternate}
+@keyframes stormA{to{transform:translate(110px,22px)}}
 .wx-storm{background:linear-gradient(90deg,rgba(170,200,130,.9),rgba(110,140,80,.7))}
 #fx .beastrun{animation:beastRun 1.2s ease-in forwards}
 @keyframes beastRun{to{transform:translateX(var(--dx))}}
@@ -923,7 +922,7 @@ body.dragging{cursor:grabbing}
 /* ===== 主菜单 v3.3 · 文明式 ===== */
 #menu{padding:0;overflow:hidden;align-items:stretch;justify-content:stretch;gap:0;background:#120a06}
 #menu .mbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-#menu .mpaint{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:45% 50%;animation:kenburns 48s ease-in-out infinite alternate;transform-origin:45% 45%}
+#menu .mpaint{will-change:transform;position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:45% 50%;animation:kenburns 48s ease-in-out infinite alternate;transform-origin:45% 45%}
 @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.5%,-1%)}}
 #menu .mshade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#3a2016,#120a06 75%)}
 #menu.haspaint .mshade{background:linear-gradient(180deg,rgba(18,10,6,.15),transparent 30%,transparent 55%,rgba(12,7,4,.75) 100%)}
@@ -1016,16 +1015,16 @@ body.dragging{cursor:grabbing}
   #menu.haspaint .mpaint{object-position:40% 50%}
 }
 /* v3.3b 半透明：让背景画透出来 */
-#menu.haspaint .mside{background:linear-gradient(180deg,rgba(24,14,9,.18),rgba(14,8,5,.55) 70%,rgba(10,6,4,.7));border-top-color:rgba(184,137,62,.7);box-shadow:none;backdrop-filter:none}
+#menu.haspaint .mside{background:linear-gradient(180deg,rgba(24,14,9,.18),rgba(14,8,5,.55) 70%,rgba(10,6,4,.7));border-top-color:rgba(184,137,62,.7);box-shadow:none}
 #menu.haspaint .mside::before{border-color:rgba(184,137,62,.25)}
-#menu.haspaint .mitem{background:rgba(16,10,6,.62);border:1px solid rgba(184,137,62,.35);border-radius:6px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#menu.haspaint .mitem{background:rgba(16,10,6,.62);border:1px solid rgba(184,137,62,.35);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #menu.haspaint .mitem:hover,#menu.haspaint .mitem:focus-visible{background:linear-gradient(90deg,rgba(90,62,24,.78),rgba(20,12,7,.66))}
 #menu.haspaint .mlist{gap:7px}
 #menu.haspaint .tt b{text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #menu.haspaint .tsub{color:#d8c49e;text-shadow:0 1px 2px rgba(0,0,0,.9)}
-#menu.haspaint .mt{background:rgba(16,10,6,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#menu.haspaint .mt{background:rgba(16,10,6,.62)}
 #menu.haspaint .morn{display:none}
-#menu.haspaint .mfoot{background:rgba(10,6,4,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#menu.haspaint .mfoot{background:rgba(10,6,4,.72)}
 #menu.haspaint .mshade{background:linear-gradient(180deg,transparent 55%,rgba(10,6,4,.35))}
 @media (max-width:759px){
   #menu.haspaint .mhead::before{background:radial-gradient(ellipse at center,rgba(242,235,220,.7) 0%,rgba(242,235,220,.35) 40%,rgba(242,235,220,0) 66%)}
@@ -1033,9 +1032,9 @@ body.dragging{cursor:grabbing}
   #menu.haspaint .mside::before{display:none}
 }
 @media (min-width:760px){
-  #menu.haspaint .mside{background:linear-gradient(90deg,rgba(14,8,5,.78),rgba(22,13,8,.5));border-right:2px solid rgba(184,137,62,.75);box-shadow:8px 0 30px rgba(0,0,0,.25);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  #menu.haspaint .mside{background:linear-gradient(90deg,rgba(14,8,5,.78),rgba(22,13,8,.5));border-right:2px solid rgba(184,137,62,.75);box-shadow:8px 0 30px rgba(0,0,0,.25)}
   #menu.haspaint .mside>.morn:first-of-type{display:block}
-  #menu.haspaint .mlinfo{background:linear-gradient(180deg,rgba(24,14,8,.8),rgba(12,7,4,.82));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  #menu.haspaint .mlinfo{background:linear-gradient(180deg,rgba(24,14,8,.8),rgba(12,7,4,.82))}
   #menu.haspaint .mshade{background:linear-gradient(180deg,transparent 65%,rgba(10,6,4,.35))}
 }
 @media (max-width:759px){ #menu.haspaint .subtitle{background:rgba(244,238,224,.82);padding:3px 10px;border-radius:12px;margin-top:6px} }
@@ -1066,14 +1065,14 @@ body.dragging{cursor:grabbing}
 /* ===== 逐鹿天下开局页、结局背景 ===== */
 #chal.cstart{background:linear-gradient(180deg,rgba(16,10,6,.1) 0,rgba(16,10,6,.35) 18%,rgba(16,10,6,.8) 42%,rgba(14,8,5,.92) 100%),var(--campbg,none) center top/cover no-repeat,#1a100a}
 @media (min-width:760px){ #chal.cstart{background:linear-gradient(180deg,rgba(16,10,6,.05) 0,rgba(16,10,6,.45) 30%,rgba(14,8,5,.85) 60%),var(--campbg,none) center 20%/cover no-repeat,#1a100a} }
-#chal.cstart .shead{background:rgba(14,8,5,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-#chal.cstart .scn{background:rgba(22,15,10,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#chal.cstart .shead{background:rgba(14,8,5,.55)}
+#chal.cstart .scn{background:rgba(22,15,10,.82)}
 #chal.cstart .scn.on{background:rgba(70,48,20,.88)}
 #chal.cstart .lintro{text-shadow:0 1px 3px #000}
 .mbox.campendbox{background:linear-gradient(180deg,rgba(20,12,8,.25) 0,rgba(20,12,8,.5) 32%,rgba(14,8,5,.9) 62%),var(--campend,none) left top/cover no-repeat,#1a100a}
 .mbox.campendbox .big-result{text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.8);margin-top:20px}
 #chal.cstart .shead{background:rgba(14,8,5,.8)}
-#chal.cstart .lintro{background:rgba(16,10,6,.74);padding:10px 12px;border-radius:8px;border:1px solid rgba(184,137,62,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1;color:#e8dcc0}
+#chal.cstart .lintro{background:rgba(16,10,6,.74);padding:10px 12px;border-radius:8px;border:1px solid rgba(184,137,62,.35);opacity:1;color:#e8dcc0}
 #chal.cstart .sub{display:inline-block;background:rgba(16,10,6,.7);padding:2px 10px;border-radius:10px;text-shadow:none}
 /* ===== 插画城池（MAP_SPR） ===== */
 .cv svg .city3{cursor:pointer}
@@ -1533,7 +1532,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.7</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.7.1</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -2347,6 +2346,7 @@ const AI = {
 
 // ===== 推演式 AI：不看对手手牌，按对手阵营推测，推演本局走势 =====
 const AIP = {
+  slice: 0,  // 界面里 > 0：分段算，别卡住画面；模拟测试里为 0
   LV: { rookie: { K: 4, noise: 0.13, top: 5, think: [500, 1000] }, easy: { K: 8, noise: 0.07, top: 6, think: [500, 1100] }, normal: { K: 16, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 40, noise: 0, top: 10, think: [900, 2300] } },
   worth(c) {
     if (c.type === 'special') return 1.15;
@@ -2507,10 +2507,10 @@ const AIP = {
       if (seenU.has(key)) continue; seenU.add(key);
       cands.push(e); if (cands.length > lv.top) break;
     }
-    const pool = AIP.unknownPool(g, i);
+    const pool = AIP.unknownPool(g, i); let T0 = AIP.slice ? performance.now() : 0;
     for (const c of cands) {
       let sum = 0;
-      for (let k = 0; k < lv.K; k++) sum += await AIP.rollout(g, i, c.a, pool, k < lv.K / 2);
+      for (let k = 0; k < lv.K; k++) { sum += await AIP.rollout(g, i, c.a, pool, k < lv.K / 2); if (AIP.slice && performance.now() - T0 > AIP.slice) { await new Promise(r => setTimeout(r, 0)); T0 = performance.now(); } }
       c.score = sum / lv.K + (lv.noise ? (Math.random() - 0.5) * lv.noise * 2 : 0);
       if (c.a.type === 'pass' && me.played === 0 && me.hand.length > 0 && g.P(1 - i).played === 0) c.score -= 0.05;
       const pe = g.s.persona && g.s.persona[i];
@@ -2696,7 +2696,7 @@ function renderRows(i, order) {
       <div class="hornslot ${horn ? 'on' : ''}" ${horn && horn.uid > 0 ? `data-uid="${horn.uid}"` : ''}>${horn ? horn.icon : `<span class="ri">${ROW_ICON[r]}</span>`}</div>
       <div class="rscore">${g.rowScore(i, r)}</div>
       ${im.includes(r) ? `<div class="wimm ${g.s.weather[r] ? 'on' : ''}">不怕${WX_CN[r]}</div>` : ''}<div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
-      <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div></div>`;
+      <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div>${g.s.weather[r] && !im.includes(r) ? '<div class="wxl"></div>' : ''}</div>`;
   }
   (i ? $('#oppRows') : $('#myRows')).innerHTML = h;
 }
@@ -2894,7 +2894,7 @@ const Human = {
 const AIPlayer = Object.assign({}, AI, {
   async takeTurn(g, i) {
     const t0 = performance.now(), before = g.score(i) - g.score(1 - i);
-    const r = await AIP.decide(g, i);
+    AIP.slice = 8; let r; try { r = await AIP.decide(g, i); } finally { AIP.slice = 0; }  // 每算 8 毫秒让一下，不堵住出牌动画
     const lv = AIP.LV[g.s.aiLevel] || AIP.LV.normal;
     const hard = Math.max(0, 1 - Math.min(1, r.gap * 10));
     const want = lv.think[0] + (lv.think[1] - lv.think[0]) * hard * (0.55 + Math.random() * 0.45);

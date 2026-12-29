@@ -161,7 +161,7 @@ function renderRows(i, order) {
       <div class="hornslot ${horn ? 'on' : ''}" ${horn && horn.uid > 0 ? `data-uid="${horn.uid}"` : ''}>${horn ? horn.icon : `<span class="ri">${ROW_ICON[r]}</span>`}</div>
       <div class="rscore">${g.rowScore(i, r)}</div>
       ${im.includes(r) ? `<div class="wimm ${g.s.weather[r] ? 'on' : ''}">不怕${WX_CN[r]}</div>` : ''}<div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
-      <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div></div>`;
+      <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div>${g.s.weather[r] && !im.includes(r) ? '<div class="wxl"></div>' : ''}</div>`;
   }
   (i ? $('#oppRows') : $('#myRows')).innerHTML = h;
 }
@@ -359,7 +359,7 @@ const Human = {
 const AIPlayer = Object.assign({}, AI, {
   async takeTurn(g, i) {
     const t0 = performance.now(), before = g.score(i) - g.score(1 - i);
-    const r = await AIP.decide(g, i);
+    AIP.slice = 8; let r; try { r = await AIP.decide(g, i); } finally { AIP.slice = 0; }  // 每算 8 毫秒让一下，不堵住出牌动画
     const lv = AIP.LV[g.s.aiLevel] || AIP.LV.normal;
     const hard = Math.max(0, 1 - Math.min(1, r.gap * 10));
     const want = lv.think[0] + (lv.think[1] - lv.think[0]) * hard * (0.55 + Math.random() * 0.45);
