@@ -129,7 +129,7 @@ function campMassYield(st, rng, notes) {  // 大势已去：邻近的无主城�
   if (!(st.hz && st.hz.p === 'done' && n >= HZ.at) && n < HZ.mass) return [];
   const L = [...campFrontier(st)].filter(id => st.owner[id] === null && !campIsCap(id)), got = [];
   while (L.length && got.length < HZ.perTurn) { const id = L.splice(Math.floor(rng() * L.length), 1)[0]; campTakeOver(st, id); got.push(id); }
-  if (got.length) { const s = got.map(campCityName).join('、'); campLog(st, `${s}望风归附。`); notes.push(`🏳 ${s}望风归附`); }
+  if (got.length) { const s = got.map(campCityName).join('、'); campLog(st, `${s}望风归附。`); notes.push(`🏳 ${s}望风归附（你已占 ${n} 城，相邻又没人守的城会自己来投）`); }
   return got;
 }
 // 传檄：合纵散了之后，无人驻守的敌城可以传檄而定
@@ -258,11 +258,11 @@ function campFamedWin(st, S) { st.famed = st.famed || {}; st.famed[S.id] = st.tu
 // ---------- 挂钩 ----------
 function camp4Mods(st, kind, terrain) {  // 战斗加成：志向秉性、军械
   const T = campTr(st), def = kind === 'defense' || kind === 'rebel', me = [], opp = [], rules = [];
-  const add = (m, t) => { if (!m) return; me.push(m); rules.push(`【${T.tr}】${t}`); };
-  if (def) { add(T.def, T.td); if (T.defOpp) { opp.push(T.defOpp); rules.push(`【${T.tr}】${T.td}`); } }
+  const add = (m, t) => { if (!m) return; me.push(by(`${campLead(st).name}「${T.tr}」`, m)); rules.push(`【${T.tr}】${t}`); };
+  if (def) { add(T.def, T.td); if (T.defOpp) { opp.push(by(`${campLead(st).name}「${T.tr}」`, T.defOpp)); rules.push(`【${T.tr}】${T.td}`); } }
   if (terrain === 'water') add(T.water, T.td);
   if (terrain === 'pass' && kind === 'attack') add(T.pass, T.td);
-  if (st.flags.arms) { me.push({ rowPlus: { melee: 1, ranged: 1, siege: 1 } }); rules.push(`百炼军械：你三排非名将 +1（还剩 ${st.flags.arms} 场）`); }
+  if (st.flags.arms) { me.push(by('百炼军械', { rowPlus: { melee: 1, ranged: 1, siege: 1 } })); rules.push(`百炼军械：你三排非名将 +1（还剩 ${st.flags.arms} 场）`); }
   return { me, opp, rules };
 }
 function camp4Resolve(st, B, res, out, prev) {  // 战后：合纵士气、复仇军、迎献帝

@@ -18,7 +18,7 @@ const campLordOf = (st, f) => campLord(st, f).name;
 function grainSt(st) { const net = campYield(st).grain, cap = foodCap(st), left = net < 0 ? Math.floor(st.grain / -net) : 99; return { net, cap, left, k: st.grain <= 2 && net <= 0 ? 'out' : left < 4 || st.grain < 6 && net < 3 ? 'tight' : st.grain >= Math.min(45, cap * 0.7) ? 'rich' : 'ok', over: st.grain > cap }; }
 const roomThreat = st => st.units.find(u => u.side !== 'me' && u.target && st.owner[u.target] === 'me' && !st.ally[u.side]);
 // 出战：士气 80 以上，近战排 +1
-{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); if (kind !== 'duel' && morale(st).v >= 80) { me.push({ rowPlus: { melee: 1 } }); rules.push('士气如虹：你近战排非名将 +1'); } }; }
+{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); if (kind !== 'duel' && morale(st).v >= 80) { me.push(by('士气如虹', { rowPlus: { melee: 1 } })); rules.push('士气如虹：你近战排非名将 +1'); } }; }
 { const _r = campResolve; campResolve = function (st, B, res, rng) { const r = _r(st, B, res, rng); if (['attack', 'defense', 'rebel'].includes(B.kind)) { st.wr = (st.wr || []).filter(x => st.turn - x.t < 8); st.wr.push({ t: st.turn, k: B.kind === 'attack' ? 'atk' : 'def', c: B.cityId, f: B.kind === 'attack' ? B.owner : B.byFac, w: res.win ? 1 : 0 }); } return r; }; }
 { const _e = campEndTurn; campEndTurn = function (st, rng) { const r = _e(st, rng); if (!r || st.over) return r; st.mor = Math.round((st.mor || 0) * 0.6); if (morale(st).v < 30) { for (const n of st.gens) if (!st.sworn.includes(n)) st.loy[n] = Math.max(0, (st.loy[n] || 60) - 1); r.notes.push('军心涣散，名将忠诚 −1：去兵营和酒馆看看大伙'); } return r; }; }
 // ---------- 你在屋里能做的事：每间一季一次 ----------

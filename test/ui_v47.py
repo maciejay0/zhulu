@@ -23,7 +23,7 @@ async def main():
             if bt: await pg.click('#bBest'); await pg.wait_for_timeout(700); await shot('best'); await ev("closeModal()")
             # 速战真打：双方都交给 AI
             await ev("{const s=campGet(),u=campMyUnits(s)[0];const B=campBattle(s,'attack','k02',null,u.id);campGo(B)}"); await pg.wait_for_timeout(900); assert await ev("!!UI.chal&&UI.chal.quick===1&&document.querySelector('#game.on')!=null"),'速战没直接开打'
-            lv=await ev("[UI.game.P(0).lives,UI.game.P(0).hand.length,UI.game.P(1).hand.length]"); assert lv[0]==1,lv
+            lv=await ev("[UI.game.P(0).lives,UI.game.P(0).hand.length,UI.game.P(1).hand.length]"); assert lv[0]==2,lv
             await pg.wait_for_timeout(2200); await shot('qgame')
             hp=await ev("campMyUnits(campGet())[0].hp"); await ev("{closeModal();const st=campGet(),B=UI.chal;UI.game.s.over=true;campAfterBattle(st,B,true,true,false)}"); await shot('after'); assert await ev("document.querySelector('.lore')&&!document.querySelector('.lore').open"); await pg.click('.lore summary'); await shot('lore'); assert await ev("campGet().stats.perfect")==0,'速战不该有全胜奖励'
             await pg.click('#gMap'); await pg.wait_for_timeout(1500); await ev("closeModal()")
@@ -37,10 +37,14 @@ async def main():
             cid=await ev("(()=>{const s=campGet(),id=coreIds(s).find(x=>!campIsCap(x));if(id)campCoreModal(s,id);return id})()"); assert cid; await pg.wait_for_timeout(500); assert await ev("!CY.st.core[CY.id].me&&CY.st.core[CY.id].out.length===0"); await shot('gov'); await pg.click('[data-cy=me]'); await pg.wait_for_timeout(200); assert await ev("CY.st.core[CY.id].me")==1; await pg.click('[data-cy=me]')
             await ev("{const e=CY.ents.find(e=>e.p&&e.p.tal);cySel({e:e||CY.ents.find(e=>e.p)})}"); await shot('tip'); assert await ev("!!document.querySelector('.cytip')"),'没有一句话提示'; await ev("cySel(null)"); await ev("cySel({e:CY.ents.find(e=>e.p&&e.p.tal)||CY.ents.find(e=>e.p)})"); assert not await ev("!!document.querySelector('.cytip')"),'提示重复出现'
             await ev("cyHelp()"); await shot('help'); await ev("closeModal();cyExit()")
-            # 速战从头到尾：换牌 → 直接放弃 → 一局就出结果
+            # 速战从头到尾：换牌 → 直接放弃 → 两局出结果，打输兵力 −1
             await ev("{closeModal();const s=campGet(),u=campMyUnits(s)[0];u.at='h_wei';u.hp=3;u.acted=false;s.owner.k02=null;s.grain=50;campPut(s);campGo(campBattle(s,'attack','k02',null,u.id))}"); await pg.wait_for_timeout(1500); await pg.click('#mDone',timeout=15000)
-            for _ in range(2): await pg.click('.passbtn:not([disabled])',timeout=60000); await pg.wait_for_timeout(200)
-            await pg.wait_for_selector('.big-result',timeout=90000); await shot('real'); z=await ev("[document.querySelector('.big-result').textContent,UI.game.s.history.length,campMyUnits(campGet())[0].hp]"); assert z[1]==1 and (z[2]==3 or '攻下' in z[0]),z
+            for _ in range(300):
+                if await pg.locator('.big-result').count(): break
+                if await pg.locator('#modal:not(.hidden) .btn').count(): await pg.locator('#modal .btn').first.click()
+                elif await pg.locator('.passbtn:not([disabled])').count(): await pg.locator('.passbtn').first.click(timeout=2000)
+                await pg.wait_for_timeout(300)
+            await pg.wait_for_selector('.big-result',timeout=90000); await shot('real'); z=await ev("[document.querySelector('.big-result').textContent,UI.game.s.history.length,campMyUnits(campGet())[0].hp]"); assert z[1]>=2 and (z[2]==2 or '攻下' in z[0]),z
             await pg.click('#gMap'); await pg.wait_for_timeout(1500); await ev("closeModal()")
             t=await ev("(()=>{const s=campGet();s.adel=1;for(let i=0;i<6;i++){s.pending=[];s.over=null;campEndTurn(s)}campPut(s);return [s.turn,!!s.dl]})()"); assert t[1]
             await ev("{const d={};Object.keys(LORE).slice(0,9).forEach(k=>d[k]=1);metaPut('sg_lore',d);renderChal();campCodexModal(campGet())}"); await pg.click('#loreB'); await shot('book'); await pg.click('.lorels details summary'); await shot('book2')

@@ -113,6 +113,7 @@ const FXH = {
   weather({ row, sp, i }) {
     if (i != null && typeof voLordEv === 'function' && Date.now() - (FX.wvo || 0) > 1500) { FX.wvo = Date.now(); if (Math.random() < 0.5) voLordEv('weather', i, 700); }
     document.querySelectorAll(`.row[data-row="${row}"]`).forEach(el => {
+      const sd = +el.dataset.side; if (UI.game && wImmOf(UI.game, sd).includes(row)) { later(1500, () => UI.game && toast(`${sd ? '对手' : '你的'}${ROW_CN[row]}排不怕${WX_CN[row]}，点数不变`)); return; }
       const d = fxEl(`<div class="wx-${sp}"></div>`, 'wxin', rectOf(el));
       later(1400, () => d.remove());
     });

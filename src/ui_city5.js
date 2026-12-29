@@ -204,12 +204,14 @@ function cyDraw() {
 const BW = { house: 150, market: 158, clinic: 146, academy: 156, temple: 134, tavern: 146, stage: 150, barracks: 186, workshop: 156, special: 206, hall: 250 };
 const WISH_I = { tavern: 'cup', stage: 'horn', clinic: 'hurt', temple: 'tower', academy: 'book', market: 'gold', well: 'water', flower: 'fame', lamp: 'fire', tree: 'jungle', arch: 'medal' };
 function cyLoop(t) {
-  if (!CY.on) return; if (!document.querySelector('#city.on')) { CY.on = false; return; } CY.raf = requestAnimationFrame(cyLoop); const dt = Math.min(0.05, (t - (CY.last || t)) / 1000); CY.last = t; CY.dt = dt; if (CY.hold) return; streetTick(dt); outTick(dt); if (CY.W !== CY.cv.clientWidth || CY.H !== CY.cv.clientHeight) cySize(); if (!CY.W) return;
+  if (!CY.on) return; if (!document.querySelector('#city.on')) { CY.on = false; return; } CY.raf = requestAnimationFrame(cyLoop); const dt = Math.min(0.05, (t - (CY.last || t)) / 1000); CY.last = t; CY.dt = dt; cyPace(dt); if (CY.hold) return; streetTick(dt); outTick(dt); if (CY.W !== CY.cv.clientWidth || CY.H !== CY.cv.clientHeight) cySize(); if (!CY.W) return;
   const sp = CY.mode === 'build' ? 0 : CY.spd; CY.time += dt * (sp ? 1 : 0.25); if (sp) for (let i = 0; i < sp; i++) cyStep(dt); if (CY.follow && CY.sel && CY.sel.e) { const p = iso(CY.sel.e.x, CY.sel.e.y); CY.cam.x += (p[0] - CY.cam.x) * 0.08; CY.cam.y += (p[1] + (CY.W < 760 ? 70 : 0) - CY.cam.y) * 0.08; } if (CY.to) { const d = CY.to; CY.cam.x += (d[0] - CY.cam.x) * 0.14; CY.cam.y += (d[1] - CY.cam.y) * 0.14; if (Math.hypot(d[0] - CY.cam.x, d[1] - CY.cam.y) < 1) CY.to = null; }
   cyDraw(); if (Math.floor(CY.hour * 2) !== CY.hh) { CY.hh = Math.floor(CY.hour * 2); const e = document.querySelector('#cyHr'); if (e) e.textContent = cyHour(); }
 }
+// 画不过来就自动降一点清晰度，保住流畅；最低到 1 倍
+function cyPace(dt) { if (dt <= 0) return; CY.pn = (CY.pn || 0) + 1; CY.pt = (CY.pt || 0) + dt; if (CY.pn < 45) return; const a = CY.pt / CY.pn; CY.pn = CY.pt = 0; if (a > 0.024 && CY.dpr > 1.05) { CY.q = Math.max(1, CY.dpr * 0.8); cySize(); } }
 const cyHour = () => '子丑寅卯辰巳午未申酉戌亥'[Math.floor(((CY.hour + 1) % 24) / 2)] + '时';
-function cySize() { const cv = CY.cv; CY.dpr = Math.min(2, devicePixelRatio || 1); CY.W = cv.clientWidth; CY.H = cv.clientHeight; cv.width = CY.W * CY.dpr; cv.height = CY.H * CY.dpr; }
+function cySize() { const cv = CY.cv; CY.W = cv.clientWidth; CY.H = cv.clientHeight; const d0 = Math.min(2, devicePixelRatio || 1); CY.dpr = Math.max(Math.min(1, d0), Math.min(d0, Math.sqrt(3.2e6 / Math.max(1, CY.W * CY.H)), CY.q || 9)); cv.width = CY.W * CY.dpr; cv.height = CY.H * CY.dpr; }
 // ---------- 打开 / 界面 ----------
 function campCoreModal(st, id) {
   if (!coreOf(st, id)) return campCityModal(st, id); closeModal(); let el = document.querySelector('#city');

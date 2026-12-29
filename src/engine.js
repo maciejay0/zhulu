@@ -505,7 +505,8 @@ const AI = {
 
 // ===== 推演式 AI：不看对手手牌，按对手阵营推测，推演本局走势 =====
 const AIP = {
-  LV: { rookie: { rookie: 1, think: [500, 1000] }, easy: { K: 5, noise: 0.09, top: 6, think: [500, 1100] }, normal: { K: 12, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 26, noise: 0, top: 10, think: [900, 2300] } },
+  slice: 0,  // 界面里 > 0：分段算，别卡住画面；模拟测试里为 0
+  LV: { rookie: { K: 4, noise: 0.13, top: 5, think: [500, 1000] }, easy: { K: 8, noise: 0.07, top: 6, think: [500, 1100] }, normal: { K: 16, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 40, noise: 0, top: 10, think: [900, 2300] } },
   worth(c) {
     if (c.type === 'special') return 1.15;
     let w = 1 + Math.min(c.str, 15) * 0.035;
@@ -595,17 +596,14 @@ const AIP = {
     if (ev[0].v < -3 && me.played >= 1 && !(mustWin && diff <= 0)) return PASS;
     return ev[0].a;
   },
-  // 新兵：只看眼前点数，不往后推演；领先了舍不得停，落后多了就泄气
-  rookie(g, i) {
+  // 死磕的人：落后就一直出，从不认输。推演时一半对局按这种人来算，不然电脑会以为停手就没事，白送一局
+  stubborn(g, i) {
     const me = g.P(i), op = g.P(1 - i), PASS = { type: 'pass' }, acts = g.legalActions(i); if (!acts.length) return PASS;
-    g.calc();
-    const diff = g.score(i) - g.score(1 - i), must = me.lives === 1, pe = (g.s.persona && g.s.persona[i]) || {};
-    if (op.passed && (diff > 0 || (diff === 0 && AIP.tieWin(g, i)))) return PASS;
-    if (!must && me.played >= 2) { if (diff <= -14 && Math.random() < 0.6) return PASS; if (diff >= 20 && me.played >= 5) return PASS; }
-    const ev = acts.map(a => { const q = AIP.quick(g, i, a), c = a.type === 'play' ? me.hand.find(x => x.uid === a.uid) : null; let v = Math.min(q.v, 8) + q.c * 2 + (Math.random() - 0.5) * 18;  // 看不出集结、同袍、擂鼓的连带收益
-      if (a.type === 'leader') v += (pe.leader || 0) * 20 - 3; if (c) { if (WROWS[c.sp]) v += (pe.weather || 0) * 20; if (has(c, 'spy')) v += (pe.spy || 0) * 20; if (has(c, 'hero')) v += (pe.hero || 0) * 20; if (has(c, 'muster')) v += (pe.muster || 0) * 20; } return { a, v, g: q.v }; }).sort((x, y) => y.v - x.v);
-    if (ev[0].g <= 0 && me.played >= 1 && !(must && diff <= 0)) return PASS;
-    return ev[0].a;
+    g.calc(); const d = g.score(i) - g.score(1 - i);
+    if (op.passed && (d > 0 || (d === 0 && AIP.tieWin(g, i)))) return PASS;
+    if (!op.passed && d >= 25 && me.lives > 1) return PASS;
+    let b = null; for (const a of acts) { const q = AIP.quick(g, i, a), v = q.v + q.c * 4 + (Math.random() - 0.5) * 8; if (!b || v > b.v) b = { v, a }; }
+    return b.v < -4 ? PASS : b.a;
   },
   matchValue(Lm, Lo, hd) {
     if (Lm <= 0 && Lo <= 0) return 0.5;
@@ -628,7 +626,7 @@ const AIP = {
     const take = n => { const out = []; for (let k = 0; k < n; k++) { const id = ids.length ? ids.pop() : pool[Math.floor(Math.random() * pool.length)]; if (id && CARD_BY_ID[id]) { const c = mkCard(CARD_BY_ID[id]); c.own = o; out.push(c); } } return out; };
     if (pool.length) { P.hand = take(hn); P.deck = take(dn); }
   },
-  async rollout(g, i, act, pool) {
+  async rollout(g, i, act, pool, stub) {
     const sg = new Game(JSON.parse(JSON.stringify(g.s)), [AI, AI], { sim: true });
     AIP.determinize(sg, 1 - i, pool); shuffle(sg.P(i).deck);
     const step = async (side, a) => { if (a.type === 'pass') sg.P(side).passed = true; else await sg.applySim(side, a); };
@@ -638,7 +636,7 @@ const AIP = {
       t = !sg.P(1 - t).passed ? 1 - t : t;
       const P = sg.P(t);
       if (P.hand.length === 0 && !sg.canUseLeader(t)) { P.passed = true; continue; }
-      await step(t, AIP.policy(sg, t, 2));
+      await step(t, stub && t !== i ? AIP.stubborn(sg, t) : AIP.policy(sg, t, 2));
     }
     const sc = [sg.score(0), sg.score(1)];
     let w = sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1;
@@ -649,7 +647,6 @@ const AIP = {
   },
   async decide(g, i) {
     const lv = AIP.LV[g.s.aiLevel || 'normal'] || AIP.LV.normal;
-    if (lv.rookie) return { act: AIP.rookie(g, i), gap: 1 };
     const me = g.P(i), acts = g.legalActions(i);
     if (!acts.length) return { act: { type: 'pass' }, gap: 1 };
     g.calc();
@@ -669,10 +666,10 @@ const AIP = {
       if (seenU.has(key)) continue; seenU.add(key);
       cands.push(e); if (cands.length > lv.top) break;
     }
-    const pool = AIP.unknownPool(g, i);
+    const pool = AIP.unknownPool(g, i); let T0 = AIP.slice ? performance.now() : 0;
     for (const c of cands) {
       let sum = 0;
-      for (let k = 0; k < lv.K; k++) sum += await AIP.rollout(g, i, c.a, pool);
+      for (let k = 0; k < lv.K; k++) { sum += await AIP.rollout(g, i, c.a, pool, k < lv.K / 2); if (AIP.slice && performance.now() - T0 > AIP.slice) { await new Promise(r => setTimeout(r, 0)); T0 = performance.now(); } }
       c.score = sum / lv.K + (lv.noise ? (Math.random() - 0.5) * lv.noise * 2 : 0);
       if (c.a.type === 'pass' && me.played === 0 && me.hand.length > 0 && g.P(1 - i).played === 0) c.score -= 0.05;
       const pe = g.s.persona && g.s.persona[i];

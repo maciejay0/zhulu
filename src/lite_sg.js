@@ -1,16 +1,17 @@
 // ===== 逐鹿天下 v4.7 减负：速战 / 太守代管 / 本季要事与一键代办 / 城格兵威（纯逻辑） =====
-// ---------- 速战：小仗一局定胜负，手牌 6 张；大战照旧三局两胜 ----------
+// ---------- 速战：手牌少的小仗，也是三局两胜。只打一局的话，双方都把牌打光，乱打和会打几乎一样（模拟 58% 对 61%） ----------
 // 大战：都城攻守、史实大战、名场面、有敌军军团驻守的城、大城的守城战；郡县小城、收复过的城、平叛和比试都是速战
-// 手牌按阵营给：一局里群雄集结、东吴先手太占便宜，魏蜀蛮的被动又用不上，AI 对打几千局调出来的
-const QHAND = { wei: 8, shu: 8, man: 8, wu: 6, qun: 6 };
-const quickSide = (m, f) => { const o = mergeMods(m, { lives: 1, draw: (QHAND[f] || 7) - 10 + ((m || {}).roundDraw || 0) }); delete o.roundDraw; if ((o.draw || 0) < -6) o.draw = -6; return o; };  // 手牌至少 4 张
+// 手牌按阵营给：一局里群雄集结、东吴先手太占便宜，魏蜀蛮的被动又用不上，AI 对打调出来的（v5.7 改三局两胜后重配）
+const QHAND = { wei: 8, shu: 8, man: 8, wu: 7, qun: 7 };
+const QMINE = { wei: 7, shu: 8, man: 8, wu: 9, qun: 8 };  // 你自己带的手牌：东吴的先手、群雄的留人在小仗里不值钱，多给一张；曹魏同袍太顺，少一张
+const quickSide = (m, f, H = QHAND) => { const o = mergeMods(m, by('速战起手', { draw: (H[f] || 7) - 10 + ((m || {}).roundDraw || 0) })); delete o.roundDraw; if ((o.draw || 0) < -6) o.draw = -6; return o; };  // 手牌至少 4 张
 function battleQuick(st, B) {
   if (B.hist || B.meDeck) return 0; if (B.kind === 'duel' || B.kind === 'rebel') return 1; if (!B.cityId || campIsCap(B.cityId)) return 0; const small = !!(CHAL.find(c => c.id === B.cityId) || {}).small;
   if (B.kind === 'defense') return small ? 1 : 0; if (small) return 1; return (B.ruids || []).length ? 0 : (st.hist || {})[B.cityId] || B.owner && B.owner !== 'me' ? 1 : 0;
 }
 // 速战出征省一半粮
 const battleMarch = (st, B) => B.quick ? Math.ceil(marchCost(st) / 2) : marchCost(st);
-{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) { const B = _b(st, kind, cityId, byFac, uid, replay); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + `：${/你第 2、3 局/.test(r) ? '你' : '对手'}开局多抽 1 张` : r); } return B; }; }
+{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) { const B = _b(st, kind, cityId, byFac, uid, replay); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac, QMINE), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + `：${/你第 2、3 局/.test(r) ? '你' : '对手'}开局多抽 1 张` : r); } return B; }; }
 // ---------- 太守代管：只有都城（和你点了「亲自管」的重镇）事事过问 ----------
 const coreFull = (st, id) => campIsCap(id) || !!(st.core[id] && st.core[id].me);
 function deputyTurn(st, rng, notes) {
@@ -25,7 +26,7 @@ function deputyTurn(st, rng, notes) {
 // ---------- 城格兵威：都城每升一级，全军每一仗都看得到好处（累加） ----------
 const RANKB = [null, { d: '攻城 +1', me: { rowPlus: { siege: 1 } } }, { d: '远程 +1', me: { rowPlus: { ranged: 1 } } }, { d: '近战 +1', me: { rowPlus: { melee: 1 } } }, { d: '名将 +1', me: { heroPlus: 1 } }, { d: '开局多抽 1 张', me: { draw: 1 } }];
 const capRank = st => { const C = coreOf(st, CAPITALS[st.fac].id); return C ? C.rank || 0 : 0; };
-{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); const r = capRank(st); if (r && kind !== 'duel') { for (let i = 1; i <= r; i++) me.push(RANKB[i].me); rules.push(`${RANKS[r].n}之师：你${RANKB.slice(1, r + 1).map(x => x.d).join('、')}`); } }; }
+{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); const r = capRank(st); if (r && kind !== 'duel') { for (let i = 1; i <= r; i++) me.push(by(`都城${RANKS[i].n}之师`, RANKB[i].me)); rules.push(`${RANKS[r].n}之师：你${RANKB.slice(1, r + 1).map(x => x.d).join('、')}`); } }; }
 // ---------- 本季要事：按轻重排，最多给 5 件；剩下的可以一键代办 ----------
 const todoCores = st => coreIds(st).filter(id => coreFull(st, id));
 function campTodo(st) {

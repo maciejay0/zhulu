@@ -281,15 +281,15 @@ function defPrep(st, id, k) {
 function city5Mods(st, kind, cityId, U, me, opp, rules) {  // campBattle 挂钩
   if (kind === 'attack' && U && coreOf(st, U.at)) {
     const r = coreCalc(st, U.at), nm = campCityName(U.at), e = specOn(st, U.at);
-    for (const f of cityFx(st, U.at)) if (f.e.atk) { me.push(f.e.atk.me); rules.push(`${nm}${f.n}：${f.d.replace('从这座城出击，', '')}`); }
-    if (Object.keys(r.atkRows).length) { me.push({ rowPlus: r.atkRows }); rules.push(`${nm}出兵：你的${Object.keys(r.atkRows).map(x => ({ melee: '近战', ranged: '远程', siege: '攻城' }[x])).join('、')} +1`); }
-    if (e && e.atk) { if (e.atk.me) me.push(e.atk.me); if (e.atk.opp) opp.push(e.atk.opp); rules.push(`${SPEC[U.at].n}：${SPEC[U.at].d.replace('从这座城出击，', '')}`); }
+    for (const f of cityFx(st, U.at)) if (f.e.atk) { me.push(by(`${campCityName(U.at)}城风「${f.n}」`, f.e.atk.me)); rules.push(`${nm}${f.n}：${f.d.replace('从这座城出击，', '')}`); }
+    if (Object.keys(r.atkRows).length) { me.push(by(`从${campCityName(U.at)}出兵（城中建筑）`, { rowPlus: r.atkRows })); rules.push(`${nm}出兵：你的${Object.keys(r.atkRows).map(x => ({ melee: '近战', ranged: '远程', siege: '攻城' }[x])).join('、')} +1`); }
+    if (e && e.atk) { const t = `${campCityName(U.at)}「${SPEC[U.at].n}」`; if (e.atk.me) me.push(by(t, e.atk.me)); if (e.atk.opp) opp.push(by(t, e.atk.opp)); rules.push(`${SPEC[U.at].n}：${SPEC[U.at].d.replace('从这座城出击，', '')}`); }
   }
-  if (U && kind !== 'duel') { const P = grPairs(st, U.gens).slice(0, 2); if (P.length) { me.push({ heroPlus: P.length }); rules.push(`知己同阵：${P.map(p => p.join('与')).join('、')}，你的名将 +${P.length}`); } }
+  if (U && kind !== 'duel') { const P = grPairs(st, U.gens).slice(0, 2); if (P.length) { me.push(by(`知己同阵：${P.map(p => p.join('与')).join('、')}`, { heroPlus: P.length })); rules.push(`知己同阵：${P.map(p => p.join('与')).join('、')}，你的名将 +${P.length}`); } }
   if (kind === 'defense' && cityId) {
-    for (const f of cityFx(st, cityId)) if (f.e.def) { if (f.e.def.me) me.push(f.e.def.me); if (f.e.def.opp) opp.push(f.e.def.opp); rules.push(`${f.n}：${f.d.replace('守这座城时，', '')}`); }
-    const e = specOn(st, cityId); if (e && e.def) { if (e.def.me) me.push(e.def.me); if (e.def.opp) opp.push(e.def.opp); rules.push(`${SPEC[cityId].n}：${SPEC[cityId].d.replace('守这座城时，', '')}`); }
-    for (const k of defList(st, cityId)) { const P = DEFP[k]; if (P.me) me.push(P.me); if (P.opp) opp.push(P.opp); rules.push(`${P.n}：${P.d.replace(/（.*）/, '')}`); }
+    for (const f of cityFx(st, cityId)) if (f.e.def) { const t = `城风「${f.n}」`; if (f.e.def.me) me.push(by(t, f.e.def.me)); if (f.e.def.opp) opp.push(by(t, f.e.def.opp)); rules.push(`${f.n}：${f.d.replace('守这座城时，', '')}`); }
+    const e = specOn(st, cityId); if (e && e.def) { const t = `「${SPEC[cityId].n}」`; if (e.def.me) me.push(by(t, e.def.me)); if (e.def.opp) opp.push(by(t, e.def.opp)); rules.push(`${SPEC[cityId].n}：${SPEC[cityId].d.replace('守这座城时，', '')}`); }
+    for (const k of defList(st, cityId)) { const P = DEFP[k]; if (P.me) me.push(by(`守城「${P.n}」`, P.me)); if (P.opp) opp.push(by(`守城「${P.n}」`, P.opp)); rules.push(`${P.n}：${P.d.replace(/（.*）/, '')}`); }
   }
 }
 

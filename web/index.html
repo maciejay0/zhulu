@@ -335,13 +335,14 @@ small{opacity:.75}
 .theme-sg #hand .card:active{transform:translateY(-6px)}
 .theme-sg #toast{font-family:var(--kai,serif);font-size:14px;background:rgba(20,12,7,.92)}
 /* 持续天时 */
-.theme-sg .row.w-frost::after,.theme-sg .row.w-fog::after,.theme-sg .row.w-rain::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none}
-.theme-sg .row.w-frost::after{background:radial-gradient(circle at 10% 30%,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/22px 18px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.45) 0 1px,transparent 1.5px) 0 0/16px 14px;animation:snowA 6s linear infinite;opacity:.8}
-.theme-sg .row.w-fog::after{background:linear-gradient(90deg,rgba(230,228,220,0),rgba(230,228,220,.35),rgba(230,228,220,0)) 0 0/60% 100% repeat-x;animation:fogA 7s linear infinite}
-.theme-sg .row.w-rain::after{background:repeating-linear-gradient(105deg,rgba(150,185,230,.45) 0 1px,transparent 1px 8px);background-size:30px 40px;animation:rainA .5s linear infinite}
-@keyframes snowA{to{background-position:22px 36px,-16px 28px}}
-@keyframes fogA{to{background-position:200% 0}}
-@keyframes rainA{to{background-position:-10px 40px}}
+/* 只动 transform：图案画一次，之后由显卡平移。以前动 background-position，每帧都重画整排，电脑大屏会卡 */
+.wxl{position:absolute;inset:0;border-radius:6px;overflow:hidden;pointer-events:none;contain:strict}.wxl::before{content:"";position:absolute;will-change:transform}
+.theme-sg .w-frost .wxl::before{inset:-126px 0 0;background:radial-gradient(circle at 10% 30%,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/22px 18px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.45) 0 1px,transparent 1.5px) 0 0/16px 14px;animation:snowA 16s linear infinite;opacity:.8}
+.theme-sg .w-fog .wxl::before{inset:0 0 0 -600px;background:linear-gradient(90deg,rgba(230,228,220,0),rgba(230,228,220,.35),rgba(230,228,220,0)) 0 0/600px 100% repeat-x;animation:fogA 12s linear infinite}
+.theme-sg .w-rain .wxl::before{inset:-40px 0 0;background:repeating-linear-gradient(105deg,rgba(150,185,230,.45) 0 1px,transparent 1px 8px);background-size:30px 40px;animation:rainA .5s linear infinite}
+@keyframes snowA{to{transform:translateY(126px)}}
+@keyframes fogA{to{transform:translateX(600px)}}
+@keyframes rainA{to{transform:translateY(40px)}}
 
 /* ===== 对手台词 ===== */
 #say{position:absolute;left:52px;top:50px;z-index:23;max-width:70%;background:#f4ead4;color:#1d1510;border:1.5px solid #8a6a3a;border-radius:10px;padding:5px 10px;font-family:var(--kai,serif);font-size:15px;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.6);opacity:0;transform:translateY(-6px) scale(.9);transition:opacity .25s,transform .25s;pointer-events:none}
@@ -507,10 +508,8 @@ body.dragging{cursor:grabbing}
 
 /* ===== v2.6 南蛮特效 ===== */
 .theme-sg .row.w-storm{background:rgba(120,160,80,.24)}
-.theme-sg .row.w-storm::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
-  background:radial-gradient(ellipse 30px 12px at 20% 60%,rgba(170,210,120,.45),transparent 70%) 0 0/90px 100%,radial-gradient(ellipse 40px 14px at 70% 40%,rgba(140,190,100,.4),transparent 70%) 0 0/130px 100%,radial-gradient(circle at 50% 50%,rgba(210,240,160,.7) 0 1.4px,transparent 2px) 0 0/26px 22px;
-  animation:stormA 9s linear infinite}
-@keyframes stormA{to{background-position:90px 0,-130px 0,10px -44px}}
+.theme-sg .w-storm .wxl::before{inset:-44px -130px 0;background:radial-gradient(ellipse 30px 12px at 20% 60%,rgba(170,210,120,.45),transparent 70%) 0 0/90px 100%,radial-gradient(ellipse 40px 14px at 70% 40%,rgba(140,190,100,.4),transparent 70%) 0 0/130px 100%,radial-gradient(circle at 50% 50%,rgba(210,240,160,.7) 0 1.4px,transparent 2px) 0 0/26px 22px;animation:stormA 11s ease-in-out infinite alternate}
+@keyframes stormA{to{transform:translate(110px,22px)}}
 .wx-storm{background:linear-gradient(90deg,rgba(170,200,130,.9),rgba(110,140,80,.7))}
 #fx .beastrun{animation:beastRun 1.2s ease-in forwards}
 @keyframes beastRun{to{transform:translateX(var(--dx))}}
@@ -925,7 +924,7 @@ body.dragging{cursor:grabbing}
 /* ===== 主菜单 v3.3 · 文明式 ===== */
 #menu{padding:0;overflow:hidden;align-items:stretch;justify-content:stretch;gap:0;background:#120a06}
 #menu .mbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-#menu .mpaint{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:45% 50%;animation:kenburns 48s ease-in-out infinite alternate;transform-origin:45% 45%}
+#menu .mpaint{will-change:transform;position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:45% 50%;animation:kenburns 48s ease-in-out infinite alternate;transform-origin:45% 45%}
 @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.5%,-1%)}}
 #menu .mshade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#3a2016,#120a06 75%)}
 #menu.haspaint .mshade{background:linear-gradient(180deg,rgba(18,10,6,.15),transparent 30%,transparent 55%,rgba(12,7,4,.75) 100%)}
@@ -1018,16 +1017,16 @@ body.dragging{cursor:grabbing}
   #menu.haspaint .mpaint{object-position:40% 50%}
 }
 /* v3.3b 半透明：让背景画透出来 */
-#menu.haspaint .mside{background:linear-gradient(180deg,rgba(24,14,9,.18),rgba(14,8,5,.55) 70%,rgba(10,6,4,.7));border-top-color:rgba(184,137,62,.7);box-shadow:none;backdrop-filter:none}
+#menu.haspaint .mside{background:linear-gradient(180deg,rgba(24,14,9,.18),rgba(14,8,5,.55) 70%,rgba(10,6,4,.7));border-top-color:rgba(184,137,62,.7);box-shadow:none}
 #menu.haspaint .mside::before{border-color:rgba(184,137,62,.25)}
-#menu.haspaint .mitem{background:rgba(16,10,6,.62);border:1px solid rgba(184,137,62,.35);border-radius:6px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#menu.haspaint .mitem{background:rgba(16,10,6,.62);border:1px solid rgba(184,137,62,.35);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #menu.haspaint .mitem:hover,#menu.haspaint .mitem:focus-visible{background:linear-gradient(90deg,rgba(90,62,24,.78),rgba(20,12,7,.66))}
 #menu.haspaint .mlist{gap:7px}
 #menu.haspaint .tt b{text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #menu.haspaint .tsub{color:#d8c49e;text-shadow:0 1px 2px rgba(0,0,0,.9)}
-#menu.haspaint .mt{background:rgba(16,10,6,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#menu.haspaint .mt{background:rgba(16,10,6,.62)}
 #menu.haspaint .morn{display:none}
-#menu.haspaint .mfoot{background:rgba(10,6,4,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#menu.haspaint .mfoot{background:rgba(10,6,4,.72)}
 #menu.haspaint .mshade{background:linear-gradient(180deg,transparent 55%,rgba(10,6,4,.35))}
 @media (max-width:759px){
   #menu.haspaint .mhead::before{background:radial-gradient(ellipse at center,rgba(242,235,220,.7) 0%,rgba(242,235,220,.35) 40%,rgba(242,235,220,0) 66%)}
@@ -1035,9 +1034,9 @@ body.dragging{cursor:grabbing}
   #menu.haspaint .mside::before{display:none}
 }
 @media (min-width:760px){
-  #menu.haspaint .mside{background:linear-gradient(90deg,rgba(14,8,5,.78),rgba(22,13,8,.5));border-right:2px solid rgba(184,137,62,.75);box-shadow:8px 0 30px rgba(0,0,0,.25);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  #menu.haspaint .mside{background:linear-gradient(90deg,rgba(14,8,5,.78),rgba(22,13,8,.5));border-right:2px solid rgba(184,137,62,.75);box-shadow:8px 0 30px rgba(0,0,0,.25)}
   #menu.haspaint .mside>.morn:first-of-type{display:block}
-  #menu.haspaint .mlinfo{background:linear-gradient(180deg,rgba(24,14,8,.8),rgba(12,7,4,.82));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  #menu.haspaint .mlinfo{background:linear-gradient(180deg,rgba(24,14,8,.8),rgba(12,7,4,.82))}
   #menu.haspaint .mshade{background:linear-gradient(180deg,transparent 65%,rgba(10,6,4,.35))}
 }
 @media (max-width:759px){ #menu.haspaint .subtitle{background:rgba(244,238,224,.82);padding:3px 10px;border-radius:12px;margin-top:6px} }
@@ -1068,14 +1067,14 @@ body.dragging{cursor:grabbing}
 /* ===== 逐鹿天下开局页、结局背景 ===== */
 #chal.cstart{background:linear-gradient(180deg,rgba(16,10,6,.1) 0,rgba(16,10,6,.35) 18%,rgba(16,10,6,.8) 42%,rgba(14,8,5,.92) 100%),var(--campbg,none) center top/cover no-repeat,#1a100a}
 @media (min-width:760px){ #chal.cstart{background:linear-gradient(180deg,rgba(16,10,6,.05) 0,rgba(16,10,6,.45) 30%,rgba(14,8,5,.85) 60%),var(--campbg,none) center 20%/cover no-repeat,#1a100a} }
-#chal.cstart .shead{background:rgba(14,8,5,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-#chal.cstart .scn{background:rgba(22,15,10,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#chal.cstart .shead{background:rgba(14,8,5,.55)}
+#chal.cstart .scn{background:rgba(22,15,10,.82)}
 #chal.cstart .scn.on{background:rgba(70,48,20,.88)}
 #chal.cstart .lintro{text-shadow:0 1px 3px #000}
 .mbox.campendbox{background:linear-gradient(180deg,rgba(20,12,8,.25) 0,rgba(20,12,8,.5) 32%,rgba(14,8,5,.9) 62%),var(--campend,none) left top/cover no-repeat,#1a100a}
 .mbox.campendbox .big-result{text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.8);margin-top:20px}
 #chal.cstart .shead{background:rgba(14,8,5,.8)}
-#chal.cstart .lintro{background:rgba(16,10,6,.74);padding:10px 12px;border-radius:8px;border:1px solid rgba(184,137,62,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:1;color:#e8dcc0}
+#chal.cstart .lintro{background:rgba(16,10,6,.74);padding:10px 12px;border-radius:8px;border:1px solid rgba(184,137,62,.35);opacity:1;color:#e8dcc0}
 #chal.cstart .sub{display:inline-block;background:rgba(16,10,6,.7);padding:2px 10px;border-radius:10px;text-shadow:none}
 /* ===== 插画城池（MAP_SPR） ===== */
 .cv svg .city3{cursor:pointer}
@@ -1192,7 +1191,7 @@ body.dragging{cursor:grabbing}
 
 /* ===== v4.3 大城 ===== */
 #city{background:#d8c698;overflow:hidden}#cyCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-#cyTop{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top));background:linear-gradient(#1d120aee,#1d120ab0);color:#f3e6cc;flex-wrap:wrap}
+#cyTop{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:calc(6px + var(--sat));background:linear-gradient(#1d120aee,#1d120ab0);color:#f3e6cc;flex-wrap:wrap}
 .cyn{display:flex;flex-direction:column;margin-right:auto}.cyn b{font-family:var(--kai,serif);font-size:21px;color:#ffe08a;line-height:1.15;letter-spacing:2px}.cyn small{font-size:11px;opacity:.85}
 .cystat,.cyhave{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:3px 9px;border-radius:14px;background:#120b06b8;border:1px solid #6a5434}.cystat>span{display:inline-flex;align-items:center;gap:3px}.cystat .ico{width:17px;height:17px}.cystat>i{width:1px;height:15px;background:#6a5434}.cystat .g,.cyls .g,.md.g b{color:#a6e68a}.cystat .b,.cyls .b,.md.b b{color:#ff9a86}
 #cySide{position:absolute;right:8px;top:98px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#cySide>button{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 7px;border-radius:20px;background:#1d140be6;border:1.500px solid #a07c45;color:#f3e6cc;font-size:13px;text-align:left;box-shadow:0 2px 8px #0006}#cySide>button .ico{width:24px;height:24px}#cySide span{display:flex;flex-direction:column;line-height:1.15}#cySide small{font-size:10.500px;opacity:.8}#cySide .on{background:#6a4a14;border-color:#ffd257}#cySide .hot{border-color:#ff8a66;background:#5a1f12;animation:cyglow 1.400s ease-in-out infinite}@keyframes cyglow{50%{box-shadow:0 0 14px #ff8a66}}
@@ -1239,7 +1238,7 @@ body.dragging{cursor:grabbing}
 .mgres{text-align:center}.mgres h3{margin:2px 0}.mgres p{margin:2px 0 8px}.mgres p b{font-size:20px;color:#ffe08a}.mgres em{font-style:normal;color:#1d120a;background:#ffd257;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700}.bigst .stars{font-size:52px;gap:8px}.bigst i.on{animation:stpop .5s backwards}.bigst i:nth-child(2){animation-delay:.18s}.bigst i:nth-child(3){animation-delay:.36s}@keyframes stpop{from{transform:scale(2.4);opacity:0}}.bigst i{display:inline-block}
 .mghall{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.mghall button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:10px;background:#1d1610;border:1.5px solid #6a5434;color:#f3e6cc}.mghall svg{width:66px;height:58px;background:#dfe0b4;border-radius:8px}.mghall small{font-size:11.5px;opacity:.75}
 #mg{display:none;position:fixed;inset:0;z-index:120;background:#1a110a;flex-direction:column;align-items:center;justify-content:flex-start;touch-action:none;user-select:none;-webkit-user-select:none}#mg.on{display:flex}#mg canvas{display:block;margin:auto;touch-action:none}
-.mgtop{width:100%;background:#1d140b;box-shadow:0 2px 10px #0006;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#ffe08a;font-family:var(--kai,serif);font-size:18px}.mgtop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}.mgtop button{width:36px;height:36px;border-radius:50%;border:1.5px solid #a07c45;color:#f3e6cc;background:#2c2014;font-size:15px;flex:none}.mgtop i{flex:1;height:10px;border-radius:6px;background:#0008;overflow:hidden}.mgtop u{display:block;height:100%;background:#d8a03a}.mgtop u.b{background:#e0503a}
+.mgtop{width:100%;background:#1d140b;box-shadow:0 2px 10px #0006;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--sat)) 12px 8px;color:#ffe08a;font-family:var(--kai,serif);font-size:18px}.mgtop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}.mgtop button{width:36px;height:36px;border-radius:50%;border:1.5px solid #a07c45;color:#f3e6cc;background:#2c2014;font-size:15px;flex:none}.mgtop i{flex:1;height:10px;border-radius:6px;background:#0008;overflow:hidden}.mgtop u{display:block;height:100%;background:#d8a03a}.mgtop u.b{background:#e0503a}
 .mgcd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}.mgcd b{font:900 110px/1 var(--kai,serif);color:#ffe08a;text-shadow:0 4px 0 #20160e,0 0 24px #000}.mgcd small{max-width:310px;text-align:center;font-size:17px;line-height:1.5;padding:9px 15px;border-radius:12px;background:#1d140be8;color:#fff0cc}
 .mgask{display:none;position:absolute;inset:0;background:#000a;flex-direction:column;align-items:center;justify-content:center;color:#f3e6cc;font-size:17px;z-index:3}.mgask.on{display:flex}
 @media (min-width:760px){#cyOut{top:252px;left:18px}}
@@ -1306,8 +1305,8 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .lst{display:none}
 .card.g.big .seals{bottom:18px}@media (min-width:760px) and (min-height:700px){.card.g.big .seals{bottom:22px}.card.g.big .seals i{width:16px;height:16px;line-height:16px;font-size:12px}}
 /* 竖屏：排有多高，卡就放多大 */
-.theme-sg #game .rcards .card{--h:clamp(46px,calc((100vh - 276px)/6 - 12px),64px);--w:calc(var(--h)*.735)}
-@media (min-width:600px){.theme-sg #game .rcards .card{--h:clamp(52px,calc((100vh - 340px)/6 - 14px),124px)}}
+.theme-sg #game .rcards .card{--h:clamp(46px,calc((100vh - var(--sat) - 276px)/6 - 12px),64px);--w:calc(var(--h)*.735)}
+@media (min-width:600px){.theme-sg #game .rcards .card{--h:clamp(52px,calc((100vh - var(--sat) - 340px)/6 - 14px),124px)}}
 @media (min-width:600px) and (min-height:900px){.theme-sg #game .rcards .st{min-width:22px;height:22px;font-size:14px;border-radius:11px}.theme-sg #game .rcards .seals i{width:15px;height:15px;line-height:15px;font-size:11px}.theme-sg #game .hornslot{max-height:none;width:34px;margin:4px 0}.theme-sg #game .rscore{width:32px;height:32px;font-size:16px}}
 #toast{max-width:94%;padding:5px 14px;width:max-content}
 @media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
@@ -1340,8 +1339,8 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
   .theme-sg #game .hornslot{width:46px;max-height:none;align-self:stretch;margin:5px 0;font-size:24px}.theme-sg #game .hornslot .ri{font-size:20px}
   .theme-sg #game .rscore{width:38px;height:38px;font-size:19px;border-radius:7px}
   .theme-sg #game .rwm{font-size:72px}
-  .theme-sg #game .rcards .card{--h:clamp(66px,calc((100vh - var(--hh) - 112px)/6 - 14px),150px);--w:calc(var(--h)*.735);border-radius:7px}
-  .theme-sg #game:has(#coach.fam) .rcards .card{--h:clamp(60px,calc((100vh - var(--hh) - 168px)/6 - 14px),150px)}
+  .theme-sg #game .rcards .card{--h:clamp(66px,calc((100vh - var(--sat) - var(--hh) - 112px)/6 - 14px),150px);--w:calc(var(--h)*.735);border-radius:7px}
+  .theme-sg #game:has(#coach.fam) .rcards .card{--h:clamp(60px,calc((100vh - var(--sat) - var(--hh) - 168px)/6 - 14px),150px)}
   .theme-sg #game .rcards .st{min-width:24px;height:24px;font-size:15px;border-radius:12px}
   .theme-sg #game .rcards .seals i{width:17px;height:17px;line-height:17px;font-size:12px}
   .theme-sg #weatherBar{font-size:15px}
@@ -1385,7 +1384,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .mtrel{display:flex;flex-direction:column;gap:2px}.mtres{background:#0006;border:1px solid #6a5636;border-radius:10px;padding:9px 12px;font-size:15px}
 .mtbody .da{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin-top:8px}.mtbody .pcgo{margin-top:6px}
 .mtbtns{display:flex;gap:8px;flex-wrap:wrap;position:sticky;z-index:2;bottom:calc(-14px - env(safe-area-inset-bottom));margin:6px -16px calc(-14px - env(safe-area-inset-bottom));padding:8px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#17100a 10px)}.mtbtns .btn{flex:1;min-width:84px}.mtbtns .btn.sm{flex-basis:100%}
-.meet .mclose{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:12px}
+.meet .mclose{position:absolute;z-index:3;top:calc(10px + var(--sat));right:12px}
 @media(min-width:640px) and (min-aspect-ratio:1/1){
   .mtart{right:auto;width:62%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 74%,transparent);mask-image:linear-gradient(90deg,#000 74%,transparent)}.mtbg{background-position:0 20%}
   .mtui{left:auto;top:0;width:46%;max-width:640px;max-height:none;padding:56px 34px 24px 60px;display:flex;flex-direction:column;background:linear-gradient(90deg,transparent,#17100ab8 28px,#17100a 60px)}.mtui::before,.mtui::after{content:'';margin:auto}.mtui>*{flex:none}.mtsay{font-size:22px;padding:15px 18px}.mtbtns{bottom:-24px;margin:6px 0 -24px;padding:8px 0 24px}
@@ -1404,7 +1403,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .rmp.hop canvas{animation:rmh .42s ease-out infinite alternate}@keyframes rmh{to{transform:translateX(-50%) translateY(-20px)}}
 #rmBub{position:absolute;inset:0;z-index:6;pointer-events:none}.rb{position:absolute;padding:8px 12px 9px;border-radius:14px;background:#fbf2dc;color:#2a1c10;font-family:var(--kai,serif);font-size:17px;line-height:1.42;box-shadow:0 4px 14px #0007;border:2px solid #7a5a34;transition:opacity .3s;animation:rbi .22s ease-out both}.rb b{display:flex;align-items:center;gap:4px;font:700 12px/1.3 var(--kai,serif);color:#8a5a24}.rb b .mkv{width:15px;height:15px}.rb b .ico{width:14px;height:14px;color:#b83424!important}.rb::after{content:'';position:absolute;left:calc(var(--tx,50%) - 7px);bottom:-9px;width:13px;height:13px;background:#fbf2dc;border:solid #7a5a34;border-width:0 2px 2px 0;transform:rotate(45deg)}.rb.old{opacity:.55}.rb.old::after{display:none}
 @keyframes rbi{from{opacity:0;transform:translateY(8px) scale(.94)}}.rb.joy,.rb.proud{border-color:#d09a2a}.rb.worry{border-color:#4a7a9a}.rb.sad{border-color:#6a7488}.rb.angry{border-color:#c03a24}.rb.angry::after{border-color:#c03a24}.rb.joy::after,.rb.proud::after{border-color:#d09a2a}.rb.worry::after{border-color:#4a7a9a}.rb.sad::after{border-color:#6a7488}
-#rmTop{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:linear-gradient(#1d120af0,#1d120aa8)}
+#rmTop{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(6px + var(--sat)) 10px 6px;background:linear-gradient(#1d120af0,#1d120aa8)}
 .rmmor{display:flex;flex-direction:column;gap:3px;padding:4px 10px 6px;border-radius:12px;background:#120b06c8;border:1.5px solid var(--c);color:#f3e6cc;min-width:112px}.rmmor span{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rmmor b{font-size:13px;color:var(--c)}.rmmor em{font-style:normal;font-size:13px;font-weight:700}.rmmor i,.mrt i{display:block;height:6px;border-radius:3px;background:#0008;overflow:hidden;position:relative}.rmmor u,.mrt u{display:block;height:100%;background:var(--c)}
 #rmBar{position:relative;z-index:5;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#2c2014,#1c140c);border-top:1.5px solid #a07c45}.rmcap{display:flex;align-items:center;gap:8px;min-height:24px;font-size:13.5px}.rmcap span{display:flex;align-items:center;gap:5px}.rmcap .hi{color:#ffe9b8}.rmcap .ico{width:16px;height:16px}.mk{font-style:normal;font-size:12px;padding:2px 9px;border-radius:9px;background:#4a3a24;flex:none}.mk.joy,.mk.proud{background:#7a5a14;color:#ffe9a0}.mk.worry{background:#24465c}.mk.sad{background:#3c4456}.mk.angry{background:#7a2414}
 .rmact{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}.rmact .btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px}.rmact .ico{width:22px;height:22px}.rmact .btn.pri>.ico{color:#3a2408!important}.rmact b{font-size:14px}.rmact small{font-size:11px;opacity:.85;font-weight:normal}.rmact .btn:disabled{opacity:.5}.rmd{margin:7px 0 0;font-size:12px;opacity:.75;line-height:1.45}
@@ -1452,7 +1451,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 /* 宽屏：排高有限，牌略放宽，但不能比高还宽，不然头会被切 */
 @media (min-width:1000px) and (min-height:640px) and (orientation:landscape) and (min-aspect-ratio:3/2){
   .theme-sg #game{--hh:146px}
-  .theme-sg #game .rcards .card{--h:clamp(68px,calc((100vh - var(--hh) - 106px)/6 - 9px),150px);--w:calc(var(--h)*.95)}
+  .theme-sg #game .rcards .card{--h:clamp(68px,calc((100vh - var(--sat) - var(--hh) - 106px)/6 - 9px),150px);--w:calc(var(--h)*.95)}
   .theme-sg #game .rcards .card .seals{left:4px;right:auto}
 }
 @media (min-width:1300px) and (min-height:860px) and (orientation:landscape) and (min-aspect-ratio:3/2){.theme-sg #game{--hh:172px}}
@@ -1469,7 +1468,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
   .cvleft{bottom:6px}.md span{flex-direction:row;gap:2px;margin-top:2px;padding:0 4px;border-radius:7px;background:rgba(26,16,9,.82);font-size:10.5px;line-height:15px;white-space:nowrap}.md small{font-size:9.5px}
   /* 对战：场上的牌加宽，手牌叠放全露出来 */
   .theme-sg #game .rcards .card{--w:calc(var(--h)*.95)}.theme-sg #game .rcards .card .seals{left:3px;right:auto}
-  .theme-sg #hand{overflow-y:hidden}.theme-sg #hand .card{flex:none}.theme-sg #hand.tight .card{box-shadow:-3px 0 7px rgba(0,0,0,.55)}.theme-sg #hand .card.sel{z-index:5}
+  .theme-sg #hand{overflow-y:hidden}.theme-sg #hand .card{flex:none}.theme-sg #hand .card.sel{z-index:5}
   /* 弹窗：军师指点一行，选阵营的画矮一点 */
   .ctip{padding:6px 8px;gap:8px}.ctip img{width:30px;height:36px}.ctip b{font-size:12px}.ctip p{margin:0;font-size:13.5px;line-height:1.35}
   .fcards.five .fimg{aspect-ratio:16/11}
@@ -1482,7 +1481,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 }
 @media (max-width:759px) and (max-height:760px){ .meet:has(.pccs) .mtart{height:43%} .meet:has(.pccs) .mtui{max-height:72%;padding-top:30px;background:linear-gradient(transparent,#17100ae6 34px,#17100af8 70px)} }
 @media (max-width:759px) and (max-height:620px){ .mtart{height:46%} }
-@media (max-width:759px){ .theme-sg #hand.tight .card .nm{text-align:left;padding-left:3px} }
+
 
 /* ===== v5.6.2 场上的牌露出整个头和肩；菜单小按钮不折字 ===== */
 .theme-sg #game .rcards .card.g.art:not(.big):not(.scene) .pt{transform:none;object-position:50% 0}
@@ -1492,8 +1491,24 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 /* 大屏教学：提示条占自己的一行，不盖住对手的攻城排 */
 @media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
   .theme-sg #coach.on:not(.fam):not(.mini){position:relative;left:auto;right:auto;top:auto;grid-area:1/2/2/3;margin:6px 10px 2px;box-shadow:none}
-  .theme-sg #game:has(#coach.on:not(.fam):not(.mini)) .rcards .card{--h:clamp(56px,calc((100vh - var(--hh) - 182px)/6 - 9px),150px)}
+  .theme-sg #game:has(#coach.on:not(.fam):not(.mini)) .rcards .card{--h:clamp(56px,calc((100vh - var(--sat) - var(--hh) - 182px)/6 - 9px),150px)}
 }
+
+/* ===== v5.6.3 装到桌面后避开状态栏；不怕天时的排挂牌子；手牌多就叠放 ===== */
+:root{--sat:env(safe-area-inset-top,0px)}
+#game,#lessons,#chal,#setup,#deck,#art,#rules{top:var(--sat)}
+.wimm{position:absolute;right:8px;top:5px;padding:1px 8px;border-radius:9px;font-size:12px;line-height:18px;color:#cfe3f2;background:rgba(20,40,60,.72);border:1px solid rgba(150,195,230,.45);pointer-events:none}.wimm.on{color:#fff;background:#2f6f9e;border-color:#bfe2ff;z-index:3}
+@media (max-width:759px){.wimm{font-size:10px;line-height:14px;padding:0 6px;top:2px;right:4px}}
+.theme-sg #hand.tight .card{flex:none;box-shadow:-3px 0 7px rgba(0,0,0,.55)}.theme-sg #hand.tight .card .nm{text-align:left;padding-left:3px}.theme-sg #hand.tight .card.sel{z-index:5}
+/* ===== v5.7 加成账本、连败提醒 ===== */
+.srcb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;text-align:left}.srcb>div{min-width:0;padding:7px 9px;border-radius:9px;background:#0004;border:1px solid #6b8a4a88}.srcb>.op{border-color:#a0523a88}.srcb>div:only-child{grid-column:1/3}
+.srcb h4{margin:0 0 4px;font-size:14px;color:#bfe6a0}.srcb .op h4{color:#ffb49c}.srcb h4 small{font-weight:400;opacity:.8;margin-left:4px}.srcb p{margin:0;font-size:12.5px;opacity:.75;line-height:1.5}
+.srcb ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.srcb li{font-size:13px;line-height:1.4;margin:0;padding:0}.srcb li b{display:block;font-weight:600;color:#ffe08a}.srcb li i{display:inline-block;font-style:normal;margin-right:8px}.srcb i.g{color:#b4e69a}.srcb i.b{color:#ff9f86}
+.wsrc{margin:6px 0;text-align:left}.wsrc summary{cursor:pointer;color:#ffe08a;font-size:14px;text-align:center}
+#weatherBar .srcBtn{position:absolute;left:86px;top:50%;transform:translateY(-50%);height:24px;padding:0 10px;border-radius:12px;border:1px solid #a88a40;background:rgba(20,14,8,.7);color:#ffe08a;font-size:12.5px;line-height:1;z-index:2;cursor:pointer}
+.rscore{position:relative}.rscore .rpl{position:absolute;right:-9px;bottom:-7px;padding:0 4px;border-radius:7px;font:700 11px/14px system-ui,sans-serif;font-style:normal;color:#fff;background:#3f8a3a;border:1px solid #fff6;letter-spacing:0;z-index:2}.rscore .rpl.b{background:#a33a24}
+#tip .pwhy{margin-top:3px;color:#ffe9b8;font-size:.95em}#tip .pwhy b{color:#ffd257;font-size:1.1em}
+.stk{color:#ff8f70;font-style:normal;font-weight:700}.bstk{margin:4px 0 0;padding:5px 9px;border-radius:8px;background:#5a1c1088;border:1px solid #ff8f7088;color:#ffc4b0;font-size:13.5px;text-align:center}
 </style>
 </head>
 <body>
@@ -1519,7 +1534,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.6.2</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.7.1</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -2620,7 +2635,8 @@ const AI = {
 
 // ===== 推演式 AI：不看对手手牌，按对手阵营推测，推演本局走势 =====
 const AIP = {
-  LV: { rookie: { rookie: 1, think: [500, 1000] }, easy: { K: 5, noise: 0.09, top: 6, think: [500, 1100] }, normal: { K: 12, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 26, noise: 0, top: 10, think: [900, 2300] } },
+  slice: 0,  // 界面里 > 0：分段算，别卡住画面；模拟测试里为 0
+  LV: { rookie: { K: 4, noise: 0.13, top: 5, think: [500, 1000] }, easy: { K: 8, noise: 0.07, top: 6, think: [500, 1100] }, normal: { K: 16, noise: 0.02, top: 8, think: [700, 1700] }, hard: { K: 40, noise: 0, top: 10, think: [900, 2300] } },
   worth(c) {
     if (c.type === 'special') return 1.15;
     let w = 1 + Math.min(c.str, 15) * 0.035;
@@ -2710,17 +2726,14 @@ const AIP = {
     if (ev[0].v < -3 && me.played >= 1 && !(mustWin && diff <= 0)) return PASS;
     return ev[0].a;
   },
-  // 新兵：只看眼前点数，不往后推演；领先了舍不得停，落后多了就泄气
-  rookie(g, i) {
+  // 死磕的人：落后就一直出，从不认输。推演时一半对局按这种人来算，不然电脑会以为停手就没事，白送一局
+  stubborn(g, i) {
     const me = g.P(i), op = g.P(1 - i), PASS = { type: 'pass' }, acts = g.legalActions(i); if (!acts.length) return PASS;
-    g.calc();
-    const diff = g.score(i) - g.score(1 - i), must = me.lives === 1, pe = (g.s.persona && g.s.persona[i]) || {};
-    if (op.passed && (diff > 0 || (diff === 0 && AIP.tieWin(g, i)))) return PASS;
-    if (!must && me.played >= 2) { if (diff <= -14 && Math.random() < 0.6) return PASS; if (diff >= 20 && me.played >= 5) return PASS; }
-    const ev = acts.map(a => { const q = AIP.quick(g, i, a), c = a.type === 'play' ? me.hand.find(x => x.uid === a.uid) : null; let v = Math.min(q.v, 8) + q.c * 2 + (Math.random() - 0.5) * 18;  // 看不出集结、同袍、擂鼓的连带收益
-      if (a.type === 'leader') v += (pe.leader || 0) * 20 - 3; if (c) { if (WROWS[c.sp]) v += (pe.weather || 0) * 20; if (has(c, 'spy')) v += (pe.spy || 0) * 20; if (has(c, 'hero')) v += (pe.hero || 0) * 20; if (has(c, 'muster')) v += (pe.muster || 0) * 20; } return { a, v, g: q.v }; }).sort((x, y) => y.v - x.v);
-    if (ev[0].g <= 0 && me.played >= 1 && !(must && diff <= 0)) return PASS;
-    return ev[0].a;
+    g.calc(); const d = g.score(i) - g.score(1 - i);
+    if (op.passed && (d > 0 || (d === 0 && AIP.tieWin(g, i)))) return PASS;
+    if (!op.passed && d >= 25 && me.lives > 1) return PASS;
+    let b = null; for (const a of acts) { const q = AIP.quick(g, i, a), v = q.v + q.c * 4 + (Math.random() - 0.5) * 8; if (!b || v > b.v) b = { v, a }; }
+    return b.v < -4 ? PASS : b.a;
   },
   matchValue(Lm, Lo, hd) {
     if (Lm <= 0 && Lo <= 0) return 0.5;
@@ -2743,7 +2756,7 @@ const AIP = {
     const take = n => { const out = []; for (let k = 0; k < n; k++) { const id = ids.length ? ids.pop() : pool[Math.floor(Math.random() * pool.length)]; if (id && CARD_BY_ID[id]) { const c = mkCard(CARD_BY_ID[id]); c.own = o; out.push(c); } } return out; };
     if (pool.length) { P.hand = take(hn); P.deck = take(dn); }
   },
-  async rollout(g, i, act, pool) {
+  async rollout(g, i, act, pool, stub) {
     const sg = new Game(JSON.parse(JSON.stringify(g.s)), [AI, AI], { sim: true });
     AIP.determinize(sg, 1 - i, pool); shuffle(sg.P(i).deck);
     const step = async (side, a) => { if (a.type === 'pass') sg.P(side).passed = true; else await sg.applySim(side, a); };
@@ -2753,7 +2766,7 @@ const AIP = {
       t = !sg.P(1 - t).passed ? 1 - t : t;
       const P = sg.P(t);
       if (P.hand.length === 0 && !sg.canUseLeader(t)) { P.passed = true; continue; }
-      await step(t, AIP.policy(sg, t, 2));
+      await step(t, stub && t !== i ? AIP.stubborn(sg, t) : AIP.policy(sg, t, 2));
     }
     const sc = [sg.score(0), sg.score(1)];
     let w = sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1;
@@ -2764,7 +2777,6 @@ const AIP = {
   },
   async decide(g, i) {
     const lv = AIP.LV[g.s.aiLevel || 'normal'] || AIP.LV.normal;
-    if (lv.rookie) return { act: AIP.rookie(g, i), gap: 1 };
     const me = g.P(i), acts = g.legalActions(i);
     if (!acts.length) return { act: { type: 'pass' }, gap: 1 };
     g.calc();
@@ -2784,10 +2796,10 @@ const AIP = {
       if (seenU.has(key)) continue; seenU.add(key);
       cands.push(e); if (cands.length > lv.top) break;
     }
-    const pool = AIP.unknownPool(g, i);
+    const pool = AIP.unknownPool(g, i); let T0 = AIP.slice ? performance.now() : 0;
     for (const c of cands) {
       let sum = 0;
-      for (let k = 0; k < lv.K; k++) sum += await AIP.rollout(g, i, c.a, pool);
+      for (let k = 0; k < lv.K; k++) { sum += await AIP.rollout(g, i, c.a, pool, k < lv.K / 2); if (AIP.slice && performance.now() - T0 > AIP.slice) { await new Promise(r => setTimeout(r, 0)); T0 = performance.now(); } }
       c.score = sum / lv.K + (lv.noise ? (Math.random() - 0.5) * lv.noise * 2 : 0);
       if (c.a.type === 'pass' && me.played === 0 && me.hand.length > 0 && g.P(1 - i).played === 0) c.score -= 0.05;
       const pe = g.s.persona && g.s.persona[i];
@@ -3325,10 +3337,11 @@ const SCENARIOS = [
     own: { wei: ['c20', 'c07', 'c06', 'c01', 'c03', 'k01', 'k02', 'c04', 'k07', 'c12', 'c17', 'c05', 'c02', 'k05', 'c18', 'k03'], shu: ['c11', 'k06', 'c16', 'c10', 'c13', 'c19', 'c08'], wu: ['k09', 'k08', 'k10', 'c09', 'k11'], qun: ['k04'], man: ['c14', 'c15'] },
     gens: { wei: ['曹仁', '张辽', '司马懿', '夏侯惇', '乐进'], shu: ['关羽', '张飞', '赵云', '黄忠', '诸葛亮', '法正', '马良'], wu: ['吕蒙', '陆逊', '甘宁', '周泰'], qun: ['于吉'], man: ['祝融夫人', '兀突骨'] }, feud: [['shu', 'wei', 8], ['wu', 'shu', 8]] },
 ];
-const DIFFS = { intro: { name: '入门', grow: 0.07, raid: 0.07, gold: 14, grain: 16, lvShift: -3, draw: 2, raidStart: 12, desc: '给第一次玩的人：对手全是新兵，你每仗多 2 张牌；钱粮最多，敌国扩张最慢，头三年不会来打你' }, easy: { name: '从容', grow: 0.10, raid: 0.10, gold: 10, grain: 12, lvShift: -2, draw: 1 }, normal: { name: '群雄', grow: 0.15, raid: 0.16, gold: 8, grain: 10, lvShift: -1 }, hard: { name: '乱世', grow: 0.21, raid: 0.24, gold: 6, grain: 8, lvShift: 0 } };
-DIFFS.easy.desc = '对手多是新兵，只有都城难一点，你每仗多 1 张牌；钱粮多，敌国少来犯'; DIFFS.normal.desc = '先易后难：身边的城好打，越远越会算牌'; DIFFS.hard.desc = '对手个个会算牌，都城最难；钱粮紧，敌国常来犯，连败也不帮你';
-// 连败相助：输了就 +1，赢了就 −1（最多 3）。对手每级弱一档，你开局多抽 1 张（最多 2 张）。乱世不帮
-const slumpOf = st => st.diff === 'hard' ? 0 : Math.min(3, st.slump || 0), LV_ORD = ['rookie', 'easy', 'normal', 'hard'];
+const DIFFS = { intro: { name: '入门', grow: 0.07, raid: 0.07, gold: 14, grain: 16, lvShift: -3, draw: 1, raidStart: 12, desc: '给第一次玩的人：对手全是新兵，你每仗多 1 张牌；钱粮最多，敌国扩张最慢，头三年不会来打你。乱打一样会输' }, easy: { name: '从容', grow: 0.10, raid: 0.10, gold: 10, grain: 12, lvShift: -2 }, normal: { name: '群雄', grow: 0.15, raid: 0.16, gold: 8, grain: 10, lvShift: -1 }, hard: { name: '乱世', grow: 0.21, raid: 0.24, gold: 6, grain: 8, lvShift: 0 } };
+DIFFS.easy.desc = '对手多是新兵，只有都城难一点；钱粮多，敌国少来犯'; DIFFS.normal.desc = '先易后难：身边的城好打，越远越会算牌。要会备战才稳'; DIFFS.hard.desc = '对手个个会算牌，都城最难；钱粮紧，敌国常来犯，连败也不帮你';
+// 连败相助：入门、从容难度，连败两场以上，你开局多抽 1 张
+const LOSE_MAX = 5;  // 连败这么多场，众叛亲离
+const slumpOf = st => (st.diff === 'intro' || st.diff === 'easy') && (st.streak || 0) >= 2 ? 1 : 0, LV_ORD = ['rookie', 'easy', 'normal', 'hard'];
 const TITLES = [[0, '太守'], [4, '州牧'], [9, '公'], [15, '王'], [22, '霸主'], [30, '天子']];
 // 建筑（每城各自升级，等级 0–2）
 const BUILDS = {
@@ -3724,8 +3737,12 @@ function campFrontier(st) {
 }
 // 敌军强度随时间增长：每 2 年一档，最多 3 档
 const campTier = st => Math.min(3, Math.floor(st.turn / 8));
+// 加成账本：by('来源', 加成) 给每一项加成记下是谁给的；合并以后 out._src 里能查到全部来源（不进存档、不影响规则）
+const by = (n, m) => { if (!m) return m; const o = Object.assign({}, m); Object.defineProperty(o, '_src', { value: Object.keys(m).length ? [{ n, m: Object.assign({}, m) }] : [], enumerable: false }); return o; };
 function mergeMods(...list) {
-  const out = {};
+  const out = {}, src = [];
+  for (const m of list) if (m && Object.keys(m).length) src.push(...(m._src || [{ n: '', m: Object.assign({}, m) }]));
+  Object.defineProperty(out, '_src', { value: src, enumerable: false });
   for (const m of list) if (m) for (const k in m) {
     const v = m[k];
     if (k === 'rowPlus') { out.rowPlus = out.rowPlus || {}; for (const r in v) out.rowPlus[r] = (out.rowPlus[r] || 0) + v[r]; }
@@ -3737,21 +3754,20 @@ function mergeMods(...list) {
   return out;
 }
 function campTechMods(st) {
-  const T = st.tech, me = {}, opp = {};
-  const rp = {}; if (T.drill) rp.melee = T.drill; if (T.bow) rp.ranged = T.bow; if (T.engine) rp.siege = T.engine;
-  if (Object.keys(rp).length) me.rowPlus = rp;
-  if (T.art >= 1) me.draw = 1; if (T.art >= 2) me.leaderX = 2;
-  if (T.scout >= 1) opp.noMull = true; if (T.scout >= 2) opp.draw = -1;
-  return { me, opp };
+  const T = st.tech, me = [], opp = [], nm = k => `军略「${TECHS[k].name}」${T[k]} 级`;
+  for (const [k, r] of [['drill', 'melee'], ['bow', 'ranged'], ['engine', 'siege']]) if (T[k]) me.push(by(nm(k), { rowPlus: { [r]: T[k] } }));
+  if (T.art) me.push(by(nm('art'), T.art >= 2 ? { draw: 1, leaderX: 2 } : { draw: 1 }));
+  if (T.scout) opp.push(by(nm('scout'), T.scout >= 2 ? { noMull: true, draw: -1 } : { noMull: true }));
+  return { me: mergeMods(...me), opp: mergeMods(...opp) };
 }
 function campBonds(st, gens) { gens = gens || []; return BONDS.filter(b => b.m.filter(n => gens.includes(n)).length >= b.need); }
 function campArmyMods(st, gens) {
   const me = [], opp = [];
-  for (const n of gens) { const p = GEN_PERK[n]; if (p) { me.push(p.me); opp.push(p.opp); } }
+  for (const n of gens) { const p = GEN_PERK[n]; if (p) { const t = `${n}「${p.t.split('：')[0]}」`; me.push(by(t, p.me)); opp.push(by(t, p.opp)); } }
   const sw = gens.filter(n => (st.sworn || []).includes(n)).length;
-  if (sw) me.push({ heroPlus: sw });
-  for (const b of campBonds(st, gens)) { me.push(b.me); opp.push(b.opp); }
-  if (st.flags && st.flags.taiping > 0) me.push({ wImm: ['melee', 'ranged', 'siege'] });
+  if (sw) me.push(by(`结义兄弟：${gens.filter(n => (st.sworn || []).includes(n)).join('、')}`, { heroPlus: sw }));
+  for (const b of campBonds(st, gens)) { me.push(by(`羁绊「${b.name}」`, b.me)); opp.push(by(`羁绊「${b.name}」`, b.opp)); }
+  if (st.flags && st.flags.taiping > 0) me.push(by('太平要术', { wImm: ['melee', 'ranged', 'siege'] }));
   return { me: mergeMods(...me), opp: mergeMods(...opp) };
 }
 // 一场战斗的全部参数：attack（攻城）/ defense（守城）/ rebel（平叛）
@@ -3762,7 +3778,7 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   const tm = campTechMods(st), am = campArmyMods(st, gens);
   const buff = st.buff || {}, C4 = camp4Mods(st, kind, CITY_TERRAIN[cityId]);
   let boss, faction, deck, rules = [], oppMods = {}, persona = {}, level, title, style = '', extraFlip = [];
-  const slump = slumpOf(st), lvl = l => LV_ORD[Math.max(0, Math.min(3, LV_ORD.indexOf(l) + D.lvShift - slump))];
+  const slump = slumpOf(st), lvl = l => LV_ORD[Math.max(0, Math.min(3, LV_ORD.indexOf(l) + D.lvShift))];
   const ch = CHAL.find(c => c.id === cityId), role = kind === 'attack' ? histRole(st, cityId) : null, H = kind === 'attack' && (role || replay) ? histOf(st, cityId) : null, flip = role === 'def' ? HDEF[cityId] : null, RS = kind === 'attack' && !H && !campIsCap(cityId) ? resOf(st, cityId) : null, meFac = H && !role ? LEADER_BY_ID[H.leader].faction : st.fac;
   // 牌局讲历史，地图讲你这一局，两边分开：守将在不在你帐下，都照样去救他（只有守将就是你自己时例外）。join：地图上他还没有主，赢了就归队
   const saveN = (flip || RS) && ch.boss !== campLead(st).name ? ch.boss : null, joinN = !!saveN && !st.rivals[genFac(saveN)] && canJoin(st, saveN, st.owner[cityId]), sideN = flip ? saveN ? flip.side : `${campLead(st).name}军` : '';
@@ -3775,34 +3791,34 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
     level = lvl('easy'); title = `${campCityName(cityId)} · 黄巾余党作乱`; rules = ['黄巾余党：打赢就能平定叛乱，输了这座城会脱离你'];
     style = '流寇成群，人多势众';
   } else if (kind === 'defense' && campIsCap(cityId)) {  // 自家都城被攻打：对手是来犯的那一国，不是你自己
-    const R = campLord(st, byFac), pl = campCityName(cityId); faction = byFac; boss = R.name; deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader; oppMods = tier ? { heroPlus: tier } : {};
-    level = lvl('easy'); extraFlip = [{ draw: 1 }]; title = `守卫都城${pl} · ${FACTIONS[byFac].full}来犯`; rules = [`${FACTIONS[byFac].full}大军压境，都城丢了，征战就结束了！`, '背城死战：你开局多抽 1 张']; if (tier) rules.push(`乱世渐深：敌军名将 +${tier}`); style = `${FACTIONS[byFac].full}主力`;
+    const R = campLord(st, byFac), pl = campCityName(cityId); faction = byFac; boss = R.name; deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader; oppMods = by('乱世渐深', tier ? { heroPlus: tier } : {});
+    level = lvl('easy'); extraFlip = [by('背城死战', { draw: 1 })]; title = `守卫都城${pl} · ${FACTIONS[byFac].full}来犯`; rules = [`${FACTIONS[byFac].full}大军压境，都城丢了，征战就结束了！`, '背城死战：你开局多抽 1 张']; if (tier) rules.push(`乱世渐深：敌军名将 +${tier}`); style = `${FACTIONS[byFac].full}主力`;
   } else if (campIsCap(cityId)) {
     const f = campCapFac(cityId), R = campLord(st, f); boss = R.name; faction = f;
     deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader;
-    const top = st.diff === 'hard'; oppMods = top ? { heroPlus: 1 + tier, draw: 1 } : { heroPlus: 1 + tier }; level = lvl(top ? 'hard' : 'normal');
+    const top = st.diff === 'hard'; oppMods = by('都城守军', top ? { heroPlus: 1 + tier, draw: 1 } : { heroPlus: 1 + tier }); level = lvl(top ? 'hard' : 'normal');
     title = `${CAPITALS[f].name} · ${FACTIONS[f].full}都城决战`; rules = [`都城守军：对手名将 +${1 + tier}${top ? '、开局多抽 1 张' : ''}`, '攻下都城，该国所有城池一并归你'];
     style = `${FACTIONS[f].full}的全部精锐`;
   } else {
     const o = st.owner[cityId];
     boss = ch.boss; level = lvl(campLevel(st.fac, cityId));
     if (flip) {  // 解围：守将是自己人，对手是史上来攻的那一方
-      const hd = histDeck(H); boss = flip.foe; faction = hd.faction; deck = hd; oppMods = mergeMods(ch.mods[0], flip.opp); extraFlip = [ch.mods[1] || {}, flip.me || {}];
+      const hd = histDeck(H); boss = flip.foe; faction = hd.faction; deck = hd; oppMods = mergeMods(by('攻方本领', ch.mods[0]), by('来势汹汹', flip.opp)); extraFlip = [by(`${ch.boss}「${ch.rules[0].split('：')[0]}」`, ch.mods[1] || {}), by('以守待攻', flip.me || {})];
       rules = [!saveN ? `${H.side}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${H.side}围在${ch.place}，去救他！${joinN ? '打赢了他就归队' : campHas(st, saveN) ? '打赢了他忠诚 +15，名望 +3、金 +4' : '打赢了名望 +3、金 +4'}`].concat(ch.rules.filter(t => !/以逸待劳|坚壁/.test(t)).map(swapRule)); style = `${H.side}：${H.cast.join('、')}`; title = `${ch.place} · ${H.name}`;
     } else if (RS) {  // 自家守将，史上没有名战：一样是解围，用你自己的牌组
-      deck = presetDeck(PRESETS.find(p => p.id === RS.preset)); if (RS.leader) deck.leader = RS.leader; faction = deck.faction || LEADER_BY_ID[deck.leader].faction; boss = RS.foe; const gm = Object.assign({}, RS.me || ch.mods[1] || {}); delete gm.lives; extraFlip = [gm]; const more = mergeMods(RS.opp, RS.held && !ch.small ? { draw: 1 } : null); oppMods = mergeMods(RS.me ? null : ch.mods[0], more);
+      deck = presetDeck(PRESETS.find(p => p.id === RS.preset)); if (RS.leader) deck.leader = RS.leader; faction = deck.faction || LEADER_BY_ID[deck.leader].faction; boss = RS.foe; const gm = Object.assign({}, RS.me || ch.mods[1] || {}); delete gm.lives; extraFlip = [by(`${ch.boss}守城`, gm)]; const more = mergeMods(by('来势汹汹', RS.opp), RS.held && !ch.small ? by('来势汹汹', { draw: 1 }) : null); oppMods = mergeMods(RS.me ? null : by('攻方本领', ch.mods[0]), more);
       rules = [`${!saveN ? `${RS.host}围住了${ch.place}，你带兵解围` : `解围：${ch.boss}被${RS.host}${RS.held ? '困' : '围'}在${ch.place}，去救他！${joinN ? '打赢了他就归队' : campHas(st, saveN) ? '打赢了他忠诚 +15，名望 +3、金 +4' : '打赢了名望 +3、金 +4'}`}`].concat(RS.rules || ch.rules.map(swapRule)); if (more.draw || more.heroPlus) rules.push(`来势汹汹：对手${[more.draw ? `开局多抽 ${more.draw} 张` : '', more.heroPlus ? `名将 +${more.heroPlus}` : ''].filter(Boolean).join('、')}`); style = RS.host; title = `${ch.place} · 解围`;
     } else if (!o || o === 'me' || H) {  // 中立城、史实大战：原守将、原牌组和特殊规则
-      faction = ch.faction; deck = chalDeck(ch); oppMods = JSON.parse(JSON.stringify(ch.mods[1] || {})); persona = ch.persona || {};
-      rules = ch.rules.slice(); style = ch.style; title = `${ch.place} · ${ch.title}`;
+      faction = ch.faction; deck = chalDeck(ch); oppMods = by(`${ch.boss}「${ch.rules.map(r => r.split('：')[0])[0]}」`, JSON.parse(JSON.stringify(ch.mods[1] || {}))); { const mine = r => /你(开局|不能)/.test(r), r0 = ch.rules.find(mine); extraFlip = !H && r0 ? [by(r0.split('：')[0], ch.mods[0])] : []; } persona = ch.persona || {};
+      rules = ch.rules.filter(r => !H || !/你开局/.test(r)); style = ch.style; title = `${ch.place} · ${ch.title}`;
     } else {  // 被敌国占了：守将不变，但换成那个国家的兵
       const R = campLord(st, o); faction = o; deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader;
       oppMods = {}; title = `${ch.place} · ${FACTIONS[o].full}驻军`; boss = garrison(st, o, ch); rules = [`此城已归${FACTIONS[o].full}，${boss}率兵驻守`]; style = `${FACTIONS[o].full}的${PRESETS.find(p => p.id === R.preset).name}`;
     }
-    if (tier) { oppMods = mergeMods(oppMods, { heroPlus: tier }); rules.push(`乱世渐深：守军名将 +${tier}`); }
+    if (tier) { oppMods = mergeMods(oppMods, by('乱世渐深', { heroPlus: tier })); rules.push(`乱世渐深：守军名将 +${tier}`); }
     if (kind === 'defense') {
       const R = campLord(st, byFac); faction = byFac; boss = R.name;
-      deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader; oppMods = tier ? { heroPlus: tier } : {};
+      deck = presetDeck(PRESETS.find(p => p.id === R.preset)); deck.leader = R.leader; oppMods = by('乱世渐深', tier ? { heroPlus: tier } : {});
       level = lvl('normal'); title = `守卫${ch.place} · ${FACTIONS[byFac].full}来犯`; rules = [`${FACTIONS[byFac].full}大军压境，守住${ch.place}！`];
       style = `${FACTIONS[byFac].full}主力`;
     }
@@ -3812,21 +3828,22 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   const rus = Array.isArray(ru) ? ru : ru ? [ru] : [];
   const extraMe = extraFlip.slice(), extraOpp = [];
   for (const r of rus) {
-    if (r.cmd && GEN_PERK[r.cmd]) { extraOpp.push(GEN_PERK[r.cmd].me); extraMe.push(GEN_PERK[r.cmd].opp); }
+    if (r.cmd && GEN_PERK[r.cmd]) { const t = `敌将${r.cmd}「${GEN_PERK[r.cmd].t.split('：')[0]}」`; extraOpp.push(by(t, GEN_PERK[r.cmd].me)); extraMe.push(by(t, GEN_PERK[r.cmd].opp)); }
     if (kind === 'defense' && r.cmd) boss = r.cmd;
   }
-  if (kind === 'attack' && rus.length) { extraOpp.push({ heroPlus: rus.length }); rules.push(`城中驻有${rus.map(r => campUnitName(st, r)).join('、')}：守军名将 +${rus.length}${rus.some(r => r.cmd && GEN_PERK[r.cmd]) ? '，并带统帅加成' : ''}`); }
+  if (kind === 'attack' && rus.length) { extraOpp.push(by('城中驻军', { heroPlus: rus.length })); rules.push(`城中驻有${rus.map(r => campUnitName(st, r)).join('、')}：守军名将 +${rus.length}${rus.some(r => r.cmd && GEN_PERK[r.cmd]) ? '，并带统帅加成' : ''}`); }
   if (kind === 'defense' && rus[0] && rus[0].cmd && GEN_PERK[rus[0].cmd]) rules.push(`敌军统帅${rus[0].cmd}：${GEN_PERK[rus[0].cmd].t}`);
   // 地形
   const oppFacT = faction, TR = cityId ? campTerrain(cityId, meFac, oppFacT, kind !== 'attack' || !!flip) : null;
-  if (TR) { extraMe.push(TR.me); extraOpp.push(TR.opp); rules.push(TR.txt); }
+  if (TR) { { const t = `地形「${TERRAIN[TR.t].n}」`; extraMe.push(by(t, TR.me)); extraOpp.push(by(t, TR.opp)); } rules.push(TR.txt); }
   // 围城 / 戒备
   const sn = kind === 'attack' ? campSiegeN(st, cityId, uid) : 0;
-  if (sn) { const S = st.siege[cityId]; extraOpp.push(siegeMods(S)); rules.push(...siegeText(S)); }
+  if (sn) { const S = st.siege[cityId]; extraOpp.push(by('围城', siegeMods(S))); rules.push(...siegeText(S)); }
   city5Mods(st, kind, cityId, U, extraMe, extraOpp, rules);
-  if (kind === 'attack' && (st.alert[cityId] || 0) > st.turn) { extraOpp.push({ heroPlus: 1 }); rules.push(`${flip || RS ? '敌军戒备（送信失败）' : '守军戒备（劝降失败）'}：对手名将 +1`); }
+  if (kind === 'attack' && (st.alert[cityId] || 0) > st.turn) { extraOpp.push(by('守军戒备', { heroPlus: 1 })); rules.push(`${flip || RS ? '敌军戒备（送信失败）' : '守军戒备（劝降失败）'}：对手名将 +1`); }
+  if (kind === 'attack' && ((st.beat || {})[cityId] || 0) > st.turn) { extraOpp.push(by('刚打退过你', { draw: 1 })); rules.push(`守军士气正旺（刚打退过你，还有 ${st.beat[cityId] - st.turn} 回合）：对手开局多抽 1 张`); }
   // 军团兵力
-  if (U && U.hp < UNIT_HP) { extraMe.push(U.hp === 2 ? { draw: -1 } : { draw: -1, heroPlus: -1 }); rules.push(`我军${U.hp === 2 ? '折损' : '残部'}：你开局少抽 1 张${U.hp === 1 ? '、名将 −1' : ''}`); }
+  if (U && U.hp < UNIT_HP) { extraMe.push(by('军团折损', U.hp === 2 ? { draw: -1 } : { draw: -1, heroPlus: -1 })); rules.push(`我军${U.hp === 2 ? '折损' : '残部'}：你开局少抽 1 张${U.hp === 1 ? '、名将 −1' : ''}`); }
   if (kind === 'defense' && U) rules.push(`${campUnitName(st, U)}驻守城中，带上全军加成`);
   if (kind === 'defense' || (kind === 'rebel')) {
     const w = (st.builds[cityId] || {}).wall || 0;
@@ -3836,14 +3853,14 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
   const gv = (kind === 'defense' || kind === 'rebel') && st.gov && st.gov[cityId], gvB = gv && campStat(gv)[0] >= 85;
   if (gv) rules.push(gvB ? `太守${gv}亲自守城：你的近战排非名将 +1` : `太守${gv}协守`);
   rules.push(...C4.rules); extraMe.push(...C4.me); extraOpp.push(...C4.opp);
-  if (H && H.me && !flip) { extraMe.push(H.me); rules.push(histAdv(H)); } if (flip && flip.opp) rules.push(`来势汹汹：对手${flip.opp.draw ? `开局多抽 ${flip.opp.draw} 张` : `名将 +${flip.opp.heroPlus}`}`); if (flip && flip.me) rules.push(`以守待攻：你开局多抽 ${flip.me.draw} 张`);
+  if (H && H.me && !flip) { extraMe.push(by('史实优势', H.me)); rules.push(histAdv(H)); } if (flip && flip.opp) rules.push(`来势汹汹：对手${flip.opp.draw ? `开局多抽 ${flip.opp.draw} 张` : `名将 +${flip.opp.heroPlus}`}`); if (flip && flip.me) rules.push(`以守待攻：你开局多抽 ${flip.me.draw} 张`);
   if (rus[0] && rus[0].rev) rules.push(`复仇军：${rus[0].cmd}要为${rus[0].rev}讨还血债`);
-  if (D.draw) { extraMe.push({ draw: D.draw }); rules.push(`${D.name}难度：你开局多抽 ${D.draw} 张`); }
-  if (slump) { extraMe.push({ draw: Math.min(2, slump) }); rules.push(`哀兵必胜：连吃败仗，将士憋着一口气。你开局多抽 ${Math.min(2, slump)} 张，对手也轻敌了`); }
-  const meMods = mergeMods(tm.me, am.me, buff.me, wall ? { rowPlus: { melee: wall, ranged: wall } } : null, st.flags.chitu ? { heroPlus: 1 } : null,
-    gvB ? { rowPlus: { melee: 1 } } : null, st.loan ? st.loan.me : null, ...extraMe);
+  if (D.draw) { extraMe.push(by(`${D.name}难度`, { draw: D.draw })); rules.push(`${D.name}难度：你开局多抽 ${D.draw} 张`); }
+  if (slump) { extraMe.push(by('哀兵必胜', { draw: 1 })); rules.push('哀兵必胜：连吃败仗，将士憋着一口气，你开局多抽 1 张'); }
+  const bn = String(buff.t || '临时加成').split('：')[0], meMods = mergeMods(tm.me, am.me, by(bn, buff.me), wall ? by(`城墙 ${wall} 级`, { rowPlus: { melee: wall, ranged: wall } }) : null, st.flags.chitu ? by('赤兔马', { heroPlus: 1 }) : null,
+    gvB ? by(`太守${gv}守城`, { rowPlus: { melee: 1 } }) : null, st.loan ? by(`借兵·${String(st.loan.t).split('：')[0]}`, st.loan.me) : null, ...extraMe);
   if (meMods.draw > 5) meMods.draw = 5;  // 各种照顾加起来最多多抽 5 张
-  const opp = mergeMods(oppMods, tm.opp, am.opp, buff.opp, ...extraOpp);
+  const opp = mergeMods(oppMods, tm.opp, am.opp, by(bn, buff.opp), ...extraOpp);
   return { kind, cityId, byFac, boss, faction, deck, mods: [meMods, opp], persona, level, title, rules, style, owner: cityId ? st.owner[cityId] : null,
     uid: U ? U.id : null, gens, ruids: rus.map(r => r.id), hist: H ? cityId : null, meDeck: !H ? null : flip ? histMine(st, chalDeck(ch)) : role ? histMine(st, histDeck(H)) : histDeck(H),
     hv: RS ? { role: 'def', side: RS.host, tip: '', cast: [saveN || campLead(st).name], def: 1, save: saveN } : H ? { role: role || 'replay', side: flip ? sideN : H.side, tip: flip ? flip.tip : H.tip, cast: flip ? [saveN || campLead(st).name] : H.cast, def: flip ? 1 : 0, save: saveN } : null, rev: rus[0] && rus[0].rev, terrain: TR ? TR.t : null };
@@ -3852,13 +3869,13 @@ function campBattle(st, kind, cityId, byFac, uid, replay) {  // replay：史上�
 function campCanNight(st, B) { return B.kind === 'attack' && !B.night && st.acts.orders > 0 && B.gens.some(n => campStat(n)[1] >= 85); }
 function campNight(st, B) {
   if (!campCanNight(st, B)) return false; st.acts.orders--; B.night = 1;
-  B.mods[0] = mergeMods(B.mods[0], { first: true }); B.mods[1] = mergeMods(B.mods[1], { noMull: true });
+  B.mods[0] = mergeMods(B.mods[0], by('夜袭', { first: true })); B.mods[1] = mergeMods(B.mods[1], by('夜袭', { noMull: true }));
   const who = B.gens.filter(n => campStat(n)[1] >= 85).sort((a, b) => campStat(b)[1] - campStat(a)[1])[0];
   B.rules = B.rules.concat([`${who}定下夜袭之计：你每局先手，对手不能调度手牌`]); return true;
 }
 // 饱食出战：多花粮，开局多抽 1 张
 const FEED_COST = 6, campCanFeed = (st, B) => B.kind !== 'duel' && !B.fed && st.grain >= FEED_COST + (B.kind === 'attack' ? marchCost(st) : 0);
-function campFeed(st, B) { if (!campCanFeed(st, B)) return false; st.grain -= FEED_COST; B.fed = 1; B.mods[0] = mergeMods(B.mods[0], { draw: 1 }); B.rules = B.rules.concat(['饱食出战：你开局多抽 1 张']); return true; }
+function campFeed(st, B) { if (!campCanFeed(st, B)) return false; st.grain -= FEED_COST; B.fed = 1; B.mods[0] = mergeMods(B.mods[0], by('饱食出战', { draw: 1 })); B.rules = B.rules.concat(['饱食出战：你开局多抽 1 张']); return true; }
 // 你方本场加成的文字说明（给界面用）
 function campPerkLines(st, gens) {
   const out = []; gens = gens || [];
@@ -3990,8 +4007,8 @@ function campDuelChance(st, n, B) { const a = campStat(n)[0], b = campStat(B.bos
 function campDuel(st, B, n, rng) {
   if (B.duelDone || !B.gens.includes(n)) return null;
   B.duelDone = 1; const p = campDuelChance(st, n, B), win = (rng || Math.random)() < p;
-  if (win) { B.mods[1] = mergeMods(B.mods[1], { draw: -1, heroPlus: -1 }); B.rules = B.rules.concat([`阵前单挑：${n}力压${B.boss}，敌军胆寒（对手少抽 1 张、名将 -1）`]); st.loy[n] = Math.min(100, st.loy[n] + 5); st.stats.duels++; campLog(st, `${n}阵前单挑胜${B.boss}！`); }
-  else { B.mods[0] = mergeMods(B.mods[0], { draw: -1 }); B.gens = B.gens.filter(x => x !== n); { const uu = campUnitOf(st, n); if (uu) uu.gens = uu.gens.filter(x => x !== n); } st.injured[n] = st.turn + 2; B.rules = B.rules.concat([`阵前单挑：${n}败于${B.boss}，负伤退下（你少抽 1 张）`]); campLog(st, `${n}单挑负于${B.boss}，负伤休养两回合。`); }
+  if (win) { B.mods[1] = mergeMods(B.mods[1], by(`${n}单挑得胜`, { draw: -1, heroPlus: -1 })); B.rules = B.rules.concat([`阵前单挑：${n}力压${B.boss}，敌军胆寒（对手少抽 1 张、名将 -1）`]); st.loy[n] = Math.min(100, st.loy[n] + 5); st.stats.duels++; campLog(st, `${n}阵前单挑胜${B.boss}！`); }
+  else { B.mods[0] = mergeMods(B.mods[0], by(`${n}单挑落败`, { draw: -1 })); B.gens = B.gens.filter(x => x !== n); { const uu = campUnitOf(st, n); if (uu) uu.gens = uu.gens.filter(x => x !== n); } st.injured[n] = st.turn + 2; B.rules = B.rules.concat([`阵前单挑：${n}败于${B.boss}，负伤退下（你少抽 1 张）`]); campLog(st, `${n}单挑负于${B.boss}，负伤休养两回合。`); }
   return { win, p };
 }
 const SCHEMES = [
@@ -4006,7 +4023,7 @@ function campScheme(st, B, n, rng) {
   rng = rng || Math.random;
   if (B.schemeDone || !campHas(st, n)) return null;
   B.schemeDone = 1; const p = campSchemeChance(st, n, B), win = rng() < p, S = SCHEMES[Math.floor(rng() * SCHEMES.length)];
-  if (win) { B.mods[0] = mergeMods(B.mods[0], S.me); B.mods[1] = mergeMods(B.mods[1], S.opp); B.rules = B.rules.concat([`${n}献「${S.n}」：${S.t}`]); st.stats.schemes++; campLog(st, `${n}献${S.n}，${B.boss}中计。`); }
+  if (win) { { const t = `${n}献「${S.n}」`; B.mods[0] = mergeMods(B.mods[0], by(t, S.me)); B.mods[1] = mergeMods(B.mods[1], by(t, S.opp)); } B.rules = B.rules.concat([`${n}献「${S.n}」：${S.t}`]); st.stats.schemes++; campLog(st, `${n}献${S.n}，${B.boss}中计。`); }
   else { B.rules = B.rules.concat([`${n}献「${S.n}」被${B.boss}识破`]); }
   return { win, p, s: S };
 }
@@ -4014,7 +4031,7 @@ function campScheme(st, B, n, rng) {
 function campResolve(st, B, res, rng) {
   if (B.quick) res.perfect = false;
   rng = rng || Math.random;
-  st.stats.battles++; st.buff = null; st.loan = null; if (B.kind !== 'duel') st.slump = Math.max(0, Math.min(3, (st.slump || 0) + (res.win ? -1 : 1)));
+  st.stats.battles++; st.buff = null; st.loan = null; if (B.kind !== 'duel') st.streak = res.win ? 0 : (st.streak || 0) + 1;
   if (st.flags.taiping > 0) st.flags.taiping--;
   for (const n of B.gens || []) st.loy[n] = Math.max(0, Math.min(100, (st.loy[n] || 60) + (res.win ? 1 : -1) * (B.quick ? 1 : 3)));
   const U = B.uid ? campUnitById(st, B.uid) : null;
@@ -4054,9 +4071,10 @@ function campResolve(st, B, res, rng) {
       if (Object.keys(st.rivals).every(f => !st.rivals[f].alive)) { st.over = 'win'; campLog(st, '四方诸侯尽灭，天下归一！'); }
     } else {
       if (!campTr(st).stubborn) st.fame = Math.max(0, st.fame - 1);
-      if (U && !B.quick) { U.hp--; if (U.hp <= 0) { campUnitDie(st, U); out.msg = `进攻${name}失利，${campUnitName(st, U)}全军覆没`; } }
+      (st.beat = st.beat || {})[B.cityId] = st.turn + 4;
+      if (U) { U.hp--; if (U.hp <= 0) { campUnitDie(st, U); out.msg = `进攻${name}失利，${campUnitName(st, U)}全军覆没`; } }
       campLog(st, `进攻${name}失利，折损粮草。`);
-      out.msg = out.msg || `攻城失利，${U && !B.quick ? campUnitName(st, U) + '兵力受损' : B.quick ? '小败一阵，兵力无损' : '折损粮草'}`;
+      out.msg = out.msg || `攻城失利，${U ? campUnitName(st, U) + '兵力受损' : '折损粮草'}`;
     }
   } else if (B.kind === 'defense') {
     if (st.prep) delete st.prep[B.cityId];
@@ -4072,6 +4090,7 @@ function campResolve(st, B, res, rng) {
     else { out.lost = true; st.owner[B.cityId] = null; delete st.builds[B.cityId]; st.stats.lost++; st.pending = st.pending.filter(p => p.city !== B.cityId); campLog(st, `${name}被黄巾余党占据，脱离了你的版图。`); out.msg = `${name}脱离了你的版图`; }
   }
   camp4Resolve(st, B, res, out, prevOwn);
+  if (!st.over && (st.streak || 0) >= LOSE_MAX) { st.over = 'lose'; st.why = 'streak'; campLog(st, `连败 ${LOSE_MAX} 场，将士离心，众叛亲离……`); }
   return out;
 }
 // 军团覆没：名将负伤回到待命
@@ -4719,7 +4738,7 @@ function campMassYield(st, rng, notes) {  // 大势已去：邻近的无主城�
   if (!(st.hz && st.hz.p === 'done' && n >= HZ.at) && n < HZ.mass) return [];
   const L = [...campFrontier(st)].filter(id => st.owner[id] === null && !campIsCap(id)), got = [];
   while (L.length && got.length < HZ.perTurn) { const id = L.splice(Math.floor(rng() * L.length), 1)[0]; campTakeOver(st, id); got.push(id); }
-  if (got.length) { const s = got.map(campCityName).join('、'); campLog(st, `${s}望风归附。`); notes.push(`🏳 ${s}望风归附`); }
+  if (got.length) { const s = got.map(campCityName).join('、'); campLog(st, `${s}望风归附。`); notes.push(`🏳 ${s}望风归附（你已占 ${n} 城，相邻又没人守的城会自己来投）`); }
   return got;
 }
 // 传檄：合纵散了之后，无人驻守的敌城可以传檄而定
@@ -4848,11 +4867,11 @@ function campFamedWin(st, S) { st.famed = st.famed || {}; st.famed[S.id] = st.tu
 // ---------- 挂钩 ----------
 function camp4Mods(st, kind, terrain) {  // 战斗加成：志向秉性、军械
   const T = campTr(st), def = kind === 'defense' || kind === 'rebel', me = [], opp = [], rules = [];
-  const add = (m, t) => { if (!m) return; me.push(m); rules.push(`【${T.tr}】${t}`); };
-  if (def) { add(T.def, T.td); if (T.defOpp) { opp.push(T.defOpp); rules.push(`【${T.tr}】${T.td}`); } }
+  const add = (m, t) => { if (!m) return; me.push(by(`${campLead(st).name}「${T.tr}」`, m)); rules.push(`【${T.tr}】${t}`); };
+  if (def) { add(T.def, T.td); if (T.defOpp) { opp.push(by(`${campLead(st).name}「${T.tr}」`, T.defOpp)); rules.push(`【${T.tr}】${T.td}`); } }
   if (terrain === 'water') add(T.water, T.td);
   if (terrain === 'pass' && kind === 'attack') add(T.pass, T.td);
-  if (st.flags.arms) { me.push({ rowPlus: { melee: 1, ranged: 1, siege: 1 } }); rules.push(`百炼军械：你三排非名将 +1（还剩 ${st.flags.arms} 场）`); }
+  if (st.flags.arms) { me.push(by('百炼军械', { rowPlus: { melee: 1, ranged: 1, siege: 1 } })); rules.push(`百炼军械：你三排非名将 +1（还剩 ${st.flags.arms} 场）`); }
   return { me, opp, rules };
 }
 function camp4Resolve(st, B, res, out, prev) {  // 战后：合纵士气、复仇军、迎献帝
@@ -5222,15 +5241,15 @@ function defPrep(st, id, k) {
 function city5Mods(st, kind, cityId, U, me, opp, rules) {  // campBattle 挂钩
   if (kind === 'attack' && U && coreOf(st, U.at)) {
     const r = coreCalc(st, U.at), nm = campCityName(U.at), e = specOn(st, U.at);
-    for (const f of cityFx(st, U.at)) if (f.e.atk) { me.push(f.e.atk.me); rules.push(`${nm}${f.n}：${f.d.replace('从这座城出击，', '')}`); }
-    if (Object.keys(r.atkRows).length) { me.push({ rowPlus: r.atkRows }); rules.push(`${nm}出兵：你的${Object.keys(r.atkRows).map(x => ({ melee: '近战', ranged: '远程', siege: '攻城' }[x])).join('、')} +1`); }
-    if (e && e.atk) { if (e.atk.me) me.push(e.atk.me); if (e.atk.opp) opp.push(e.atk.opp); rules.push(`${SPEC[U.at].n}：${SPEC[U.at].d.replace('从这座城出击，', '')}`); }
+    for (const f of cityFx(st, U.at)) if (f.e.atk) { me.push(by(`${campCityName(U.at)}城风「${f.n}」`, f.e.atk.me)); rules.push(`${nm}${f.n}：${f.d.replace('从这座城出击，', '')}`); }
+    if (Object.keys(r.atkRows).length) { me.push(by(`从${campCityName(U.at)}出兵（城中建筑）`, { rowPlus: r.atkRows })); rules.push(`${nm}出兵：你的${Object.keys(r.atkRows).map(x => ({ melee: '近战', ranged: '远程', siege: '攻城' }[x])).join('、')} +1`); }
+    if (e && e.atk) { const t = `${campCityName(U.at)}「${SPEC[U.at].n}」`; if (e.atk.me) me.push(by(t, e.atk.me)); if (e.atk.opp) opp.push(by(t, e.atk.opp)); rules.push(`${SPEC[U.at].n}：${SPEC[U.at].d.replace('从这座城出击，', '')}`); }
   }
-  if (U && kind !== 'duel') { const P = grPairs(st, U.gens).slice(0, 2); if (P.length) { me.push({ heroPlus: P.length }); rules.push(`知己同阵：${P.map(p => p.join('与')).join('、')}，你的名将 +${P.length}`); } }
+  if (U && kind !== 'duel') { const P = grPairs(st, U.gens).slice(0, 2); if (P.length) { me.push(by(`知己同阵：${P.map(p => p.join('与')).join('、')}`, { heroPlus: P.length })); rules.push(`知己同阵：${P.map(p => p.join('与')).join('、')}，你的名将 +${P.length}`); } }
   if (kind === 'defense' && cityId) {
-    for (const f of cityFx(st, cityId)) if (f.e.def) { if (f.e.def.me) me.push(f.e.def.me); if (f.e.def.opp) opp.push(f.e.def.opp); rules.push(`${f.n}：${f.d.replace('守这座城时，', '')}`); }
-    const e = specOn(st, cityId); if (e && e.def) { if (e.def.me) me.push(e.def.me); if (e.def.opp) opp.push(e.def.opp); rules.push(`${SPEC[cityId].n}：${SPEC[cityId].d.replace('守这座城时，', '')}`); }
-    for (const k of defList(st, cityId)) { const P = DEFP[k]; if (P.me) me.push(P.me); if (P.opp) opp.push(P.opp); rules.push(`${P.n}：${P.d.replace(/（.*）/, '')}`); }
+    for (const f of cityFx(st, cityId)) if (f.e.def) { const t = `城风「${f.n}」`; if (f.e.def.me) me.push(by(t, f.e.def.me)); if (f.e.def.opp) opp.push(by(t, f.e.def.opp)); rules.push(`${f.n}：${f.d.replace('守这座城时，', '')}`); }
+    const e = specOn(st, cityId); if (e && e.def) { const t = `「${SPEC[cityId].n}」`; if (e.def.me) me.push(by(t, e.def.me)); if (e.def.opp) opp.push(by(t, e.def.opp)); rules.push(`${SPEC[cityId].n}：${SPEC[cityId].d.replace('守这座城时，', '')}`); }
+    for (const k of defList(st, cityId)) { const P = DEFP[k]; if (P.me) me.push(by(`守城「${P.n}」`, P.me)); if (P.opp) opp.push(by(`守城「${P.n}」`, P.opp)); rules.push(`${P.n}：${P.d.replace(/（.*）/, '')}`); }
   }
 }
 
@@ -5740,18 +5759,19 @@ const outSendStar = (st, id, g, rng) => { const w = outWho(st, id, g)[0], p = w 
 if (typeof ACHS !== 'undefined') ACHS.push({ id: 'star10', t: '文武双全', d: '一场征战在城外拿到 10 次三星', ok: st => (st.stats.star3 || 0) >= 10 });
 
 // ===== 逐鹿天下 v4.7 减负：速战 / 太守代管 / 本季要事与一键代办 / 城格兵威（纯逻辑） =====
-// ---------- 速战：小仗一局定胜负，手牌 6 张；大战照旧三局两胜 ----------
+// ---------- 速战：手牌少的小仗，也是三局两胜。只打一局的话，双方都把牌打光，乱打和会打几乎一样（模拟 58% 对 61%） ----------
 // 大战：都城攻守、史实大战、名场面、有敌军军团驻守的城、大城的守城战；郡县小城、收复过的城、平叛和比试都是速战
-// 手牌按阵营给：一局里群雄集结、东吴先手太占便宜，魏蜀蛮的被动又用不上，AI 对打几千局调出来的
-const QHAND = { wei: 8, shu: 8, man: 8, wu: 6, qun: 6 };
-const quickSide = (m, f) => { const o = mergeMods(m, { lives: 1, draw: (QHAND[f] || 7) - 10 + ((m || {}).roundDraw || 0) }); delete o.roundDraw; if ((o.draw || 0) < -6) o.draw = -6; return o; };  // 手牌至少 4 张
+// 手牌按阵营给：一局里群雄集结、东吴先手太占便宜，魏蜀蛮的被动又用不上，AI 对打调出来的（v5.7 改三局两胜后重配）
+const QHAND = { wei: 8, shu: 8, man: 8, wu: 7, qun: 7 };
+const QMINE = { wei: 7, shu: 8, man: 8, wu: 9, qun: 8 };  // 你自己带的手牌：东吴的先手、群雄的留人在小仗里不值钱，多给一张；曹魏同袍太顺，少一张
+const quickSide = (m, f, H = QHAND) => { const o = mergeMods(m, by('速战起手', { draw: (H[f] || 7) - 10 + ((m || {}).roundDraw || 0) })); delete o.roundDraw; if ((o.draw || 0) < -6) o.draw = -6; return o; };  // 手牌至少 4 张
 function battleQuick(st, B) {
   if (B.hist || B.meDeck) return 0; if (B.kind === 'duel' || B.kind === 'rebel') return 1; if (!B.cityId || campIsCap(B.cityId)) return 0; const small = !!(CHAL.find(c => c.id === B.cityId) || {}).small;
   if (B.kind === 'defense') return small ? 1 : 0; if (small) return 1; return (B.ruids || []).length ? 0 : (st.hist || {})[B.cityId] || B.owner && B.owner !== 'me' ? 1 : 0;
 }
 // 速战出征省一半粮
 const battleMarch = (st, B) => B.quick ? Math.ceil(marchCost(st) / 2) : marchCost(st);
-{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) { const B = _b(st, kind, cityId, byFac, uid, replay); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + `：${/你第 2、3 局/.test(r) ? '你' : '对手'}开局多抽 1 张` : r); } return B; }; }
+{ const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) { const B = _b(st, kind, cityId, byFac, uid, replay); B.quick = battleQuick(st, B); if (B.quick) { B.mods = [quickSide(B.mods[0], st.fac, QMINE), quickSide(B.mods[1], B.faction)]; B.rules = B.rules.map(r => /第 2、3 局/.test(r) ? r.split('：')[0] + `：${/你第 2、3 局/.test(r) ? '你' : '对手'}开局多抽 1 张` : r); } return B; }; }
 // ---------- 太守代管：只有都城（和你点了「亲自管」的重镇）事事过问 ----------
 const coreFull = (st, id) => campIsCap(id) || !!(st.core[id] && st.core[id].me);
 function deputyTurn(st, rng, notes) {
@@ -5766,7 +5786,7 @@ function deputyTurn(st, rng, notes) {
 // ---------- 城格兵威：都城每升一级，全军每一仗都看得到好处（累加） ----------
 const RANKB = [null, { d: '攻城 +1', me: { rowPlus: { siege: 1 } } }, { d: '远程 +1', me: { rowPlus: { ranged: 1 } } }, { d: '近战 +1', me: { rowPlus: { melee: 1 } } }, { d: '名将 +1', me: { heroPlus: 1 } }, { d: '开局多抽 1 张', me: { draw: 1 } }];
 const capRank = st => { const C = coreOf(st, CAPITALS[st.fac].id); return C ? C.rank || 0 : 0; };
-{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); const r = capRank(st); if (r && kind !== 'duel') { for (let i = 1; i <= r; i++) me.push(RANKB[i].me); rules.push(`${RANKS[r].n}之师：你${RANKB.slice(1, r + 1).map(x => x.d).join('、')}`); } }; }
+{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); const r = capRank(st); if (r && kind !== 'duel') { for (let i = 1; i <= r; i++) me.push(by(`都城${RANKS[i].n}之师`, RANKB[i].me)); rules.push(`${RANKS[r].n}之师：你${RANKB.slice(1, r + 1).map(x => x.d).join('、')}`); } }; }
 // ---------- 本季要事：按轻重排，最多给 5 件；剩下的可以一键代办 ----------
 const todoCores = st => coreIds(st).filter(id => coreFull(st, id));
 function campTodo(st) {
@@ -5899,7 +5919,7 @@ const lifeRisk = (st, n) => (LIFE[n] && LIFE[n][2] === 'v' ? 0.3 : 0.15) * (camp
 { const _e = campEndTurn; campEndTurn = function (st, rng) { const r = _e(st, rng); if (r) lifeTurn(st, rng || Math.random, r.notes); return r; }; }
 { const _d = campUnitDie; campUnitDie = function (st, U) { const G = U.side === 'me' ? U.gens.slice() : []; _d(st, U); if (lifeOn(st)) for (const n of G) if (campHas(st, n) && Math.random() < lifeRisk(st, n)) { lifeDie(st, n, 'v'); break; } }; }  // 一次败仗最多折一人
 { const _l = campLose; campLose = function (st, id, fac) { const g = st.gov[id]; _l(st, id, fac); if (lifeOn(st) && !st.over && g && campHas(st, g) && Math.random() < lifeRisk(st, g)) lifeDie(st, g, 'v'); }; }
-{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); if (kind === 'duel') return; const L = Object.keys(st.leg || {}).filter(k => LEGS[k] && LEGS[k].me); for (const k of L) me.push(LEGS[k].me); if (L.length) rules.push(`先人遗泽：${L.map(k => `${st.leg[k]}${LEGS[k].d.split('：')[1]}`).join('；')}`); if (lifeOn(st) && U && (U.gens || []).some(n => st.lf && st.lf[n] && st.lf[n].go != null)) { me.push({ heroPlus: 1 }); rules.push(`${U.gens.find(n => st.lf[n] && st.lf[n].go != null)}带病出征：你的名将 +1`); } }; }
+{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); if (kind === 'duel') return; const L = Object.keys(st.leg || {}).filter(k => LEGS[k] && LEGS[k].me); for (const k of L) me.push(by(`${st.leg[k]}的遗泽`, LEGS[k].me)); if (L.length) rules.push(`先人遗泽：${L.map(k => `${st.leg[k]}${LEGS[k].d.split('：')[1]}`).join('；')}`); if (lifeOn(st) && U && (U.gens || []).some(n => st.lf && st.lf[n] && st.lf[n].go != null)) { me.push(by('带病出征的老将', { heroPlus: 1 })); rules.push(`${U.gens.find(n => st.lf[n] && st.lf[n].go != null)}带病出征：你的名将 +1`); } }; }
 { const _y = campYield; campYield = function (st) { const y = _y(st), g = (st.leg && st.leg.gov) || 0; if (g) { y.gold += g; y.grain += g; y.grainIn += g; } return y; }; }
 { const _t = campTodo; campTodo = function (st) { const o = _t(st); for (const n of st.sick || []) o.unshift({ p: 99, i: 'loy', t: `<b>${n}</b>病倒了，要拿个主意`, go: { k: 'sick' } }); return o; }; }
 if (typeof module !== 'undefined') module.exports = { LIFE };
@@ -6191,7 +6211,7 @@ const campLordOf = (st, f) => campLord(st, f).name;
 function grainSt(st) { const net = campYield(st).grain, cap = foodCap(st), left = net < 0 ? Math.floor(st.grain / -net) : 99; return { net, cap, left, k: st.grain <= 2 && net <= 0 ? 'out' : left < 4 || st.grain < 6 && net < 3 ? 'tight' : st.grain >= Math.min(45, cap * 0.7) ? 'rich' : 'ok', over: st.grain > cap }; }
 const roomThreat = st => st.units.find(u => u.side !== 'me' && u.target && st.owner[u.target] === 'me' && !st.ally[u.side]);
 // 出战：士气 80 以上，近战排 +1
-{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); if (kind !== 'duel' && morale(st).v >= 80) { me.push({ rowPlus: { melee: 1 } }); rules.push('士气如虹：你近战排非名将 +1'); } }; }
+{ const _m = city5Mods; city5Mods = function (st, kind, cityId, U, me, opp, rules) { _m(st, kind, cityId, U, me, opp, rules); if (kind !== 'duel' && morale(st).v >= 80) { me.push(by('士气如虹', { rowPlus: { melee: 1 } })); rules.push('士气如虹：你近战排非名将 +1'); } }; }
 { const _r = campResolve; campResolve = function (st, B, res, rng) { const r = _r(st, B, res, rng); if (['attack', 'defense', 'rebel'].includes(B.kind)) { st.wr = (st.wr || []).filter(x => st.turn - x.t < 8); st.wr.push({ t: st.turn, k: B.kind === 'attack' ? 'atk' : 'def', c: B.cityId, f: B.kind === 'attack' ? B.owner : B.byFac, w: res.win ? 1 : 0 }); } return r; }; }
 { const _e = campEndTurn; campEndTurn = function (st, rng) { const r = _e(st, rng); if (!r || st.over) return r; st.mor = Math.round((st.mor || 0) * 0.6); if (morale(st).v < 30) { for (const n of st.gens) if (!st.sworn.includes(n)) st.loy[n] = Math.max(0, (st.loy[n] || 60) - 1); r.notes.push('军心涣散，名将忠诚 −1：去兵营和酒馆看看大伙'); } return r; }; }
 // ---------- 你在屋里能做的事：每间一季一次 ----------
@@ -6389,6 +6409,8 @@ const AID = {
   man: { own: { wei: [2, 0], shu: [2, 0], wu: [2, 0], qun: [1, 0] }, qk: { wei: [1, 0], shu: [1, 0], wu: [1, 2], qun: [1, 2] },
     h_wei: [3, -1.4], h_shu: [4, -2.9], h_wu: [4, -1.6], h_qun: [3, -1.3], c01: [2, 0], c02: [2, -1.3], c03: [2, 0], c04: [5, 0], c05: [2, -1.7], c06: [3, -0.2], c07: [3, -0.5], c08: [2, 0], c09: [3, -0.8], c10: [0, -0.7], c11: [2, -1.3], c12: [2, -0.5], c13: [4, -2.4], c14: [1, 0.9], c15: [0, 1.4], c16: [3, -0.8], c17: [4, -1.4], c18: [0, -0.8], c19: [2, -1.9], c20: [3, -2.4], k01: [4, 1], k02: [2, -1], k03: [1, 0], k04: [2, 1.3], k05: [2, -0.8], k06: [3, 1.7], k07: [2, 0], k08: [3, 1.5], k09: [2, 1.2], k10: [3, 0.5], k11: [2, 2.3] },
 };
+// 白送的援兵要扣掉几档：模拟里乱出牌的人在从容能赢 84%，就是援兵给多了。优势改由玩家自己备战去拿
+const AID_CUT = { intro: 3, easy: 3, normal: 3, hard: 4 };
 let AID_FIX = null;  // 校准时强行指定档位
 // 兵力折算成「多几张牌」：名将、军略、统帅、地形全算进来
 const aidPw = m => { m = m || {}; const r = m.rowPlus || {}; return (m.draw || 0) + (m.roundDraw || 0) * 2 + (m.heroPlus || 0) * 0.45 + ((r.melee || 0) + (r.ranged || 0) + (r.siege || 0)) * 0.35 + ((m.leaderX || 1) - 1) * 0.5 + (m.wImm || []).length * 0.15 + ((m.lives || 2) - 2) * 2.5 - (m.noMull ? 0.5 : 0); };
@@ -6400,14 +6422,14 @@ function aidRow(st, B, by) {
 // 你越打越强，援兵就越少；强出很多，守军也会多备一手，但只抵掉四成，变强仍然划算。敌国大军压境，援兵就多
 function aidOf(st, B, by, pw) {
   if (AID_FIX != null) return AID_FIX; const r = aidRow(st, B, by); if (!r) return 0; const x = pw - r[1], k = r[0], use = Math.max(0, k) / 0.75;
-  let n = Math.round(x <= use ? k - x * 0.75 : Math.min(k, 0) - (x - use) * 0.4); n = Math.min(7, n - (st.diff === 'hard' ? 2 : 0));
-  return Math.max(st.diff === 'hard' || (st.diff === 'normal' && !slumpOf(st)) ? -3 : 0, n);
+  let n = Math.round(x <= use ? k - x * 0.75 : Math.min(k, 0) - (x - use) * 0.4); n = Math.min(7, n - AID_CUT[st.diff]);
+  return Math.max(-3, n);
 }
-const aidGap = (st, B) => aidPw(B.mods[0]) - aidPw(B.mods[1]) - ((DIFFS[st.diff] || {}).draw || 0) - Math.min(2, slumpOf(st));
+const aidGap = (st, B) => aidPw(B.mods[0]) - aidPw(B.mods[1]) - ((DIFFS[st.diff] || {}).draw || 0) - slumpOf(st);
 { const _b = campBattle; campBattle = function (st, kind, cityId, byFac, uid, replay) {
   const B = _b(st, kind, cityId, byFac, uid, replay); if (!B || !B.mods) return B; const lv = aidOf(st, B, byFac, aidGap(st, B)), s = AID_STEP[lv], neg = AID_NEG[-lv]; if (!s && !neg) return B;
   const fit = (m, x) => { if (!x) return m; const o = mergeMods(m || {}, x); if (B.quick && (o.draw || 0) < -6) o.draw = -6; if (!B.quick && o.draw > 5) o.draw = 5; return o; };
-  B.mods = [fit(B.mods[0], s && s[0]), fit(B.mods[1], neg || s[1])];
+  B.mods = [fit(B.mods[0], s && by('军师筹划', s[0])), fit(B.mods[1], neg ? by('守军有备', neg) : by('军师筹划', s[1]))];
   B.rules.push(neg ? `守军有备：对手开局多抽 ${neg.draw} 张${neg.heroPlus ? `、名将 +${neg.heroPlus}` : ''}` : `军师筹划：你多带了援兵${s[1] ? '，又断了他一路人马' : ''}。你开局多抽 ${s[0].draw} 张${s[0].heroPlus ? `、名将 +${s[0].heroPlus}` : ''}${s[1] ? `，对手少抽 ${-s[1].draw} 张` : ''}`); return B; }; }
 
 // ===== 图标（v4.1）：自绘 SVG，24×24，单色随 currentColor，细节用 .k（深色）挖空 =====
@@ -6651,18 +6673,21 @@ function renderBar(i) {
     ${i === 0 ? `<button class="btn sm passbtn ${UI.passArm ? 'confirm' : ''} ${TUT.cur && TUT.cur.pass ? 'tutpass' : ''}" data-act="pass" ${myTurn() ? '' : 'disabled'}>${UI.passArm ? '确认放弃' : '放弃'}</button>` : ''}
     <div class="total ${sc > os ? 'lead' : ''}">${sc}</div>`;
 }
+// 有些守将、名将让某一排不受天时影响：那一排不飘雪，挂个牌子说明
+const WX_CN = { melee: '天寒', ranged: '大雾', siege: '暴雨' };
+const wImmOf = (g, i) => (g.s.mods && g.s.mods[i] && g.s.mods[i].wImm) || [];
 function renderRows(i, order) {
   const g = UI.game, P = g.P(i), wk = { melee: 'frost', ranged: 'fog', siege: 'rain' };
-  const T = UI.targets;
+  const T = UI.targets, im = wImmOf(g, i);
   let h = '';
   for (const r of order) {
     const tgt = T && T.rows.some(t => t.side === i && t.row === r);
     const horn = P.horns[r];
-    h += `<div class="row ${g.s.weather[r] ? 'w-' + (((g.s.wsrc || {})[r]) || wk[r]) : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
+    h += `<div class="row ${g.s.weather[r] && !im.includes(r) ? 'w-' + (((g.s.wsrc || {})[r]) || wk[r]) : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
       <div class="hornslot ${horn ? 'on' : ''}" ${horn && horn.uid > 0 ? `data-uid="${horn.uid}"` : ''}>${horn ? horn.icon : `<span class="ri">${ROW_ICON[r]}</span>`}</div>
       <div class="rscore">${g.rowScore(i, r)}</div>
-      <div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
-      <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div></div>`;
+      ${im.includes(r) ? `<div class="wimm ${g.s.weather[r] ? 'on' : ''}">不怕${WX_CN[r]}</div>` : ''}<div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
+      <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div>${g.s.weather[r] && !im.includes(r) ? '<div class="wxl"></div>' : ''}</div>`;
   }
   (i ? $('#oppRows') : $('#myRows')).innerHTML = h;
 }
@@ -6686,10 +6711,10 @@ function renderHand() {
   layoutHand();
   if (tu) { const e = el.querySelector('.card.tut'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'center' }); }
 }
-// 手机：手牌叠起来，一眼看全；实在太多才需要滑
+// 手牌放不下就叠起来，一眼看全；实在太多才需要滑
 function layoutHand() {
-  const el = $('#hand'), cs = el ? [...el.querySelectorAll('.card')] : [], n = cs.length; if (!n || !el.clientWidth) return; const cw = cs[0].offsetWidth, W = el.clientWidth - 12, step = innerWidth < 760 && n > 1 ? Math.max(33, (W - cw) / (n - 1)) : 1e4;
-  el.classList.toggle('tight', step < cw); cs.forEach((c, k) => c.style.marginLeft = k && step < cw + 5 ? step - cw - 5 + 'px' : '');
+  const el = $('#hand'), cs = el ? [...el.querySelectorAll('.card')] : [], n = cs.length; if (!n || !el.clientWidth) return; const cw = cs[0].offsetWidth, S = getComputedStyle(el), gap = parseFloat(S.columnGap) || 0, W = el.clientWidth - parseFloat(S.paddingLeft) - parseFloat(S.paddingRight), step = n > 1 ? Math.max(33, (W - cw) / (n - 1)) : 1e4;
+  el.classList.toggle('tight', step < cw); cs.forEach((c, k) => c.style.marginLeft = k && step < cw + gap ? step - cw - gap + 'px' : '');
 }
 function renderTip() {
   const g = UI.game, el = $('#tip');
@@ -6702,6 +6727,7 @@ function renderTip() {
     else if (T.uids.length) txt += '<br>👉 点你场上要换回手牌的单位';
     else if (T.rows.length) txt += '<br>👉 点或拖到高亮的排';
     else txt += '<br>⚠️ 现在没有可用的目标';
+    { const im = (WROWS[c.sp] || []).filter(r => wImmOf(g, 1).includes(r)); if (im.length) txt += `<br>⚠️ 对手${im.map(r => ROW_CN[r]).join('、')}排不怕天时，压不住他`; }
     btns += `<button class="btn sm" data-act="cancel">取消</button>`;
   } else if (UI.inspect) {
     const c = findCard(UI.inspect) || UI.inspectCard;
@@ -6859,7 +6885,7 @@ const Human = {
 const AIPlayer = Object.assign({}, AI, {
   async takeTurn(g, i) {
     const t0 = performance.now(), before = g.score(i) - g.score(1 - i);
-    const r = await AIP.decide(g, i);
+    AIP.slice = 8; let r; try { r = await AIP.decide(g, i); } finally { AIP.slice = 0; }  // 每算 8 毫秒让一下，不堵住出牌动画
     const lv = AIP.LV[g.s.aiLevel] || AIP.LV.normal;
     const hard = Math.max(0, 1 - Math.min(1, r.gap * 10));
     const want = lv.think[0] + (lv.think[1] - lv.think[0]) * hard * (0.55 + Math.random() * 0.45);
@@ -7552,7 +7578,7 @@ function battleCard(B, st) {
     <div class="binfo"><div class="bt"><b>${B.boss}</b><span>${EPITHET[B.boss] ? EPITHET[B.boss] + ' · ' : ''}${F.full} · 主公 ${L ? L.name : ''} · 难度 ${LV_CN[B.level]}</span></div>
       <div class="bq">「${line}」</div><div class="bs">${B.style || ''}</div>
       <ul>${B.rules.map(r => `<li>${r.replace(/^([^：]+)：/, '<b>$1</b>：')}</li>`).join('')}</ul></div></div>
-    ${perks.length ? `<div class="myperks"><b>我军加成${B.uid && st ? `（${campUnitName(st, campUnitById(st, B.uid) || { side: 'me', gens: B.gens })}）` : ''}</b>${perks.map(p => `<span>${p}</span>`).join('')}</div>` : '<div class="myperks"><small>我军暂无加成：给军团编入名将，或在「军略」推行科技。</small></div>'}`;
+    ${B.mods && B.mods[0]._src ? '' : perks.length ? `<div class="myperks"><b>我军加成${B.uid && st ? `（${campUnitName(st, campUnitById(st, B.uid) || { side: 'me', gens: B.gens })}）` : ''}</b>${perks.map(p => `<span>${p}</span>`).join('')}</div>` : '<div class="myperks"><small>我军暂无加成：给军团编入名将，或在「军略」推行科技。</small></div>'}`;
 }
 // ---------- 地图 ----------
 function renderChal() {
@@ -7675,14 +7701,14 @@ function campBattleModal(st, B) {
       </div>`;
   }
   const adv = can || B.kind !== 'attack' ? campBestTac(st, B) : null, auto = B.kind === 'attack' ? 'tAuto' : B.kind === 'duel' ? '' : 'tAuto2';
-  const lose = B.kind === 'attack' ? (B.quick ? '打输只丢 1 名望，军团不减员' : '打输名望 −1、军团兵力 −1') : B.kind === 'defense' ? '打输会丢城' : B.kind === 'rebel' ? '打输这座城会脱离你' : '';
+  const lose = B.kind === 'attack' ? '打输名望 −1、军团兵力 −1，这座城几季内更难打' : B.kind === 'defense' ? '打输会丢城' : B.kind === 'rebel' ? '打输这座城会脱离你' : '';
   const cost = B.kind === 'attack' ? `<p><small>出征耗粮 ${battleMarch(st, B)}。${campIsCap(B.cityId) ? '打赢吞并该国全部城池；' : ''}${B.owner && B.owner !== 'me' ? `进攻${FACTIONS[B.owner].full}的城会让关系 −15。` : ''}</small></p>` : '';
   const m = modal(`<h3 class="bth">${B.quick ? '<i class="bkind q">速战</i>' : '<i class="bkind">大战</i>'}${B.title}</h3>${battleBrief(st, B)}
     ${FS ? `<button class="fmbtn" id="tFamed">${pimg(FS.who)}<span><small>名场面 · 残局</small><b>${FS.title}</b><small>${FS.who === campLead(st).name ? '' : `改扮${FS.who}，`}固定手牌，打赢直接占城</small></span><em>›</em></button>` : ''}
     ${B.kind === 'attack' && can && !B.hist && histCanReplay(st, B.cityId) ? `<button class="fmbtn" id="tReplay">${pimg(HIST[B.cityId].cast[0])}<span><small>重演史实（不想就不用点）</small><b>${HIST[B.cityId].name}</b><small>改扮${HIST[B.cityId].side}，用固定牌组。赢了多得名望 2、金 3</small></span><em>›</em></button>` : B.hv && B.hv.role === 'replay' ? '<button class="btn sm" id="tOwn">不演了，用我自己的牌组</button>' : ''}
     ${adv ? `<button class="bestt" id="bBest">${pimg(adv.who || campAdvisor(st))}<span>${ico(adv.i)}<b>${adv.t}</b><small>${adv.d}</small></span><em>用</em></button>` : ''}
     <div class="btns bgo"><button class="btn pri" id="chGo" ${can ? '' : 'disabled'}>${ico('war')}${B.kind === 'duel' ? '比试' : '开战'}</button>${auto ? `<button class="btn" id="${auto}" ${can ? '' : 'disabled'}>${ico('dice')}代打</button>` : ''}<button class="btn" id="chX">暂缓</button></div>
-    <p class="bfoot"><small>${B.quick ? '一局定胜负' : '三局两胜'}${lose ? `。${lose}` : ''}${B.quick ? '　<button class="lnk" id="bDeck">换牌组</button>' : ''}</small></p>
+    <p class="bfoot"><small>${B.quick ? '速战：手牌少，一样三局两胜' : '三局两胜'}${lose ? `。${lose}` : ''}${B.quick ? '　<button class="lnk" id="bDeck">换牌组</button>' : ''}</small></p>${streakText(st) && B.kind !== 'duel' ? `<p class="bstk">${streakText(st)}</p>` : ''}
     <details class="bmore" id="bMore" ${UI.bMore ? 'open' : ''}><summary>${B.kind === 'duel' ? '对手情报' : '更多手段与情报'}</summary>${B.kind !== 'attack' && B.kind !== 'duel' ? `<div class="tacs"><button class="tac ${B.fed ? 'on' : ''}" id="tFeed" ${campCanFeed(st, B) ? '' : 'disabled'}><b>${ico('grain')}饱食出战${B.fed ? ' ✓' : ''}</b><small>粮 −${FEED_COST}：开局多抽 1 张</small></button></div>` : ''}${B.kind === 'defense' ? defBtns(st, B) : ''}${pre}${tac}${B.hist ? histHead(B) : ''}${battleCard(B, st)}${cost}</details>`);
   { const d = m.querySelector('#bMore'); d.addEventListener('toggle', () => { UI.bMore = d.open; }); }
   if (m.querySelector('#bDeck')) m.querySelector('#bDeck').onclick = () => { closeModal(); campGo(B, 1); };
@@ -7695,7 +7721,7 @@ function campBattleModal(st, B) {
   if (q('#tReplay')) q('#tReplay').onclick = () => { sfx('pick'); campBattleModal(st, campBattle(st, 'attack', B.cityId, null, B.uid, 1)); }; if (q('#tOwn')) q('#tOwn').onclick = () => { sfx('pick'); campBattleModal(st, campBattle(st, 'attack', B.cityId, null, B.uid)); };
   if (q('#tFamed')) q('#tFamed').onclick = () => famIntro(FS, B, () => campBattleModal(st, B));
   m.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { const k = b.dataset.sg; if (campSiege(st, U.id, B.cityId, k)) { campPut(st); closeModal(); sfx('melee'); UI.campSel = null; renderChal(); toast(`${campUnitName(st, U)}围住${campCityName(B.cityId)}：${SIEGE_ACT[k].n}`); } });
-  m.querySelectorAll('[data-df5]').forEach(b => b.onclick = () => { const k = b.dataset.df5, P = DEFP[k]; if (!defPrep(st, B.cityId, k)) return; if (P.me) B.mods[0] = mergeMods(B.mods[0], P.me); if (P.opp) B.mods[1] = mergeMods(B.mods[1], P.opp); B.rules = B.rules.concat(`${P.n}：${P.d.replace(/（.*）/, '')}`); campPut(st); sfx('siege'); campBattleModal(st, B); });
+  m.querySelectorAll('[data-df5]').forEach(b => b.onclick = () => { const k = b.dataset.df5, P = DEFP[k]; if (!defPrep(st, B.cityId, k)) return; if (P.me) B.mods[0] = mergeMods(B.mods[0], by(`守城「${P.n}」`, P.me)); if (P.opp) B.mods[1] = mergeMods(B.mods[1], by(`守城「${P.n}」`, P.opp)); B.rules = B.rules.concat(`${P.n}：${P.d.replace(/（.*）/, '')}`); campPut(st); sfx('siege'); campBattleModal(st, B); });
   if (q('#tPers')) q('#tPers').onclick = () => { const r = campPersuade(st, U.id, B.cityId); if (!r) return; campPut(st); const ch = CHAL.find(c => c.id === B.cityId);
     campClash(U.gens[0] || campLead(st).name, B.boss, r.ok, B.hv && B.hv.def ? '里应外合' : '劝降', () => { UI.campSel = null; renderChal(); if (r.ok) { const el = document.querySelector(`[data-city="${B.cityId}"]`); if (el) { const rr = rectOf(el); stamp(FACTIONS[st.fac].full[0], rr.x + rr.w / 2, rr.y + rr.h / 2 - 6, 30, { ms: 1400 }); } } }, r.msg); };
   if (q('#tFeed')) q('#tFeed').onclick = () => { if (campFeed(st, B)) { campPut(st); sfx('pick'); campBattleModal(st, B); } };
@@ -7715,9 +7741,9 @@ async function campAutoBattle(st, B) {
     } catch (e) { console.error(e); }
     if (Date.now() - t0 > 4000) { w = w * N / (k + 1); break; }
   }
-  const p = Math.max(0.05, Math.min(0.95, (w + 1) / (N + 2))), win = Math.random() < p;
+  const p = Math.max(0.05, Math.min(0.7, (w + 1) / (N + 2) * 0.7)), win = Math.random() < p;
   const adv = campAdvisor(st);
-  const r = modal(`<div class="cev">${pimg(adv, 'evimg')}<div class="cevt">军师推演</div><p>${adv}：「此战胜算约 <b>${Math.round(p * 100)}%</b>。」</p></div>
+  const r = modal(`<div class="cev">${pimg(adv, 'evimg')}<div class="cevt">军师推演</div><p>${adv}：「此战胜算约 <b>${Math.round(p * 100)}%</b>。」</p><p><small>代打只有你亲自打的七成把握。</small></p></div>
     <div class="btns"><button class="btn pri" id="aGo">依计而行</button><button class="btn" id="aMe">我亲自来</button><button class="btn" id="aX">再想想</button></div>`);
   r.querySelector('#aX').onclick = () => campBattleModal(st, B);
   r.querySelector('#aMe').onclick = () => { closeModal(); campGo(B); };
@@ -7939,7 +7965,7 @@ function campFateModal(st, B, after) {
 function campEnd(st) {
   st.overShown = 1; campPut(st);
   const E = campEnding(st), F = FACTIONS[st.fac], S = st.stats;
-  const big = st.over === 'win' ? '天下归一' : st.over === 'lose' ? '都城陷落' : '三分天下';
+  const big = st.over === 'win' ? '天下归一' : st.over === 'lose' ? st.why === 'streak' ? '众叛亲离' : '都城陷落' : '三分天下';
   sfx(st.over === 'win' ? 'win' : 'lose');
   const L = campLead(st); voLeader(L.name, st.over === 'win' ? 'win' : 'lose', 0, 300);
   const top = st.sworn.concat(st.gens.filter(n => !st.sworn.includes(n)).sort((a, b) => st.loy[b] - st.loy[a])).slice(0, 5);
@@ -8044,7 +8070,7 @@ function campAfterBattle(st, B, win, perfect, auto) {
   const b = modal(`<div class="big-result" style="color:${win ? '#ffd257' : '#ff7a7a'}">${head}</div>
     <div class="endcast">${pimg(B.boss)}${out.captives.map(n => pimg(n)).join('')}</div>
     <p style="text-align:center"><small>${auto ? '军师代打 · ' : ''}${out.msg}${perfect && !B.quick && B.kind === 'attack' ? '。一局未失：金 +2、名望 +1' : ''}${(B.gens || []).length ? `<br>参战名将忠诚 ${win ? '+' : '−'}${B.quick ? 1 : 3}` : ''}${out.captives.length ? `<br>俘获敌将：${out.captives.join('、')}` : ''}</small></p>
-    ${win || auto ? '' : lossCard(st, B)}${loreCard(B)}<div class="btns"><button class="btn pri" id="gMap">返回地图</button></div>`);
+    ${win && srcHTML(B.mods[0]) ? `<details class="wsrc"><summary>这一仗你靠的是</summary><div class="srcb" data-noico><div><ul>${srcHTML(B.mods[0])}</ul></div></div></details>` : ''}${win || auto ? '' : lossCard(st, B)}${loreCard(B)}<div class="btns"><button class="btn pri" id="gMap">返回地图</button></div>`);
   if (b.querySelector('#lsDiff')) b.querySelector('#lsDiff').onclick = () => diffModal(st, x => { if (!x) toast(`难度改为「${DIFFS[st.diff].name}」，下一仗生效`); UI.game = null; UI.chal = null; UI.camp = null; UI.setup.chal = null; UI.campSel = null; renderChal(); show('chal'); if (st.over) later(300, () => campEnd(st)); });
   b.querySelector('#gMap').onclick = () => {
     closeModal(); UI.game = null; UI.chal = null; UI.camp = null; UI.setup.chal = null; UI.campSel = null; renderChal(); show('chal');
@@ -8058,7 +8084,6 @@ function campAfterBattle(st, B, win, perfect, auto) {
 // 打输了告诉你输在哪：从每一局的点数和用牌里看
 function lossWhy(B, g) {
   const o = [], H = g ? g.s.history : []; if (!H.length || g.aborted) return o;
-  if (B.quick) { const h = H[0], d = h.s[1] - h.s[0]; o.push(d <= 12 ? `只差 ${d || 0} 点。速战一局定胜负，主公技、擂鼓别留在手里` : `差了 ${d} 点。速战手牌少，先出间谍（多抽 2 张）和集结（一张带出一群）`); return o; }
   const w = H.find(h => h.p && h.w === 0 && h.p[0] - h.p[1] >= 3), l = H.find(h => h.p && h.w === 1 && h.p[0] - h.p[1] >= 2 && h.s[1] > h.s[0]), last = H[H.length - 1], big = H.find(h => h.w === 0 && h.s[0] - h.s[1] >= 25);
   if (l) o.push(`第 ${l.round} 局你出了 ${l.p[0]} 张、对手 ${l.p[1]} 张，还是没追上。落后太多就早点让掉，把牌留给下一局`);
   if (w) o.push(`第 ${w.round} 局赢了，但多用了 ${w.p[0] - w.p[1]} 张牌，后面不够打。领先十来点就可以停手`);
@@ -8069,7 +8094,7 @@ function lossWhy(B, g) {
 }
 function lossCard(st, B) {
   const L = lossWhy(B, UI.game), n = slumpOf(st), tip = B.hv && B.hv.tip; if (UI.game && UI.game.aborted) return '';
-  return `<div class="losscard"><b>输在哪</b>${L.map(t => `<p>${t}</p>`).join('')}${tip ? `<p>这套牌的打法：${tip}</p>` : ''}${n ? `<p class="up">哀兵必胜：下一仗你开局多抽 ${Math.min(2, n)} 张，对手也弱一些</p>` : ''}${st.over ? '' : `<button class="btn sm" id="lsDiff">觉得太难？换难度（现在：${DIFFS[st.diff].name}）</button>`}</div>`;
+  return `<div class="losscard"><b>输在哪</b>${L.map(t => `<p>${t}</p>`).join('')}${tip ? `<p>这套牌的打法：${tip}</p>` : ''}${B.kind === 'attack' && !(B.schemeDone || B.duelDone || B.fed || B.night) ? '<p class="up">这一仗你没做战前准备。开战前用献计、单挑、饱食出战、围城，对手会弱很多</p>' : ''}${n ? '<p class="up">哀兵必胜：下一仗你开局多抽 1 张</p>' : ''}${streakText(st) && !st.over ? `<p class="stk">${streakText(st)}</p>` : ''}${st.over ? '' : `<button class="btn sm" id="lsDiff">觉得太难？换难度（现在：${DIFFS[st.diff].name}）</button>`}</div>`;
 }
 // 中途换难度：只影响之后的仗和钱粮，地盘名将都不动
 function diffModal(st, done) {
@@ -8204,8 +8229,8 @@ const WIKI = {
   goal: { t: '目标与胜利', b: '攻破其余四国的<b>都城</b>（地图上的城垛方块）。打下一国都城，这个国家就灭亡，它的城全部归你。每局 30 年为限，到期没统一就以割据告终。斩杀多还是释放多，决定结局称号（乱世霸王 / 仁德之君）。' },
   turn: { t: '回合与资源', b: '每回合是一个季节，四季一年。<br><b>金</b>：修建筑、募兵、赏赐、外交。<b>粮</b>：每次进攻耗 3，军中名将每人每回合吃 1。<b>名望</b>：招降名将、结盟、结义。<br>每回合有 2 道<b>政令</b>（每 8 座城 +1，最多 +3；志向达成再 +1），修建筑、推行军略、外交、拜访名士都要花一道。资源条旁边的小字是每回合收入。点「结束回合」才会收钱粮，敌国也在这时行动。' },
   units: { t: '军团', b: '军团是地图上的<b>盾牌</b>。点它选中，<b style="color:#8fd16a">绿圈</b>可移动、<b style="color:#ff7a5a">红圈</b>可进攻。每回合走 1 步（军中有赵云、马超、张辽、吕布等快马名将走 2 步），只能进攻一次。<br>打赢就入城；打输兵力 −1，兵力耗尽全军覆没。在自己城里休整一回合恢复 1 点兵力。<br>在「军团」里给每支军团编入名将：加成只对这支军团有效。募兵组新军团（2 支起，每 6 城 +1）。<br>占到 16 座城后驿道畅通，所有军团每回合多走 1 步。' },
-  battle: { t: '攻城与战斗', b: '仗分两种。<b>大战</b>三局两胜：都城、史实大战、有敌军驻守的大城。<b>速战</b>一局定胜负，手牌只有 5 到 8 张：郡县小城、收复过的城、平叛和比试；速战出征省一半粮，打输不减兵力，也没有全胜奖励。战前面板会告诉你：守将是谁、他的特殊规则、地形、你这支军团带来的加成。<br><b>阵前单挑</b>：派军中武将和守将比武力，赢了敌人少抽牌。<b>献计</b>：谋士比智力，成功得一条计策。<br>打赢可以<b>招降</b>守将（花名望）、斩首（得金）或释放（得名望）。打输名望 −1。' },
-  tactic: { t: '战术与地形', b: '<b>围城</b>：本回合不打，选一样慢慢磨：<b>断粮</b>（每回合对手少抽 1 张，最多 2）、<b>撞门</b>（每回合对手名将 −1，最多 2）、<b>策反内应</b>（看智力，成了对手主公技失效）。守军偶尔会出城劫营。<br><b>守城</b>：迎战前可以布置滚木、弓楼、火油、伏兵，城墙每级多布置一样。<br><b>劝降</b>：无主的城才行，看名望和魅力；成功不战而下。<br><b>夜袭</b>：军中有智力 85 以上的谋士：你每局先手、对手不能调度。<br><b>军师代打</b>：军师推演出胜率，直接掷骰出结果。<br>地形（城名旁的小字）：<b>水</b>战远程 +1 近战 −1（东吴不减）；<b>关</b>隘进攻方攻城 −1；<b>瘴</b>地非南蛮远程 −1；平<b>原</b>近战 +1。' },
+  battle: { t: '攻城与战斗', b: '仗分两种。<b>大战</b>三局两胜：都城、史实大战、有敌军驻守的大城。<b>速战</b>手牌少（5 到 8 张），一样三局两胜：郡县小城、收复过的城、平叛和比试；速战出征省一半粮，没有全胜奖励。战前面板会告诉你：守将是谁、他的特殊规则、地形、你这支军团带来的加成。<br><b>阵前单挑</b>：派军中武将和守将比武力，赢了敌人少抽牌。<b>献计</b>：谋士比智力，成功得一条计策。<br>打赢可以<b>招降</b>守将（花名望）、斩首（得金）或释放（得名望）。<br><b>打输</b>：名望 −1、军团兵力 −1，那座城 4 回合内守军多抽 1 张。<b>连败 5 场，众叛亲离，征战结束</b>；赢一场就清零。' },
+  tactic: { t: '战术与地形', b: '<b>围城</b>：本回合不打，选一样慢慢磨：<b>断粮</b>（每回合对手少抽 1 张，最多 2）、<b>撞门</b>（每回合对手名将 −1，最多 2）、<b>策反内应</b>（看智力，成了对手主公技失效）。守军偶尔会出城劫营。<br><b>守城</b>：迎战前可以布置滚木、弓楼、火油、伏兵，城墙每级多布置一样。<br><b>劝降</b>：无主的城才行，看名望和魅力；成功不战而下。<br><b>夜袭</b>：军中有智力 85 以上的谋士：你每局先手、对手不能调度。<br><b>军师代打</b>：直接掷骰出结果，但只有你亲自打的七成把握。<br>地形（城名旁的小字）：<b>水</b>战远程 +1 近战 −1（东吴不减）；<b>关</b>隘进攻方攻城 −1；<b>瘴</b>地非南蛮远程 −1；平<b>原</b>近战 +1。' },
   gens: { t: '名将', b: '每位名将有<b>武、智、政、魅</b>四项和一个战斗加成。来源：攻城后招降、事件、拜访名士。<br><b>忠诚</b>：闲着每回合 −1，当太守 +1，打赢 +3 打输 −3；低于 25 可能出走。可以<b>赏赐</b>（金 4）或<b>大宴群臣</b>。<br><b>结义</b>：忠诚 85 以上，最多 3 人，永不背叛、出战时名将 +1。<br><b>羁绊</b>：同一支军团里凑齐特定组合（五虎上将、卧龙凤雏……）额外加成。' },
   gov: { t: '太守', b: '点自己的城可以任命太守。政治 ≥80 金 +1，政治 ≥65 粮 +1，智力 ≥92 名望 +1，武力 ≥85 守城时近战 +1。太守每回合忠诚 +1。地图上城里会显示太守头像。' },
   build: { t: '重镇与城里的日子', b: `<b>重镇</b>：都城一定是，另外每 5 座城可以再定 1 座（最多 5），点进去就是一座活的城。都城归你亲自管；其他重镇默认<b>太守代管</b>，自动修建，一季最多报一件大事，想自己来就在城里点「太守代管」切换。<br><b>都城兵威</b>：都城每升一级，全军每一仗多一项加成。<br><br><b>人</b>：民居住人，人去各处干活，建筑才有产出。百姓看五样：吃饭、解闷、安心、看病、环境，离家越近越好。民心 50 时产出不变，100 时 +25%，0 时 −25%。民心高会有人搬来，太低会走人。他们会交朋友、成亲、生孩子。<br><b>你</b>：戴冠的小人，每回合 5 个时辰，可以跟百姓闲聊、接济，跟名将对饮、切磋、论道、撮合。<br><b>名将交情</b>：同城、同军团每回合 +3，满 100 成知己，同阵时名将 +1。<div class="icl one">${Object.values(COREB).map(B => `<div>${ico(B.i)}<span><b>${B.n}</b>${B.d}。每城最多 ${B.cap} 座</span></div>`).join('')}</div><b>工匠</b>：每回合能动工几处（都城 3，有工坊 +1），不花政令。<b>外扩城墙</b>花粮，只能往没有山水挡着的方向扩。<br><b>独有建筑</b>：36 座城各有一个，都城和洛阳、许昌标了史上原址，修在原址名望 +1。<br><b>小城</b>：市集、粮仓、城墙、书院；派了太守就自动修。城丢了建筑全毁。` },
@@ -8758,12 +8783,14 @@ function cyDraw() {
 const BW = { house: 150, market: 158, clinic: 146, academy: 156, temple: 134, tavern: 146, stage: 150, barracks: 186, workshop: 156, special: 206, hall: 250 };
 const WISH_I = { tavern: 'cup', stage: 'horn', clinic: 'hurt', temple: 'tower', academy: 'book', market: 'gold', well: 'water', flower: 'fame', lamp: 'fire', tree: 'jungle', arch: 'medal' };
 function cyLoop(t) {
-  if (!CY.on) return; if (!document.querySelector('#city.on')) { CY.on = false; return; } CY.raf = requestAnimationFrame(cyLoop); const dt = Math.min(0.05, (t - (CY.last || t)) / 1000); CY.last = t; CY.dt = dt; if (CY.hold) return; streetTick(dt); outTick(dt); if (CY.W !== CY.cv.clientWidth || CY.H !== CY.cv.clientHeight) cySize(); if (!CY.W) return;
+  if (!CY.on) return; if (!document.querySelector('#city.on')) { CY.on = false; return; } CY.raf = requestAnimationFrame(cyLoop); const dt = Math.min(0.05, (t - (CY.last || t)) / 1000); CY.last = t; CY.dt = dt; cyPace(dt); if (CY.hold) return; streetTick(dt); outTick(dt); if (CY.W !== CY.cv.clientWidth || CY.H !== CY.cv.clientHeight) cySize(); if (!CY.W) return;
   const sp = CY.mode === 'build' ? 0 : CY.spd; CY.time += dt * (sp ? 1 : 0.25); if (sp) for (let i = 0; i < sp; i++) cyStep(dt); if (CY.follow && CY.sel && CY.sel.e) { const p = iso(CY.sel.e.x, CY.sel.e.y); CY.cam.x += (p[0] - CY.cam.x) * 0.08; CY.cam.y += (p[1] + (CY.W < 760 ? 70 : 0) - CY.cam.y) * 0.08; } if (CY.to) { const d = CY.to; CY.cam.x += (d[0] - CY.cam.x) * 0.14; CY.cam.y += (d[1] - CY.cam.y) * 0.14; if (Math.hypot(d[0] - CY.cam.x, d[1] - CY.cam.y) < 1) CY.to = null; }
   cyDraw(); if (Math.floor(CY.hour * 2) !== CY.hh) { CY.hh = Math.floor(CY.hour * 2); const e = document.querySelector('#cyHr'); if (e) e.textContent = cyHour(); }
 }
+// 画不过来就自动降一点清晰度，保住流畅；最低到 1 倍
+function cyPace(dt) { if (dt <= 0) return; CY.pn = (CY.pn || 0) + 1; CY.pt = (CY.pt || 0) + dt; if (CY.pn < 45) return; const a = CY.pt / CY.pn; CY.pn = CY.pt = 0; if (a > 0.024 && CY.dpr > 1.05) { CY.q = Math.max(1, CY.dpr * 0.8); cySize(); } }
 const cyHour = () => '子丑寅卯辰巳午未申酉戌亥'[Math.floor(((CY.hour + 1) % 24) / 2)] + '时';
-function cySize() { const cv = CY.cv; CY.dpr = Math.min(2, devicePixelRatio || 1); CY.W = cv.clientWidth; CY.H = cv.clientHeight; cv.width = CY.W * CY.dpr; cv.height = CY.H * CY.dpr; }
+function cySize() { const cv = CY.cv; CY.W = cv.clientWidth; CY.H = cv.clientHeight; const d0 = Math.min(2, devicePixelRatio || 1); CY.dpr = Math.max(Math.min(1, d0), Math.min(d0, Math.sqrt(3.2e6 / Math.max(1, CY.W * CY.H)), CY.q || 9)); cv.width = CY.W * CY.dpr; cv.height = CY.H * CY.dpr; }
 // ---------- 打开 / 界面 ----------
 function campCoreModal(st, id) {
   if (!coreOf(st, id)) return campCityModal(st, id); closeModal(); let el = document.querySelector('#city');
@@ -9240,7 +9267,7 @@ function campBestTac(st, B) {
 // 速战：不进点将页，用上一次的牌组直接开打
 function quickGo(B) {
   const st = campGet(); if (!st) return false; UI.setup.chal = B.cityId || 'duel'; if (UI.setup.me !== st.fac) { UI.setup.me = st.fac; UI.setup.deck = bestDeck(st.fac); } if (UI.setup.deck !== 'custom' && !PRESETS.some(p => p.faction === st.fac && p.id === UI.setup.deck)) UI.setup.deck = 'custom';
-  if (!deckStats(chosenDeck(st.fac, UI.setup.deck).deck).ok) return false; startGame(); later(200, () => brushTitle('速战', '一局定胜负')); return true;
+  if (!deckStats(chosenDeck(st.fac, UI.setup.deck).deck).ok) return false; startGame(); later(200, () => brushTitle('速战', '手牌少，三局两胜')); return true;
 }
 // ---------- 本季要事 ----------
 const todoLeft = st => { try { return campTodo(st); } catch (e) { console.error(e); return []; } };
@@ -9295,6 +9322,57 @@ function loreModal(back) {
 const _codex7 = campCodexModal;
 campCodexModal = function (st) { _codex7(st); const h = document.querySelector('#modal .mbox h3'); if (!h) return; h.insertAdjacentHTML('afterend', `<button class="btn lorebtn" id="loreB">${ico('book')}史话册 ${Object.keys(loreSeen()).filter(k => LORE[k]).length}/${Object.keys(LORE).length}</button>`); document.querySelector('#loreB').onclick = () => loreModal(() => campCodexModal(st)); };
 if (typeof ACHS !== 'undefined') ACHS.push({ id: 'lore', t: '以史为鉴', d: '史话册收满 30 篇', ok: () => Object.keys(loreSeen()).filter(k => LORE[k]).length >= 30 });
+
+// ===== v5.7 加成账本：谁给的、加在哪、加多少，战前、对战里、战后都能查 =====
+const RW_CN = { melee: '近战排', ranged: '远程排', siege: '攻城排' }, sgn = v => (v > 0 ? '+' : '−') + Math.abs(v);
+// 一项加成说成人话：[文字, 对这一方是好是坏]
+function modWords(m) {
+  const o = [], R = m.rowPlus || {}, ks = Object.keys(R).filter(r => R[r]);
+  if (ks.length === 3 && new Set(ks.map(r => R[r])).size === 1) o.push([`三排兵 ${sgn(R.melee)} 点`, R.melee > 0]); else for (const r of ks) o.push([`${RW_CN[r]}兵 ${sgn(R[r])} 点`, R[r] > 0]);
+  if (m.heroPlus) o.push([`名将 ${sgn(m.heroPlus)} 点`, m.heroPlus > 0]); if (m.draw) o.push([`开局${m.draw > 0 ? '多' : '少'}抽 ${Math.abs(m.draw)} 张`, m.draw > 0]);
+  if (m.roundDraw) o.push([`第 2、3 局各多抽 ${m.roundDraw} 张`, true]); if (m.leaderX) o.push(['主公技能用两次', true]); if (m.noLeader) o.push(['主公技不能用', false]);
+  if (m.first) o.push(['每局先手', true]); if (m.noMull) o.push(['开局不能换牌', false]); if (m.lives > 2) o.push([`${m.lives} 颗宝石`, true]);
+  if (m.wImm) o.push([m.wImm.length === 3 ? '三排都不怕天时' : `${m.wImm.map(r => RW_CN[r]).join('、')}不怕天时`, true]);
+  if (m.startW) o.push([`开局就有${m.startW.map(s => (CARD_BY_ID['sp_' + s] || {}).name || '天时').join('、')}`, true]); return o;
+}
+// 把同一个来源的几项并成一行
+function srcList(m) {
+  const by = new Map(); for (const s of (m && m._src) || []) { if (s.n === '速战起手') continue; const k = s.n || '这一仗的规则'; by.set(k, (by.get(k) || []).concat(s.m)); }
+  return [...by].map(([n, L]) => ({ n, w: modWords(mergeMods(...L)) })).filter(x => x.w.length);
+}
+const srcHTML = m => srcList(m).map(x => `<li><b>${x.n}</b>${x.w.map(([t, ok]) => `<i class="${ok ? 'g' : 'b'}">${t}</i>`).join('')}</li>`).join('');
+function srcBox(B, open) {
+  const a = srcHTML(B.mods[0]), b = srcHTML(B.mods[1]), h = m => 10 + ((m || {}).draw || 0);
+  return `<div class="srcb" data-noico><div><h4>你 <small>起手 ${h(B.mods[0])} 张</small></h4>${a ? `<ul>${a}</ul>` : '<p>还没有加成。给军团编名将、出战前献计、单挑，都能加</p>'}</div><div class="op"><h4>对手 <small>起手 ${h(B.mods[1])} 张</small></h4>${b ? `<ul>${b}</ul>` : '<p>没有加成</p>'}</div></div>`;
+}
+const srcWhole = () => { const B = UI.camp; return B && B.mods && UI.game && ((B.mods[0]._src || []).length || (B.mods[1]._src || []).length) ? B : null; };
+function srcModal() {
+  const B = srcWhole(); if (!B) return; const m = modal(`<h3>这一仗的加成</h3>${srcBox(B)}<p><small>「兵」指不是名将的牌。点场上任何一张牌，能看到它的点数是怎么算出来的。</small></p><div class="btns"><button class="btn pri" id="mX">知道了</button></div>`); m.querySelector('#mX').onclick = closeModal;
+}
+// 场上一张牌的点数怎么来的：和 engine.js 的 calcRow 一步对一步
+function ptsWhy(uid) {
+  const g = UI.game; if (!g) return ''; let c, i, row; for (const j of [0, 1]) for (const r of ROWS) { const x = g.P(j).rows[r].find(y => y.uid === uid); if (x) { c = x; i = j; row = r; } } if (!c || c.type !== 'unit') return '';
+  const M = (g.s.mods && g.s.mods[i]) || {}, S = (UI.camp && UI.camp.mods && UI.camp.mods[i] && UI.camp.mods[i]._src) || [], from = (f, v) => { const L = S.filter(s => f(s.m)).map(s => `${s.n || '这一仗的规则'} ${sgn(f(s.m))}`); return L.length ? L.join('，') : `这一仗的规则 ${sgn(v)}`; }, o = [`本来 ${c.str}`];
+  if (has(c, 'hero')) { if (M.heroPlus) o.push(from(m => m.heroPlus, M.heroPlus)); return o.length > 1 ? `${o.join('　')}　＝ <b>${c.cur}</b>` : ''; }
+  const cards = g.P(i).rows[row], w = g.s.weather[row] && !wImmOf(g, i).includes(row);
+  if (has(c, 'spy') && g.anyPassive('spy2')) o.push('王允：诈降牌 ×2'); if (w) o.push(g.passiveOn(i, 'halfW') ? `${WX_CN[row]}：减半` : `${WX_CN[row]}：压到 1`);
+  if (M.rowPlus && M.rowPlus[row]) o.push(from(m => (m.rowPlus || {})[row], M.rowPlus[row]));
+  if (has(c, 'bond')) { const n = cards.filter(x => x.id === c.id).length; if (n > 1) o.push(`同袍 ${n} 张：×${n}`); }
+  const mo = cards.filter(x => x !== c && has(x, 'morale')); if (mo.length) o.push(`${[...new Set(mo.map(x => x.name))].join('、')}激励 +${mo.length}`);
+  const hu = cards.find(x => x !== c && has(x, 'horn')); if (g.P(i).horns[row] || hu) o.push(`${g.P(i).horns[row] ? '擂鼓' : hu.name + '号令'}：×2`); return o.length > 1 ? `${o.join('　')}　＝ <b>${c.cur}</b>` : '';
+}
+// 对战：中线上放「加成」按钮；排分旁边标出这一排每张兵加减多少
+{ const _r = render; render = function () { _r(); const g = UI.game; if (!g) return; const B = srcWhole(), wb = document.querySelector('#weatherBar'); if (B && wb && !wb.querySelector('.srcBtn')) wb.insertAdjacentHTML('beforeend', '<button class="srcBtn" data-src="1">加成</button>');
+  for (const i of [0, 1]) for (const r of ROWS) { const v = ((g.s.mods && g.s.mods[i] && g.s.mods[i].rowPlus) || {})[r], e = v && document.querySelector(`.row[data-side="${i}"][data-row="${r}"] .rscore`); if (e) e.insertAdjacentHTML('beforeend', `<i class="rpl ${v > 0 ? 'g' : 'b'}">${sgn(v)}</i>`); }
+  if (UI.inspect && !UI.sel) { const t = ptsWhy(UI.inspect), x = document.querySelector('#tip .txt'); if (t && x) x.insertAdjacentHTML('beforeend', `<div class="pwhy">${t}</div>`); } }; }
+document.addEventListener('click', e => { if (e.target.closest('[data-src]')) { e.stopPropagation(); srcModal(); } }, true);
+// 战前：两行图标下面，把每一项写明白
+{ const _b = battleBrief; battleBrief = function (st, B) { return _b(st, B) + srcBox(B); }; }
+// 手机屏幕矮：来源列表放到「开战」下面，免得按钮被挤出屏幕
+{ const _m = campBattleModal; campBattleModal = function (st, B) { const r = _m(st, B); if (innerWidth < 760) { const m = document.querySelector('#modal .mbox'), a = m && m.querySelector('.srcb'), f = m && m.querySelector('.bfoot'); if (a && f) { const k = m.querySelector('.bstk') || f; k.after(a); a.insertAdjacentHTML('beforebegin', '<div class="sub">加成从哪来</div>'); } } return r; }; }
+// 连败提醒
+const streakText = st => { const n = st.streak || 0; return n ? `已连败 ${n} 场，再败 ${LOSE_MAX - n} 场就众叛亲离，征战结束` : ''; };
+{ const _r = renderChal; renderChal = function () { _r(); const st = campGet(), el = document.querySelector('.cvlead small'); if (st && el && !st.over && (st.streak || 0) >= 2) el.innerHTML = `<i class="stk">连败 ${st.streak}/${LOSE_MAX}</i> ` + el.innerHTML; }; }
 
 // ===== v5.1 名将生死的界面：开局选模式、病榻、送别 =====
 const LIFE_MODE = [['演义', '你帐下的名将不会老死，喜欢谁就用到底'], ['史实', '名将会老、会病，也可能战死；走之前会留下一样东西']];
@@ -10198,6 +10276,7 @@ const FXH = {
   weather({ row, sp, i }) {
     if (i != null && typeof voLordEv === 'function' && Date.now() - (FX.wvo || 0) > 1500) { FX.wvo = Date.now(); if (Math.random() < 0.5) voLordEv('weather', i, 700); }
     document.querySelectorAll(`.row[data-row="${row}"]`).forEach(el => {
+      const sd = +el.dataset.side; if (UI.game && wImmOf(UI.game, sd).includes(row)) { later(1500, () => UI.game && toast(`${sd ? '对手' : '你的'}${ROW_CN[row]}排不怕${WX_CN[row]}，点数不变`)); return; }
       const d = fxEl(`<div class="wx-${sp}"></div>`, 'wxin', rectOf(el));
       later(1400, () => d.remove());
     });
