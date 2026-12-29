@@ -147,17 +147,20 @@ function renderBar(i) {
     ${i === 0 ? `<button class="btn sm passbtn ${UI.passArm ? 'confirm' : ''} ${TUT.cur && TUT.cur.pass ? 'tutpass' : ''}" data-act="pass" ${myTurn() ? '' : 'disabled'}>${UI.passArm ? '确认放弃' : '放弃'}</button>` : ''}
     <div class="total ${sc > os ? 'lead' : ''}">${sc}</div>`;
 }
+// 有些守将、名将让某一排不受天时影响：那一排不飘雪，挂个牌子说明
+const WX_CN = { melee: '天寒', ranged: '大雾', siege: '暴雨' };
+const wImmOf = (g, i) => (g.s.mods && g.s.mods[i] && g.s.mods[i].wImm) || [];
 function renderRows(i, order) {
   const g = UI.game, P = g.P(i), wk = { melee: 'frost', ranged: 'fog', siege: 'rain' };
-  const T = UI.targets;
+  const T = UI.targets, im = wImmOf(g, i);
   let h = '';
   for (const r of order) {
     const tgt = T && T.rows.some(t => t.side === i && t.row === r);
     const horn = P.horns[r];
-    h += `<div class="row ${g.s.weather[r] ? 'w-' + (((g.s.wsrc || {})[r]) || wk[r]) : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
+    h += `<div class="row ${g.s.weather[r] && !im.includes(r) ? 'w-' + (((g.s.wsrc || {})[r]) || wk[r]) : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
       <div class="hornslot ${horn ? 'on' : ''}" ${horn && horn.uid > 0 ? `data-uid="${horn.uid}"` : ''}>${horn ? horn.icon : `<span class="ri">${ROW_ICON[r]}</span>`}</div>
       <div class="rscore">${g.rowScore(i, r)}</div>
-      <div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
+      ${im.includes(r) ? `<div class="wimm ${g.s.weather[r] ? 'on' : ''}">不怕${WX_CN[r]}</div>` : ''}<div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
       <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div></div>`;
   }
   (i ? $('#oppRows') : $('#myRows')).innerHTML = h;
@@ -182,10 +185,10 @@ function renderHand() {
   layoutHand();
   if (tu) { const e = el.querySelector('.card.tut'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'center' }); }
 }
-// 手机：手牌叠起来，一眼看全；实在太多才需要滑
+// 手牌放不下就叠起来，一眼看全；实在太多才需要滑
 function layoutHand() {
-  const el = $('#hand'), cs = el ? [...el.querySelectorAll('.card')] : [], n = cs.length; if (!n || !el.clientWidth) return; const cw = cs[0].offsetWidth, W = el.clientWidth - 12, step = innerWidth < 760 && n > 1 ? Math.max(33, (W - cw) / (n - 1)) : 1e4;
-  el.classList.toggle('tight', step < cw); cs.forEach((c, k) => c.style.marginLeft = k && step < cw + 5 ? step - cw - 5 + 'px' : '');
+  const el = $('#hand'), cs = el ? [...el.querySelectorAll('.card')] : [], n = cs.length; if (!n || !el.clientWidth) return; const cw = cs[0].offsetWidth, S = getComputedStyle(el), gap = parseFloat(S.columnGap) || 0, W = el.clientWidth - parseFloat(S.paddingLeft) - parseFloat(S.paddingRight), step = n > 1 ? Math.max(33, (W - cw) / (n - 1)) : 1e4;
+  el.classList.toggle('tight', step < cw); cs.forEach((c, k) => c.style.marginLeft = k && step < cw + gap ? step - cw - gap + 'px' : '');
 }
 function renderTip() {
   const g = UI.game, el = $('#tip');
@@ -198,6 +201,7 @@ function renderTip() {
     else if (T.uids.length) txt += '<br>👉 点你场上要换回手牌的单位';
     else if (T.rows.length) txt += '<br>👉 点或拖到高亮的排';
     else txt += '<br>⚠️ 现在没有可用的目标';
+    { const im = (WROWS[c.sp] || []).filter(r => wImmOf(g, 1).includes(r)); if (im.length) txt += `<br>⚠️ 对手${im.map(r => ROW_CN[r]).join('、')}排不怕天时，压不住他`; }
     btns += `<button class="btn sm" data-act="cancel">取消</button>`;
   } else if (UI.inspect) {
     const c = findCard(UI.inspect) || UI.inspectCard;

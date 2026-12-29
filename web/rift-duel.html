@@ -1190,7 +1190,7 @@ body.dragging{cursor:grabbing}
 
 /* ===== v4.3 大城 ===== */
 #city{background:#d8c698;overflow:hidden}#cyCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-#cyTop{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top));background:linear-gradient(#1d120aee,#1d120ab0);color:#f3e6cc;flex-wrap:wrap}
+#cyTop{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:calc(6px + var(--sat));background:linear-gradient(#1d120aee,#1d120ab0);color:#f3e6cc;flex-wrap:wrap}
 .cyn{display:flex;flex-direction:column;margin-right:auto}.cyn b{font-family:var(--kai,serif);font-size:21px;color:#ffe08a;line-height:1.15;letter-spacing:2px}.cyn small{font-size:11px;opacity:.85}
 .cystat,.cyhave{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:3px 9px;border-radius:14px;background:#120b06b8;border:1px solid #6a5434}.cystat>span{display:inline-flex;align-items:center;gap:3px}.cystat .ico{width:17px;height:17px}.cystat>i{width:1px;height:15px;background:#6a5434}.cystat .g,.cyls .g,.md.g b{color:#a6e68a}.cystat .b,.cyls .b,.md.b b{color:#ff9a86}
 #cySide{position:absolute;right:8px;top:98px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#cySide>button{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 7px;border-radius:20px;background:#1d140be6;border:1.500px solid #a07c45;color:#f3e6cc;font-size:13px;text-align:left;box-shadow:0 2px 8px #0006}#cySide>button .ico{width:24px;height:24px}#cySide span{display:flex;flex-direction:column;line-height:1.15}#cySide small{font-size:10.500px;opacity:.8}#cySide .on{background:#6a4a14;border-color:#ffd257}#cySide .hot{border-color:#ff8a66;background:#5a1f12;animation:cyglow 1.400s ease-in-out infinite}@keyframes cyglow{50%{box-shadow:0 0 14px #ff8a66}}
@@ -1237,7 +1237,7 @@ body.dragging{cursor:grabbing}
 .mgres{text-align:center}.mgres h3{margin:2px 0}.mgres p{margin:2px 0 8px}.mgres p b{font-size:20px;color:#ffe08a}.mgres em{font-style:normal;color:#1d120a;background:#ffd257;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700}.bigst .stars{font-size:52px;gap:8px}.bigst i.on{animation:stpop .5s backwards}.bigst i:nth-child(2){animation-delay:.18s}.bigst i:nth-child(3){animation-delay:.36s}@keyframes stpop{from{transform:scale(2.4);opacity:0}}.bigst i{display:inline-block}
 .mghall{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.mghall button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:10px;background:#1d1610;border:1.5px solid #6a5434;color:#f3e6cc}.mghall svg{width:66px;height:58px;background:#dfe0b4;border-radius:8px}.mghall small{font-size:11.5px;opacity:.75}
 #mg{display:none;position:fixed;inset:0;z-index:120;background:#1a110a;flex-direction:column;align-items:center;justify-content:flex-start;touch-action:none;user-select:none;-webkit-user-select:none}#mg.on{display:flex}#mg canvas{display:block;margin:auto;touch-action:none}
-.mgtop{width:100%;background:#1d140b;box-shadow:0 2px 10px #0006;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#ffe08a;font-family:var(--kai,serif);font-size:18px}.mgtop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}.mgtop button{width:36px;height:36px;border-radius:50%;border:1.5px solid #a07c45;color:#f3e6cc;background:#2c2014;font-size:15px;flex:none}.mgtop i{flex:1;height:10px;border-radius:6px;background:#0008;overflow:hidden}.mgtop u{display:block;height:100%;background:#d8a03a}.mgtop u.b{background:#e0503a}
+.mgtop{width:100%;background:#1d140b;box-shadow:0 2px 10px #0006;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--sat)) 12px 8px;color:#ffe08a;font-family:var(--kai,serif);font-size:18px}.mgtop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}.mgtop button{width:36px;height:36px;border-radius:50%;border:1.5px solid #a07c45;color:#f3e6cc;background:#2c2014;font-size:15px;flex:none}.mgtop i{flex:1;height:10px;border-radius:6px;background:#0008;overflow:hidden}.mgtop u{display:block;height:100%;background:#d8a03a}.mgtop u.b{background:#e0503a}
 .mgcd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}.mgcd b{font:900 110px/1 var(--kai,serif);color:#ffe08a;text-shadow:0 4px 0 #20160e,0 0 24px #000}.mgcd small{max-width:310px;text-align:center;font-size:17px;line-height:1.5;padding:9px 15px;border-radius:12px;background:#1d140be8;color:#fff0cc}
 .mgask{display:none;position:absolute;inset:0;background:#000a;flex-direction:column;align-items:center;justify-content:center;color:#f3e6cc;font-size:17px;z-index:3}.mgask.on{display:flex}
 @media (min-width:760px){#cyOut{top:252px;left:18px}}
@@ -1304,8 +1304,8 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .lst{display:none}
 .card.g.big .seals{bottom:18px}@media (min-width:760px) and (min-height:700px){.card.g.big .seals{bottom:22px}.card.g.big .seals i{width:16px;height:16px;line-height:16px;font-size:12px}}
 /* 竖屏：排有多高，卡就放多大 */
-.theme-sg #game .rcards .card{--h:clamp(46px,calc((100vh - 276px)/6 - 12px),64px);--w:calc(var(--h)*.735)}
-@media (min-width:600px){.theme-sg #game .rcards .card{--h:clamp(52px,calc((100vh - 340px)/6 - 14px),124px)}}
+.theme-sg #game .rcards .card{--h:clamp(46px,calc((100vh - var(--sat) - 276px)/6 - 12px),64px);--w:calc(var(--h)*.735)}
+@media (min-width:600px){.theme-sg #game .rcards .card{--h:clamp(52px,calc((100vh - var(--sat) - 340px)/6 - 14px),124px)}}
 @media (min-width:600px) and (min-height:900px){.theme-sg #game .rcards .st{min-width:22px;height:22px;font-size:14px;border-radius:11px}.theme-sg #game .rcards .seals i{width:15px;height:15px;line-height:15px;font-size:11px}.theme-sg #game .hornslot{max-height:none;width:34px;margin:4px 0}.theme-sg #game .rscore{width:32px;height:32px;font-size:16px}}
 #toast{max-width:94%;padding:5px 14px;width:max-content}
 @media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
@@ -1338,8 +1338,8 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
   .theme-sg #game .hornslot{width:46px;max-height:none;align-self:stretch;margin:5px 0;font-size:24px}.theme-sg #game .hornslot .ri{font-size:20px}
   .theme-sg #game .rscore{width:38px;height:38px;font-size:19px;border-radius:7px}
   .theme-sg #game .rwm{font-size:72px}
-  .theme-sg #game .rcards .card{--h:clamp(66px,calc((100vh - var(--hh) - 112px)/6 - 14px),150px);--w:calc(var(--h)*.735);border-radius:7px}
-  .theme-sg #game:has(#coach.fam) .rcards .card{--h:clamp(60px,calc((100vh - var(--hh) - 168px)/6 - 14px),150px)}
+  .theme-sg #game .rcards .card{--h:clamp(66px,calc((100vh - var(--sat) - var(--hh) - 112px)/6 - 14px),150px);--w:calc(var(--h)*.735);border-radius:7px}
+  .theme-sg #game:has(#coach.fam) .rcards .card{--h:clamp(60px,calc((100vh - var(--sat) - var(--hh) - 168px)/6 - 14px),150px)}
   .theme-sg #game .rcards .st{min-width:24px;height:24px;font-size:15px;border-radius:12px}
   .theme-sg #game .rcards .seals i{width:17px;height:17px;line-height:17px;font-size:12px}
   .theme-sg #weatherBar{font-size:15px}
@@ -1383,7 +1383,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .mtrel{display:flex;flex-direction:column;gap:2px}.mtres{background:#0006;border:1px solid #6a5636;border-radius:10px;padding:9px 12px;font-size:15px}
 .mtbody .da{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin-top:8px}.mtbody .pcgo{margin-top:6px}
 .mtbtns{display:flex;gap:8px;flex-wrap:wrap;position:sticky;z-index:2;bottom:calc(-14px - env(safe-area-inset-bottom));margin:6px -16px calc(-14px - env(safe-area-inset-bottom));padding:8px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#17100a 10px)}.mtbtns .btn{flex:1;min-width:84px}.mtbtns .btn.sm{flex-basis:100%}
-.meet .mclose{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:12px}
+.meet .mclose{position:absolute;z-index:3;top:calc(10px + var(--sat));right:12px}
 @media(min-width:640px) and (min-aspect-ratio:1/1){
   .mtart{right:auto;width:62%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 74%,transparent);mask-image:linear-gradient(90deg,#000 74%,transparent)}.mtbg{background-position:0 20%}
   .mtui{left:auto;top:0;width:46%;max-width:640px;max-height:none;padding:56px 34px 24px 60px;display:flex;flex-direction:column;background:linear-gradient(90deg,transparent,#17100ab8 28px,#17100a 60px)}.mtui::before,.mtui::after{content:'';margin:auto}.mtui>*{flex:none}.mtsay{font-size:22px;padding:15px 18px}.mtbtns{bottom:-24px;margin:6px 0 -24px;padding:8px 0 24px}
@@ -1402,7 +1402,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 .rmp.hop canvas{animation:rmh .42s ease-out infinite alternate}@keyframes rmh{to{transform:translateX(-50%) translateY(-20px)}}
 #rmBub{position:absolute;inset:0;z-index:6;pointer-events:none}.rb{position:absolute;padding:8px 12px 9px;border-radius:14px;background:#fbf2dc;color:#2a1c10;font-family:var(--kai,serif);font-size:17px;line-height:1.42;box-shadow:0 4px 14px #0007;border:2px solid #7a5a34;transition:opacity .3s;animation:rbi .22s ease-out both}.rb b{display:flex;align-items:center;gap:4px;font:700 12px/1.3 var(--kai,serif);color:#8a5a24}.rb b .mkv{width:15px;height:15px}.rb b .ico{width:14px;height:14px;color:#b83424!important}.rb::after{content:'';position:absolute;left:calc(var(--tx,50%) - 7px);bottom:-9px;width:13px;height:13px;background:#fbf2dc;border:solid #7a5a34;border-width:0 2px 2px 0;transform:rotate(45deg)}.rb.old{opacity:.55}.rb.old::after{display:none}
 @keyframes rbi{from{opacity:0;transform:translateY(8px) scale(.94)}}.rb.joy,.rb.proud{border-color:#d09a2a}.rb.worry{border-color:#4a7a9a}.rb.sad{border-color:#6a7488}.rb.angry{border-color:#c03a24}.rb.angry::after{border-color:#c03a24}.rb.joy::after,.rb.proud::after{border-color:#d09a2a}.rb.worry::after{border-color:#4a7a9a}.rb.sad::after{border-color:#6a7488}
-#rmTop{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:linear-gradient(#1d120af0,#1d120aa8)}
+#rmTop{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(6px + var(--sat)) 10px 6px;background:linear-gradient(#1d120af0,#1d120aa8)}
 .rmmor{display:flex;flex-direction:column;gap:3px;padding:4px 10px 6px;border-radius:12px;background:#120b06c8;border:1.5px solid var(--c);color:#f3e6cc;min-width:112px}.rmmor span{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rmmor b{font-size:13px;color:var(--c)}.rmmor em{font-style:normal;font-size:13px;font-weight:700}.rmmor i,.mrt i{display:block;height:6px;border-radius:3px;background:#0008;overflow:hidden;position:relative}.rmmor u,.mrt u{display:block;height:100%;background:var(--c)}
 #rmBar{position:relative;z-index:5;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#2c2014,#1c140c);border-top:1.5px solid #a07c45}.rmcap{display:flex;align-items:center;gap:8px;min-height:24px;font-size:13.5px}.rmcap span{display:flex;align-items:center;gap:5px}.rmcap .hi{color:#ffe9b8}.rmcap .ico{width:16px;height:16px}.mk{font-style:normal;font-size:12px;padding:2px 9px;border-radius:9px;background:#4a3a24;flex:none}.mk.joy,.mk.proud{background:#7a5a14;color:#ffe9a0}.mk.worry{background:#24465c}.mk.sad{background:#3c4456}.mk.angry{background:#7a2414}
 .rmact{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}.rmact .btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px}.rmact .ico{width:22px;height:22px}.rmact .btn.pri>.ico{color:#3a2408!important}.rmact b{font-size:14px}.rmact small{font-size:11px;opacity:.85;font-weight:normal}.rmact .btn:disabled{opacity:.5}.rmd{margin:7px 0 0;font-size:12px;opacity:.75;line-height:1.45}
@@ -1450,7 +1450,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 /* 宽屏：排高有限，牌略放宽，但不能比高还宽，不然头会被切 */
 @media (min-width:1000px) and (min-height:640px) and (orientation:landscape) and (min-aspect-ratio:3/2){
   .theme-sg #game{--hh:146px}
-  .theme-sg #game .rcards .card{--h:clamp(68px,calc((100vh - var(--hh) - 106px)/6 - 9px),150px);--w:calc(var(--h)*.95)}
+  .theme-sg #game .rcards .card{--h:clamp(68px,calc((100vh - var(--sat) - var(--hh) - 106px)/6 - 9px),150px);--w:calc(var(--h)*.95)}
   .theme-sg #game .rcards .card .seals{left:4px;right:auto}
 }
 @media (min-width:1300px) and (min-height:860px) and (orientation:landscape) and (min-aspect-ratio:3/2){.theme-sg #game{--hh:172px}}
@@ -1467,7 +1467,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
   .cvleft{bottom:6px}.md span{flex-direction:row;gap:2px;margin-top:2px;padding:0 4px;border-radius:7px;background:rgba(26,16,9,.82);font-size:10.5px;line-height:15px;white-space:nowrap}.md small{font-size:9.5px}
   /* 对战：场上的牌加宽，手牌叠放全露出来 */
   .theme-sg #game .rcards .card{--w:calc(var(--h)*.95)}.theme-sg #game .rcards .card .seals{left:3px;right:auto}
-  .theme-sg #hand{overflow-y:hidden}.theme-sg #hand .card{flex:none}.theme-sg #hand.tight .card{box-shadow:-3px 0 7px rgba(0,0,0,.55)}.theme-sg #hand .card.sel{z-index:5}
+  .theme-sg #hand{overflow-y:hidden}.theme-sg #hand .card{flex:none}.theme-sg #hand .card.sel{z-index:5}
   /* 弹窗：军师指点一行，选阵营的画矮一点 */
   .ctip{padding:6px 8px;gap:8px}.ctip img{width:30px;height:36px}.ctip b{font-size:12px}.ctip p{margin:0;font-size:13.5px;line-height:1.35}
   .fcards.five .fimg{aspect-ratio:16/11}
@@ -1480,7 +1480,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 }
 @media (max-width:759px) and (max-height:760px){ .meet:has(.pccs) .mtart{height:43%} .meet:has(.pccs) .mtui{max-height:72%;padding-top:30px;background:linear-gradient(transparent,#17100ae6 34px,#17100af8 70px)} }
 @media (max-width:759px) and (max-height:620px){ .mtart{height:46%} }
-@media (max-width:759px){ .theme-sg #hand.tight .card .nm{text-align:left;padding-left:3px} }
+
 
 /* ===== v5.6.2 场上的牌露出整个头和肩；菜单小按钮不折字 ===== */
 .theme-sg #game .rcards .card.g.art:not(.big):not(.scene) .pt{transform:none;object-position:50% 0}
@@ -1490,8 +1490,15 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
 /* 大屏教学：提示条占自己的一行，不盖住对手的攻城排 */
 @media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
   .theme-sg #coach.on:not(.fam):not(.mini){position:relative;left:auto;right:auto;top:auto;grid-area:1/2/2/3;margin:6px 10px 2px;box-shadow:none}
-  .theme-sg #game:has(#coach.on:not(.fam):not(.mini)) .rcards .card{--h:clamp(56px,calc((100vh - var(--hh) - 182px)/6 - 9px),150px)}
+  .theme-sg #game:has(#coach.on:not(.fam):not(.mini)) .rcards .card{--h:clamp(56px,calc((100vh - var(--sat) - var(--hh) - 182px)/6 - 9px),150px)}
 }
+
+/* ===== v5.6.3 装到桌面后避开状态栏；不怕天时的排挂牌子；手牌多就叠放 ===== */
+:root{--sat:env(safe-area-inset-top,0px)}
+#game,#lessons,#chal,#setup,#deck,#art,#rules{top:var(--sat)}
+.wimm{position:absolute;right:8px;top:5px;padding:1px 8px;border-radius:9px;font-size:12px;line-height:18px;color:#cfe3f2;background:rgba(20,40,60,.72);border:1px solid rgba(150,195,230,.45);pointer-events:none}.wimm.on{color:#fff;background:#2f6f9e;border-color:#bfe2ff;z-index:3}
+@media (max-width:759px){.wimm{font-size:10px;line-height:14px;padding:0 6px;top:2px;right:4px}}
+.theme-sg #hand.tight .card{flex:none;box-shadow:-3px 0 7px rgba(0,0,0,.55)}.theme-sg #hand.tight .card .nm{text-align:left;padding-left:3px}.theme-sg #hand.tight .card.sel{z-index:5}
 </style>
 </head>
 <body>
@@ -1517,7 +1524,7 @@ img.na{transform:none!important}.leader img.na{object-position:50% 14%}
       </aside>
       <div class="mleader" id="menuLeader"></div>
     </div>
-    <div class="mfoot"><span class="mver">v5.6.2</span><span class="mtip" id="menuTip"></span></div>
+    <div class="mfoot"><span class="mver">v5.6.3</span><span class="mtip" id="menuTip"></span></div>
   </section>
 
   <section id="game" class="screen">
@@ -2670,17 +2677,20 @@ function renderBar(i) {
     ${i === 0 ? `<button class="btn sm passbtn ${UI.passArm ? 'confirm' : ''} ${TUT.cur && TUT.cur.pass ? 'tutpass' : ''}" data-act="pass" ${myTurn() ? '' : 'disabled'}>${UI.passArm ? '确认放弃' : '放弃'}</button>` : ''}
     <div class="total ${sc > os ? 'lead' : ''}">${sc}</div>`;
 }
+// 有些守将、名将让某一排不受天时影响：那一排不飘雪，挂个牌子说明
+const WX_CN = { melee: '天寒', ranged: '大雾', siege: '暴雨' };
+const wImmOf = (g, i) => (g.s.mods && g.s.mods[i] && g.s.mods[i].wImm) || [];
 function renderRows(i, order) {
   const g = UI.game, P = g.P(i), wk = { melee: 'frost', ranged: 'fog', siege: 'rain' };
-  const T = UI.targets;
+  const T = UI.targets, im = wImmOf(g, i);
   let h = '';
   for (const r of order) {
     const tgt = T && T.rows.some(t => t.side === i && t.row === r);
     const horn = P.horns[r];
-    h += `<div class="row ${g.s.weather[r] ? 'w-' + (((g.s.wsrc || {})[r]) || wk[r]) : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
+    h += `<div class="row ${g.s.weather[r] && !im.includes(r) ? 'w-' + (((g.s.wsrc || {})[r]) || wk[r]) : ''} ${tgt ? 'target' : ''}" data-act="row" data-side="${i}" data-row="${r}">
       <div class="hornslot ${horn ? 'on' : ''}" ${horn && horn.uid > 0 ? `data-uid="${horn.uid}"` : ''}>${horn ? horn.icon : `<span class="ri">${ROW_ICON[r]}</span>`}</div>
       <div class="rscore">${g.rowScore(i, r)}</div>
-      <div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
+      ${im.includes(r) ? `<div class="wimm ${g.s.weather[r] ? 'on' : ''}">不怕${WX_CN[r]}</div>` : ''}<div class="rwm">${THEME.key === 'sg' ? ROW_TAG[r] : ''}</div>
       <div class="rcards">${P.rows[r].map(c => cardHTML(c, 'board', T && T.uids.includes(c.uid) ? ' target' : '')).join('')}</div></div>`;
   }
   (i ? $('#oppRows') : $('#myRows')).innerHTML = h;
@@ -2705,10 +2715,10 @@ function renderHand() {
   layoutHand();
   if (tu) { const e = el.querySelector('.card.tut'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'center' }); }
 }
-// 手机：手牌叠起来，一眼看全；实在太多才需要滑
+// 手牌放不下就叠起来，一眼看全；实在太多才需要滑
 function layoutHand() {
-  const el = $('#hand'), cs = el ? [...el.querySelectorAll('.card')] : [], n = cs.length; if (!n || !el.clientWidth) return; const cw = cs[0].offsetWidth, W = el.clientWidth - 12, step = innerWidth < 760 && n > 1 ? Math.max(33, (W - cw) / (n - 1)) : 1e4;
-  el.classList.toggle('tight', step < cw); cs.forEach((c, k) => c.style.marginLeft = k && step < cw + 5 ? step - cw - 5 + 'px' : '');
+  const el = $('#hand'), cs = el ? [...el.querySelectorAll('.card')] : [], n = cs.length; if (!n || !el.clientWidth) return; const cw = cs[0].offsetWidth, S = getComputedStyle(el), gap = parseFloat(S.columnGap) || 0, W = el.clientWidth - parseFloat(S.paddingLeft) - parseFloat(S.paddingRight), step = n > 1 ? Math.max(33, (W - cw) / (n - 1)) : 1e4;
+  el.classList.toggle('tight', step < cw); cs.forEach((c, k) => c.style.marginLeft = k && step < cw + gap ? step - cw - gap + 'px' : '');
 }
 function renderTip() {
   const g = UI.game, el = $('#tip');
@@ -2721,6 +2731,7 @@ function renderTip() {
     else if (T.uids.length) txt += '<br>👉 点你场上要换回手牌的单位';
     else if (T.rows.length) txt += '<br>👉 点或拖到高亮的排';
     else txt += '<br>⚠️ 现在没有可用的目标';
+    { const im = (WROWS[c.sp] || []).filter(r => wImmOf(g, 1).includes(r)); if (im.length) txt += `<br>⚠️ 对手${im.map(r => ROW_CN[r]).join('、')}排不怕天时，压不住他`; }
     btns += `<button class="btn sm" data-act="cancel">取消</button>`;
   } else if (UI.inspect) {
     const c = findCard(UI.inspect) || UI.inspectCard;
@@ -3635,6 +3646,7 @@ const FXH = {
   weather({ row, sp, i }) {
     if (i != null && typeof voLordEv === 'function' && Date.now() - (FX.wvo || 0) > 1500) { FX.wvo = Date.now(); if (Math.random() < 0.5) voLordEv('weather', i, 700); }
     document.querySelectorAll(`.row[data-row="${row}"]`).forEach(el => {
+      const sd = +el.dataset.side; if (UI.game && wImmOf(UI.game, sd).includes(row)) { later(1500, () => UI.game && toast(`${sd ? '对手' : '你的'}${ROW_CN[row]}排不怕${WX_CN[row]}，点数不变`)); return; }
       const d = fxEl(`<div class="wx-${sp}"></div>`, 'wxin', rectOf(el));
       later(1400, () => d.remove());
     });
